@@ -4,7 +4,19 @@ version = "0.1.0"
 description = "Turns uploaded models and official map areas into finished places"
 requires-python = ">=3.13,<3.14"
 license = "AGPL-3.0-only"
-dependencies = ["jsonschema>=4.25", "referencing>=0.36"]
+dependencies = [
+  "dracopy>=2.2",
+  "httpx>=0.29",
+  "jsonschema>=4.25",
+  "meshoptimizer==0.2.30a0",
+  "numpy>=2.5",
+  "pillow>=13",
+  "pyproj>=3.8",
+  "referencing>=0.36",
+]
+
+[project.scripts]
+wellspace-worker = "wellspace_worker.command:main"
 
 [dependency-groups]
 dev = [
@@ -48,6 +60,11 @@ mypy_path = "src"
 packages = ["wellspace_worker", "tests"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
 
+[[tool.mypy.overrides]]
+module = ["DracoPy", "meshoptimizer"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config -ra"
@@ -72,3 +89,10 @@ name = "The worker knows nothing of the application or its database"
 type = "forbidden"
 source_modules = ["wellspace_worker"]
 forbidden_modules = ["wellspace", "django", "psycopg"]
+
+[[tool.importlinter.contracts]]
+id = "uploads-offline"
+name = "Code that opens uploads cannot reach the internet"
+type = "forbidden"
+source_modules = ["wellspace_worker.model"]
+forbidden_modules = ["httpx", "wellspace_worker.area"]

@@ -1,6 +1,5 @@
 import type { Survey, Text } from '@wellspace/api'
 import { Button, IconButton, LanguagePicker, Notice, Scale, Segments, Tray } from '@wellspace/design'
-import type { Credit } from '@wellspace/viewer'
 
 import { markerQuestion } from './markers'
 import type { PlaceState } from './usePlace'
@@ -39,7 +38,6 @@ export function MapControls(props: MapControlsProps) {
         >
           {choosing ? words.cancel : words.add}
         </Button>
-        <Credits credits={place.place?.credits ?? []} />
       </footer>
       <Loading {...props} />
     </>
@@ -105,16 +103,6 @@ function Floors({ place, floor, onFloor, words }: MapControlsProps) {
         }}
       />
     </div>
-  )
-}
-
-function Credits({ credits }: { credits: Credit[] }) {
-  return (
-    <small className="credits">
-      {credits
-        .map(({ text, data_date: date }) => [text, date?.slice(0, 4)].filter(Boolean).join(' '))
-        .join(' · ')}
-    </small>
   )
 }
 

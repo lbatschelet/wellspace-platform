@@ -2,7 +2,7 @@ import '@wellspace/design/styles.css'
 import './survey.css'
 
 import { createApi } from '@wellspace/api'
-import { createPlanViewer } from '@wellspace/viewer'
+import { createViewer } from '@wellspace/viewer'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -18,7 +18,7 @@ if (root) {
   const kiosk = address?.kiosk ?? false
   const services = {
     api: createApi(),
-    createViewer: createPlanViewer,
+    createViewer,
     device: kiosk ? forgetful() : lasting(prefix, window.localStorage),
     session: kiosk ? forgetful() : lasting(prefix, window.sessionStorage),
   }

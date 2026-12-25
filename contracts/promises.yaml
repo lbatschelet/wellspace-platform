@@ -38,27 +38,27 @@ C: # Application and 3D worker
   C3: {text: A refusal says what to fix}
   C4: {text: A place is visible only once complete}
   C5: {text: The original upload is kept}
-  C6: {text: Uploads are opened without internet access, open: checked when the worker is packaged}
+  C6: {text: Uploads are opened without internet access}
   C7: {text: The worker has no access to answers or accounts}
-  C8: {text: "A job that takes too much is stopped, and surveys do not notice", open: 3D worker}
-  C9: {text: "The result reports size, dimensions and how well the reference points fit", open: 3D worker}
+  C8: {text: "A job that takes too much is stopped, and surveys do not notice"}
+  C9: {text: "The result reports size, dimensions and how well the reference points fit"}
 D: # Finished place
   D1: {text: "A finished place has the same form, whatever it was made from"}
-  D2: {text: "Units are metres, and up is up", open: 3D worker}
-  D3: {text: A tap on a known point is within 10 cm of its Swiss coordinate, open: 3D worker}
-  D4: {text: A coarse view of at most 3 MB comes first, open: 3D worker}
+  D2: {text: "Units are metres, and up is up"}
+  D3: {text: A tap on a known point is within 10 cm of its Swiss coordinate}
+  D4: {text: A coarse view of at most 3 MB comes first}
   D5: {text: A version of a place never changes}
   D6: {text: Answers keep their Swiss coordinates when the place gets a new version}
   D7: {text: The credit for the data is always included and shown}
   D8: {text: Places that are not published are visible to members only}
 E: # Map source and worker
-  E1: {text: "A source sheet is complete, including the permission to use the data", open: 3D worker}
-  E2: {text: Data is fetched only from the official address on the sheet, open: 3D worker}
-  E3: {text: "Data is converted to LV95 and LN02, checked with three known points", open: 3D worker}
-  E4: {text: The date of the data and the credit are passed on, open: 3D worker}
-  E5: {text: A source that is unreachable or has changed leads to a clear stop, open: 3D worker}
-  E6: {text: Places already imported keep working when a source goes away, open: 3D worker}
-  E7: {text: An area that is too large is refused before the import starts, open: 3D worker}
+  E1: {text: "A source sheet is complete, including the permission to use the data"}
+  E2: {text: Data is fetched only from the official address on the sheet}
+  E3: {text: "Data is converted to LV95 and LN02, checked with three known points"}
+  E4: {text: The date of the data and the credit are passed on}
+  E5: {text: A source that is unreachable or has changed leads to a clear stop}
+  E6: {text: Places already imported keep working when a source goes away}
+  E7: {text: An area that is too large is refused before the import starts}
 F: # Download
   F1: {text: "Columns keep their names and order, and the format has a number"}
   F2: {text: "Not shown, shown but not answered, answered, and slider not touched can be told apart"}

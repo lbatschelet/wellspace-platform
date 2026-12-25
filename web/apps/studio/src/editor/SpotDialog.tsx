@@ -1,6 +1,6 @@
 import type { Station } from '@wellspace/api'
 import { Button, Dialog, Notice } from '@wellspace/design'
-import { createPlanViewer, type PlaceViewer, type Position } from '@wellspace/viewer'
+import { createViewer, type PlaceViewer, type Position } from '@wellspace/viewer'
 import { useEffect, useRef, useState } from 'react'
 
 export interface SpotDialogProps {
@@ -19,7 +19,7 @@ export function SpotDialog({ place, start, onChoose, onClose }: SpotDialogProps)
   const viewer = useRef<PlaceViewer | null>(null)
   useEffect(() => {
     if (!element) return
-    const current = createPlanViewer(element, { onPlace: setPosition })
+    const current = createViewer(element, { onPlace: setPosition })
     viewer.current = current
     current.setPlacing(true)
     current.load(place).catch(() => {

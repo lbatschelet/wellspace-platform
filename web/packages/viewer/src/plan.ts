@@ -1,3 +1,7 @@
+import './viewer.css'
+
+import { credits } from './credits'
+import { fetchPlace } from './fetchPlace'
 import { contains } from './ring'
 import type { CreateViewer, Marker, Place, Position, View, ViewerEvents } from './types'
 
@@ -15,12 +19,6 @@ function shape(name: string, attributes: Record<string, string | number>): SVGEl
   const element = document.createElementNS(SVG, name)
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value))
   return element
-}
-
-async function fetchPlace(url: string): Promise<Place> {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`The place could not be loaded (${response.status})`)
-  return (await response.json()) as Place
 }
 
 /**
@@ -51,6 +49,8 @@ class PlanViewer {
 
   async load(url: string): Promise<Place> {
     this.place = await fetchPlace(url)
+    this.element.querySelector('.viewer-credits')?.remove()
+    this.element.append(credits(this.place.credits))
     this.show()
     return this.place
   }

@@ -79,3 +79,8 @@ it('goes back to the start view', async () => {
   viewer.show()
   expect(viewer.view()).toEqual(place.start_view)
 })
+
+it('[D7] names who the data comes from', async () => {
+  await open()
+  expect(element).toHaveTextContent('Test')
+})

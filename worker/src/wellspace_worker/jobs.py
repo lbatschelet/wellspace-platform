@@ -1,0 +1,150 @@
+"""Looks after the shared folder: every job in it ends with a result.json, whatever happens."""
+
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from jsonschema import ValidationError
+
+from wellspace_worker import contracts
+from wellspace_worker.problems import Failed, Problem, Refused
+
+MOST_ATTEMPTS = 3
+NO_ID = "00000000-0000-0000-0000-000000000000"
+
+
+@dataclass(frozen=True)
+class Limits:
+    memory_mb: int = 6000
+    seconds: int = 600
+
+
+def waiting(jobs: Path) -> list[Path]:
+    """Jobs without a result, oldest first."""
+    folders = [path.parent for path in jobs.glob("*/job.json") if not (path.parent / "result.json").exists()]
+    return sorted(folders, key=lambda folder: ((folder / "job.json").stat().st_mtime, folder.name))
+
+
+def run(folder: Path, limits: Limits) -> dict[str, Any] | None:
+    """Does the job unless it is done already or another worker has it. Returns the result."""
+    with _claimed(folder) as mine:
+        done = folder / "result.json"
+        if not mine:
+            return None
+        if not done.exists():
+            _finish(folder, _attempt(folder, limits))
+        result: dict[str, Any] = json.loads(done.read_text())
+        return result
+
+
+@contextmanager
+def _claimed(folder: Path) -> Iterator[bool]:
+    """The lock disappears with the process, so a crash never leaves a job blocked."""
+    with (folder / ".lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+
+
+def _attempt(folder: Path, limits: Limits) -> dict[str, Any]:
+    number = folder.name if _is_id(folder.name) else NO_ID
+    try:
+        number = _job(folder)["id"]
+        _count_attempt(folder)
+        _remove_leftovers(folder)
+        return _in_own_process(folder, limits)
+    except Problem as problem:
+        outcome = "refused" if isinstance(problem, Refused) else "failed"
+        return {
+            "format": 1,
+            "job": number,
+            "outcome": outcome,
+            "problems": [problem.as_json()],
+            "report": {},
+        }
+
+
+def _job(folder: Path) -> dict[str, Any]:
+    try:
+        job: dict[str, Any] = json.loads((folder / "job.json").read_text())
+        contracts.check("job", job)
+    except (ValueError, ValidationError) as error:
+        raise Failed("invalid_job", "The import could not start because of a fault on our side.") from error
+    return job
+
+
+def _is_id(name: str) -> bool:
+    try:
+        contracts.check(
+            "job-result", {"format": 1, "job": name, "outcome": "finished", "problems": [], "report": {}}
+        )
+    except ValidationError:
+        return False
+    return True
+
+
+def _count_attempt(folder: Path) -> None:
+    """A job that takes the whole worker down with it must not do so for ever."""
+    counter = folder / ".attempts"
+    attempts = int(counter.read_text()) if counter.exists() else 0
+    if attempts >= MOST_ATTEMPTS:
+        raise Failed("interrupted", "The import was interrupted several times. Please start it again.")
+    counter.write_text(str(attempts + 1))
+
+
+def _remove_leftovers(folder: Path) -> None:
+    shutil.rmtree(folder / "output", ignore_errors=True)
+    (folder / "child-result.json").unlink(missing_ok=True)
+
+
+def _in_own_process(folder: Path, limits: Limits) -> dict[str, Any]:
+    command = [
+        sys.executable,
+        "-m",
+        "wellspace_worker.one_job",
+        str(folder),
+        str(limits.memory_mb),
+        str(limits.seconds),
+    ]
+    try:
+        subprocess.run(command, check=False, timeout=limits.seconds)  # noqa: S603 - our own module
+    except subprocess.TimeoutExpired as error:
+        raise _too_much() from error
+    report = folder / "child-result.json"
+    if not report.exists():
+        raise _too_much()
+    result: dict[str, Any] = json.loads(report.read_text())
+    report.unlink()
+    return result
+
+
+def _too_much() -> Refused:
+    return Refused(
+        "too_much_work",
+        "The import took too long or needed too much memory, so we stopped it. "
+        "Use a simpler model or a smaller area.",
+    )
+
+
+def _finish(folder: Path, result: dict[str, Any]) -> None:
+    """Under another name first and then renamed: the application never sees half a result."""
+    if result["outcome"] != "finished":
+        shutil.rmtree(folder / "output", ignore_errors=True)
+    contracts.check("job-result", result)
+    draft = folder / ".result.json"
+    with draft.open("w") as file:
+        json.dump(result, file, ensure_ascii=False)
+        file.flush()
+        os.fsync(file.fileno())
+    draft.replace(folder / "result.json")
