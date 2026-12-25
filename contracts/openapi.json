@@ -1,0 +1,4205 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
+      },
+      "AnswerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "answered",
+              "skipped",
+              "untouched"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "question",
+          "state",
+          "value"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
+      "ApprovalIn": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "enum": [
+              "waiting",
+              "approved",
+              "rejected"
+            ],
+            "title": "Approval",
+            "type": "string"
+          },
+          "submissions": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Submissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "submissions",
+          "approval"
+        ],
+        "title": "ApprovalIn",
+        "type": "object"
+      },
+      "AreaTask": {
+        "additionalProperties": false,
+        "description": "Cut an area out of an official map.",
+        "properties": {
+          "boundary": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 2840000,
+                  "minimum": 2480000,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1300000,
+                  "minimum": 1070000,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 3,
+            "title": "Boundary",
+            "type": "array"
+          },
+          "kind": {
+            "const": "area",
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 60,
+            "pattern": "^[a-z0-9-]+$",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "boundary"
+        ],
+        "title": "AreaTask",
+        "type": "object"
+      },
+      "ChangeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "person",
+          "action",
+          "subject",
+          "details"
+        ],
+        "title": "ChangeOut",
+        "type": "object"
+      },
+      "ChangesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "ChangesOut",
+        "type": "object"
+      },
+      "ChoiceQuestion": {
+        "additionalProperties": false,
+        "description": "One or several of a list of options.",
+        "properties": {
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "multiple": {
+            "default": false,
+            "title": "Multiple",
+            "type": "boolean"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Other"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "choice",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "ChoiceQuestion",
+        "type": "object"
+      },
+      "DeletedProjectOut": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted_at": {
+            "format": "date-time",
+            "title": "Deleted At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "deleted_at"
+        ],
+        "title": "DeletedProjectOut",
+        "type": "object"
+      },
+      "DraftIn": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/SurveyDocument"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "document"
+        ],
+        "title": "DraftIn",
+        "type": "object"
+      },
+      "FixedSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "fixed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Question",
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "question"
+        ],
+        "title": "FixedSlot",
+        "type": "object"
+      },
+      "GivenAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "answered",
+              "skipped",
+              "untouched"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "value": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              }
+            ]
+          }
+        },
+        "required": [
+          "question",
+          "state"
+        ],
+        "title": "GivenAnswer",
+        "type": "object"
+      },
+      "ImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "discriminator": {
+              "mapping": {
+                "area": "#/components/schemas/AreaTask",
+                "plain": "#/components/schemas/PlainTask"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AreaTask"
+              },
+              {
+                "$ref": "#/components/schemas/PlainTask"
+              }
+            ],
+            "title": "Task"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "InfluenceQuestion": {
+        "additionalProperties": false,
+        "description": "Tick what matters, then rate each ticked option from negative (-1) to positive (1).",
+        "properties": {
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "high": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "High",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "low": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Low",
+            "type": "object"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "influence",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "InfluenceQuestion",
+        "type": "object"
+      },
+      "InvitationOut": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at"
+        ],
+        "title": "InvitationOut",
+        "type": "object"
+      },
+      "InviteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "InviteIn",
+        "type": "object"
+      },
+      "InviteMemberIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ],
+        "title": "InviteMemberIn",
+        "type": "object"
+      },
+      "InvitedOut": {
+        "additionalProperties": false,
+        "description": "What someone sees who follows an invitation link.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "has_account": {
+            "title": "Has Account",
+            "type": "boolean"
+          },
+          "invited_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invited By"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          }
+        },
+        "required": [
+          "email",
+          "project",
+          "invited_by",
+          "has_account"
+        ],
+        "title": "InvitedOut",
+        "type": "object"
+      },
+      "IssuedOut": {
+        "additionalProperties": false,
+        "description": "The link is shown once. Nobody can look it up again.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link",
+          "expires_at"
+        ],
+        "title": "IssuedOut",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LoginIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "MemberOut": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
+      "NewSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/GivenAnswer"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "visit": {
+            "format": "uuid",
+            "title": "Visit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "visit",
+          "position",
+          "answers"
+        ],
+        "title": "NewSubmission",
+        "type": "object"
+      },
+      "OpenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "title": "OpenIn",
+        "type": "object"
+      },
+      "Option": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "Option",
+        "type": "object"
+      },
+      "Other": {
+        "additionalProperties": false,
+        "description": "An extra option with a text field that must be filled in when chosen.",
+        "properties": {
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "max_length": {
+            "default": 500,
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          }
+        },
+        "title": "Other",
+        "type": "object"
+      },
+      "OthersAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "answers"
+        ],
+        "title": "OthersAnswer",
+        "type": "object"
+      },
+      "OthersAnswers": {
+        "additionalProperties": false,
+        "description": "What participants see of each other. Off by default: seeing others first can influence an answer.",
+        "properties": {
+          "approval": {
+            "default": true,
+            "title": "Approval",
+            "type": "boolean"
+          },
+          "questions": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "shown": {
+            "default": false,
+            "title": "Shown",
+            "type": "boolean"
+          }
+        },
+        "title": "OthersAnswers",
+        "type": "object"
+      },
+      "Page": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "Page",
+        "type": "object"
+      },
+      "PasswordIn": {
+        "additionalProperties": false,
+        "properties": {
+          "new": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "New",
+            "type": "string"
+          },
+          "old": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Old",
+            "type": "string"
+          }
+        },
+        "required": [
+          "old",
+          "new"
+        ],
+        "title": "PasswordIn",
+        "type": "object"
+      },
+      "PersonOut": {
+        "additionalProperties": false,
+        "properties": {
+          "can_create_projects": {
+            "title": "Can Create Projects",
+            "type": "boolean"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_administrator": {
+            "title": "Is Administrator",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "is_administrator",
+          "can_create_projects"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PlaceChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "retired": {
+            "title": "Retired",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "retired"
+        ],
+        "title": "PlaceChangeIn",
+        "type": "object"
+      },
+      "PlaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlaceIn",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "retired": {
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "retired",
+          "versions"
+        ],
+        "title": "PlaceOut",
+        "type": "object"
+      },
+      "PlaceVersionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "problems": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "report": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Report",
+            "type": "object"
+          },
+          "state": {
+            "enum": [
+              "working",
+              "ready",
+              "refused",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "state",
+          "kind",
+          "url",
+          "problems",
+          "report",
+          "created_at"
+        ],
+        "title": "PlaceVersionOut",
+        "type": "object"
+      },
+      "PlainTask": {
+        "additionalProperties": false,
+        "description": "Only a boundary, without a 3D model.",
+        "properties": {
+          "boundary": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 2840000,
+                  "minimum": 2480000,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1300000,
+                  "minimum": 1070000,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 3,
+            "title": "Boundary",
+            "type": "array"
+          },
+          "credit": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Credit",
+            "type": "string"
+          },
+          "height": {
+            "default": 0,
+            "maximum": 5000,
+            "minimum": -500,
+            "title": "Height",
+            "type": "number"
+          },
+          "kind": {
+            "const": "plain",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "boundary",
+          "credit"
+        ],
+        "title": "PlainTask",
+        "type": "object"
+      },
+      "PoolSlot": {
+        "additionalProperties": false,
+        "description": "Some of these questions, drawn at random for each visit.",
+        "properties": {
+          "draw": {
+            "default": 1,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Draw",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "pool",
+            "title": "Kind",
+            "type": "string"
+          },
+          "questions": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Questions",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PoolSlot",
+        "type": "object"
+      },
+      "Position": {
+        "additionalProperties": false,
+        "properties": {
+          "e": {
+            "maximum": 2840000,
+            "minimum": 2480000,
+            "title": "E",
+            "type": "number"
+          },
+          "h": {
+            "maximum": 5000,
+            "minimum": -500,
+            "title": "H",
+            "type": "number"
+          },
+          "n": {
+            "maximum": 1300000,
+            "minimum": 1070000,
+            "title": "N",
+            "type": "number"
+          }
+        },
+        "required": [
+          "e",
+          "n",
+          "h"
+        ],
+        "title": "Position",
+        "type": "object"
+      },
+      "ProblemOut": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "where"
+        ],
+        "title": "ProblemOut",
+        "type": "object"
+      },
+      "ProblemsOut": {
+        "additionalProperties": false,
+        "description": "Everything that is wrong, not just the first thing.",
+        "properties": {
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemOut"
+            },
+            "title": "Problems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "problems"
+        ],
+        "title": "ProblemsOut",
+        "type": "object"
+      },
+      "ProjectChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reviewers_may_download": {
+            "title": "Reviewers May Download",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "reviewers_may_download"
+        ],
+        "title": "ProjectChangeIn",
+        "type": "object"
+      },
+      "ProjectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProjectIn",
+        "type": "object"
+      },
+      "ProjectOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "may_download": {
+            "title": "May Download",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reviewers_may_download": {
+            "title": "Reviewers May Download",
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "reviewers_may_download",
+          "may_download"
+        ],
+        "title": "ProjectOut",
+        "type": "object"
+      },
+      "PublishIn": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "PublishIn",
+        "type": "object"
+      },
+      "PublishedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "at",
+          "changed"
+        ],
+        "title": "PublishedOut",
+        "type": "object"
+      },
+      "Questionnaire": {
+        "additionalProperties": false,
+        "properties": {
+          "display": {
+            "default": "scroll",
+            "enum": [
+              "scroll",
+              "step"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Name",
+            "type": "string"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "slots": {
+            "default": [],
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "fixed": "#/components/schemas/FixedSlot",
+                  "pool": "#/components/schemas/PoolSlot"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FixedSlot"
+                },
+                {
+                  "$ref": "#/components/schemas/PoolSlot"
+                }
+              ]
+            },
+            "maxItems": 100,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "Questionnaire",
+        "type": "object"
+      },
+      "RoleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "owner",
+              "reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "RoleIn",
+        "type": "object"
+      },
+      "SavedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "waits_for_approval": {
+            "title": "Waits For Approval",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "saved_at",
+          "waits_for_approval"
+        ],
+        "title": "SavedOut",
+        "type": "object"
+      },
+      "SelectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "submissions": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Submissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "submissions"
+        ],
+        "title": "SelectionIn",
+        "type": "object"
+      },
+      "SessionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "person"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "SetAsideIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "submissions": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Submissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "submissions",
+          "reason"
+        ],
+        "title": "SetAsideIn",
+        "type": "object"
+      },
+      "Shown": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question",
+          "required"
+        ],
+        "title": "Shown",
+        "type": "object"
+      },
+      "SliderQuestion": {
+        "additionalProperties": false,
+        "description": "A line between two ends. Starts in the middle; whether it was touched is recorded.",
+        "properties": {
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "high": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "High",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "low": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Low",
+            "type": "object"
+          },
+          "max": {
+            "default": 100,
+            "title": "Max",
+            "type": "number"
+          },
+          "min": {
+            "default": 0,
+            "title": "Min",
+            "type": "number"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "step": {
+            "default": 1,
+            "exclusiveMinimum": 0,
+            "title": "Step",
+            "type": "number"
+          },
+          "type": {
+            "const": "slider",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "SliderQuestion",
+        "type": "object"
+      },
+      "Station": {
+        "additionalProperties": false,
+        "description": "A spot with its own link and QR code.",
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questionnaire": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionnaire"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/View"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "Station",
+        "type": "object"
+      },
+      "StationOut": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "view": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/View"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "position",
+          "view"
+        ],
+        "title": "StationOut",
+        "type": "object"
+      },
+      "SubmissionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "approval": {
+            "enum": [
+              "waiting",
+              "approved",
+              "rejected"
+            ],
+            "title": "Approval",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "set_aside": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Aside"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "survey_version": {
+            "title": "Survey Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "position",
+          "survey_version",
+          "language",
+          "station",
+          "approval",
+          "set_aside",
+          "answers"
+        ],
+        "title": "SubmissionOut",
+        "type": "object"
+      },
+      "SubmissionsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SubmissionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "SubmissionsOut",
+        "type": "object"
+      },
+      "SurveyDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "consent": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 20000,
+                "type": "string"
+              }
+            },
+            "title": "Consent",
+            "type": "object"
+          },
+          "default_language": {
+            "default": "de",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Default Language",
+            "type": "string"
+          },
+          "default_questionnaire": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Questionnaire"
+          },
+          "format": {
+            "const": 1,
+            "default": 1,
+            "title": "Format",
+            "type": "integer"
+          },
+          "info": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 20000,
+                "type": "string"
+              }
+            },
+            "title": "Info",
+            "type": "object"
+          },
+          "languages": {
+            "default": [
+              "de"
+            ],
+            "items": {
+              "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "marker_question": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Question"
+          },
+          "others_answers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OthersAnswers"
+              }
+            ],
+            "default": {
+              "approval": true,
+              "questions": [],
+              "shown": false
+            }
+          },
+          "palette": {
+            "default": "red-blue",
+            "enum": [
+              "red-blue",
+              "red-green",
+              "orange-purple",
+              "brown-teal",
+              "pink-green",
+              "purple-orange",
+              "red-grey"
+            ],
+            "title": "Palette",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "questionnaires": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Questionnaire"
+            },
+            "maxItems": 100,
+            "title": "Questionnaires",
+            "type": "array"
+          },
+          "questions": {
+            "default": [],
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "choice": "#/components/schemas/ChoiceQuestion",
+                  "influence": "#/components/schemas/InfluenceQuestion",
+                  "slider": "#/components/schemas/SliderQuestion",
+                  "text": "#/components/schemas/TextQuestion"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/ChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/InfluenceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/TextQuestion"
+                }
+              ]
+            },
+            "maxItems": 300,
+            "title": "Questions",
+            "type": "array"
+          },
+          "stations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Station"
+            },
+            "maxItems": 500,
+            "title": "Stations",
+            "type": "array"
+          },
+          "title": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "title": "SurveyDocument",
+        "type": "object"
+      },
+      "SurveyForParticipants": {
+        "additionalProperties": false,
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "consent": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 20000,
+                "type": "string"
+              }
+            },
+            "title": "Consent",
+            "type": "object"
+          },
+          "default_language": {
+            "title": "Default Language",
+            "type": "string"
+          },
+          "info": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 20000,
+                "type": "string"
+              }
+            },
+            "title": "Info",
+            "type": "object"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "marker_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Question"
+          },
+          "others_need_approval": {
+            "title": "Others Need Approval",
+            "type": "boolean"
+          },
+          "others_shown": {
+            "title": "Others Shown",
+            "type": "boolean"
+          },
+          "palette": {
+            "enum": [
+              "red-blue",
+              "red-green",
+              "orange-purple",
+              "brown-teal",
+              "pink-green",
+              "purple-orange",
+              "red-grey"
+            ],
+            "title": "Palette",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "choice": "#/components/schemas/ChoiceQuestion",
+                  "influence": "#/components/schemas/InfluenceQuestion",
+                  "slider": "#/components/schemas/SliderQuestion",
+                  "text": "#/components/schemas/TextQuestion"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/ChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/InfluenceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/TextQuestion"
+                }
+              ]
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationOut"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "title": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "title",
+          "languages",
+          "default_language",
+          "info",
+          "consent",
+          "place",
+          "questions",
+          "stations",
+          "others_shown",
+          "others_need_approval",
+          "marker_question",
+          "palette",
+          "accent"
+        ],
+        "title": "SurveyForParticipants",
+        "type": "object"
+      },
+      "SurveyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/SurveyDocument"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "document"
+        ],
+        "title": "SurveyIn",
+        "type": "object"
+      },
+      "SurveyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/SurveyDocument"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "published": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedOut"
+            },
+            "title": "Published",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "open",
+          "revision",
+          "document",
+          "published"
+        ],
+        "title": "SurveyOut",
+        "type": "object"
+      },
+      "SurveySummaryOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "published": {
+            "title": "Published",
+            "type": "integer"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "title",
+          "open",
+          "published",
+          "answers",
+          "waiting"
+        ],
+        "title": "SurveySummaryOut",
+        "type": "object"
+      },
+      "TextQuestion": {
+        "additionalProperties": false,
+        "description": "Free text. The app reminds people not to write names.",
+        "properties": {
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "max_length": {
+            "default": 1000,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "rows": {
+            "default": 3,
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Rows",
+            "type": "integer"
+          },
+          "type": {
+            "const": "text",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "TextQuestion",
+        "type": "object"
+      },
+      "View": {
+        "additionalProperties": false,
+        "description": "Where the camera looks. The tilt is fixed by the 3D view.",
+        "properties": {
+          "bearing": {
+            "exclusiveMaximum": 360,
+            "minimum": 0,
+            "title": "Bearing",
+            "type": "number"
+          },
+          "distance": {
+            "exclusiveMinimum": 0,
+            "maximum": 20000,
+            "title": "Distance",
+            "type": "number"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          }
+        },
+        "required": [
+          "target",
+          "distance",
+          "bearing"
+        ],
+        "title": "View",
+        "type": "object"
+      },
+      "VisitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "default": false,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "station": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station"
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "title": "VisitIn",
+        "type": "object"
+      },
+      "VisitOut": {
+        "additionalProperties": false,
+        "properties": {
+          "display": {
+            "title": "Display",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "shown": {
+            "items": {
+              "$ref": "#/components/schemas/Shown"
+            },
+            "title": "Shown",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "display",
+          "shown"
+        ],
+        "title": "VisitOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "",
+    "title": "Wellspace",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/studio/deleted-projects": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_deleted_projects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeletedProjectOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Deleted Projects",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/deleted-projects/{project}/restore": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_restore_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Restore Project",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/invitations": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_invite_to_platform",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Invite To Platform",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/invitations/{secret}": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_see_invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "secret",
+            "required": true,
+            "schema": {
+              "title": "Secret",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitedOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "See Invitation",
+        "tags": [
+          "entrance"
+        ]
+      },
+      "post": {
+        "operationId": "wellspace_web_studio_api_accept_invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "secret",
+            "required": true,
+            "schema": {
+              "title": "Secret",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Accept Invitation",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/login": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/logout": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/password": {
+      "post": {
+        "description": "Signs the person out everywhere else.",
+        "operationId": "wellspace_web_studio_api_change_password",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Change Password",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_list_projects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Projects",
+        "tags": [
+          "studio"
+        ]
+      },
+      "post": {
+        "operationId": "wellspace_web_studio_api_create_project",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Project",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}": {
+      "delete": {
+        "operationId": "wellspace_web_studio_api_delete_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Project",
+        "tags": [
+          "studio"
+        ]
+      },
+      "get": {
+        "operationId": "wellspace_web_studio_api_get_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Project",
+        "tags": [
+          "studio"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_studio_api_change_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Change Project",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/changes": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_list_changes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Changes",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/invitations": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_list_invitations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Invitations",
+        "tags": [
+          "studio"
+        ]
+      },
+      "post": {
+        "operationId": "wellspace_web_studio_api_invite_member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Invite Member",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/invitations/{invitation}": {
+      "delete": {
+        "operationId": "wellspace_web_studio_api_withdraw_invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invitation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invitation",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Withdraw Invitation",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/members": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_list_members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MemberOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Members",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/members/{member}": {
+      "delete": {
+        "operationId": "wellspace_web_studio_api_remove_member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Remove Member",
+        "tags": [
+          "studio"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_studio_api_change_role",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Change Role",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/places": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_list_places",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Places",
+        "tags": [
+          "studio"
+        ]
+      },
+      "post": {
+        "operationId": "wellspace_web_studio_api_create_place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Place",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/places/{place}": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_get_place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Place",
+        "tags": [
+          "studio"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_studio_api_change_place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Change Place",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/places/{place}/imports": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_import_area",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceVersionOut"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Import Area",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/places/{place}/models": {
+      "post": {
+        "description": "`task` is a ModelTask as JSON, `file` the GLB model.",
+        "operationId": "wellspace_web_studio_api_import_model",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  },
+                  "task": {
+                    "title": "Task",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "task",
+                  "file"
+                ],
+                "title": "MultiPartBodyParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceVersionOut"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Import Model",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_list_surveys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SurveySummaryOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Surveys",
+        "tags": [
+          "surveys"
+        ]
+      },
+      "post": {
+        "operationId": "wellspace_web_surveys_api_create_survey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Survey",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_get_survey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Survey",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/download": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_download_answers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shelf",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "waiting",
+                "approved",
+                "rejected",
+                "set_aside"
+              ],
+              "title": "Shelf",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Download Answers",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/draft": {
+      "put": {
+        "operationId": "wellspace_web_surveys_api_save_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Save Draft",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/open": {
+      "put": {
+        "operationId": "wellspace_web_surveys_api_open_or_close",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Open Or Close",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/problems": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_list_problems",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Problems",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/publish": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_publish_survey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Publish Survey",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/submissions": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_list_submissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shelf",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "waiting",
+                "approved",
+                "rejected",
+                "set_aside"
+              ],
+              "title": "Shelf",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Submissions",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/submissions/approval": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_decide",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/submissions/set-aside": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_set_aside",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAsideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Set Aside",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/submissions/take-back": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_take_back",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Take Back",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/session": {
+      "get": {
+        "description": "Who is signed in. Also sets the cookie that protects later requests.",
+        "operationId": "wellspace_web_studio_api_session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Session",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/survey/{key}": {
+      "get": {
+        "operationId": "wellspace_web_survey_api_open_survey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyForParticipants"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Open Survey",
+        "tags": [
+          "survey"
+        ]
+      }
+    },
+    "/api/survey/{key}/answers": {
+      "get": {
+        "operationId": "wellspace_web_survey_api_others_answers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OthersAnswer"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Others Answers",
+        "tags": [
+          "survey"
+        ]
+      }
+    },
+    "/api/survey/{key}/submissions/{submission}": {
+      "delete": {
+        "operationId": "wellspace_web_survey_api_withdraw",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visit",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Visit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Withdraw",
+        "tags": [
+          "survey"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_survey_api_submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Submit",
+        "tags": [
+          "survey"
+        ]
+      }
+    },
+    "/api/survey/{key}/visits": {
+      "post": {
+        "operationId": "wellspace_web_survey_api_start_visit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Start Visit",
+        "tags": [
+          "survey"
+        ]
+      }
+    }
+  },
+  "servers": []
+}

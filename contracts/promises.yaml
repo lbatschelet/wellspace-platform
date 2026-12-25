@@ -2,55 +2,55 @@
 # Source: https://claude.ai/artifact/BGMphw6v6LPbZ76ggkPNYq
 # Tests name a promise by its ID. `open` says why a promise has no test yet; remove it once it has one.
 A: # Survey app and application
-  A1: {text: A published survey version never changes, open: not built yet}
-  A2: {text: Random questions are drawn once per visit and stay the same after a reload or a change of language, open: not built yet}
-  A3: {text: A missing translation falls back to the survey's default language}
-  A4: {text: "A closed survey says it is closed, an unpublished one looks as if it did not exist", open: not built yet}
-  A5: {text: The survey app never receives anything about the owner or other projects, open: not built yet}
-  A6: {text: Other people's answers are shown only if the owner allows it and only once approved, open: not built yet}
-  A7: {text: An answer is saved completely or not at all, open: not built yet}
-  A8: {text: The same submission sent twice is saved once and confirmed the same way, open: not built yet}
-  A9: {text: The confirmation comes only after the answer is safely stored, open: not built yet}
-  A10: {text: "The server checks again: required questions, limits, and that the questions were really shown", open: not built yet}
-  A11: {text: A position outside the place's boundary is refused, open: not built yet}
-  A12: {text: A saved answer is never changed, open: not built yet}
-  A13: {text: "The internet address is never stored with an answer, only used against misuse and deleted after a day", open: not built yet}
+  A1: {text: A published survey version never changes}
+  A2: {text: Random questions are drawn once per visit and stay the same after a reload or a change of language}
+  A3: {text: A missing translation falls back to the survey's default language, open: not built yet}
+  A4: {text: "A closed survey says it is closed, an unpublished one looks as if it did not exist"}
+  A5: {text: The survey app never receives anything about the owner or other projects}
+  A6: {text: Other people's answers are shown only if the owner allows it and only once approved}
+  A7: {text: An answer is saved completely or not at all}
+  A8: {text: The same submission sent twice is saved once and confirmed the same way}
+  A9: {text: The confirmation comes only after the answer is safely stored}
+  A10: {text: "The server checks again: required questions, limits, and that the questions were really shown"}
+  A11: {text: A position outside the place's boundary is refused}
+  A12: {text: A saved answer is never changed}
+  A13: {text: "The internet address is never stored with an answer, only used against misuse and deleted after a day"}
   A14: {text: A tap outside the boundary is refused at once}
   A15: {text: Answers that could not be sent stay on the phone and are sent again, open: not built yet}
-  A16: {text: An untouched slider is sent as not touched, open: not built yet}
+  A16: {text: An untouched slider is sent as not touched}
   A17: {text: Nothing of a person remains on a shared tablet after a restart, open: not built yet}
 B: # Studio and application
-  B1: {text: "Every request is checked for who is asking and what they may do", open: not built yet}
-  B2: {text: Someone else's project looks as if it did not exist, open: not built yet}
-  B3: {text: "Owners may do everything, reviewers may only look", open: not built yet}
-  B4: {text: A project always has at least one owner, open: not built yet}
-  B5: {text: "Two people editing at once are warned, nothing is overwritten silently", open: not built yet}
-  B6: {text: Drafts are invisible to participants until published, open: not built yet}
-  B7: {text: Publishing creates a new version, open: not built yet}
-  B8: {text: Publishing is refused with a complete list of what is missing, open: not built yet}
-  B9: {text: "Questions, stations and places with answers can be retired but not deleted", open: not built yet}
-  B10: {text: Setting an answer aside needs a reason and can be undone, open: not built yet}
-  B11: {text: Every change is recorded with person and time and cannot be edited, open: not built yet}
-  B12: {text: "An invitation works once, for one person, and expires", open: not built yet}
+  B1: {text: "Every request is checked for who is asking and what they may do"}
+  B2: {text: Someone else's project looks as if it did not exist}
+  B3: {text: "Owners may do everything, reviewers may only look"}
+  B4: {text: A project always has at least one owner}
+  B5: {text: "Two people editing at once are warned, nothing is overwritten silently"}
+  B6: {text: Drafts are invisible to participants until published}
+  B7: {text: Publishing creates a new version}
+  B8: {text: Publishing is refused with a complete list of what is missing}
+  B9: {text: "Questions, stations and places with answers can be retired but not deleted"}
+  B10: {text: Setting an answer aside needs a reason and can be undone}
+  B11: {text: Every change is recorded with person and time and cannot be edited}
+  B12: {text: "An invitation works once, for one person, and expires"}
 C: # Application and 3D worker
-  C1: {text: "Every job ends: finished, refused or failed", open: not built yet}
-  C2: {text: The same job twice gives one result, open: not built yet}
-  C3: {text: A refusal says what to fix, open: not built yet}
-  C4: {text: A place is visible only once complete, open: not built yet}
-  C5: {text: The original upload is kept, open: not built yet}
+  C1: {text: "Every job ends: finished, refused or failed"}
+  C2: {text: The same job twice gives one result}
+  C3: {text: A refusal says what to fix}
+  C4: {text: A place is visible only once complete}
+  C5: {text: The original upload is kept}
   C6: {text: Uploads are opened without internet access, open: checked when the worker is packaged}
-  C7: {text: The worker has no access to answers or accounts, open: not built yet}
+  C7: {text: The worker has no access to answers or accounts}
   C8: {text: "A job that takes too much is stopped, and surveys do not notice", open: 3D worker}
   C9: {text: "The result reports size, dimensions and how well the reference points fit", open: 3D worker}
 D: # Finished place
-  D1: {text: "A finished place has the same form, whatever it was made from", open: not built yet}
+  D1: {text: "A finished place has the same form, whatever it was made from"}
   D2: {text: "Units are metres, and up is up", open: 3D worker}
   D3: {text: A tap on a known point is within 10 cm of its Swiss coordinate, open: 3D worker}
   D4: {text: A coarse view of at most 3 MB comes first, open: 3D worker}
-  D5: {text: A version of a place never changes, open: not built yet}
-  D6: {text: Answers keep their Swiss coordinates when the place gets a new version, open: not built yet}
-  D7: {text: The credit for the data is always included and shown, open: not built yet}
-  D8: {text: Places that are not published are visible to members only, open: not built yet}
+  D5: {text: A version of a place never changes}
+  D6: {text: Answers keep their Swiss coordinates when the place gets a new version}
+  D7: {text: The credit for the data is always included and shown}
+  D8: {text: Places that are not published are visible to members only}
 E: # Map source and worker
   E1: {text: "A source sheet is complete, including the permission to use the data", open: 3D worker}
   E2: {text: Data is fetched only from the official address on the sheet, open: 3D worker}
@@ -60,13 +60,13 @@ E: # Map source and worker
   E6: {text: Places already imported keep working when a source goes away, open: 3D worker}
   E7: {text: An area that is too large is refused before the import starts, open: 3D worker}
 F: # Download
-  F1: {text: "Columns keep their names and order, and the format has a number", open: not built yet}
-  F2: {text: "Not shown, shown but not answered, answered, and slider not touched can be told apart", open: not built yet}
-  F3: {text: "Every row names survey version, place version, language and station", open: not built yet}
-  F4: {text: Positions are Swiss coordinates with height, open: not built yet}
-  F5: {text: Times are given in UTC and in Swiss time, open: not built yet}
-  F6: {text: Answers set aside are included and marked with the reason, open: not built yet}
-  F7: {text: The codebook holds the exact wording of every version, open: not built yet}
-  F8: {text: The same data gives the same file, open: not built yet}
-  F9: {text: "Umlauts are right in Excel, and no answer can run as a formula", open: not built yet}
-  F10: {text: A filtered download says so, open: not built yet}
+  F1: {text: "Columns keep their names and order, and the format has a number"}
+  F2: {text: "Not shown, shown but not answered, answered, and slider not touched can be told apart"}
+  F3: {text: "Every row names survey version, place version, language and station"}
+  F4: {text: Positions are Swiss coordinates with height}
+  F5: {text: Times are given in UTC and in Swiss time}
+  F6: {text: Answers set aside are included and marked with the reason}
+  F7: {text: The codebook holds the exact wording of every version}
+  F8: {text: The same data gives the same file}
+  F9: {text: "Umlauts are right in Excel, and no answer can run as a formula"}
+  F10: {text: A filtered download says so}

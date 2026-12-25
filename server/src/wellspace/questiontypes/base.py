@@ -1,0 +1,86 @@
+from abc import ABC, abstractmethod
+from collections.abc import Iterator
+from typing import Annotated
+
+from pydantic import Field, JsonValue
+
+from wellspace.common.errors import Problem
+from wellspace.common.schema import Key, Strict, Text
+
+Cell = str | int | float | None
+
+
+class InvalidAnswerError(ValueError):
+    """The answer does not fit the question. The message is for developers; the apps prevent this."""
+
+
+class Option(Strict):
+    key: Key
+    label: Text = {}
+    # Kept for old answers, no longer offered.
+    retired: bool = False
+
+
+class BaseQuestion(Strict, ABC):
+    """What all question types have in common, and what each has to provide."""
+
+    key: Key
+    label: Text = {}
+    help: Text = {}
+    # Kept for old answers, no longer usable in questionnaires.
+    retired: bool = False
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        """Every text participants must be able to read, with its place in the question."""
+        yield "label", self.label
+
+    def problems(self) -> Iterator[Problem]:
+        """What has to be fixed before publishing, apart from missing texts."""
+        yield from ()
+
+    @abstractmethod
+    def check(self, value: JsonValue) -> JsonValue:
+        """The answer in the form it is stored. Raises `InvalidAnswerError`."""
+
+    @abstractmethod
+    def columns(self) -> list[str]:
+        """Endings of this question's columns in the download. The first is usually empty."""
+
+    @abstractmethod
+    def cells(self, value: JsonValue) -> list[Cell]:
+        """One cell for each column."""
+
+    @abstractmethod
+    def meaning(self) -> dict[str, object]:
+        """What the codebook says about the possible answers."""
+
+
+class OptionQuestion(BaseQuestion):
+    """Shared by types that offer a list of options."""
+
+    options: Annotated[list[Option], Field(max_length=100)] = []
+
+    @property
+    def offered(self) -> list[Option]:
+        return [option for option in self.options if not option.retired]
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        yield from super().texts()
+        for option in self.offered:
+            yield f"options.{option.key}", option.label
+
+    def problems(self) -> Iterator[Problem]:
+        keys = [option.key for option in self.options]
+        if len(keys) != len(set(keys)):
+            yield Problem("duplicate_option", "Two options have the same key.", "options")
+
+    def known(self, keys: list[str]) -> None:
+        offered = {option.key for option in self.offered}
+        if len(set(keys)) != len(keys) or not set(keys) <= offered:
+            raise InvalidAnswerError(f"{self.key}: unknown or repeated option")
+
+
+def number(value: JsonValue, low: float, high: float, key: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not low <= value <= high:
+        raise InvalidAnswerError(f"{key}: expected a number from {low} to {high}")
+    return round(float(value), 6)

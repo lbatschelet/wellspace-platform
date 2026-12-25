@@ -1,0 +1,214 @@
+"""Contract F: what the download promises."""
+
+import csv
+import io
+import zipfile
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+from django.test import Client
+
+from tests.world import INSIDE, Visit, World, document, fixed
+from wellspace.answers import review
+from wellspace.answers.models import Submission
+from wellspace.common.database import erasing
+from wellspace.common.errors import NotAllowedError
+from wellspace.export.download import download
+from wellspace.projects import services as projects
+from wellspace.surveys import services as surveys
+from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys.models import Survey
+
+Rows = list[dict[str, str]]
+
+
+def unpack(world: World, survey: Survey, shelf: review.Shelf = "all") -> dict[str, Rows]:
+    _, content = download(world.access, survey, shelf)
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        return {
+            name.rsplit("-", 1)[1].removesuffix(".csv"): list(
+                csv.DictReader(io.StringIO(archive.read(name).decode("utf-8-sig")))
+            )
+            for name in archive.namelist()
+        }
+
+
+@pytest.fixture
+def survey(world: World, visitor: Client) -> Survey:
+    survey = world.published(**fixed("mood", "why", "influence")).survey
+    visit = Visit(visitor, station="bench", language="en")
+    visit.submit(
+        mood={"state": "untouched"}, why={"state": "answered", "value": {"options": [], "other": "Wind"}}
+    )
+    return survey
+
+
+@pytest.mark.promise("F1")
+def test_columns_are_stable(world: World, survey: Survey) -> None:
+    files = unpack(world, survey)
+    base = [
+        "format", "selection", "id", "visit_id", "survey_key", "survey_version", "place_version", "language",
+        "station_key", "questionnaire_key", "lv95_e", "lv95_n", "ln02_h", "created_at_utc",
+        "created_at_swiss", "approval", "set_aside", "set_aside_reason",
+    ]  # fmt: skip
+    assert list(files["submissions"][0]) == [
+        *base,
+        "answer__mood__state",
+        "answer__mood",
+        "answer__why__state",
+        "answer__why",
+        "answer__why__other",
+        "answer__influence__state",
+        "answer__influence__trees",
+        "answer__note__state",
+        "answer__note",
+    ]
+    question = ["position", "question_key", "question_type", "question", "state", "part", "value"]
+    assert list(files["answers"][0]) == [*base, *question]
+    assert files["submissions"][0]["format"] == "1"
+
+
+@pytest.mark.promise("F2")
+def test_the_four_states_can_be_told_apart(world: World, visitor: Client) -> None:
+    survey = world.published(**fixed("mood", "why", "influence")).survey
+    Visit(visitor).submit(mood={"state": "untouched"}, influence={"state": "skipped"})
+    [row] = unpack(world, survey)["submissions"]
+    states = {key: row[f"answer__{key}__state"] for key in ("mood", "why", "influence", "note")}
+    assert states == {"mood": "untouched", "why": "answered", "influence": "skipped", "note": "not_shown"}
+    assert row["answer__mood"] == row["answer__note"] == ""
+    assert row["answer__why"] == "shade"
+
+
+@pytest.mark.promise("F3", "F4")
+def test_every_row_says_where_it_comes_from(world: World, survey: Survey) -> None:
+    files = unpack(world, survey)
+    expected = {
+        "survey_key": "hitze",
+        "survey_version": "1",
+        "place_version": "1",
+        "language": "en",
+        "station_key": "bench",
+        "lv95_e": "2681250",
+        "lv95_n": "1249250",
+        "ln02_h": str(INSIDE["h"]),
+    }
+    for row in files["submissions"] + files["answers"]:
+        assert expected.items() <= row.items()
+
+
+def test_the_long_file_has_one_row_per_part(world: World, survey: Survey) -> None:
+    rows = unpack(world, survey)["answers"]
+    assert [(r["position"], r["question_key"], r["part"], r["value"]) for r in rows] == [
+        ("1", "mood", "", ""),
+        ("2", "why", "", "other"),
+        ("2", "why", "other", "Wind"),
+        ("3", "influence", "trees", "0.5"),
+    ]
+    assert rows[0]["question"] == "Wie fühlst du dich?"
+
+
+@pytest.mark.promise("F5")
+def test_times_in_utc_and_swiss_time(world: World, survey: Survey) -> None:
+    with erasing():
+        Submission.objects.update(created_at=datetime(2027, 7, 1, 22, 30, tzinfo=UTC))
+    [row] = unpack(world, survey)["submissions"]
+    assert row["created_at_utc"] == "2027-07-01T22:30:00+00:00"
+    assert row["created_at_swiss"] == "2027-07-02T00:30:00+02:00"
+
+
+@pytest.mark.promise("F6")
+def test_answers_set_aside_are_marked(world: World, survey: Survey, visitor: Client) -> None:
+    Visit(visitor).submit()
+    first = Submission.objects.order_by("created_at")[0]
+    review.set_aside(world.access, survey, [first.pk], "Testlauf")
+    rows = unpack(world, survey)["submissions"]
+    assert [(row["set_aside"], row["set_aside_reason"]) for row in rows] == [("1", "Testlauf"), ("0", "")]
+
+
+@pytest.mark.promise("F7")
+def test_the_codebook_holds_the_wording_of_every_version(world: World, survey: Survey) -> None:
+    new = document(place=survey.draft["place"], **fixed("mood", "why", "influence"))
+    new["questions"][0]["label"]["de"] = "Wie geht es dir?"
+    saved = surveys.save_draft(world.access, survey.pk, 1, SurveyDocument.model_validate(new))
+    surveys.publish(world.access, saved.pk, saved.revision)
+    rows = unpack(world, survey)["codebook"]
+    wording = {
+        row["survey_version"]: row["text"]
+        for row in rows
+        if (row["item"], row["part"], row["language"]) == ("question mood", "label", "de")
+    }
+    assert wording == {"1": "Wie fühlst du dich?", "2": "Wie geht es dir?"}
+    assert {
+        "item": "question why",
+        "part": "option shade",
+        "language": "en",
+        "text": "Shade",
+    }.items() <= next(
+        row for row in rows if row["part"] == "option shade" and row["language"] == "en"
+    ).items()
+
+
+@pytest.mark.promise("F1", "F7")
+def test_the_codebook_explains_every_column(world: World, survey: Survey) -> None:
+    files = unpack(world, survey)
+    explained = {
+        row["item"].removeprefix("column ") for row in files["codebook"] if row["survey_version"] == ""
+    }
+    assert explained == {*files["submissions"][0], *files["answers"][0]}
+
+
+@pytest.mark.promise("F8")
+def test_the_same_data_gives_the_same_file(world: World, survey: Survey, visitor: Client) -> None:
+    for _ in range(3):
+        Visit(visitor).submit()
+    assert download(world.access, survey) == download(world.access, survey)
+
+
+@pytest.mark.promise("F9")
+@pytest.mark.parametrize("text", ["=1+1", "+41 79", "-3", "@SUM(A1)", "Zürich, „schön“\n=x"])
+def test_no_answer_runs_as_a_formula(world: World, visitor: Client, text: str) -> None:
+    survey = world.published(**fixed("note")).survey
+    Visit(visitor).submit(note={"state": "answered", "value": text})
+    _, content = download(world.access, survey)
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        raw = archive.read("wellspace-hitze-submissions.csv")
+    assert raw.startswith(b"\xef\xbb\xbf")
+    [row] = unpack(world, survey)["submissions"]
+    assert row["answer__note"].removeprefix("'") == text
+    assert row["answer__note"][0] not in "=+-@"
+
+
+@pytest.mark.promise("F10")
+def test_a_filtered_download_says_so(world: World, survey: Survey, visitor: Client) -> None:
+    name, _ = download(world.access, survey, "approved")
+    assert name == "wellspace-hitze-only-approved.zip"
+    assert unpack(world, survey, "approved")["submissions"] == []
+    review.decide(world.access, survey, [Submission.objects.get().pk], "approved")
+    Visit(visitor).submit()
+    [row] = unpack(world, survey, "approved")["submissions"]
+    assert row["selection"] == "approved"
+
+
+def test_withdrawn_answers_are_gone(world: World, survey: Survey, visitor: Client) -> None:
+    visit = Visit(visitor)
+    visit.submit()
+    visit.withdraw()
+    assert len(unpack(world, survey)["submissions"]) == 1
+
+
+def test_reviewers_download_unless_switched_off(world: World, survey: Survey) -> None:
+    rita = world.member("Rita", "reviewer")
+    download(projects.access(rita, world.project.pk), survey)
+    projects.change(world.access, name="x", reviewers_may_download=False)
+    with pytest.raises(NotAllowedError):
+        download(projects.access(rita, world.project.pk), survey)
+
+
+def test_a_download_asks_the_database_a_fixed_number_of_times(
+    world: World, survey: Survey, visitor: Client, django_assert_max_num_queries: Any
+) -> None:
+    for _ in range(20):
+        Visit(visitor).submit()
+    with django_assert_max_num_queries(8):
+        download(world.access, survey)

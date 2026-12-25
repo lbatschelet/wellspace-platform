@@ -1,0 +1,14 @@
+"""The list of question types. The only place that has to know a new one."""
+
+from typing import Annotated
+
+from pydantic import Field
+
+from wellspace.questiontypes.choice import ChoiceQuestion
+from wellspace.questiontypes.influence import InfluenceQuestion
+from wellspace.questiontypes.slider import SliderQuestion
+from wellspace.questiontypes.text import TextQuestion
+
+Question = Annotated[
+    SliderQuestion | ChoiceQuestion | InfluenceQuestion | TextQuestion, Field(discriminator="type")
+]

@@ -1,0 +1,110 @@
+"""The survey as one document. See docs/decisions/0003-survey-is-one-document.md."""
+
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import Field, StringConstraints, model_validator
+
+from wellspace.common.geometry import Position, View
+from wellspace.common.schema import Key, Language, RichText, ShortText, Strict, Text
+from wellspace.questiontypes.registry import Question
+
+Palette = Literal[
+    "red-blue", "red-green", "orange-purple", "brown-teal", "pink-green", "purple-orange", "red-grey"
+]
+
+
+class FixedSlot(Strict):
+    kind: Literal["fixed"]
+    question: Key
+    required: bool = False
+
+
+class PoolSlot(Strict):
+    """Some of these questions, drawn at random for each visit."""
+
+    kind: Literal["pool"]
+    questions: Annotated[list[Key], Field(max_length=100)] = []
+    draw: Annotated[int, Field(ge=1, le=100)] = 1
+    required: bool = False
+
+
+Slot = Annotated[FixedSlot | PoolSlot, Field(discriminator="kind")]
+
+
+class Questionnaire(Strict):
+    key: Key
+    # For the owner only, participants never see it.
+    name: ShortText = ""
+    display: Literal["scroll", "step"] = "scroll"
+    slots: Annotated[list[Slot], Field(max_length=100)] = []
+    retired: bool = False
+
+    def questions(self) -> list[str]:
+        return [key for slot in self.slots for key in slot_questions(slot)]
+
+
+def slot_questions(slot: Slot) -> list[str]:
+    return [slot.question] if isinstance(slot, FixedSlot) else list(slot.questions)
+
+
+class Station(Strict):
+    """A spot with its own link and QR code."""
+
+    key: Key
+    name: Text = {}
+    position: Position | None = None
+    view: View | None = None
+    # None: the survey's default questionnaire.
+    questionnaire: Key | None = None
+    retired: bool = False
+
+
+class OthersAnswers(Strict):
+    """What participants see of each other. Off by default: seeing others first can influence an answer."""
+
+    shown: bool = False
+    questions: list[Key] = []
+    # Whether the owner looks at an answer before others can see it.
+    approval: bool = True
+
+
+class SurveyDocument(Strict):
+    format: Literal[1] = 1
+    title: Text = {}
+    languages: Annotated[list[Language], Field(min_length=1, max_length=30)] = ["de"]
+    default_language: Language = "de"
+    info: RichText = {}
+    # Empty: participants are not asked for consent.
+    consent: RichText = {}
+    place: UUID | None = None
+    questions: Annotated[list[Question], Field(max_length=300)] = []
+    questionnaires: Annotated[list[Questionnaire], Field(max_length=100)] = []
+    default_questionnaire: Key | None = None
+    stations: Annotated[list[Station], Field(max_length=500)] = []
+    others_answers: OthersAnswers = OthersAnswers()
+    # The slider that gives markers their colour.
+    marker_question: Key | None = None
+    palette: Palette = "red-blue"
+    accent: Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")] | None = None
+
+    @model_validator(mode="after")
+    def keys_are_unique(self) -> Self:
+        for name, entries in (
+            ("questions", self.questions),
+            ("questionnaires", self.questionnaires),
+            ("stations", self.stations),
+        ):
+            keys = [entry.key for entry in entries]
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"{name}: every key may be used only once")
+        return self
+
+    def question(self, key: str) -> Question | None:
+        return next((question for question in self.questions if question.key == key), None)
+
+    def questionnaire(self, key: str | None) -> Questionnaire | None:
+        return next((entry for entry in self.questionnaires if entry.key == key), None)
+
+    def station(self, key: str) -> Station | None:
+        return next((entry for entry in self.stations if entry.key == key and not entry.retired), None)

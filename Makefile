@@ -22,3 +22,7 @@ check-worker:
 
 check-web:
 	cd web && pnpm run check
+
+api: ## Describe the server's interface and make the web apps' types from it
+	cd server && uv run manage.py describe_api
+	cd web && pnpm run api

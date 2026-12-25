@@ -20,11 +20,12 @@ INSTALLED_APPS = [
     "wellspace.places",
     "wellspace.surveys",
     "wellspace.answers",
+    "wellspace.config",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "wellspace.http.headers.SecurityHeaders",
+    "wellspace.web.headers.SecurityHeaders",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -82,6 +83,7 @@ TIME_ZONE = "UTC"
 USE_TZ = True
 
 DATA = env.folder("WELLSPACE_DATA", REPOSITORY / "data")
+CONTRACTS = env.folder("WELLSPACE_CONTRACTS", REPOSITORY / "contracts")
 WEB = env.folder("WELLSPACE_WEB", REPOSITORY / "web" / "apps")
 STATIC_URL = "/static/"
 

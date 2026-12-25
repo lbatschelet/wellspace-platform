@@ -1,4 +1,4 @@
-"""The ways a request can go wrong. `http` turns each into one kind of reply."""
+"""The ways a request can go wrong. `web` turns each into one kind of reply."""
 
 from dataclasses import dataclass
 
