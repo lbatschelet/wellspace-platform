@@ -10,6 +10,7 @@ from django.db.models import Count, Max
 from django.utils import timezone
 
 from wellspace.common.errors import ConflictError, NotFoundError, Problem, RefusedError, refuse
+from wellspace.common.lock import open_project_of
 from wellspace.places import services as places
 from wellspace.projects import services as projects
 from wellspace.surveys import checks
@@ -169,8 +170,14 @@ def read(version: SurveyVersion) -> SurveyDocument:
     return SurveyDocument.model_validate(version.document)
 
 
+def unlock(key: str) -> None:
+    """Participants belong to no project. The address of a survey lets them into this one."""
+    open_project_of("project_of_survey", key)
+
+
 def for_participants(key: str) -> SurveyVersion:
     """The version a new visitor gets. Unpublished and unknown surveys cannot be told apart."""
+    unlock(key)
     version = (
         SurveyVersion.objects.select_related("survey__project", "place_version")
         .filter(survey__key=key, survey__project__deleted_at=None)

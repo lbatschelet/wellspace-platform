@@ -63,12 +63,12 @@ services:
   # Opens files that strangers may have made, so it has no network at all.
   worker-models:
     <<: *worker
-    command: ["--only", "model"]
+    command: ["--only", "model", "--memory-mb", "3000"]
     network_mode: none
 
   worker-areas:
     <<: *worker
-    command: ["--only", "area"]
+    command: ["--only", "area", "--memory-mb", "3000"]
     networks: [outside]
 
 volumes:

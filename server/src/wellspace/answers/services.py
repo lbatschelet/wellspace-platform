@@ -92,6 +92,7 @@ def shown_in(visit: Visit) -> list[Shown]:
 
 
 def _visit(key: str, visit_id: UUID) -> Visit:
+    surveys.unlock(key)
     visit = (
         Visit.objects.select_related("survey_version__survey", "survey_version__place_version")
         .filter(

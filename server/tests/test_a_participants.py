@@ -324,5 +324,6 @@ def test_reading_others_answers_asks_the_database_a_fixed_number_of_times(
     visit = Visit(visitor)
     for _ in range(count):
         visit.submit(mood=ANSWERS["mood"])
-    with django_assert_num_queries(3):
+    # Open the project, then the survey, the submissions and their answers.
+    with django_assert_num_queries(4):
         assert len(visitor.get("/api/survey/hitze/answers").json()) == count

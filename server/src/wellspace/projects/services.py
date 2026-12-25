@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from wellspace.common.errors import NotAllowedError, NotFoundError, refuse
+from wellspace.common.lock import open_project
 from wellspace.projects.look import Look, check
 from wellspace.projects.models import Change, Membership, Project, Role
 
@@ -50,6 +51,7 @@ def access(user: User, project_id: UUID) -> Access:
     )
     if membership is None:
         raise NotFoundError
+    open_project(project_id)
     return Access(membership.project, user, Role(membership.role))
 
 
@@ -63,6 +65,7 @@ def create(user: User, name: str) -> Access:
     if not user.can_create_projects:
         raise NotAllowedError
     project = Project.objects.create(name=name)
+    open_project(project.pk)
     Membership.objects.create(project=project, user=user, role=Role.OWNER)
     result = Access(project, user, Role.OWNER)
     record(result, "project.created", name)
@@ -150,6 +153,7 @@ def set_role(who: Access, user_id: UUID, role: Role | None) -> None:
 
 def join(project: Project, user: User, role: Role) -> None:
     """Never takes a role away: an invitation as reviewer does not demote an owner."""
+    open_project(project.pk)
     Membership.objects.get_or_create(project=project, user=user, defaults={"role": role})
     record(Access(project, user, role), "member.joined", user.name, {"role": role})
 

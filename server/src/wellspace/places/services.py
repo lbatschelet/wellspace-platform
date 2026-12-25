@@ -18,6 +18,7 @@ from pydantic import Field, StringConstraints
 from wellspace.common import contracts, geometry
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.common.geometry import Position, Ring
+from wellspace.common.lock import open_project_of
 from wellspace.common.schema import Strict
 from wellspace.places import files
 from wellspace.places.models import Place, PlaceVersion, State
@@ -267,6 +268,11 @@ def newest_ready(place_id: UUID, project_id: UUID) -> PlaceVersion | None:
 
 def boundary(version: PlaceVersion) -> list[geometry.Point]:
     return [(e, n) for e, n in version.manifest["boundary"]] if version.manifest else []
+
+
+def unlock(version_id: UUID) -> None:
+    """Opens the project of a file somebody asks for. Whether they may have it is decided afterwards."""
+    open_project_of("project_of_place_version", version_id)
 
 
 def belongs_to(version_id: UUID, user: User) -> bool:
