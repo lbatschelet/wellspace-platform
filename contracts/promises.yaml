@@ -4,7 +4,7 @@
 A: # Survey app and application
   A1: {text: A published survey version never changes}
   A2: {text: Random questions are drawn once per visit and stay the same after a reload or a change of language}
-  A3: {text: A missing translation falls back to the survey's default language, open: not built yet}
+  A3: {text: A missing translation falls back to the survey's default language}
   A4: {text: "A closed survey says it is closed, an unpublished one looks as if it did not exist"}
   A5: {text: The survey app never receives anything about the owner or other projects}
   A6: {text: Other people's answers are shown only if the owner allows it and only once approved}
@@ -16,9 +16,9 @@ A: # Survey app and application
   A12: {text: A saved answer is never changed}
   A13: {text: "The internet address is never stored with an answer, only used against misuse and deleted after a day"}
   A14: {text: A tap outside the boundary is refused at once}
-  A15: {text: Answers that could not be sent stay on the phone and are sent again, open: not built yet}
+  A15: {text: Answers that could not be sent stay on the phone and are sent again}
   A16: {text: An untouched slider is sent as not touched}
-  A17: {text: Nothing of a person remains on a shared tablet after a restart, open: not built yet}
+  A17: {text: Nothing of a person remains on a shared tablet after a restart}
 B: # Studio and application
   B1: {text: "Every request is checked for who is asking and what they may do"}
   B2: {text: Someone else's project looks as if it did not exist}

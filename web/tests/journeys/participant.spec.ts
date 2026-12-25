@@ -52,7 +52,10 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
   await expect(page.getByRole('button', { name: 'Deine Stelle' })).toHaveCount(0)
 })
 
-test('[A15] an answer given without internet is sent once the connection is back', async ({ page, context }) => {
+test('[A15] an answer given without internet is sent once the connection is back', async ({
+  page,
+  context,
+}) => {
   await open(page)
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()

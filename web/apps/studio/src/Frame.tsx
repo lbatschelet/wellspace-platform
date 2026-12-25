@@ -1,0 +1,96 @@
+import { unwrap } from '@wellspace/api'
+import { Button, Navigation } from '@wellspace/design'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Suspense } from 'react'
+import { Link, type LinkProps, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+
+import { api, read } from './data'
+import { useProject } from './ui/parts'
+import { useAction } from './ui/useAction'
+
+export function usePerson() {
+  const { person } = useSuspenseQuery(read.session()).data
+  if (!person) throw new Error('Signed out')
+  return person
+}
+
+/** Around every page for people who are signed in. */
+export function StudioFrame() {
+  return (
+    <Suspense>
+      <SignedIn />
+    </Suspense>
+  )
+}
+
+function SignedIn() {
+  const { person } = useSuspenseQuery(read.session()).data
+  const queries = useQueryClient()
+  const navigate = useNavigate()
+  const logout = useAction(() => unwrap(api.POST('/api/studio/logout')), {
+    onDone: () => {
+      queries.clear()
+      void navigate('/studio/login')
+    },
+  })
+  if (!person) return <Navigate to="/studio/login" replace />
+  return (
+    <>
+      <header className="top">
+        <Link to="/studio" className="brand">
+          Wellspace
+        </Link>
+        <span className="top-person">{person.name}</span>
+        <Button
+          size="small"
+          kind="quiet"
+          onClick={() => {
+            logout.run(undefined)
+          }}
+        >
+          Sign out
+        </Button>
+      </header>
+      <main className="page">
+        <Suspense>
+          <Outlet />
+        </Suspense>
+      </main>
+    </>
+  )
+}
+
+const PAGES = [
+  ['', 'Surveys'],
+  ['/places', 'Places'],
+  ['/people', 'People'],
+  ['/changes', 'Changes'],
+  ['/settings', 'Settings'],
+] as const
+
+/** Around every page of a project. */
+export function ProjectFrame() {
+  const project = useProject()
+  const { pathname } = useLocation()
+  const base = `/studio/projects/${project.id}`
+  const items = PAGES.map(([path, label]) => ({
+    href: base + path,
+    label,
+    current:
+      path === '' ? pathname === base || pathname.startsWith(`${base}/surveys`) : pathname === base + path,
+  }))
+  return (
+    <>
+      <p className="project-name">{project.name}</p>
+      <Navigation label={project.name} items={items} link={PageLink} />
+      <Suspense>
+        <Outlet />
+      </Suspense>
+    </>
+  )
+}
+
+/** The design's navigation gives an address, the router wants to know where `to`. */
+export function PageLink({ href, ...rest }: Omit<LinkProps, 'to'> & { href: string }) {
+  return <Link to={href} {...rest} />
+}

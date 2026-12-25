@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ElementType, ReactNode } from 'react'
 
 import { Icon } from './Icon'
 
@@ -40,18 +40,20 @@ export function Badge({ kind = 'neutral', children }: BadgeProps) {
 export interface NavigationProps {
   label: string
   items: readonly { href: string; label: string; current: boolean }[]
+  /** What a link is made of, for apps that change pages without loading them again. */
+  link?: ElementType<{ href: string; children: ReactNode; 'aria-current'?: 'page' | undefined }>
 }
 
 /** The pages of a project. Scrolls sideways where there is no room. */
-export function Navigation({ label, items }: NavigationProps) {
+export function Navigation({ label, items, link: Link = 'a' }: NavigationProps) {
   return (
     <nav className="ws-navigation" aria-label={label}>
       <ul>
         {items.map((item) => (
           <li key={item.href}>
-            <a href={item.href} aria-current={item.current ? 'page' : undefined}>
+            <Link href={item.href} aria-current={item.current ? 'page' : undefined}>
               {item.label}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

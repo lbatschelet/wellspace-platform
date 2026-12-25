@@ -5,7 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./editors": "./src/editors.ts"
+    "./editors": "./src/editors/index.ts"
   },
   "dependencies": {
     "@wellspace/api": "workspace:*",
