@@ -1,22 +1,42 @@
-/* The apps use only these names. A project may override --accent. */
+/*
+ * Sun and shade: indigo ink does the work, a spot of sun marks what is chosen.
+ * The strong colours belong to the answers, so nothing else on the screen competes with them.
+ *
+ * The apps use only these names. A project may override --accent, --on-accent and --mark on the root.
+ */
 :root {
-  --accent: #2f6f5e;
+  color-scheme: light;
+
+  --accent: #352d6b;
   --on-accent: #fff;
+  /* Small marks on top of the accent: a tick, a plus. */
+  --mark: #ffcb3d;
+  /* Tints of the accent: always this light, so text on them stays readable whatever a project picks. */
+  --accent-soft: oklch(from var(--accent) 0.94 min(c, 0.028) h);
+  --accent-softer: oklch(from var(--accent) 0.97 min(c, 0.014) h);
+
   --surface: #fff;
-  --surface-sunken: #f4f4f1;
-  --text: #1d2422;
-  --text-soft: #5b6562;
-  --line: #d9ddd9;
-  --danger: #b3372b;
-  --warning: #8a5a00;
-  --success: #2f6f5e;
+  --surface-sunken: #f4f3f8;
+  --text: #211d36;
+  --text-soft: #5d5873;
+  /* Lines that only separate, and lines that show where a control is. */
+  --line: #dfdde8;
+  --line-strong: #85809b;
+
+  --danger: #b3261e;
+  --danger-soft: #fdeeec;
+  --warning: #7d4e00;
+  --warning-soft: #fff4d6;
+  --success: #1c6b4c;
+  --success-soft: #e6f5ee;
   --focus: #1b63d8;
 
-  --font: system-ui, sans-serif;
+  --font: 'Figtree', 'Figtree fallback', system-ui, sans-serif;
   --size-s: 0.875rem;
   --size-m: 1rem;
   --size-l: 1.25rem;
   --size-xl: 1.75rem;
+  --size-xxl: 2.25rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -25,8 +45,34 @@
   --space-5: 24px;
   --space-6: 40px;
 
-  --radius: 12px;
+  /* The larger the thing, the rounder its corners. */
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 20px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
-  --shadow: 0 4px 24px rgb(0 0 0 / 0.14);
-  --touch: 44px;
+
+  --shadow-s: 0 1px 2px rgb(33 29 54 / 0.08), 0 2px 8px rgb(33 29 54 / 0.06);
+  --shadow: 0 2px 6px rgb(33 29 54 / 0.08), 0 12px 32px rgb(33 29 54 / 0.16);
+
+  --touch: 48px;
+  --touch-small: 40px;
+
+  --quick: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --calm: 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Browsers from before 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --accent-soft: color-mix(in srgb, var(--accent) 9%, white);
+    --accent-softer: color-mix(in srgb, var(--accent) 5%, white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+    --calm: 0ms;
+  }
 }

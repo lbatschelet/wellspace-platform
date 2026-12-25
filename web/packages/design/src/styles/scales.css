@@ -1,0 +1,150 @@
+.ws-slider {
+  --thumb: 34px;
+  --fill-end: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)));
+}
+.ws-slider-rail {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.ws-slider-track {
+  position: absolute;
+  inset-inline: 0;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--track, color-mix(in srgb, var(--accent) 18%, white));
+  overflow: hidden;
+  pointer-events: none;
+}
+.ws-slider-track::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: min(50%, var(--fill-end));
+  right: calc(100% - max(50%, var(--fill-end)));
+  background: var(--accent);
+}
+.ws-slider-track::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: #fff;
+}
+.ws-slider[data-scale='true'] .ws-slider-track::before {
+  content: none;
+}
+.ws-slider input {
+  position: relative;
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  /* A finger that starts on the slider can still scroll the page. */
+  touch-action: pan-y;
+}
+.ws-slider input:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--radius-pill);
+}
+.ws-slider input::-webkit-slider-runnable-track {
+  height: var(--thumb);
+}
+.ws-slider input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--thumb-colour, var(--accent));
+  box-shadow:
+    0 0 0 1.5px var(--text),
+    var(--shadow-s);
+  appearance: none;
+}
+.ws-slider input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--thumb-colour, var(--accent));
+  box-shadow:
+    0 0 0 1.5px var(--text),
+    var(--shadow-s);
+}
+/* Not answered yet: an empty handle on a pale track. */
+.ws-slider[data-touched='false'] .ws-slider-track {
+  opacity: 0.5;
+}
+.ws-slider[data-touched='false'] input::-webkit-slider-thumb {
+  background: #fff;
+}
+.ws-slider[data-touched='false'] input::-moz-range-thumb {
+  background: #fff;
+}
+@media (forced-colors: active) {
+  .ws-slider input {
+    appearance: auto;
+  }
+  .ws-slider-track {
+    display: none;
+  }
+}
+.ws-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--text-soft);
+  font-size: var(--size-s);
+  line-height: 1.3;
+}
+.ws-slider-ends > :last-child {
+  text-align: right;
+}
+
+.ws-scale {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ws-scale-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+.ws-scale-value {
+  position: absolute;
+  top: 50%;
+  left: calc(11px + var(--at) * (100% - 22px));
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--thumb-colour);
+  box-shadow: 0 0 0 1.5px var(--text);
+  transform: translate(-50%, -50%);
+}
+
+.ws-progress {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--text-soft);
+  font-size: var(--size-s);
+  font-variant-numeric: tabular-nums;
+}
+.ws-progress-steps {
+  display: flex;
+  gap: var(--space-1);
+}
+.ws-progress-steps span {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  transition: background var(--calm);
+}
+.ws-progress-steps span[data-done='true'] {
+  background: var(--accent);
+}
