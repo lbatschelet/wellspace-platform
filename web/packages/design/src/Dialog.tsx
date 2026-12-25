@@ -1,17 +1,22 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 
-import { Button } from './Button'
+import { Button, IconButton } from './Button'
+import type { IconName } from './Icon'
 
 export interface DialogProps {
   title: string
   closeLabel: string
   /** Called by the close button and the Escape key. The owner decides whether it really closes. */
   onClose: () => void
+  /** In the middle, or beside the 3D place so that it stays in view. On phones always a sheet from below. */
+  position?: 'middle' | 'beside'
+  /** Buttons that stay visible while the content scrolls. */
+  footer?: ReactNode
   children: ReactNode
 }
 
 /** A window above the page. Its head stays visible while scrolling, so it can be closed on every screen. */
-export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
+export function Dialog({ title, closeLabel, onClose, position = 'middle', footer, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -25,6 +30,7 @@ export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
     <dialog
       ref={ref}
       className="ws-dialog"
+      data-position={position}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
@@ -33,11 +39,49 @@ export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
     >
       <header className="ws-dialog-head">
         <h2 id={titleId}>{title}</h2>
-        <Button kind="quiet" aria-label={closeLabel} onClick={onClose}>
-          ✕
-        </Button>
+        <IconButton icon="close" label={closeLabel} onClick={onClose} />
       </header>
       <div className="ws-dialog-body">{children}</div>
+      {footer && <footer className="ws-dialog-foot">{footer}</footer>}
     </dialog>
+  )
+}
+
+export interface ConfirmDialogProps {
+  title: string
+  children: ReactNode
+  confirmLabel: string
+  cancelLabel: string
+  confirmIcon?: IconName
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+/** Asks before something is lost. Closing it in any way means no. */
+export function ConfirmDialog({
+  title,
+  children,
+  confirmLabel,
+  cancelLabel,
+  confirmIcon,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  return (
+    <Dialog
+      title={title}
+      closeLabel={cancelLabel}
+      onClose={onCancel}
+      footer={
+        <>
+          <Button onClick={onCancel}>{cancelLabel}</Button>
+          <Button kind="danger" icon={confirmIcon} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <p>{children}</p>
+    </Dialog>
   )
 }
