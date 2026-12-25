@@ -79,7 +79,7 @@ textarea.ws-input {
 .ws-select .ws-icon,
 .ws-search .ws-icon {
   position: absolute;
-  top: calc(50% - 0.625em);
+  top: calc(50% - var(--icon) / 2);
   right: 18px;
   pointer-events: none;
 }

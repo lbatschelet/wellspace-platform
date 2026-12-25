@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 
 export interface CardProps {
   title?: string
@@ -25,13 +25,16 @@ export function Card({ title, actions, children }: CardProps) {
 
 export interface BadgeProps {
   kind?: 'neutral' | 'success' | 'warning' | 'error'
+  /** Tells states apart without colour. A dot if there is none. */
+  icon?: IconName
   children: ReactNode
 }
 
 /** The state of something in one or two words. */
-export function Badge({ kind = 'neutral', children }: BadgeProps) {
+export function Badge({ kind = 'neutral', icon, children }: BadgeProps) {
   return (
-    <span className="ws-badge" data-kind={kind}>
+    <span className="ws-badge" data-kind={kind} data-icon={icon !== undefined}>
+      {icon && <Icon name={icon} />}
       {children}
     </span>
   )
@@ -39,7 +42,7 @@ export function Badge({ kind = 'neutral', children }: BadgeProps) {
 
 export interface NavigationProps {
   label: string
-  items: readonly { href: string; label: string; current: boolean }[]
+  items: readonly { href: string; label: string; current: boolean; icon?: IconName }[]
 }
 
 /** The pages of a project. Scrolls sideways where there is no room. */
@@ -50,6 +53,7 @@ export function Navigation({ label, items }: NavigationProps) {
         {items.map((item) => (
           <li key={item.label}>
             <a href={item.href} aria-current={item.current ? 'page' : undefined}>
+              {item.icon && <Icon name={item.icon} />}
               {item.label}
             </a>
           </li>
@@ -88,15 +92,17 @@ export function SortHead({ children, sorted, onSort }: SortHeadProps) {
 
 export interface EmptyProps {
   title: string
+  icon?: IconName
   children: ReactNode
   /** The button for the first step. */
   action?: ReactNode
 }
 
 /** Where a list will be: says what belongs here and how to start. */
-export function Empty({ title, children, action }: EmptyProps) {
+export function Empty({ title, icon, children, action }: EmptyProps) {
   return (
     <div className="ws-empty">
+      {icon && <Icon name={icon} />}
       <h3>{title}</h3>
       <p>{children}</p>
       {action}

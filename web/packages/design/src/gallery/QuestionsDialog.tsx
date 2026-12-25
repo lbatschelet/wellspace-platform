@@ -179,6 +179,7 @@ export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialo
         <>
           {step > 0 && (
             <Button
+              icon="arrowLeft"
               onClick={() => {
                 setStep(step - 1)
               }}
@@ -186,7 +187,7 @@ export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialo
               {text.back}
             </Button>
           )}
-          <Button kind="primary" onClick={next}>
+          <Button kind="primary" icon={last ? 'send' : 'arrowRight'} iconAt="end" onClick={next}>
             {last ? text.save : text.next}
           </Button>
         </>
@@ -199,6 +200,7 @@ export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialo
           title={text.discard}
           confirmLabel={text.discardYes}
           cancelLabel={text.discardNo}
+          confirmIcon="trash"
           onConfirm={onClose}
           onCancel={() => {
             setLeaving(false)

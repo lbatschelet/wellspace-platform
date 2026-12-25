@@ -33,12 +33,14 @@ function Buttons() {
           Add question
         </Button>
         <Button>Cancel</Button>
-        <Button kind="danger">Delete</Button>
+        <Button kind="danger" icon="trash">
+          Delete
+        </Button>
         <Button kind="quiet">Skip</Button>
         <Button disabled>Not now</Button>
       </div>
       <div className="gallery-row">
-        <Button kind="primary" size="small">
+        <Button kind="primary" size="small" icon="publish">
           Publish
         </Button>
         <Button size="small" icon="edit">
@@ -187,10 +189,16 @@ function Messages() {
       <Notice kind="warning">Two texts are not translated yet.</Notice>
       <Notice kind="error">The answer could not be sent. We will try again.</Notice>
       <div className="gallery-row">
-        <Badge>Draft</Badge>
-        <Badge kind="success">Approved</Badge>
-        <Badge kind="warning">Waiting</Badge>
-        <Badge kind="error">Failed</Badge>
+        <Badge icon="edit">Draft</Badge>
+        <Badge kind="success" icon="success">
+          Approved
+        </Badge>
+        <Badge kind="warning" icon="clock">
+          Waiting
+        </Badge>
+        <Badge kind="error" icon="error">
+          Failed
+        </Badge>
       </div>
       <div className="gallery-row">
         <Tray direction="column">
@@ -202,7 +210,7 @@ function Messages() {
             onChange={setFloor}
           />
         </Tray>
-        <Empty title="No stations yet" action={<Button icon="plus">Add station</Button>}>
+        <Empty title="No stations yet" icon="qrCode" action={<Button icon="plus">Add station</Button>}>
           A station has its own link and QR code.
         </Empty>
       </div>

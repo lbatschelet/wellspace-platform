@@ -6,11 +6,11 @@ import {
   IconButton,
   LanguagePicker,
   Notice,
+  ProjectName,
   Scale,
   scaleColour,
   type ScaleName,
   Tray,
-  Wordmark,
 } from '..'
 import desk from './place-desk.webp'
 import phone from './place-phone.webp'
@@ -79,10 +79,11 @@ function BottomLeft({
   return (
     <div className="gallery-corner" data-at="bottom-left">
       {saved && step === 'look' && <Notice kind="success">{text.saved}</Notice>}
-      {step === 'place' && <Notice>{text.tap}</Notice>}
+      {step === 'place' && <Notice icon="tap">{text.tap}</Notice>}
       {step === 'place' ? (
         <Button
           size="large"
+          icon="close"
           onClick={() => {
             setStep('look')
           }}
@@ -93,7 +94,7 @@ function BottomLeft({
         <Button
           size="large"
           kind="primary"
-          icon="plus"
+          icon="pinAdd"
           onClick={() => {
             setStep('place')
           }}
@@ -120,6 +121,8 @@ function About({ language, setStep }: PartProps) {
       footer={
         <Button
           kind="primary"
+          icon="arrowRight"
+          iconAt="end"
           onClick={() => {
             setStep('look')
           }}
@@ -175,7 +178,7 @@ export function SurveyPage({ scale }: { scale: ScaleName }) {
       ))}
 
       <h1 className="gallery-corner" data-at="top-left">
-        <Wordmark light="wohl" bold="Opti" />
+        <ProjectName onPlace>wohlOpti</ProjectName>
       </h1>
       <TopRight language={language} setLanguage={setLanguage} setStep={setStep} />
       <BottomLeft language={language} step={step} setStep={setStep} saved={saved} scale={scale} />

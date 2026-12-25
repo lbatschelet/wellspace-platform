@@ -51,7 +51,7 @@ export function SchemePicker({ label, schemes, customLabel, value, onChange }: S
         data-checked={custom}
         style={schemeStyle(value) as CSSProperties}
       >
-        {!custom && <Icon name="plus" />}
+        {!custom && <Icon name="palette" />}
         <input
           type="color"
           aria-label={customLabel}

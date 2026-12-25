@@ -1,7 +1,44 @@
 import type { CSSProperties } from 'react'
 
-import { Card, Scale, type ScaleName, SCALES, scalesFor, schemeStyle, Wordmark } from '..'
+import {
+  Card,
+  Icon,
+  type IconName,
+  ProjectName,
+  Scale,
+  type ScaleName,
+  SCALES,
+  scalesFor,
+  schemeStyle,
+} from '..'
 import { NAMED_SCHEMES } from './schemes'
+
+const ICONS: [IconName, string][] = [
+  ['pinAdd', 'Add an answer'],
+  ['tap', 'Tap a spot'],
+  ['send', 'Send'],
+  ['trash', 'Throw away'],
+  ['translate', 'Language'],
+  ['info', 'About'],
+  ['overview', 'Overview'],
+  ['answers', 'Answers'],
+  ['question', 'Questions'],
+  ['questionnaire', 'Questionnaires'],
+  ['qrCode', 'Stations'],
+  ['place', 'Places'],
+  ['people', 'People'],
+  ['publish', 'Publish'],
+  ['save', 'Save'],
+  ['edit', 'Edit'],
+  ['download', 'Download'],
+  ['upload', 'Upload'],
+  ['archive', 'Set aside'],
+  ['clock', 'Waiting'],
+  ['success', 'Approved'],
+  ['undo', 'Undo'],
+  ['search', 'Search'],
+  ['palette', 'Colours'],
+]
 
 /** The schemes, the answer colours and the type, read live from the code. */
 export function FoundationsPage() {
@@ -30,14 +67,25 @@ export function FoundationsPage() {
         ))}
       </div>
       <div className="gallery-columns" data-wide>
-        <Card title="Special Gothic, three widths">
-          <Wordmark light="feel" bold="vonRoll" />
-          <Wordmark light="wohl" bold="Opti" />
-          <Wordmark light="well" bold="space" />
+        <Card title="Type">
+          <ProjectName>Turbinenplatz</ProjectName>
+          <ProjectName>Zürich West</ProjectName>
+          <ProjectName>feelvonRoll</ProjectName>
+          <p className="gallery-question">How do you feel here?</p>
           <p>
-            The narrow cut opens a project’s name, the wide one carries questions and figures, and the normal
-            one is for everything you read or press.
+            Hedvig Letters Serif names the project and does nothing else. Special Gothic is wide for questions
+            and figures, and normal for everything you read or press.
           </p>
+        </Card>
+        <Card title="Icons">
+          <ul className="gallery-icons">
+            {ICONS.map(([name, meaning]) => (
+              <li key={name}>
+                <Icon name={name} />
+                {meaning}
+              </li>
+            ))}
+          </ul>
         </Card>
         <Card title="Seven scales for answers">
           {(Object.keys(SCALES) as ScaleName[]).map((scale) => (

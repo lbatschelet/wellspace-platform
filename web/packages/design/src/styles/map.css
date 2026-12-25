@@ -10,21 +10,27 @@
   flex-direction: column;
   align-items: stretch;
 }
-/* The name opens up from narrow to wide. */
-.ws-wordmark {
-  font-family: var(--font-display);
-  font-size: var(--size-xl);
+.ws-project-name {
+  font-family: var(--font-name);
+  font-size: var(--size-l);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
-.ws-wordmark em {
-  margin-right: 0.04em;
-  font-family: 'Special Gothic Condensed', var(--font);
-  font-size: 1.14em;
-  font-style: normal;
-  letter-spacing: -0.02em;
+/* A light edge as on the names of a printed map, so it can be read above dark roofs. */
+.ws-project-name[data-on-place='true'] {
+  --edge: color-mix(in srgb, var(--surface) 85%, transparent);
+  text-shadow:
+    2px 0 1px var(--edge),
+    -2px 0 1px var(--edge),
+    0 2px 1px var(--edge),
+    0 -2px 1px var(--edge),
+    1.5px 1.5px 1px var(--edge),
+    -1.5px 1.5px 1px var(--edge),
+    1.5px -1.5px 1px var(--edge),
+    -1.5px -1.5px 1px var(--edge);
 }
 
 .ws-segments {
