@@ -1,0 +1,28 @@
+# On a real server, in front of everything: Caddy, which also takes care of the certificate for https.
+#   docker compose -f compose.yaml -f compose.production.yaml up --build --detach
+# Needs a file `.env`; docs/running.md says what belongs in it.
+x-settings: &settings
+  WELLSPACE_SECRET_KEY: ${WELLSPACE_SECRET_KEY:?}
+  WELLSPACE_DB_PASSWORD: ${WELLSPACE_DB_PASSWORD:?}
+  WELLSPACE_PUBLIC_URL: https://${WELLSPACE_DOMAIN:?}
+  WELLSPACE_HOSTS: ${WELLSPACE_DOMAIN:?},127.0.0.1
+  WELLSPACE_BEHIND_PROXY: "1"
+  WELLSPACE_TRUSTED_PROXIES: "1"
+
+services:
+  migrate: { environment: *settings }
+  caretaker: { environment: *settings }
+  server:
+    environment: *settings
+    ports: !reset []
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { DOMAIN: "${WELLSPACE_DOMAIN:?}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, certificates:/data]
+    networks: [outside]
+    depends_on: { server: { condition: service_healthy } }
+
+volumes:
+  certificates:

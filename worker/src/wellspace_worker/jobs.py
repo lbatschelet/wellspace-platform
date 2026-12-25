@@ -27,10 +27,21 @@ class Limits:
     seconds: int = 600
 
 
-def waiting(jobs: Path) -> list[Path]:
-    """Jobs without a result, oldest first."""
+def waiting(jobs: Path, only: str | None = None) -> list[Path]:
+    """Jobs without a result, oldest first. `only` leaves some to another worker: "area" or "model"."""
     folders = [path.parent for path in jobs.glob("*/job.json") if not (path.parent / "result.json").exists()]
+    if only is not None:
+        folders = [folder for folder in folders if _kind(folder) == only]
     return sorted(folders, key=lambda folder: ((folder / "job.json").stat().st_mtime, folder.name))
+
+
+def _kind(folder: Path) -> str:
+    """Only what is certainly a map area may go to the worker with internet access."""
+    try:
+        area = json.loads((folder / "job.json").read_text())["task"]["kind"] == "area"
+    except (ValueError, KeyError, TypeError):
+        area = False
+    return "area" if area else "model"
 
 
 def run(folder: Path, limits: Limits) -> dict[str, Any] | None:

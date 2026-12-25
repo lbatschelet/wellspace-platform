@@ -43,8 +43,8 @@ test's name.
 
 | Limit | Checked by |
 | --- | --- |
-| Survey app: at most 0.4 MB of code, compressed, without the 3D view's data | CI |
-| Saving an answer: at most 0.3 s with 200 people at once | speed test |
+| Survey app: at most 0.4 MB of code, compressed, with the 3D view but without the place | CI |
+| Saving an answer: at most 0.3 s for 95 of 100 answers, with 200 people at once | `make speed`, CI |
 | A page of the studio or survey asks the database a fixed number of times, however much data there is | tests |
 
 ## Changing data

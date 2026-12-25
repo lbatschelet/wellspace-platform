@@ -1,0 +1,5 @@
+# The rules of the server, with the same freedoms as its tests. In addition, these checks start programs.
+extend = "../server/pyproject.toml"
+
+[lint]
+extend-ignore = ["S101", "S311", "S603", "S607", "PLR2004"]

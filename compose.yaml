@@ -1,0 +1,82 @@
+# The whole platform on one computer: docker compose up --build
+# For a real server, add compose.production.yaml. See docs/running.md.
+name: wellspace
+
+x-server: &server
+  build: { context: ., target: server }
+  image: wellspace-server
+  restart: unless-stopped
+  environment: &settings
+    WELLSPACE_SECRET_KEY: ${WELLSPACE_SECRET_KEY:-only-for-this-computer}
+    WELLSPACE_PUBLIC_URL: ${WELLSPACE_PUBLIC_URL:-http://localhost:8080}
+    WELLSPACE_DB_HOST: db
+    WELLSPACE_DB_PASSWORD: ${WELLSPACE_DB_PASSWORD:-only-for-this-computer}
+  volumes: [jobs:/data/jobs, originals:/data/originals, places:/data/places]
+  networks: [inside]
+
+x-worker: &worker
+  build: { context: ., target: worker }
+  image: wellspace-worker
+  restart: unless-stopped
+  # Only the jobs: no accounts, no answers, not even the finished places.
+  volumes: [jobs:/data/jobs]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wellspace
+      POSTGRES_DB: wellspace
+      POSTGRES_PASSWORD: ${WELLSPACE_DB_PASSWORD:-only-for-this-computer}
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "wellspace"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *server
+    restart: "no"
+    command: ["python", "manage.py", "migrate"]
+    healthcheck: { disable: true }
+    depends_on: { db: { condition: service_healthy } }
+
+  server:
+    <<: *server
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    ports: ["127.0.0.1:8080:8000"]
+    networks: [inside, outside]
+
+  # Takes over finished imports, and erases what must not be kept.
+  caretaker:
+    <<: *server
+    command: ["python", "manage.py", "caretaker"]
+    healthcheck: { disable: true }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Opens files that strangers may have made, so it has no network at all.
+  worker-models:
+    <<: *worker
+    command: ["--only", "model"]
+    network_mode: none
+
+  worker-areas:
+    <<: *worker
+    command: ["--only", "area"]
+    networks: [outside]
+
+volumes:
+  database:
+  jobs:
+  originals:
+  places:
+
+networks:
+  inside: { internal: true }
+  outside:

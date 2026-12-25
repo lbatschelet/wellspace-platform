@@ -62,6 +62,17 @@ def test_a_job_interrupted_by_a_restart_is_done_afresh(tmp_path: Path) -> None:
     assert waiting(tmp_path) == []
 
 
+@pytest.mark.promise("C6")
+def test_the_worker_with_internet_access_never_takes_an_upload(tmp_path: Path) -> None:
+    upload = job(tmp_path / "a", as_glb(house()))
+    unreadable, area = tmp_path / "a" / "unreadable", tmp_path / "a" / "area"
+    for folder, content in ((unreadable, "{"), (area, json.dumps({"task": {"kind": "area"}}))):
+        folder.mkdir()
+        (folder / "job.json").write_text(content)
+    assert waiting(tmp_path / "a", only="area") == [area]
+    assert set(waiting(tmp_path / "a", only="model")) == {upload, unreadable}
+
+
 @pytest.mark.promise("C1")
 def test_a_job_that_keeps_stopping_the_worker_is_given_up(tmp_path: Path) -> None:
     folder = job(tmp_path, as_glb(house()))

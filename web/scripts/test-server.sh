@@ -11,4 +11,4 @@ export PGHOST=${WELLSPACE_DB_HOST:-localhost} PGUSER=wellspace PGPASSWORD=wellsp
 psql -q postgres -c "DROP DATABASE IF EXISTS $WELLSPACE_DB_NAME" -c "CREATE DATABASE $WELLSPACE_DB_NAME"
 uv run manage.py migrate -v0
 uv run manage.py demo
-exec uv run gunicorn wellspace.config.wsgi --bind 127.0.0.1:4200 --threads 8
+exec uv run gunicorn wellspace.config.wsgi --bind 127.0.0.1:4200

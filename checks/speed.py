@@ -1,0 +1,142 @@
+"""200 people answer at the same time. Saving an answer may take at most 0.3 s for 95 of 100 answers.
+
+    python checks/speed.py --database wellspace_speed
+
+Starts the application by itself, with an own, empty database.
+"""
+
+import argparse
+import os
+import random
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from pathlib import Path
+
+from client import Browser
+from samples import answers
+
+PEOPLE = 200
+SECONDS = 15
+PAUSE = (1.0, 3.0)
+"""Seconds between two answers of one person. Real people are ten times slower."""
+LIMIT_S = 0.3
+PORT = 4500
+SURVEY = "/api/survey/turbinenplatz"
+SERVER = Path(__file__).resolve().parents[1] / "server"
+
+
+def person(start: threading.Barrier, times: list[float], faults: list[str]) -> None:
+    phone = Browser(f"http://127.0.0.1:{PORT}")
+    try:
+        start.wait()
+        time.sleep(random.uniform(0, PAUSE[1]))
+        visit = phone.send("POST", f"{SURVEY}/visits", {"language": "de", "consent": True})
+        body = filled(visit)
+        end = time.monotonic() + SECONDS
+        while time.monotonic() < end:
+            begun = time.perf_counter()
+            phone.send("PUT", f"{SURVEY}/submissions/{uuid.uuid4()}", body)
+            times.append(time.perf_counter() - begun)
+            time.sleep(random.uniform(*PAUSE))
+    except Exception as error:  # noqa: BLE001 - every fault counts
+        faults.append(repr(error))
+
+
+def filled(visit: dict) -> dict:
+    given = {
+        "comfort": 80,
+        "reasons": {"shade": 0.5, "wind": -0.5},
+        "activity": {"options": ["resting"], "other": None},
+        "wish": "Mehr Bäume",
+        "return": "Am Abend",
+    }
+    shown = [entry["question"] for entry in visit["shown"]]
+    return {
+        **answers(visit["id"]),
+        "position": {"e": 2_681_400, "n": 1_249_340, "h": 403},
+        "answers": [{"question": key, "state": "answered", "value": given[key]} for key in shown],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--database", required=True, help="is deleted and created again")
+    database = parser.parse_args().database
+    if not database.endswith("_speed"):
+        raise SystemExit("The database is deleted, so its name must end in _speed.")
+    with tempfile.TemporaryDirectory() as data:
+        server = start(database, data)
+        try:
+            times, faults = measure()
+        finally:
+            server.terminate()
+            server.wait()
+    report(times, faults)
+
+
+def start(database: str, data: str) -> subprocess.Popen:
+    host = os.environ.get("WELLSPACE_DB_HOST", "localhost")
+    environment = {
+        **os.environ,
+        "WELLSPACE_DEBUG": "1",
+        "WELLSPACE_DATA": data,
+        "WELLSPACE_DB_NAME": database,
+        "PGPASSWORD": "wellspace",
+    }
+
+    def run(*command: str) -> None:
+        subprocess.run(command, cwd=SERVER, env=environment, check=True, stdout=subprocess.DEVNULL)
+
+    fresh = (f"DROP DATABASE IF EXISTS {database}", f"CREATE DATABASE {database}")
+    run("psql", "-q", "-h", host, "-U", "wellspace", "postgres", "-c", fresh[0], "-c", fresh[1])
+    run("uv", "run", "manage.py", "migrate", "-v0")
+    run("uv", "run", "manage.py", "demo")
+    command = ["uv", "run", "gunicorn", "wellspace.config.wsgi", "--bind", f"127.0.0.1:{PORT}"]
+    command += ["--log-level", "warning"]
+    server = subprocess.Popen(command, cwd=SERVER, env={**environment, "WELLSPACE_DEBUG": "0", **secrets()})
+    for _ in range(60):
+        time.sleep(0.5)
+        try:
+            Browser(f"http://127.0.0.1:{PORT}").send("GET", "/health")
+        except OSError:
+            continue
+        return server
+    server.terminate()
+    raise SystemExit("The application did not start.")
+
+
+def secrets() -> dict[str, str]:
+    return {"WELLSPACE_SECRET_KEY": uuid.uuid4().hex, "WELLSPACE_DB_PASSWORD": "wellspace"}
+
+
+def measure() -> tuple[list[float], list[str]]:
+    times: list[float] = []
+    faults: list[str] = []
+    barrier = threading.Barrier(PEOPLE)
+    people = [threading.Thread(target=person, args=(barrier, times, faults)) for _ in range(PEOPLE)]
+    for each in people:
+        each.start()
+    for each in people:
+        each.join()
+    return times, faults
+
+
+def report(times: list[float], faults: list[str]) -> None:
+    if faults:
+        raise SystemExit(f"{len(faults)} of {PEOPLE} people had a problem. The first: {faults[0]}")
+    slow = statistics.quantiles(times, n=20)[-1]
+    sys.stdout.write(
+        f"{PEOPLE} people saved {len(times)} answers in {SECONDS} s. "
+        f"Half took under {statistics.median(times) * 1000:.0f} ms, 95 of 100 under {slow * 1000:.0f} ms.\n"
+    )
+    if slow > LIMIT_S:
+        raise SystemExit(f"Too slow: the limit is {LIMIT_S * 1000:.0f} ms.")
+
+
+if __name__ == "__main__":
+    main()
