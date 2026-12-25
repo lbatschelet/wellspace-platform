@@ -10,6 +10,7 @@ from uuid import UUID
 from pydantic import Field, JsonValue, StringConstraints
 
 from wellspace.answers import review
+from wellspace.answers.review import Shelf
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
@@ -30,6 +31,11 @@ Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whit
 Password = Annotated[str, StringConstraints(min_length=1, max_length=500)]
 Email = Annotated[str, StringConstraints(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 Role = Literal["owner", "reviewer"]
+
+
+class ImportProblemOut(Strict):
+    code: str
+    message: str
 
 
 class ProblemOut(Strict):
@@ -164,7 +170,7 @@ class InviteMemberIn(InviteIn):
 class InvitationOut(Strict):
     id: UUID
     email: str
-    role: str
+    role: Role
     expires_at: datetime
 
     @classmethod
@@ -222,7 +228,7 @@ class PlaceVersionOut(Strict):
     state: Literal["working", "ready", "refused", "failed"]
     kind: str
     url: str | None
-    problems: list[dict[str, str]]
+    problems: list[ImportProblemOut]
     report: dict[str, JsonValue]
     created_at: datetime
 
@@ -381,6 +387,11 @@ class Page(Strict):
 
     def cut(self) -> slice:
         return slice(self.offset, self.offset + self.limit)
+
+
+class SubmissionsPage(Page):
+    shelf: Shelf = "all"
+    search: Annotated[str, Field(max_length=200)] = ""
 
 
 def problems_out(problems: list[Problem]) -> ProblemsOut:

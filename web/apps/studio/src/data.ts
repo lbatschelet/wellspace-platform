@@ -71,13 +71,13 @@ export const read = {
           api.GET('/api/studio/projects/{project}/surveys/{survey}/problems', inSurvey(project, survey)),
         ),
     }),
-  submissions: (project: string, survey: string, shelf: Shelf, offset: number) =>
+  submissions: (project: string, survey: string, shelf: Shelf, search: string, offset: number) =>
     queryOptions({
-      queryKey: ['project', project, 'survey', survey, 'submissions', shelf, offset],
+      queryKey: ['project', project, 'survey', survey, 'submissions', shelf, search, offset],
       queryFn: () =>
         unwrap(
           api.GET('/api/studio/projects/{project}/surveys/{survey}/submissions', {
-            params: { path: { project, survey }, query: { shelf, offset, limit: PAGE } },
+            params: { path: { project, survey }, query: { shelf, search, offset, limit: PAGE } },
           }),
         ),
     }),

@@ -7,14 +7,15 @@ import { api, read } from '../data'
 import { usePerson } from '../Frame'
 import { ErrorNotice, formatTime, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
-import { InviteForm, type Role, RoleSelect } from './InviteForm'
+import { InviteForm, type Role, ROLES, RoleSelect } from './InviteForm'
+import { t } from '../words'
 
 const MEMBER = '/api/studio/projects/{project}/members/{member}'
 
 export function PeoplePage() {
   const project = useProject()
   return (
-    <Page title="People">
+    <Page title={t('People')}>
       <Members />
       {project.isOwner && <Invitations project={project.id} />}
     </Page>
@@ -42,13 +43,13 @@ function Members() {
   return (
     <Card>
       <ErrorNotice error={change.error ?? remove.error} />
-      <Table label="People">
+      <Table label={t('People')}>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th aria-label="Actions" />
+            <th>{t('Name')}</th>
+            <th>{t('Email')}</th>
+            <th>{t('Role')}</th>
+            <th aria-label={t('Actions')} />
           </tr>
         </thead>
         <tbody>
@@ -59,14 +60,14 @@ function Members() {
               <td>
                 {isOwner ? (
                   <RoleSelect
-                    label={`Role of ${member.name}`}
+                    label={t('Role of {name}', { name: member.name })}
                     value={member.role}
                     onChange={(role) => {
                       change.run({ member: member.id, role })
                     }}
                   />
                 ) : (
-                  member.role
+                  ROLES[member.role]
                 )}
               </td>
               <td>
@@ -78,7 +79,7 @@ function Members() {
                       remove.run(member.id)
                     }}
                   >
-                    {member.id === me.id ? 'Leave' : 'Remove'}
+                    {member.id === me.id ? t('Leave') : t('Remove')}
                   </Button>
                 )}
               </td>
@@ -100,7 +101,7 @@ function Invitations({ project }: { project: string }) {
     { refresh },
   )
   return (
-    <Card title="Invite someone to this project">
+    <Card title={t('Invite someone to this project')}>
       <InviteForm
         withRole
         refresh={refresh}
@@ -110,7 +111,11 @@ function Invitations({ project }: { project: string }) {
       {open.map((invitation) => (
         <div key={invitation.id} className="line">
           <span>
-            {invitation.email} as {invitation.role}, open until {formatTime(invitation.expires_at)}
+            {t('{email} as {role}, open until {time}', {
+              email: invitation.email,
+              role: ROLES[invitation.role],
+              time: formatTime(invitation.expires_at),
+            })}
           </span>
           <Button
             size="small"
@@ -118,7 +123,7 @@ function Invitations({ project }: { project: string }) {
               withdraw.run(invitation.id)
             }}
           >
-            Withdraw
+            {t('Withdraw')}
           </Button>
         </div>
       ))}

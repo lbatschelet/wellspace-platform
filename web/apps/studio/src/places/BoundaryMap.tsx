@@ -12,6 +12,7 @@ import {
   toPixel,
   type Window,
 } from './tiles'
+import { t } from '../words'
 
 const SIZE = { width: 720, height: 440 }
 /** Zurich. */
@@ -90,7 +91,7 @@ export function BoundaryMap({ boundary, onChange }: BoundaryMapProps) {
         <svg
           viewBox={`0 0 ${SIZE.width} ${SIZE.height}`}
           role="application"
-          aria-label="Map for drawing the area"
+          aria-label={t('Map for drawing the area')}
           {...handlers}
         >
           {tilesFor(window, SIZE).map((tile) => (
@@ -104,14 +105,14 @@ export function BoundaryMap({ boundary, onChange }: BoundaryMapProps) {
         <div className="boundary-zoom">
           <Tray direction="column">
             <Zoom
-              label="Closer"
+              label={t('Closer')}
               sign="+"
               onClick={() => {
                 zoom(1)
               }}
             />
             <Zoom
-              label="Farther"
+              label={t('Farther')}
               sign="−"
               onClick={() => {
                 zoom(-1)
@@ -123,13 +124,13 @@ export function BoundaryMap({ boundary, onChange }: BoundaryMapProps) {
           <small>© swisstopo</small>
           <span>
             {boundary.length < 3
-              ? 'Click at least three corners.'
+              ? t('Click at least three corners.')
               : `${Math.round(area(boundary)).toLocaleString('de-CH')} m²`}
           </span>
           <IconButton
             icon="arrowLeft"
             size="small"
-            label="Remove the last corner"
+            label={t('Remove the last corner')}
             disabled={boundary.length === 0}
             onClick={() => {
               onChange(boundary.slice(0, -1))

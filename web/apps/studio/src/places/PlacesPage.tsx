@@ -7,14 +7,15 @@ import { api, read } from '../data'
 import { ErrorNotice, formatTime, NameForm, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { ImportForm } from './ImportForm'
+import { explain, t } from '../words'
 
 type Version = StudioPlace['versions'][number]
 
 const STATES = {
-  working: { kind: 'neutral', text: 'Being imported' },
-  ready: { kind: 'success', text: 'Ready' },
-  refused: { kind: 'warning', text: 'Needs a change' },
-  failed: { kind: 'error', text: 'Failed' },
+  working: { kind: 'neutral', text: t('Being imported') },
+  ready: { kind: 'success', text: t('Ready') },
+  refused: { kind: 'warning', text: t('Needs a change') },
+  failed: { kind: 'error', text: t('Failed') },
 } as const
 
 export function PlacesPage() {
@@ -31,19 +32,21 @@ export function PlacesPage() {
     { refresh: ['project', project.id] },
   )
   return (
-    <Page title="Places">
+    <Page title={t('Places')}>
       {places.length === 0 && (
-        <Empty title="No places yet">
-          A place is where people leave their answers: an area on the official map, or your own 3D model.
+        <Empty title={t('No places yet')}>
+          {t(
+            'A place is where people leave their answers: an area on the official map, or your own 3D model.',
+          )}
         </Empty>
       )}
       {places.map((place) => (
         <PlaceCard key={place.id} place={place} />
       ))}
       {project.isOwner && (
-        <Card title="New place">
+        <Card title={t('New place')}>
           <ErrorNotice error={create.error} />
-          <NameForm label="Name" button="Create place" busy={create.busy} onSubmit={create.run} />
+          <NameForm label={t('Name')} button={t('Create place')} busy={create.busy} onSubmit={create.run} />
         </Card>
       )}
     </Page>
@@ -64,7 +67,7 @@ function PlaceCard({ place }: { place: StudioPlace }) {
               setImporting(!importing)
             }}
           >
-            {importing ? 'Close' : 'New version'}
+            {importing ? t('Close') : t('New version')}
           </Button>
         )
       }
@@ -90,14 +93,12 @@ function VersionLine({ version }: { version: Version }) {
   return (
     <div>
       <div className="line">
-        <span>
-          Version {version.number}, {formatTime(version.created_at)}
-        </span>
+        <span>{t('Version {n}, {time}', { n: version.number, time: formatTime(version.created_at) })}</span>
         <Badge kind={kind}>{text}</Badge>
       </div>
       {version.problems.map((problem) => (
         <Notice key={problem.code} kind="error">
-          {problem.message}
+          {explain(problem)}
         </Notice>
       ))}
     </div>

@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { toKey } from './keys'
 import type { Writing } from './types'
+import { t } from './words'
 
 export interface OptionsEditorProps {
   options: Option[]
@@ -34,11 +35,15 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
   }
   const items = options.map(({ key, label, retired }, index) => ({
     id: key,
-    moveLabel: `Move ${label[defaultLanguage] ?? key}, ${index + 1} of ${options.length}`,
+    moveLabel: t('Move {name}, {n} of {total}', {
+      name: label[defaultLanguage] ?? key,
+      n: index + 1,
+      total: options.length,
+    }),
     content: (
       <div className="option-row">
         <TextInput
-          aria-label={`Option ${index + 1} (${language})`}
+          aria-label={t('Option {n} ({language})', { n: index + 1, language })}
           value={label[language] ?? ''}
           placeholder={label[defaultLanguage] ?? ''}
           onChange={(event) => {
@@ -46,7 +51,7 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
           }}
         />
         <Switch
-          label="Offered"
+          label={t('Offered')}
           checked={!retired}
           onChange={(on) => {
             change(key, { retired: !on })
@@ -56,7 +61,7 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
           icon="close"
           kind="quiet"
           size="small"
-          label={`Remove ${label[defaultLanguage] ?? key}`}
+          label={t('Remove {name}', { name: label[defaultLanguage] ?? key })}
           onClick={() => {
             onChange(options.filter((option) => option.key !== key))
           }}
@@ -65,7 +70,10 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
     ),
   }))
   return (
-    <Field label="Options" help="Switched off options are no longer offered. Answers that use them stay.">
+    <Field
+      label={t('Options')}
+      help={t('Switched off options are no longer offered. Answers that use them stay.')}
+    >
       <SortableList
         items={items}
         onMove={(from, to) => {
@@ -80,15 +88,15 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
         }}
       >
         <TextInput
-          aria-label="New option"
-          placeholder="New option"
+          aria-label={t('New option')}
+          placeholder={t('New option')}
           value={name}
           onChange={(event) => {
             setName(event.target.value)
           }}
         />
         <Button type="submit" icon="plus" disabled={!name.trim()}>
-          Add
+          {t('Add')}
         </Button>
       </form>
     </Field>

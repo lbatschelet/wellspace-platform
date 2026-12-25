@@ -5,15 +5,16 @@ import { Link } from 'react-router'
 import { useProject } from '../ui/parts'
 import type { SectionProps } from './SurveyPage'
 import { usePlaces } from './usePlaces'
+import { t } from '../words'
 
 const PALETTES: Record<SurveyDocument['palette'], string> = {
-  default: 'Red to blue',
-  brownTeal: 'Brown to teal',
-  purpleGreen: 'Purple to green',
-  orangePurple: 'Orange to purple',
-  pinkGreen: 'Pink to green',
-  warmCool: 'Warm to cool',
-  redYellowBlue: 'Red, yellow, blue',
+  default: t('Red to blue'),
+  brownTeal: t('Brown to teal'),
+  purpleGreen: t('Purple to green'),
+  orangePurple: t('Orange to purple'),
+  pinkGreen: t('Pink to green'),
+  warmCool: t('Warm to cool'),
+  redYellowBlue: t('Red, yellow, blue'),
 }
 
 export function SettingsSection({ survey, onChange, writing }: SectionProps) {
@@ -23,16 +24,16 @@ export function SettingsSection({ survey, onChange, writing }: SectionProps) {
   }
   return (
     <>
-      <Card title="Place">
-        <Field label="Where people leave their answers">
+      <Card title={t('Place')}>
+        <Field label={t('Where people leave their answers')}>
           <Select
-            aria-label="Where people leave their answers"
+            aria-label={t('Where people leave their answers')}
             value={survey.place ?? ''}
             onChange={(event) => {
               set({ place: event.target.value || null })
             }}
           >
-            <option value="">Choose a place …</option>
+            <option value="">{t('Choose a place …')}</option>
             {places.map((place) => (
               <option key={place.id} value={place.id}>
                 {place.name}
@@ -42,7 +43,7 @@ export function SettingsSection({ survey, onChange, writing }: SectionProps) {
         </Field>
         {places.length === 0 && (
           <Notice>
-            There is no finished place yet. <Link to="../../places">Create one</Link>
+            {t('There is no finished place yet.')} <Link to="../../places">{t('Create one')}</Link>
           </Notice>
         )}
       </Card>
@@ -64,16 +65,16 @@ function MarkerCard({ survey, set, writing }: PartProps) {
   const chosen = sliders.find((question) => question.key === survey.marker_question)
   const say = (text: Record<string, string> | undefined) => text?.[writing.defaultLanguage] ?? ''
   return (
-    <Card title="Colour of the markers">
-      <Field label="Colour shows the answer to" help="Only slider questions can give a colour.">
+    <Card title={t('Colour of the markers')}>
+      <Field label={t('Colour shows the answer to')} help={t('Only slider questions can give a colour.')}>
         <Select
-          aria-label="Colour shows the answer to"
+          aria-label={t('Colour shows the answer to')}
           value={survey.marker_question ?? ''}
           onChange={(event) => {
             set({ marker_question: event.target.value || null })
           }}
         >
-          <option value="">No question, all markers are grey</option>
+          <option value="">{t('No question, all markers are grey')}</option>
           {sliders.map((question) => (
             <option key={question.key} value={question.key}>
               {say(question.label) || question.key}
@@ -81,9 +82,12 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           ))}
         </Select>
       </Field>
-      <Field label="Colours" help="The first is the hardest to mistake for the colour of your project.">
+      <Field
+        label={t('Colours')}
+        help={t('The first is the hardest to mistake for the colour of your project.')}
+      >
         <Select
-          aria-label="Colours"
+          aria-label={t('Colours')}
           value={survey.palette}
           onChange={(event) => {
             set({ palette: event.target.value as SurveyDocument['palette'] })
@@ -96,7 +100,7 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           ))}
         </Select>
       </Field>
-      <Scale label="Colours" scale={survey.palette} low={say(chosen?.low)} high={say(chosen?.high)} />
+      <Scale label={t('Colours')} scale={survey.palette} low={say(chosen?.low)} high={say(chosen?.high)} />
     </Card>
   )
 }
@@ -104,10 +108,10 @@ function MarkerCard({ survey, set, writing }: PartProps) {
 function OthersCard({ survey, set, writing }: PartProps) {
   const others = survey.others_answers
   return (
-    <Card title="Answers of other people">
-      <p>Seeing what others said can influence an answer. That is why this is off at first.</p>
+    <Card title={t('Answers of other people')}>
+      <p>{t('Seeing what others said can influence an answer. That is why this is off at first.')}</p>
       <Switch
-        label="Participants see each other’s markers"
+        label={t('Participants see each other’s markers')}
         checked={others.shown}
         onChange={(shown) => {
           set({ others_answers: { ...others, shown } })
@@ -116,13 +120,13 @@ function OthersCard({ survey, set, writing }: PartProps) {
       {others.shown && (
         <>
           <Switch
-            label="Only after an owner has approved them"
+            label={t('Only after an owner has approved them')}
             checked={others.approval}
             onChange={(approval) => {
               set({ others_answers: { ...others, approval } })
             }}
           />
-          <Field label="Which answers can be read" help="Be careful with open texts.">
+          <Field label={t('Which answers can be read')} help={t('Be careful with open texts.')}>
             <ChoiceList>
               {survey.questions.map((question) => (
                 <Choice

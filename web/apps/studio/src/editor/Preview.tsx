@@ -5,6 +5,7 @@ import type { Writing } from '@wellspace/questions/editors'
 import { useState } from 'react'
 
 import { useProject } from '../ui/parts'
+import { t } from '../words'
 
 export interface PreviewProps {
   questions: { question: Question; required: boolean }[]
@@ -17,19 +18,19 @@ export function Preview({ questions, writing }: PreviewProps) {
   const [values, setValues] = useState<Record<string, unknown>>({})
   if (questions.length === 0) return null
   return (
-    <Sheet label="Preview" scheme={{ field: look.field, onField: look.on_field }}>
+    <Sheet label={t('Preview')} scheme={{ field: look.field, onField: look.on_field }}>
       {questions.map(({ question, required }) => (
         <QuestionField
           key={question.key}
           question={question}
           required={required}
-          requiredLabel="required"
+          requiredLabel={t('required')}
           value={values[question.key] ?? typeOf(question).empty}
           onChange={(value) => {
             setValues({ ...values, [question.key]: value })
           }}
           say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
-          words={{ noNames: 'Please do not write any names.', otherText: 'Please specify' }}
+          words={{ noNames: t('Please do not write any names.'), otherText: t('Please specify') }}
         />
       ))}
     </Sheet>

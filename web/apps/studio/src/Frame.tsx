@@ -5,8 +5,10 @@ import { Suspense } from 'react'
 import { Link, type LinkProps, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { api, read } from './data'
+import { LanguageChoice } from './ui/LanguageChoice'
 import { useProject } from './ui/parts'
 import { useAction } from './ui/useAction'
+import { t } from './words'
 
 export function usePerson() {
   const { person } = useSuspenseQuery(read.session()).data
@@ -41,6 +43,7 @@ function SignedIn() {
           Wellspace
         </Link>
         <span className="top-person">{person.name}</span>
+        <LanguageChoice />
         <Button
           size="small"
           kind="quiet"
@@ -48,7 +51,7 @@ function SignedIn() {
             logout.run(undefined)
           }}
         >
-          Sign out
+          {t('Sign out')}
         </Button>
       </header>
       <main className="page">
@@ -61,11 +64,11 @@ function SignedIn() {
 }
 
 const PAGES = [
-  ['', 'Surveys', 'questionnaire'],
-  ['/places', 'Places', 'place'],
-  ['/people', 'People', 'people'],
-  ['/changes', 'Changes', 'clock'],
-  ['/settings', 'Settings', 'edit'],
+  ['', t('Surveys'), 'questionnaire'],
+  ['/places', t('Places'), 'place'],
+  ['/people', t('People'), 'people'],
+  ['/changes', t('Changes'), 'clock'],
+  ['/settings', t('Settings'), 'edit'],
 ] as const
 
 /** Around every page of a project. */

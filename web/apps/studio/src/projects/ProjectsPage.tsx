@@ -8,6 +8,7 @@ import { usePerson } from '../Frame'
 import { ErrorNotice, formatTime, NameForm, Page } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { InviteForm } from './InviteForm'
+import { t } from '../words'
 
 export function ProjectsPage() {
   const person = usePerson()
@@ -15,19 +16,19 @@ export function ProjectsPage() {
     queries: [read.projects(), read.deletedProjects()],
   })
   return (
-    <Page title="Your projects">
+    <Page title={t('Your projects')}>
       {projects.length === 0 && (
-        <Empty title="No projects yet">
+        <Empty title={t('No projects yet')}>
           {person.can_create_projects
-            ? 'A project holds your surveys, places and answers. Create the first one below.'
-            : 'Once someone invites you to a project, you find it here.'}
+            ? t('A project holds your surveys, places and answers. Create the first one below.')
+            : t('Once someone invites you to a project, you find it here.')}
         </Empty>
       )}
       <div className="cards">
         {projects.map((project) => (
           <Link key={project.id} to={`projects/${project.id}`} className="card-link">
             <Card title={project.name}>
-              <Badge>{project.role === 'owner' ? 'Owner' : 'Reviewer'}</Badge>
+              <Badge>{project.role === 'owner' ? t('Owner') : t('Reviewer')}</Badge>
             </Card>
           </Link>
         ))}
@@ -35,8 +36,8 @@ export function ProjectsPage() {
       {person.can_create_projects && <NewProject />}
       {deleted.length > 0 && <Deleted projects={deleted} />}
       {person.is_administrator && (
-        <Card title="Invite someone to Wellspace">
-          <p>They get their own account and can create projects.</p>
+        <Card title={t('Invite someone to Wellspace')}>
+          <p>{t('They get their own account and can create projects.')}</p>
           <InviteForm
             invite={({ email }) => unwrap(api.POST('/api/studio/invitations', { body: { email } }))}
           />
@@ -53,9 +54,9 @@ function NewProject() {
     onDone: (project) => void navigate(`projects/${project.id}`),
   })
   return (
-    <Card title="New project">
+    <Card title={t('New project')}>
       <ErrorNotice error={create.error} />
-      <NameForm label="Name" button="Create project" busy={create.busy} onSubmit={create.run} />
+      <NameForm label={t('Name')} button={t('Create project')} busy={create.busy} onSubmit={create.run} />
     </Card>
   )
 }
@@ -67,13 +68,13 @@ function Deleted({ projects }: { projects: { id: string; name: string; deleted_a
     { refresh: [] },
   )
   return (
-    <Card title="Deleted projects">
-      <Notice>Deleted projects are erased for good after 30 days.</Notice>
+    <Card title={t('Deleted projects')}>
+      <Notice>{t('Deleted projects are erased for good after 30 days.')}</Notice>
       <ErrorNotice error={restore.error} />
       {projects.map((project) => (
         <div key={project.id} className="line">
           <span>
-            {project.name}, deleted {formatTime(project.deleted_at)}
+            {t('{name}, deleted {time}', { name: project.name, time: formatTime(project.deleted_at) })}
           </span>
           <Button
             size="small"
@@ -82,7 +83,7 @@ function Deleted({ projects }: { projects: { id: string; name: string; deleted_a
               restore.run(project.id)
             }}
           >
-            Bring back
+            {t('Bring back')}
           </Button>
         </div>
       ))}

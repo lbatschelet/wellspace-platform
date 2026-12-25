@@ -2,6 +2,7 @@ import type { Station } from '@wellspace/api'
 import { Button, Dialog, Notice } from '@wellspace/design'
 import { createViewer, type PlaceViewer, type Position } from '@wellspace/viewer'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../words'
 
 export interface SpotDialogProps {
   /** Address of the place's description. */
@@ -39,14 +40,14 @@ export function SpotDialog({ place, start, onChoose, onClose }: SpotDialogProps)
         onChoose({ position, view: viewer.current?.view() ?? null })
       }}
     >
-      Use this spot and view
+      {t('Use this spot and view')}
     </Button>
   )
   return (
-    <Dialog title="Where is the station?" closeLabel="Close" onClose={onClose} footer={footer}>
-      <p>Click the spot. Then move and zoom until the view is how people should see it first.</p>
-      {failed && <Notice kind="error">The place could not be loaded.</Notice>}
-      <div ref={setElement} className="spot-map" role="application" aria-label="Place" />
+    <Dialog title={t('Where is the station?')} closeLabel={t('Close')} onClose={onClose} footer={footer}>
+      <p>{t('Click the spot. Then move and zoom until the view is how people should see it first.')}</p>
+      {failed && <Notice kind="error">{t('The place could not be loaded.')}</Notice>}
+      <div ref={setElement} className="spot-map" role="application" aria-label={t('Place')} />
     </Dialog>
   )
 }

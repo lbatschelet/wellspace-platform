@@ -6,6 +6,7 @@ import { InfluenceEditor } from '../influence/editor'
 import { SliderEditor } from '../slider/editor'
 import { TextEditor } from '../text/editor'
 import type { EditorProps } from './types'
+import { t } from './words'
 
 interface TypeInfo {
   name: string
@@ -31,7 +32,7 @@ function info<Type extends Question['type']>(
 
 /** What the studio knows about each type. The compiler complains when one is missing here. */
 export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
-  slider: info('Slider', 'A scale between two ends', SliderEditor, {
+  slider: info(t('Slider'), t('A scale between two ends'), SliderEditor, {
     type: 'slider',
     min: 0,
     max: 100,
@@ -39,17 +40,17 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     low: {},
     high: {},
   }),
-  choice: info('Multiple choice', 'One or several answers from a list', ChoiceEditor, {
+  choice: info(t('Multiple choice'), t('One or several answers from a list'), ChoiceEditor, {
     type: 'choice',
     multiple: false,
     options: [],
     other: null,
   }),
-  influence: info('Influence', 'Tick what matters, then rate it', InfluenceEditor, {
+  influence: info(t('Influence'), t('Tick what matters, then rate it'), InfluenceEditor, {
     type: 'influence',
     options: [],
     low: {},
     high: {},
   }),
-  text: info('Text', 'An open answer', TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
+  text: info(t('Text'), t('An open answer'), TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
 }

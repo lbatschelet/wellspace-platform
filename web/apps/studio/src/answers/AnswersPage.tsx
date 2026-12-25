@@ -8,15 +8,26 @@ import { useParams } from 'react-router'
 import { PAGE, read, type Shelf } from '../data'
 import { formatTime, Page, Pager, useProject } from '../ui/parts'
 import { Actions } from './Actions'
+import { AnswerSearch } from './AnswerSearch'
+import { t } from '../words'
 
 const SHELVES: { value: Shelf; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'waiting', label: 'Waiting' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
-  { value: 'set_aside', label: 'Set aside' },
+  { value: 'all', label: t('All') },
+  { value: 'waiting', label: t('Waiting') },
+  { value: 'approved', label: t('Approved') },
+  { value: 'rejected', label: t('Rejected') },
+  { value: 'set_aside', label: t('Set aside') },
 ]
-const APPROVAL = { waiting: 'neutral', approved: 'success', rejected: 'warning' } as const
+const APPROVAL = {
+  waiting: { kind: 'neutral', label: t('Waiting') },
+  approved: { kind: 'success', label: t('Approved') },
+  rejected: { kind: 'warning', label: t('Rejected') },
+} as const
+const STATES = { answered: t('Answered'), skipped: t('Not answered'), untouched: t('Not touched') }
+
+function labelOf(shelf: Shelf): string {
+  return SHELVES.find(({ value }) => value === shelf)?.label ?? shelf
+}
 
 export function AnswersPage() {
   const project = useProject()
@@ -25,7 +36,8 @@ export function AnswersPage() {
   const [shelf, setShelf] = useState<Shelf>('all')
   const [offset, setOffset] = useState(0)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
-  const { data } = useSuspenseQuery(read.submissions(project.id, id, shelf, offset))
+  const [words, setWords] = useState('')
+  const { data } = useSuspenseQuery(read.submissions(project.id, id, shelf, words, offset))
   const show = (next: Shelf, from: number) => {
     setShelf(next)
     setOffset(from)
@@ -34,21 +46,27 @@ export function AnswersPage() {
   const download = `/api/studio/projects/${project.id}/surveys/${id}/download?shelf=${shelf}`
   return (
     <Page
-      title="Answers"
+      title={t('Answers')}
       actions={
         project.may_download && (
           <a className="button-link" href={download}>
-            {shelf === 'all' ? 'Download' : 'Download this selection'}
+            {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: labelOf(shelf) })}
           </a>
         )
       }
     >
       <Segments
-        label="Which answers"
+        label={t('Which answers')}
         options={SHELVES}
         value={shelf}
         onChange={(next) => {
           show(next, 0)
+        }}
+      />
+      <AnswerSearch
+        onSearch={(next) => {
+          setWords(next)
+          show(shelf, 0)
         }}
       />
       {project.isOwner && (
@@ -63,7 +81,7 @@ export function AnswersPage() {
       )}
       <Card>
         {data.total === 0 ? (
-          <Empty title="No answers here">They appear as soon as someone has sent one.</Empty>
+          <NoAnswers searched={words !== ''} />
         ) : (
           <AnswerTable items={data.items} survey={survey.document} chosen={chosen} onChoose={setChosen} />
         )}
@@ -80,6 +98,14 @@ export function AnswersPage() {
   )
 }
 
+function NoAnswers({ searched }: { searched: boolean }) {
+  return searched ? (
+    <Empty title={t('Nothing found')}>{t('No answer contains all these words.')}</Empty>
+  ) : (
+    <Empty title={t('No answers here')}>{t('They appear as soon as someone has sent one.')}</Empty>
+  )
+}
+
 interface AnswerTableProps {
   items: Submission[]
   survey: SurveyDocument
@@ -90,22 +116,22 @@ interface AnswerTableProps {
 function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProps) {
   const all = items.every((item) => chosen.has(item.id))
   return (
-    <Table label="Answers">
+    <Table label={t('Answers')}>
       <thead>
         <tr>
           <th>
             <input
               type="checkbox"
-              aria-label="Choose all on this page"
+              aria-label={t('Choose all on this page')}
               checked={all}
               onChange={() => {
                 onChoose(new Set(all ? [] : items.map((item) => item.id)))
               }}
             />
           </th>
-          <th>Time</th>
-          <th>Answers</th>
-          <th>State</th>
+          <th>{t('Time')}</th>
+          <th>{t('Answers')}</th>
+          <th>{t('State')}</th>
         </tr>
       </thead>
       <tbody>
@@ -114,7 +140,7 @@ function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProps) {
             <td>
               <input
                 type="checkbox"
-                aria-label={`Choose the answer of ${formatTime(item.created_at)}`}
+                aria-label={t('Choose the answer of {time}', { time: formatTime(item.created_at) })}
                 checked={chosen.has(item.id)}
                 onChange={() => {
                   const next = new Set(chosen)
@@ -131,8 +157,8 @@ function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProps) {
               <AnswerList item={item} survey={survey} />
             </td>
             <td>
-              <Badge kind={APPROVAL[item.approval]}>{item.approval}</Badge>
-              {item.set_aside && <p>Set aside: {item.set_aside}</p>}
+              <Badge kind={APPROVAL[item.approval].kind}>{APPROVAL[item.approval].label}</Badge>
+              {item.set_aside && <p>{t('Set aside: {reason}', { reason: item.set_aside })}</p>}
             </td>
           </tr>
         ))}
@@ -151,7 +177,7 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
         return (
           <div key={answer.question}>
             <dt>{question ? say(question.label) : answer.question}</dt>
-            <dd>{given ? describe(question, answer.value, say) : <i>{answer.state}</i>}</dd>
+            <dd>{given ? describe(question, answer.value, say) : <i>{STATES[answer.state]}</i>}</dd>
           </div>
         )
       })}

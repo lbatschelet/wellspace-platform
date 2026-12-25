@@ -7,6 +7,7 @@ import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import type { ImportFormProps } from './ImportForm'
 import { complete, EMPTY_POINT, FIELDS, type PointTexts } from './points'
+import { t } from '../words'
 
 /** Uploads an own model and says where in Switzerland it stands. */
 export function ModelForm({ project, place, onDone }: ImportFormProps) {
@@ -42,19 +43,22 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
         start.run({ file, task: JSON.stringify(task) })
       }}
     >
-      <Field label="Model" help="A GLB file of at most 30 MB. Most 3D programs export it as “glTF binary”.">
+      <Field
+        label={t('Model')}
+        help={t('A GLB file of at most 30 MB. Most 3D programs export it as “glTF binary”.')}
+      >
         <input
           type="file"
-          aria-label="Model"
+          aria-label={t('Model')}
           accept=".glb,model/gltf-binary"
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null)
           }}
         />
       </Field>
-      <Field label="Which way is up in the model?" help="GLB files normally have Y pointing up.">
+      <Field label={t('Which way is up in the model?')} help={t('GLB files normally have Y pointing up.')}>
         <Select
-          aria-label="Which way is up in the model?"
+          aria-label={t('Which way is up in the model?')}
           value={upAxis}
           onChange={(event) => {
             setUpAxis(event.target.value)
@@ -65,9 +69,12 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
         </Select>
       </Field>
       <PointsTable points={points} onChange={setPoints} />
-      <Field label="Credit" help="Who made the model? Participants see it at the edge of the 3D view.">
+      <Field
+        label={t('Credit')}
+        help={t('Who made the model? Participants see it at the edge of the 3D view.')}
+      >
         <TextInput
-          aria-label="Credit"
+          aria-label={t('Credit')}
           value={credit}
           onChange={(event) => {
             setCredit(event.target.value)
@@ -77,7 +84,7 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
       <ErrorNotice error={start.error} />
       <div>
         <Button type="submit" kind="primary" disabled={start.busy || !file || !located || !credit.trim()}>
-          Upload the model
+          {t('Upload the model')}
         </Button>
       </div>
     </form>
@@ -88,8 +95,10 @@ function PointsTable(props: { points: PointTexts[]; onChange: (points: PointText
   const { points, onChange } = props
   return (
     <Field
-      label="The same three spots in the model and in Switzerland"
-      help="Choose spots far apart, such as corners of a building. You can read Swiss coordinates on map.geo.admin.ch with a right click."
+      label={t('The same three spots in the model and in Switzerland')}
+      help={t(
+        'Choose spots far apart, such as corners of a building. You can read Swiss coordinates on map.geo.admin.ch with a right click.',
+      )}
     >
       {points.map((point, row) => (
         <div key={row} className="point-row">
@@ -97,7 +106,7 @@ function PointsTable(props: { points: PointTexts[]; onChange: (points: PointText
             <TextInput
               key={key}
               inputMode="decimal"
-              aria-label={`Spot ${row + 1}, ${label}`}
+              aria-label={t('Spot {n}, {field}', { n: row + 1, field: label })}
               placeholder={label}
               value={point[key]}
               onChange={(event) => {

@@ -4,8 +4,11 @@ import { useState } from 'react'
 
 import { ErrorNotice, formatTime } from '../ui/parts'
 import { useAction } from '../ui/useAction'
+import { t } from '../words'
 
 export type Role = 'owner' | 'reviewer'
+
+export const ROLES: Record<Role, string> = { owner: t('Owner'), reviewer: t('Reviewer') }
 
 export interface InviteFormProps {
   invite: (input: { email: string; role: Role }) => Promise<{ link: string; expires_at: string }>
@@ -36,10 +39,10 @@ export function InviteForm({ invite, withRole = false, refresh }: InviteFormProp
           action.run({ email, role })
         }}
       >
-        <Field label="Email">
+        <Field label={t('Email')}>
           <TextInput
             type="email"
-            aria-label="Email"
+            aria-label={t('Email')}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value)
@@ -47,20 +50,21 @@ export function InviteForm({ invite, withRole = false, refresh }: InviteFormProp
           />
         </Field>
         {withRole && (
-          <Field label="Role">
-            <RoleSelect label="Role" value={role} onChange={setRole} />
+          <Field label={t('Role')}>
+            <RoleSelect label={t('Role')} value={role} onChange={setRole} />
           </Field>
         )}
         <Button type="submit" kind="primary" disabled={action.busy || !email}>
-          Create link
+          {t('Create link')}
         </Button>
       </form>
       {issued && (
         <Notice kind="success">
-          Send this link yourself. It works once, until {formatTime(issued.expires_at)}, and is not shown
-          again.
+          {t('Send this link yourself. It works once, until {time}, and is not shown again.', {
+            time: formatTime(issued.expires_at),
+          })}
           <TextInput
-            aria-label="Invitation link"
+            aria-label={t('Invitation link')}
             readOnly
             value={issued.link}
             onFocus={(event) => {
@@ -73,7 +77,7 @@ export function InviteForm({ invite, withRole = false, refresh }: InviteFormProp
               void navigator.clipboard.writeText(issued.link)
             }}
           >
-            Copy link
+            {t('Copy link')}
           </Button>
         </Notice>
       )}
@@ -90,8 +94,8 @@ export function RoleSelect(props: { label: string; value: Role; onChange: (role:
         props.onChange(event.target.value as Role)
       }}
     >
-      <option value="owner">Owner, may do everything</option>
-      <option value="reviewer">Reviewer, may only look</option>
+      <option value="owner">{t('Owner, may do everything')}</option>
+      <option value="reviewer">{t('Reviewer, may only look')}</option>
     </Select>
   )
 }

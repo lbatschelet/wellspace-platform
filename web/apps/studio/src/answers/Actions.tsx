@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { api } from '../data'
 import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
+import { t } from '../words'
 
 const SUBMISSIONS = '/api/studio/projects/{project}/surveys/{survey}/submissions'
 
@@ -39,7 +40,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
     <>
       <ErrorNotice error={decide.error ?? setAside.error ?? takeBack.error} />
       <div className="actions">
-        <span>{submissions.length} chosen</span>
+        <span>{t('{count} chosen', { count: submissions.length })}</span>
         <Button
           size="small"
           disabled={none}
@@ -47,7 +48,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
             decide.run('approved')
           }}
         >
-          Approve
+          {t('Approve')}
         </Button>
         <Button
           size="small"
@@ -56,7 +57,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
             decide.run('rejected')
           }}
         >
-          Reject
+          {t('Reject')}
         </Button>
         <Button
           size="small"
@@ -65,7 +66,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
             setAsking(true)
           }}
         >
-          Set aside …
+          {t('Set aside …')}
         </Button>
         <Button
           size="small"
@@ -74,7 +75,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
             takeBack.run(undefined)
           }}
         >
-          Put back
+          {t('Put back')}
         </Button>
       </div>
       {asking && (
@@ -103,20 +104,20 @@ function SetAsideDialog(props: { onClose: () => void; onConfirm: (reason: string
         onConfirm(reason.trim())
       }}
     >
-      Set aside
+      {t('Set them aside')}
     </Button>
   )
   return (
     <Dialog
-      title="Leave these answers out of the analysis?"
-      closeLabel="Close"
+      title={t('Leave these answers out of the analysis?')}
+      closeLabel={t('Close')}
       footer={footer}
       onClose={onClose}
     >
-      <p>They stay in the download, marked with your reason. You can undo this at any time.</p>
+      <p>{t('They stay in the download, marked with your reason. You can undo this at any time.')}</p>
       <TextInput
-        aria-label="Reason"
-        placeholder="Reason, for example: test by the team"
+        aria-label={t('Reason')}
+        placeholder={t('Reason, for example: test by the team')}
         maxLength={500}
         value={reason}
         onChange={(event) => {

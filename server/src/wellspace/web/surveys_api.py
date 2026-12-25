@@ -9,6 +9,7 @@ from ninja import Query, Router, Status
 
 from wellspace.answers import review
 from wellspace.answers.review import Shelf
+from wellspace.answers.search import containing
 from wellspace.export.download import download
 from wellspace.surveys import services as surveys
 from wellspace.web import guard
@@ -71,10 +72,11 @@ def open_or_close(request: HttpRequest, project: UUID, survey: UUID, body: s.Ope
 
 @router.get(SURVEY + "/submissions", response=s.SubmissionsOut)
 def list_submissions(
-    request: HttpRequest, project: UUID, survey: UUID, page: Query[s.Page], shelf: Shelf = "all"
+    request: HttpRequest, project: UUID, survey: UUID, page: Query[s.SubmissionsPage]
 ) -> s.SubmissionsOut:
     who = guard.enter(request, project)
-    found = review.submissions(who, surveys.get(who, survey), shelf)
+    row = surveys.get(who, survey)
+    found = containing(review.submissions(who, row, page.shelf), row, page.search)
     items = [s.SubmissionOut.of(submission) for submission in found[page.cut()]]
     return s.SubmissionsOut(total=found.count(), items=items)
 

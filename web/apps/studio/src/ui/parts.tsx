@@ -1,9 +1,11 @@
 import { Button, Field, Notice, TextInput } from '@wellspace/design'
+import { studioLanguage } from '@wellspace/words'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useParams } from 'react-router'
 
 import { read } from '../data'
+import { t } from '../words'
 
 export function ErrorNotice({ error }: { error: string | null }) {
   return error ? <Notice kind="error">{error}</Notice> : null
@@ -83,10 +85,10 @@ export function Pager(props: {
           onChange(offset - size)
         }}
       >
-        Newer
+        {t('Newer')}
       </Button>
       <span>
-        {offset + 1}–{Math.min(offset + size, total)} of {total}
+        {t('{first}–{last} of {total}', { first: offset + 1, last: Math.min(offset + size, total), total })}
       </span>
       <Button
         size="small"
@@ -95,14 +97,14 @@ export function Pager(props: {
           onChange(offset + size)
         }}
       >
-        Older
+        {t('Older')}
       </Button>
     </div>
   )
 }
 
 export function formatTime(time: string): string {
-  return new Date(time).toLocaleString('en-CH', { dateStyle: 'medium', timeStyle: 'short' })
+  return new Date(time).toLocaleString(`${studioLanguage()}-CH`, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 /** The project of the current page, and whether this person may change it. */

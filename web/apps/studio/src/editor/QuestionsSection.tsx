@@ -7,6 +7,7 @@ import { NameForm } from '../ui/parts'
 import { keysOf, replaced, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
 import type { SectionProps } from './SurveyPage'
+import { t } from '../words'
 
 type Type = Question['type']
 
@@ -25,9 +26,9 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
   }
   return (
     <>
-      <Card title="Questions">
+      <Card title={t('Questions')}>
         {survey.questions.length === 0 && (
-          <Empty title="No questions yet">Choose a type below to write the first one.</Empty>
+          <Empty title={t('No questions yet')}>{t('Choose a type below to write the first one.')}</Empty>
         )}
         {survey.questions.map((entry) => (
           <div key={entry.key} className="line">
@@ -41,11 +42,11 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
               {nameOf(entry)}
             </button>
             <Badge>{QUESTION_TYPES[entry.type].name}</Badge>
-            {entry.retired && <Badge kind="warning">Retired</Badge>}
+            {entry.retired && <Badge kind="warning">{t('Retired')}</Badge>}
           </div>
         ))}
       </Card>
-      <Card title="New question">
+      <Card title={t('New question')}>
         <div className="cards">
           {(Object.keys(QUESTION_TYPES) as Type[]).map((entry) => (
             <Button
@@ -63,16 +64,16 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
       </Card>
       {type && (
         <Dialog
-          title={`New question: ${QUESTION_TYPES[type].name}`}
-          closeLabel="Close"
+          title={t('New question: {type}', { type: QUESTION_TYPES[type].name })}
+          closeLabel={t('Close')}
           onClose={() => {
             setType(null)
           }}
         >
           <p>{QUESTION_TYPES[type].about}.</p>
           <NameForm
-            label="Question"
-            button="Add question"
+            label={t('Question')}
+            button={t('Add question')}
             busy={false}
             onSubmit={(label) => {
               add(type, label)
@@ -115,17 +116,17 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
   const footer = (
     <>
       <Button kind="danger" onClick={onDelete}>
-        Delete
+        {t('Delete')}
       </Button>
       <Button kind="primary" onClick={onClose}>
-        Done
+        {t('Done')}
       </Button>
     </>
   )
   return (
-    <Dialog title={title} closeLabel="Close" onClose={onClose} footer={footer}>
+    <Dialog title={title} closeLabel={t('Close')} onClose={onClose} footer={footer}>
       <LocalText
-        label="Question"
+        label={t('Question')}
         text={question.label}
         writing={writing}
         onChange={(label) => {
@@ -133,7 +134,7 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
         }}
       />
       <LocalText
-        label="Hint, optional"
+        label={t('Hint, optional')}
         text={question.help}
         writing={writing}
         onChange={(help) => {
@@ -142,7 +143,7 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
       />
       <Editor question={question} onChange={onChange} writing={writing} />
       <Switch
-        label="Retired: no longer asked, answers stay"
+        label={t('Retired: no longer asked, answers stay')}
         checked={question.retired}
         onChange={(retired) => {
           onChange({ ...question, retired })

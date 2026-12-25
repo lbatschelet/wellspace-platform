@@ -8,13 +8,14 @@ import { useAction } from '../ui/useAction'
 import { BoundaryMap } from './BoundaryMap'
 import { ModelForm } from './ModelForm'
 import type { Corner } from './tiles'
+import { t } from '../words'
 
 type Kind = 'area' | 'model' | 'plain'
 
 const KINDS: { value: Kind; label: string }[] = [
-  { value: 'area', label: 'Official 3D map' },
-  { value: 'model', label: 'Own 3D model' },
-  { value: 'plain', label: 'Outline only' },
+  { value: 'area', label: t('Official 3D map') },
+  { value: 'model', label: t('Own 3D model') },
+  { value: 'plain', label: t('Outline only') },
 ]
 
 export interface ImportFormProps {
@@ -28,15 +29,15 @@ export function ImportForm(props: ImportFormProps) {
   const [kind, setKind] = useState<Kind>('area')
   return (
     <div className="stack">
-      <Segments label="Kind of place" options={KINDS} value={kind} onChange={setKind} />
+      <Segments label={t('Kind of place')} options={KINDS} value={kind} onChange={setKind} />
       {kind === 'model' ? <ModelForm {...props} /> : <AreaForm key={kind} {...props} kind={kind} />}
     </div>
   )
 }
 
 const ABOUT = {
-  area: 'Draw the area on the map. Buildings, trees and ground come from swisstopo.',
-  plain: 'Draw the area on the map. Participants see only its outline, without a 3D model.',
+  area: t('Draw the area on the map. Buildings, trees and ground come from swisstopo.'),
+  plain: t('Draw the area on the map. Participants see only its outline, without a 3D model.'),
 }
 
 function AreaForm({ project, place, kind, onDone }: ImportFormProps & { kind: 'area' | 'plain' }) {
@@ -68,9 +69,9 @@ function AreaForm({ project, place, kind, onDone }: ImportFormProps & { kind: 'a
       <p>{ABOUT[kind]}</p>
       <BoundaryMap boundary={boundary} onChange={setBoundary} />
       {kind === 'plain' && (
-        <Field label="Credit" help="Who drew this? Participants see it at the edge of the map.">
+        <Field label={t('Credit')} help={t('Who drew this? Participants see it at the edge of the map.')}>
           <TextInput
-            aria-label="Credit"
+            aria-label={t('Credit')}
             value={credit}
             onChange={(event) => {
               setCredit(event.target.value)
@@ -85,7 +86,7 @@ function AreaForm({ project, place, kind, onDone }: ImportFormProps & { kind: 'a
           kind="primary"
           disabled={start.busy || boundary.length < 3 || (kind === 'plain' && !credit.trim())}
         >
-          Create this place
+          {t('Create this place')}
         </Button>
       </div>
     </form>

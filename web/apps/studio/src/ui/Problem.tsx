@@ -3,6 +3,7 @@ import { Empty } from '@wellspace/design'
 import { Link, useRouteError } from 'react-router'
 
 import { messageOf } from './useAction'
+import { t } from '../words'
 
 /** Shown in place of a page that does not exist or cannot be shown. */
 export function Problem() {
@@ -10,10 +11,10 @@ export function Problem() {
   const missing = !error || (error instanceof ApiError && error.status === 404)
   return (
     <Empty
-      title={missing ? 'This page does not exist' : 'This page cannot be shown'}
-      action={<Link to="/studio">To your projects</Link>}
+      title={missing ? t('This page does not exist') : t('This page cannot be shown')}
+      action={<Link to="/studio">{t('To your projects')}</Link>}
     >
-      {missing ? 'It may have been deleted, or you no longer belong to the project.' : messageOf(error)}
+      {missing ? t('It may have been deleted, or you no longer belong to the project.') : messageOf(error)}
     </Empty>
   )
 }

@@ -17,6 +17,7 @@ import { NameForm } from '../ui/parts'
 import { newQuestionnaire, replaced, slotQuestions } from './document'
 import { Preview } from './Preview'
 import type { SectionProps } from './SurveyPage'
+import { t } from '../words'
 
 export function QuestionnairesSection({ survey, onChange, writing }: SectionProps) {
   return (
@@ -34,11 +35,11 @@ export function QuestionnairesSection({ survey, onChange, writing }: SectionProp
           }}
         />
       ))}
-      <Card title="New questionnaire">
-        <p>Use a second one if some stations should ask other questions.</p>
+      <Card title={t('New questionnaire')}>
+        <p>{t('Use a second one if some stations should ask other questions.')}</p>
         <NameForm
-          label="Name, for you only"
-          button="Create questionnaire"
+          label={t('Name, for you only')}
+          button={t('Create questionnaire')}
           busy={false}
           onSubmit={(name) => {
             onChange({
@@ -75,10 +76,10 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
       title={questionnaire.name || key}
       actions={
         isDefault ? (
-          <span>Default</span>
+          <span>{t('Default')}</span>
         ) : (
           <Button size="small" onClick={onDefault}>
-            Make default
+            {t('Make default')}
           </Button>
         )
       }
@@ -94,7 +95,7 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
             }}
           />
           <Switch
-            label="One question per screen"
+            label={t('One question per screen')}
             checked={display === 'step'}
             onChange={(on) => {
               onChange({ ...questionnaire, display: on ? 'step' : 'scroll' })
@@ -102,7 +103,7 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
           />
           {!isDefault && (
             <Switch
-              label="Retired: no longer used"
+              label={t('Retired: no longer used')}
               checked={retired}
               onChange={(on) => {
                 onChange({ ...questionnaire, retired: on })
@@ -129,7 +130,10 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
   const nameOf = (question: Question) => question.label[language] ?? question.key
   const items = slots.map((slot, index) => {
     const own = survey.questions.filter((question) => slotQuestions(slot).includes(question.key))
-    const name = slot.kind === 'fixed' ? own.map(nameOf).join() : `Random draw from ${own.length} questions`
+    const name =
+      slot.kind === 'fixed'
+        ? own.map(nameOf).join()
+        : t('Random draw from {count} questions', { count: own.length })
     const change = (changed: Slot) => {
       onChange(slots.map((other, position) => (position === index ? changed : other)))
     }
@@ -139,13 +143,13 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
         slot.kind === 'fixed'
           ? slot.question
           : `pool-${slots.slice(0, index).filter((s) => s.kind === 'pool').length}`,
-      moveLabel: `Move ${name}, ${index + 1} of ${slots.length}`,
+      moveLabel: t('Move {name}, {n} of {total}', { name, n: index + 1, total: slots.length }),
       content: (
         <div className="slot">
           <div className="line">
             <span className="line-main">{name}</span>
             <Switch
-              label="Required"
+              label={t('Required')}
               checked={slot.required}
               onChange={(required) => {
                 change({ ...slot, required })
@@ -155,7 +159,7 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
               icon="close"
               kind="quiet"
               size="small"
-              label={`Take out ${name}`}
+              label={t('Take out {name}', { name })}
               onClick={() => {
                 onChange(slots.filter((_, position) => position !== index))
               }}
@@ -178,13 +182,13 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
       />
       {free.length > 0 && (
         <Select
-          aria-label="Add a question"
+          aria-label={t('Add a question')}
           value=""
           onChange={(event) => {
             onChange([...slots, { kind: 'fixed', question: event.target.value, required: false }])
           }}
         >
-          <option value="">Add a question …</option>
+          <option value="">{t('Add a question …')}</option>
           {free.map((question) => (
             <option key={question.key} value={question.key}>
               {nameOf(question)}
@@ -200,7 +204,7 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
             onChange([...slots, { kind: 'pool', questions: [], draw: 1, required: false }])
           }}
         >
-          Add a random draw
+          {t('Add a random draw')}
         </Button>
       </div>
     </>
@@ -217,10 +221,10 @@ interface PoolEditorProps {
 function PoolEditor({ slot, questions, nameOf, onChange }: PoolEditorProps) {
   return (
     <>
-      <Field label="How many are asked">
+      <Field label={t('How many are asked')}>
         <TextInput
           type="number"
-          aria-label="How many are asked"
+          aria-label={t('How many are asked')}
           min={1}
           max={Math.max(1, slot.questions.length)}
           value={slot.draw}

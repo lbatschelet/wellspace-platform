@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { read } from '../data'
 import { formatTime } from '../ui/parts'
 import type { Draft } from './useDraft'
+import { explain, t } from '../words'
 
 export interface PublishCardProps {
   project: string
@@ -15,9 +16,12 @@ export interface PublishCardProps {
 type Published = StudioSurvey['published'][number]
 
 function summary(latest: Published | undefined, current: boolean): string {
-  if (!latest) return 'Nobody can see this survey yet.'
-  const seen = `Participants see version ${latest.number}, published ${formatTime(latest.at)}.`
-  return current ? seen : `${seen} Your later changes are not visible to them yet.`
+  if (!latest) return t('Nobody can see this survey yet.')
+  const seen = t('Participants see version {n}, published {time}.', {
+    n: latest.number,
+    time: formatTime(latest.at),
+  })
+  return current ? seen : `${seen} ${t('Your later changes are not visible to them yet.')}`
 }
 
 /** What participants see now, what is missing, and the button that puts the draft online. */
@@ -29,7 +33,7 @@ export function PublishCard({ project, draft, isOwner }: PublishCardProps) {
   const latest = survey.published.at(-1)
   const current = latest !== undefined && !latest.changed && !draft.changed
   return (
-    <Card title="Publish">
+    <Card title={t('Publish')}>
       <p>{summary(latest, current)}</p>
       <Problems problems={problems} />
       {isOwner && (
@@ -49,11 +53,11 @@ function Buttons({ draft, blocked, published }: ButtonsProps) {
   return (
     <div className="line">
       <Button kind="primary" disabled={draft.busy || blocked} onClick={() => void draft.publish()}>
-        Publish
+        {t('Publish')}
       </Button>
       {published && (
         <Button disabled={draft.busy} onClick={() => void draft.setOpen(!draft.survey.open)}>
-          {draft.survey.open ? 'Close the survey' : 'Open it again'}
+          {draft.survey.open ? t('Close the survey') : t('Open it again')}
         </Button>
       )}
     </div>
@@ -64,11 +68,11 @@ function Problems({ problems }: { problems: Problem[] }) {
   if (problems.length === 0) return null
   return (
     <Notice>
-      Before you can publish:
+      {t('Before you can publish:')}
       <ul className="problems">
         {problems.map((problem) => (
           <li key={problem.code + problem.where}>
-            {problem.message} <small>{problem.where}</small>
+            {explain(problem)} <small>{problem.where}</small>
           </li>
         ))}
       </ul>

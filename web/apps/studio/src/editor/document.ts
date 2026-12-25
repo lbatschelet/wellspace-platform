@@ -1,18 +1,16 @@
 import type { Question, Questionnaire, Slot, Station, SurveyDocument } from '@wellspace/api'
 import { toKey } from '@wellspace/questions/editors'
+import { studioLanguage } from '@wellspace/words'
 
-export const LANGUAGES = [
-  { code: 'de', name: 'German' },
-  { code: 'fr', name: 'French' },
-  { code: 'it', name: 'Italian' },
-  { code: 'rm', name: 'Romansh' },
-  { code: 'en', name: 'English' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'pt', name: 'Portuguese' },
-  { code: 'sq', name: 'Albanian' },
-  { code: 'tr', name: 'Turkish' },
-  { code: 'uk', name: 'Ukrainian' },
-]
+import { t } from '../words'
+
+const NAMES = new Intl.DisplayNames([studioLanguage()], { type: 'language' })
+
+/** Languages a survey can have, named in the person's own. */
+export const LANGUAGES = ['de', 'fr', 'it', 'rm', 'en', 'es', 'pt', 'sq', 'tr', 'uk'].map((code) => ({
+  code,
+  name: NAMES.of(code) ?? code,
+}))
 
 export function newSurvey(title: string): SurveyDocument {
   return {
@@ -24,7 +22,7 @@ export function newSurvey(title: string): SurveyDocument {
     consent: {},
     place: null,
     questions: [],
-    questionnaires: [{ key: 'main', name: 'Main', display: 'scroll', slots: [], retired: false }],
+    questionnaires: [{ key: 'main', name: t('Main'), display: 'scroll', slots: [], retired: false }],
     default_questionnaire: 'main',
     stations: [],
     others_answers: { shown: false, questions: [], approval: true },

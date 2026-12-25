@@ -1,10 +1,12 @@
 import { ApiError } from '@wellspace/api'
 import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query'
 
+import { explain, t } from '../words'
+
 export function messageOf(error: unknown): string {
-  if (error instanceof ApiError && error.status === 0)
-    return 'The server cannot be reached. Check your connection.'
-  return error instanceof Error ? error.message : 'Something went wrong.'
+  if (!(error instanceof ApiError)) return error instanceof Error ? error.message : t('Something went wrong.')
+  if (error.status === 0) return t('The server cannot be reached. Check your connection.')
+  return error.problems.map(explain).join(' ') || t('Something went wrong.')
 }
 
 /** Something that changes data on the server. Afterwards everything under `refresh` is read again. */

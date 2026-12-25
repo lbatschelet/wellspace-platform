@@ -1,10 +1,12 @@
+import { t } from '../words'
+
 export const FIELDS = [
-  { key: 'x', label: 'Model X' },
-  { key: 'y', label: 'Model Y' },
-  { key: 'z', label: 'Model Z' },
-  { key: 'e', label: 'East' },
-  { key: 'n', label: 'North' },
-  { key: 'h', label: 'Height' },
+  { key: 'x', label: t('Model X') },
+  { key: 'y', label: t('Model Y') },
+  { key: 'z', label: t('Model Z') },
+  { key: 'e', label: t('East') },
+  { key: 'n', label: t('North') },
+  { key: 'h', label: t('Height') },
 ] as const
 
 export type PointTexts = Record<(typeof FIELDS)[number]['key'], string>
