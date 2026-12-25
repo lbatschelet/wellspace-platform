@@ -4,7 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./scene": "./src/scene.ts"
   },
-  "dependencies": {}
+  "dependencies": {
+    "3d-tiles-renderer": "0.5.5",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0"
+  }
 }

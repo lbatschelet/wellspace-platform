@@ -1,0 +1,62 @@
+id = "swisstopo"
+name = "swisstopo, all of Switzerland"
+owner = "Federal Office of Topography swisstopo"
+kind = "swisstopo"
+licence = "Open government data: free for every purpose, the source must be named"
+licence_url = "https://www.swisstopo.admin.ch/en/conditions-geodata"
+permission_by = "swisstopo, in its terms for free geodata: storing, changing and showing the data are allowed"
+permission_date = 2021-03-01
+contact = "geodata@swisstopo.ch"
+checked = 2026-12-25
+checked_by = "Claude, for Lukas Batschelet. A second person still has to confirm"
+covers = [2485000, 1075000, 2834000, 1296000]
+longest_side_m = 800
+
+[[layers]]
+name = "terrain"
+reader = "quantized-mesh"
+address = "https://3d.geo.admin.ch/ch.swisstopo.terrain.3d/v1/20250101/{z}/{x}/{y}.terrain"
+credit = "© swisstopo"
+credit_url = "https://www.swisstopo.admin.ch"
+zoom = 18
+
+[[layers]]
+name = "aerial image"
+reader = "wmts-photo"
+address = "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage-product/default/{year}/2056/{z}/{x}/{y}.jpeg"
+credit = "© swisstopo"
+credit_url = "https://www.swisstopo.admin.ch"
+zoom = 28
+metres_per_dot = 0.1
+years = ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017"]
+
+[[layers]]
+name = "buildings"
+reader = "3d-tiles-buildings"
+address = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json"
+credit = "© swisstopo"
+credit_url = "https://www.swisstopo.admin.ch"
+colors = { "#cf3f3f" = "#c9a596", "#e2d990" = "#f6f3ec", other = "#ebe7de" }
+
+[[layers]]
+name = "trees"
+reader = "3d-tiles-trees"
+address = "https://3d.geo.admin.ch/ch.swisstopo.vegetation.3d/v1/tileset.json"
+credit = "© swisstopo"
+credit_url = "https://www.swisstopo.admin.ch"
+
+[[known_points]]
+what = "placeholder"
+layer = "buildings"
+position = [0, 0, 0]
+tolerance_m = 0.5
+[[known_points]]
+what = "placeholder"
+layer = "buildings"
+position = [0, 0, 0]
+tolerance_m = 0.5
+[[known_points]]
+what = "placeholder"
+layer = "buildings"
+position = [0, 0, 0]
+tolerance_m = 0.5

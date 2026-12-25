@@ -1,0 +1,66 @@
+import { TilesRenderer } from '3d-tiles-renderer/three'
+import { InstancedMesh, type Object3D, type Vector3, type WebGLRenderer } from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+import type { Look } from './look'
+import type { Pixel, Rig } from './rig'
+
+/** Detail loads once an error covers this many pixels. The worker writes its files for this number. */
+const ERROR_PX = 16
+const MOST_MEMORY_BYTES = 250e6
+
+/** The 3D files of a place: loads what the camera needs, coarse first. */
+export class Model {
+  private readonly tiles: TilesRenderer
+  /** Resolves with the first piece, which shows the whole place coarsely. */
+  readonly recognisable: Promise<void>
+
+  constructor(
+    url: string,
+    private readonly rig: Rig,
+    private readonly look: Look,
+    onChange: () => void,
+  ) {
+    this.tiles = new TilesRenderer(url)
+    this.tiles.errorTarget = ERROR_PX
+    this.tiles.lruCache.maxBytesSize = MOST_MEMORY_BYTES
+    const loader = new GLTFLoader(this.tiles.manager).setMeshoptDecoder(MeshoptDecoder)
+    this.tiles.manager.addHandler(/\.glb$/, loader)
+    this.tiles.setCamera(rig.camera)
+    this.tiles.addEventListener('needs-update', onChange)
+    this.recognisable = new Promise((resolve, reject) => {
+      this.tiles.addEventListener('load-model', ({ scene }) => {
+        this.look.dress(scene)
+        onChange()
+        resolve()
+      })
+      this.tiles.addEventListener('load-error', ({ error }) => {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      })
+    })
+  }
+
+  get group(): Object3D {
+    return this.tiles.group
+  }
+
+  update(renderer: WebGLRenderer): void {
+    this.tiles.setResolutionFromRenderer(this.rig.camera, renderer)
+    this.tiles.update()
+  }
+
+  /** What one sees at this pixel. Trees do not count: people mean the ground below. */
+  pick(at: Pixel): Vector3 | null {
+    this.tiles.group.updateMatrixWorld(true)
+    const hits = this.rig.ray(at).intersectObject(this.tiles.group, true)
+    const hit = hits.find(
+      ({ object, point }) => !(object instanceof InstancedMesh) && !this.look.hides(point.z),
+    )
+    return hit?.point ?? null
+  }
+
+  dispose(): void {
+    this.tiles.dispose()
+  }
+}
