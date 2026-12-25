@@ -29,19 +29,6 @@
   transform: skewX(-10deg);
   transform-origin: 0 80%;
 }
-/* A light edge as on the names of a printed map, so it can be read above dark roofs. */
-.ws-project-name[data-on-place='true'] {
-  --edge: color-mix(in srgb, var(--surface) 85%, transparent);
-  text-shadow:
-    2px 0 1px var(--edge),
-    -2px 0 1px var(--edge),
-    0 2px 1px var(--edge),
-    0 -2px 1px var(--edge),
-    1.5px 1.5px 1px var(--edge),
-    -1.5px 1.5px 1px var(--edge),
-    1.5px -1.5px 1px var(--edge),
-    -1.5px -1.5px 1px var(--edge);
-}
 
 .ws-segments {
   display: flex;

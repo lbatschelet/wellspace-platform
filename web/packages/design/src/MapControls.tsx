@@ -15,14 +15,12 @@ export interface ProjectNameProps {
   /** The first part, set light and slanted as in feelvonRoll. Leave it out for a name of one word. */
   slanted?: string
   children: string
-  /** Gives it a light edge, to be read above any place. */
-  onPlace?: boolean
 }
 
 /** The name of a project, often just the area it is about. Small, because the place itself matters more. */
-export function ProjectName({ slanted, children, onPlace = false }: ProjectNameProps) {
+export function ProjectName({ slanted, children }: ProjectNameProps) {
   return (
-    <span className="ws-project-name" data-on-place={onPlace}>
+    <span className="ws-project-name">
       <span aria-hidden>
         {slanted && <em>{slanted}</em>}
         {children}

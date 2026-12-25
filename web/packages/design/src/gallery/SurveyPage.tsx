@@ -178,9 +178,7 @@ export function SurveyPage({ scale }: { scale: ScaleName }) {
       ))}
 
       <h1 className="gallery-corner" data-at="top-left">
-        <ProjectName slanted="wohl" onPlace>
-          Opti
-        </ProjectName>
+        <ProjectName slanted="wohl">Opti</ProjectName>
       </h1>
       <TopRight language={language} setLanguage={setLanguage} setStep={setStep} />
       <BottomLeft language={language} step={step} setStep={setStep} saved={saved} scale={scale} />
