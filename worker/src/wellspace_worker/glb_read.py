@@ -120,7 +120,7 @@ class _File:
             waiting += [(child, matrix) for child in node.get("children", [])]
 
     def _copies(self, extension: dict[str, Any] | None) -> list[Floats]:
-        """Where the copies of a mesh stand that is drawn many times. Without the extension: once, in place."""
+        """Where the copies of a mesh stand that is drawn many times. Otherwise once, in place."""
         if extension is None:
             return [np.eye(4)]
         attributes = extension["attributes"].items()
