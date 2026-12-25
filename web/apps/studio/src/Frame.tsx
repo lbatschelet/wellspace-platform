@@ -61,11 +61,11 @@ function SignedIn() {
 }
 
 const PAGES = [
-  ['', 'Surveys'],
-  ['/places', 'Places'],
-  ['/people', 'People'],
-  ['/changes', 'Changes'],
-  ['/settings', 'Settings'],
+  ['', 'Surveys', 'questionnaire'],
+  ['/places', 'Places', 'place'],
+  ['/people', 'People', 'people'],
+  ['/changes', 'Changes', 'clock'],
+  ['/settings', 'Settings', 'edit'],
 ] as const
 
 /** Around every page of a project. */
@@ -73,9 +73,10 @@ export function ProjectFrame() {
   const project = useProject()
   const { pathname } = useLocation()
   const base = `/studio/projects/${project.id}`
-  const items = PAGES.map(([path, label]) => ({
+  const items = PAGES.map(([path, label, icon]) => ({
     href: base + path,
     label,
+    icon,
     current:
       path === '' ? pathname === base || pathname.startsWith(`${base}/surveys`) : pathname === base + path,
   }))

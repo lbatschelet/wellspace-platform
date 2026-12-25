@@ -64,7 +64,6 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  box-shadow: var(--shadow-s);
 }
 .project-name {
   color: var(--text-soft);
@@ -139,16 +138,6 @@ button.line-main {
   align-items: start;
   gap: var(--space-5);
 }
-.preview {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-}
-.preview:empty {
-  display: none;
-}
 .problems {
   margin: var(--space-2) 0 0;
   padding-inline-start: var(--space-4);
@@ -200,7 +189,7 @@ button.line-main {
   stroke-width: 2.5;
 }
 .boundary-corner {
-  fill: var(--mark);
+  fill: var(--on-accent);
   stroke: var(--accent);
   stroke-width: 2.5;
   cursor: move;
@@ -229,12 +218,4 @@ button.line-main {
 }
 .plan-draft {
   stroke: var(--accent);
-}
-.look-sample {
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  background: var(--field);
-  color: var(--on-field);
-  font-family: var(--font-display);
-  font-size: var(--size-l);
 }

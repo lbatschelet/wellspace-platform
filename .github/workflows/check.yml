@@ -78,6 +78,7 @@ jobs:
       - run: cd server && uv sync --locked
       - run: cd web && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
       - run: make journeys
+      - run: cd web && pnpm --filter @wellspace/design gallery:test
       - run: make speed
       - uses: actions/upload-artifact@v5
         if: failure()

@@ -1,14 +1,18 @@
 import type { Project } from '@wellspace/api'
 import {
+  Button,
   Card,
+  Choice,
+  ChoiceList,
   Field,
   ProjectName,
   type SchemeName,
   SchemePicker,
   SCHEMES,
-  schemeStyle,
+  Sheet,
 } from '@wellspace/design'
-import type { CSSProperties } from 'react'
+
+import { useState } from 'react'
 
 import { NameForm } from '../ui/parts'
 
@@ -24,6 +28,10 @@ const NAMES: Record<SchemeName, string> = {
 }
 const READY = (Object.keys(NAMES) as SchemeName[]).map((key) => ({ ...SCHEMES[key], label: NAMES[key] }))
 
+function noChange() {
+  // The example cannot be answered.
+}
+
 export interface LookCardProps {
   name: string
   look: Project['look']
@@ -33,7 +41,9 @@ export interface LookCardProps {
 
 /** How the project looks to participants. Takes effect at once, also for published surveys. */
 export function LookCard({ name, look, busy, onChange }: LookCardProps) {
-  const scheme = { field: look.field, onField: look.on_field }
+  // Kept here first, because a colour picker reports every shade on the way.
+  const [scheme, setScheme] = useState({ field: look.field, onField: look.on_field })
+  const { field, onField } = scheme
   return (
     <Card title="Look">
       <p>Participants see this in every survey of the project, at once and without publishing again.</p>
@@ -43,13 +53,31 @@ export function LookCard({ name, look, busy, onChange }: LookCardProps) {
           customLabel="A colour of your own"
           schemes={READY}
           value={scheme}
-          onChange={({ field, onField }) => {
-            onChange({ ...look, field, on_field: onField })
-          }}
+          onChange={setScheme}
         />
       </Field>
-      <div className="look-sample" data-scheme style={schemeStyle(scheme) as CSSProperties}>
-        <span>How do you feel here?</span>
+      <Sheet label="Example" scheme={scheme}>
+        <Field label="How do you feel here?" size="large">
+          <ChoiceList>
+            <Choice kind="one" name="example" checked onChange={noChange}>
+              Comfortable
+            </Choice>
+            <Choice kind="one" name="example" checked={false} onChange={noChange}>
+              Uncomfortable
+            </Choice>
+          </ChoiceList>
+        </Field>
+      </Sheet>
+      <div>
+        <Button
+          kind="primary"
+          disabled={busy || (field === look.field && onField === look.on_field)}
+          onClick={() => {
+            onChange({ ...look, field, on_field: onField })
+          }}
+        >
+          Use these colours
+        </Button>
       </div>
       <p>
         <ProjectName slanted={look.slanted}>{name.slice(look.slanted.length)}</ProjectName>

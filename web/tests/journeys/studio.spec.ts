@@ -16,8 +16,20 @@ async function signIn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
 }
 
+async function chooseLook(page: Page) {
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('radio', { name: 'Forest' }).check()
+  await page.getByRole('button', { name: 'Use these colours' }).click()
+  await expect(page.getByRole('button', { name: 'Use these colours' })).toBeDisabled()
+  await page.getByLabel(/Beginning of the name/).fill('Limmat')
+  await page.getByRole('button', { name: 'Use', exact: true }).click()
+  await expect(page.locator('.ws-project-name em')).toHaveText('Limmat')
+  await accessible(page)
+}
+
 async function drawPlace(page: Page) {
   await page.getByRole('link', { name: 'Places' }).click()
+  await expect(page.getByRole('heading', { name: 'Places' })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Limmatplatz')
   await page.getByRole('button', { name: 'Create place' }).click()
   await page.getByText('Outline only').click()
@@ -83,6 +95,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await accessible(page)
   await page.getByLabel('Name', { exact: true }).fill('Limmatplatz study')
   await page.getByRole('button', { name: 'Create project' }).click()
+  await chooseLook(page)
   await drawPlace(page)
   await writeSurvey(page)
   await page.getByRole('button', { name: 'Publish' }).click()
@@ -93,6 +106,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   const phone = await browser.newPage({ locale: 'de-CH' })
   await phone.goto(station ?? '')
   await phone.getByRole('button', { name: 'Los geht’s' }).click()
+  await expect(phone.locator('.screen')).toHaveCSS('--field', '#0e4a3b')
   await phone.getByRole('button', { name: 'Ort markieren' }).click()
   await phone.locator('.place').click()
   await phone.getByRole('slider', { name: 'Wie wohl fühlst du dich?' }).press('End')

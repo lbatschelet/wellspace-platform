@@ -1,7 +1,8 @@
 import type { SurveyDocument } from '@wellspace/api'
-import { Card, Choice, ChoiceList, Field, Notice, Scale, Select, Switch } from '@wellspace/design'
+import { Card, Choice, ChoiceList, Field, Notice, Scale, scalesFor, Select, Switch } from '@wellspace/design'
 import { Link } from 'react-router'
 
+import { useProject } from '../ui/parts'
 import type { SectionProps } from './SurveyPage'
 import { usePlaces } from './usePlaces'
 
@@ -58,6 +59,7 @@ interface PartProps {
 }
 
 function MarkerCard({ survey, set, writing }: PartProps) {
+  const { look } = useProject()
   const sliders = survey.questions.filter((question) => question.type === 'slider')
   const chosen = sliders.find((question) => question.key === survey.marker_question)
   const say = (text: Record<string, string> | undefined) => text?.[writing.defaultLanguage] ?? ''
@@ -79,7 +81,7 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           ))}
         </Select>
       </Field>
-      <Field label="Colours">
+      <Field label="Colours" help="The first is the hardest to mistake for the colour of your project.">
         <Select
           aria-label="Colours"
           value={survey.palette}
@@ -87,9 +89,9 @@ function MarkerCard({ survey, set, writing }: PartProps) {
             set({ palette: event.target.value as SurveyDocument['palette'] })
           }}
         >
-          {Object.entries(PALETTES).map(([key, name]) => (
+          {scalesFor(look.field).map((key) => (
             <option key={key} value={key}>
-              {name}
+              {PALETTES[key]}
             </option>
           ))}
         </Select>

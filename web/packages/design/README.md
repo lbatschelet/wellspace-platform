@@ -29,16 +29,17 @@ for the project's colour first. Propose the first one; the owner may choose anot
 
 ## Which control
 
-| For                      | Use                                                                                       |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| Slider question          | `Field size="large"` with `Slider`; `scale` where the answer colours the map              |
-| Multiple choice question | `ChoiceList` of `Choice`; for "Other", a `TextInput` below                                |
-| Influence question       | one `RatedChoice` per item                                                                |
-| Text question            | `TextArea`, with the note about names as the field's `help`                               |
-| Above the 3D place       | `ProjectName`, `Tray`, `LanguagePicker`, `Segments` for floors, `Scale` as legend         |
-| Answering                | `Dialog position="beside"` with `Progress` and the buttons in `footer`                    |
-| Before something is lost | `ConfirmDialog`                                                                           |
-| Studio                   | `Card`, `Navigation`, `Table` with `SortHead`, `Badge`, `SortableList`, `Switch`, `Empty` |
+| For                            | Use                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| Slider question                | `Field size="large"` with `Slider`; `scale` where the answer colours the map              |
+| Multiple choice question       | `ChoiceList` of `Choice`; for "Other", a `TextInput` below                                |
+| Influence question             | one `RatedChoice` per item                                                                |
+| Text question                  | `TextArea`, with the note about names as the field's `help`                               |
+| Above the 3D place             | `ProjectName`, `Tray`, `LanguagePicker`, `Segments` for floors, `Scale` as legend         |
+| Answering                      | `Dialog position="beside"` with `Progress` and the buttons in `footer`                    |
+| Showing questions as a preview | `Sheet` with the project's scheme                                                         |
+| Before something is lost       | `ConfirmDialog`                                                                           |
+| Studio                         | `Card`, `Navigation`, `Table` with `SortHead`, `Badge`, `SortableList`, `Switch`, `Empty` |
 
 Components hold no texts of their own: every word, also for screen readers, comes in as a prop so that it
 can be translated.

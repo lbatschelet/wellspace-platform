@@ -148,9 +148,7 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
           onChange({ ...question, retired })
         }}
       />
-      <Card title="Preview">
-        <Preview questions={[{ question, required: false }]} writing={writing} />
-      </Card>
+      <Preview questions={[{ question, required: false }]} writing={writing} />
     </Dialog>
   )
 }

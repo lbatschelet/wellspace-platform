@@ -110,9 +110,7 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
             />
           )}
         </div>
-        <section className="preview" aria-label="Preview">
-          <Preview questions={shown} writing={writing} />
-        </section>
+        <Preview questions={shown} writing={writing} />
       </div>
     </Card>
   )
