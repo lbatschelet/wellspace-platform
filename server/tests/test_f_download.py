@@ -200,7 +200,9 @@ def test_withdrawn_answers_are_gone(world: World, survey: Survey, visitor: Clien
 def test_reviewers_download_unless_switched_off(world: World, survey: Survey) -> None:
     rita = world.member("Rita", "reviewer")
     download(projects.access(rita, world.project.pk), survey)
-    projects.change(world.access, name="x", reviewers_may_download=False)
+    projects.change(
+        world.access, name="x", reviewers_may_download=False, look=projects.look_of(world.project)
+    )
     with pytest.raises(NotAllowedError):
         download(projects.access(rita, world.project.pk), survey)
 

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, expect, it, vi } from 'vitest'
 
 import {
+  Badge,
   Button,
   Choice,
   ConfirmDialog,
@@ -10,9 +11,11 @@ import {
   IconButton,
   LanguagePicker,
   Navigation,
+  Notice,
   Progress,
   RatedChoice,
   Scale,
+  SchemePicker,
   Segments,
   Select,
   Slider,
@@ -227,4 +230,43 @@ it('keeps a select a real select', () => {
     </Select>,
   )
   expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('All')
+})
+
+it('takes a ready scheme, or makes one from any colour', () => {
+  const onChange = vi.fn()
+  const schemes = [
+    { label: 'Lake', field: '#2166ac', onField: '#ffffff' },
+    { label: 'Sun', field: '#ffd21f', onField: '#111111' },
+  ]
+  render(
+    <SchemePicker
+      label="Colours"
+      schemes={schemes}
+      customLabel="Own colour"
+      value={{ field: '#2166ac', onField: '#ffffff' }}
+      onChange={onChange}
+    />,
+  )
+  expect(screen.getByRole('radio', { name: 'Lake' })).toBeChecked()
+  fireEvent.click(screen.getByRole('radio', { name: 'Sun' }))
+  expect(onChange).toHaveBeenLastCalledWith({ field: '#ffd21f', onField: '#111111' })
+  fireEvent.input(screen.getByLabelText('Own colour'), { target: { value: '#f0f0a0' } })
+  expect(onChange).toHaveBeenLastCalledWith({ field: '#f0f0a0', onField: '#000000' })
+})
+
+it('shows pictures beside the words, never instead of them', () => {
+  const { container } = render(
+    <>
+      <Button icon="arrowRight" iconAt="end">
+        Next
+      </Button>
+      <Navigation label="Project" items={[{ href: '#a', label: 'Places', current: true, icon: 'place' }]} />
+      <Badge icon="clock">Waiting</Badge>
+      <Notice icon="tap">Tap the spot</Notice>
+    </>,
+  )
+  expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('data-icon-at', 'end')
+  expect(screen.getByRole('link', { name: 'Places' })).toBeVisible()
+  expect(container.querySelectorAll('svg')).toHaveLength(4)
+  for (const icon of container.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true')
 })

@@ -1,59 +1,94 @@
-import { Card, Scale, type ScaleName, SCALES, Wordmark } from '..'
+import type { CSSProperties } from 'react'
 
-const COLOURS = [
-  ['--accent', 'Shade', 'Buttons and what is chosen'],
-  ['--mark', 'Sun', 'Small marks on shade'],
-  ['--accent-soft', 'Half shade', 'Quiet buttons, selected rows'],
-  ['--text', 'Text', 'All reading text'],
-  ['--text-soft', 'Soft text', 'Hints and labels'],
-  ['--surface-sunken', 'Ground', 'Behind cards'],
-  ['--success', 'Done', 'Saved, approved'],
-  ['--warning', 'Careful', 'Waiting, incomplete'],
-  ['--danger', 'Problem', 'Errors, deleting'],
-] as const
+import {
+  Card,
+  Icon,
+  type IconName,
+  ProjectName,
+  Scale,
+  type ScaleName,
+  SCALES,
+  scalesFor,
+  schemeStyle,
+} from '..'
+import { NAMED_SCHEMES } from './schemes'
 
-const SIZES = [
-  ['--size-xxl', 'Key figure 247', 700],
-  ['--size-xl', 'Page title', 700],
-  ['--size-l', 'How do you feel here?', 700],
-  ['--size-m', 'Body text and controls, never smaller in a field', 400],
-  ['--size-s', 'Hints, ends of a slider, table heads', 400],
-] as const
+const ICONS: [IconName, string][] = [
+  ['pinAdd', 'Add an answer'],
+  ['tap', 'Tap a spot'],
+  ['send', 'Send'],
+  ['trash', 'Throw away'],
+  ['translate', 'Language'],
+  ['info', 'About'],
+  ['overview', 'Overview'],
+  ['answers', 'Answers'],
+  ['question', 'Questions'],
+  ['questionnaire', 'Questionnaires'],
+  ['qrCode', 'Stations'],
+  ['place', 'Places'],
+  ['people', 'People'],
+  ['publish', 'Publish'],
+  ['save', 'Save'],
+  ['edit', 'Edit'],
+  ['download', 'Download'],
+  ['upload', 'Upload'],
+  ['archive', 'Set aside'],
+  ['clock', 'Waiting'],
+  ['success', 'Approved'],
+  ['undo', 'Undo'],
+  ['search', 'Search'],
+  ['palette', 'Colours'],
+]
 
-/** Every colour and size by its name, read live from the tokens. */
+/** The schemes, the answer colours and the type, read live from the code. */
 export function FoundationsPage() {
   return (
     <main className="gallery-page">
-      <h1>Colour and type</h1>
-      <Card title="Sun and shade">
-        <p>
-          Shade does the work and a spot of sun marks what is chosen. The strong colours belong to the
-          answers.
-        </p>
-        <div className="gallery-swatches">
-          {COLOURS.map(([token, name, use]) => (
-            <div key={token}>
-              <i style={{ background: `var(${token})` }} />
-              <strong>{name}</strong>
-              <small>{use}</small>
+      <h1>One colour per project</h1>
+      <div className="gallery-pairs">
+        {NAMED_SCHEMES.map((scheme) => (
+          <div
+            key={scheme.label}
+            className="gallery-pair"
+            data-scheme
+            style={schemeStyle(scheme) as CSSProperties}
+          >
+            <p>{scheme.label}</p>
+            <div>
+              Answer colours that fit
+              <Scale
+                label={`${scheme.label}, answer colours`}
+                scale={scalesFor(scheme.field)[0] ?? 'default'}
+                low="Low"
+                high="High"
+              />
             </div>
-          ))}
-        </div>
-      </Card>
-      <div className="gallery-columns" data-wide>
-        <Card title="Type: Figtree">
-          {SIZES.map(([token, sample, weight]) => (
-            <p key={token} style={{ fontSize: `var(${token})`, fontWeight: weight, lineHeight: 1.25 }}>
-              {sample}
-            </p>
-          ))}
-          <div className="gallery-row">
-            <Wordmark light="feel" bold="vonRoll" />
-            <Wordmark light="wohl" bold="Opti" />
-            <Wordmark light="well" bold="space" />
           </div>
+        ))}
+      </div>
+      <div className="gallery-columns" data-wide>
+        <Card title="Special Gothic">
+          <ProjectName slanted="feel">vonRoll</ProjectName>
+          <ProjectName slanted="wohl">Opti</ProjectName>
+          <ProjectName slanted="Zürich ">West</ProjectName>
+          <ProjectName>Turbinenplatz</ProjectName>
+          <p className="gallery-question">How do you feel here?</p>
+          <p>
+            Special Gothic throughout: very wide for questions and figures, normal for everything you read or
+            press. The first part of a project’s name is light and slanted.
+          </p>
         </Card>
-        <Card title="Seven colour scales for answers">
+        <Card title="Icons">
+          <ul className="gallery-icons">
+            {ICONS.map(([name, meaning]) => (
+              <li key={name}>
+                <Icon name={name} />
+                {meaning}
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="Seven scales for answers">
           {(Object.keys(SCALES) as ScaleName[]).map((scale) => (
             <Scale key={scale} label={scale} scale={scale} low="Low" high="High" />
           ))}

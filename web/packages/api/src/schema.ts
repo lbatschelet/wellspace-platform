@@ -1160,15 +1160,39 @@ export interface components {
     }
     /** ProjectChangeIn */
     ProjectChangeIn: {
+      look: components['schemas']['ProjectLook']
       /** Name */
       name: string
       /** Reviewers May Download */
       reviewers_may_download: boolean
     }
+    /** ProjectForParticipants */
+    ProjectForParticipants: {
+      /** Field */
+      field: string
+      /** Name */
+      name: string
+      /** On Field */
+      on_field: string
+      /** Slanted */
+      slanted: string
+    }
     /** ProjectIn */
     ProjectIn: {
       /** Name */
       name: string
+    }
+    /**
+     * ProjectLook
+     * @description How a project looks to participants.
+     */
+    ProjectLook: {
+      /** Field */
+      field: string
+      /** On Field */
+      on_field: string
+      /** Slanted */
+      slanted: string
     }
     /** ProjectOut */
     ProjectOut: {
@@ -1177,6 +1201,7 @@ export interface components {
        * Format: uuid
        */
       id: string
+      look: components['schemas']['ProjectLook']
       /** May Download */
       may_download: boolean
       /** Name */
@@ -1412,8 +1437,6 @@ export interface components {
     }
     /** SurveyDocument */
     SurveyDocument: {
-      /** Accent */
-      accent?: string | null
       /**
        * Consent
        * @default {}
@@ -1497,8 +1520,6 @@ export interface components {
     }
     /** SurveyForParticipants */
     SurveyForParticipants: {
-      /** Accent */
-      accent: string | null
       /** Consent */
       consent: {
         [key: string]: string
@@ -1525,6 +1546,7 @@ export interface components {
         'default' | 'brownTeal' | 'purpleGreen' | 'orangePurple' | 'pinkGreen' | 'warmCool' | 'redYellowBlue'
       /** Place */
       place: string
+      project: components['schemas']['ProjectForParticipants']
       /** Questions */
       questions: (
         | components['schemas']['SliderQuestion']

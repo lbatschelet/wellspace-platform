@@ -125,7 +125,8 @@ def get_project(request: HttpRequest, project: UUID) -> s.ProjectOut:
 @router.put("/projects/{project}", response=s.ProjectOut)
 def change_project(request: HttpRequest, project: UUID, body: s.ProjectChangeIn) -> s.ProjectOut:
     who = guard.enter(request, project)
-    projects.change(who, name=body.name, reviewers_may_download=body.reviewers_may_download)
+    look = projects.Look(**body.look.model_dump())
+    projects.change(who, name=body.name, reviewers_may_download=body.reviewers_may_download, look=look)
     return s.ProjectOut.of(who)
 
 

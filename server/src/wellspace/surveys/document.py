@@ -3,7 +3,7 @@
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import Field, model_validator
 
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import Key, Language, RichText, ShortText, Strict, Text
@@ -87,7 +87,6 @@ class SurveyDocument(Strict):
     # The slider that gives markers their colour.
     marker_question: Key | None = None
     palette: Palette = "default"
-    accent: Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")] | None = None
 
     @model_validator(mode="after")
     def keys_are_unique(self) -> Self:

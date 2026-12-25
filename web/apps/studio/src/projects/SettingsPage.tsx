@@ -1,4 +1,4 @@
-import { unwrap } from '@wellspace/api'
+import { type Project as ProjectDetails, unwrap } from '@wellspace/api'
 import { Button, Card, ConfirmDialog, Switch } from '@wellspace/design'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -6,14 +6,18 @@ import { useNavigate } from 'react-router'
 import { api } from '../data'
 import { ErrorNotice, NameForm, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
+import { LookCard } from './LookCard'
+
+type Settings = Pick<ProjectDetails, 'name' | 'reviewers_may_download' | 'look'>
 
 const PROJECT = '/api/studio/projects/{project}'
 
 export function SettingsPage() {
-  const { id, name, reviewers_may_download: download, isOwner } = useProject()
+  const { id, name, reviewers_may_download, look, isOwner } = useProject()
   const params = { path: { project: id } }
   const change = useAction(
-    (body: { name: string; reviewers_may_download: boolean }) => unwrap(api.PUT(PROJECT, { params, body })),
+    (changes: Partial<Settings>) =>
+      unwrap(api.PUT(PROJECT, { params, body: { name, reviewers_may_download, look, ...changes } })),
     { refresh: [] },
   )
   if (!isOwner)
@@ -33,18 +37,29 @@ export function SettingsPage() {
           start={name}
           busy={change.busy}
           onSubmit={(next) => {
-            change.run({ name: next, reviewers_may_download: download })
+            // The old beginning may not fit the new name.
+            const slanted = next.startsWith(look.slanted) ? look.slanted : ''
+            change.run({ name: next, look: { ...look, slanted } })
           }}
         />
         <Switch
           label="Reviewers may download the answers"
-          checked={download}
+          checked={reviewers_may_download}
           disabled={change.busy}
           onChange={(on) => {
-            change.run({ name, reviewers_may_download: on })
+            change.run({ reviewers_may_download: on })
           }}
         />
       </Card>
+      <LookCard
+        key={look.slanted}
+        name={name}
+        look={look}
+        busy={change.busy}
+        onChange={(changed) => {
+          change.run({ look: changed })
+        }}
+      />
       <DeleteProject id={id} name={name} />
     </Page>
   )

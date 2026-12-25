@@ -1,4 +1,5 @@
 import type { OthersAnswer, Survey, Text } from '@wellspace/api'
+import { schemeStyle } from '@wellspace/design'
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 
 import type { Address } from './address'
@@ -35,8 +36,8 @@ function useLanguage({ services: { device }, survey }: SurveyScreenProps) {
   return { language, setLanguage, words: wordsFor(language), say: speaker(survey, language) }
 }
 
-function accent(survey: Survey): CSSProperties {
-  return survey.accent ? ({ '--accent': survey.accent } as CSSProperties) : {}
+function look({ project }: Survey): CSSProperties {
+  return schemeStyle({ field: project.field, onField: project.on_field }) as CSSProperties
 }
 
 export function SurveyScreen(props: SurveyScreenProps) {
@@ -63,7 +64,7 @@ export function SurveyScreen(props: SurveyScreenProps) {
   })
 
   return (
-    <main className="screen" style={accent(survey)}>
+    <main className="screen" data-scheme style={look(survey)}>
       <div ref={attach} className="place" role="application" aria-label={say(survey.title)} />
       <MapControls
         {...{ survey, words, say, place, language, floor }}

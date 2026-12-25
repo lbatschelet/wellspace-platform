@@ -1,5 +1,5 @@
 import type { Survey, Text } from '@wellspace/api'
-import { Button, IconButton, LanguagePicker, Notice, Scale, Segments, Tray } from '@wellspace/design'
+import { Button, IconButton, LanguagePicker, Notice, ProjectName, Scale, Segments, Tray } from '@wellspace/design'
 
 import { markerQuestion } from './markers'
 import type { PlaceState } from './usePlace'
@@ -27,10 +27,10 @@ export function MapControls(props: MapControlsProps) {
       <Header {...props} />
       <Floors {...props} />
       <footer className="controls-bottom">
-        <Legend {...props} />
         <Button
           kind={choosing ? 'normal' : 'primary'}
-          icon={choosing ? 'close' : 'plus'}
+          size="large"
+          icon={choosing ? 'close' : 'pinAdd'}
           disabled={!place.place}
           onClick={() => {
             onChoosing(!choosing)
@@ -38,20 +38,22 @@ export function MapControls(props: MapControlsProps) {
         >
           {choosing ? words.cancel : words.add}
         </Button>
+        <Legend {...props} />
       </footer>
       <Loading {...props} />
     </>
   )
 }
 
-function Header({ survey, words, say, place, language, onLanguage, onInfo }: MapControlsProps) {
+function Header({ survey, words, place, language, onLanguage, onInfo }: MapControlsProps) {
+  const { name, slanted } = survey.project
   return (
     <header className="controls-top">
-      <Tray>
-        <button type="button" className="title" title={words.toStart} onClick={place.showStart}>
-          {say(survey.title)}
+      <h1 className="title">
+        <button type="button" title={words.toStart} onClick={place.showStart}>
+          <ProjectName slanted={slanted}>{name.slice(slanted.length)}</ProjectName>
         </button>
-      </Tray>
+      </h1>
       <Tray>
         {survey.languages.length > 1 && (
           <LanguagePicker
@@ -72,9 +74,9 @@ function Legend({ survey, say }: MapControlsProps) {
   if (!question) return null
   const { label, low, high } = question
   return (
-    <div className="legend">
+    <Tray direction="column">
       <Scale label={say(label)} scale={survey.palette} low={say(low)} high={say(high)} />
-    </div>
+    </Tray>
   )
 }
 

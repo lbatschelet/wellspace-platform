@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import datetime
 from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 from uuid import UUID
@@ -13,6 +14,7 @@ from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
 from wellspace.places import services as places
+from wellspace.projects import services as projects
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
@@ -92,8 +94,22 @@ class ProjectIn(Strict):
     name: Name
 
 
+Colour = Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")]
+
+
+class ProjectLook(Strict):
+    """How a project looks to participants."""
+
+    # The beginning of the name that is set slanted, or empty.
+    slanted: Annotated[str, StringConstraints(max_length=200)]
+    # The question sheet, and what stands on it.
+    field: Colour
+    on_field: Colour
+
+
 class ProjectChangeIn(ProjectIn):
     reviewers_may_download: bool
+    look: ProjectLook
 
 
 class ProjectOut(Strict):
@@ -102,6 +118,7 @@ class ProjectOut(Strict):
     role: Role
     reviewers_may_download: bool
     may_download: bool
+    look: ProjectLook
 
     @classmethod
     def of(cls, who: Access) -> Self:
@@ -111,6 +128,7 @@ class ProjectOut(Strict):
             role=who.role.value,
             reviewers_may_download=who.project.reviewers_may_download,
             may_download=who.may_download,
+            look=ProjectLook(**asdict(projects.look_of(who.project))),
         )
 
 

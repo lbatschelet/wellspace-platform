@@ -11,12 +11,22 @@ export function Tray({ direction = 'row', children }: { direction?: 'row' | 'col
   )
 }
 
-/** A project's name in the way of feelvonRoll and wohlOpti: a light first part, a bold second. */
-export function Wordmark({ light, bold }: { light: string; bold: string }) {
+export interface ProjectNameProps {
+  /** The first part, set light and slanted as in feelvonRoll. Leave it out for a name of one word. */
+  slanted?: string
+  children: string
+}
+
+/** The name of a project, often just the area it is about. Small, because the place itself matters more. */
+export function ProjectName({ slanted, children }: ProjectNameProps) {
   return (
-    <span className="ws-wordmark">
-      <em>{light}</em>
-      {bold}
+    <span className="ws-project-name">
+      <span aria-hidden>
+        {slanted && <em>{slanted}</em>}
+        {children}
+      </span>
+      {/* In one piece, since a screen reader would make two words of the two parts. */}
+      <span className="ws-hidden">{`${slanted ?? ''}${children}`}</span>
     </span>
   )
 }
@@ -65,8 +75,8 @@ export interface LanguagePickerProps {
 export function LanguagePicker({ label, languages, value, onChange }: LanguagePickerProps) {
   return (
     <span className="ws-language">
+      <Icon name="translate" />
       <span aria-hidden>{value.toUpperCase()}</span>
-      <Icon name="chevronDown" />
       <select
         aria-label={label}
         value={value}

@@ -15,6 +15,7 @@ from django.utils import timezone
 from tests.world import INSIDE, OUTSIDE, PASSWORD, Visit, World, document, fixed, send
 from wellspace.accounts import services as accounts
 from wellspace.answers.models import Answer
+from wellspace.projects.look import contrast
 from wellspace.projects.models import Change, Invitation, Membership, Project
 from wellspace.surveys.models import Survey
 from wellspace.web.api import api
@@ -59,6 +60,9 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
     }
 
 
+LOOK = {"slanted": "", "field": "#2166ac", "on_field": "#ffffff"}
+
+
 def bodies(values: dict[str, str]) -> dict[str, Any]:
     """A valid request for every operation that changes something, by the end of its path."""
     chosen = [values["submission"]]
@@ -68,7 +72,7 @@ def bodies(values: dict[str, str]) -> dict[str, Any]:
         "boundary": [[2.6e6, 1.2e6], [2.60001e6, 1.2e6], [2.6e6, 1.20001e6]],
     }
     return {
-        "{project}": {"name": "x", "reviewers_may_download": True},
+        "{project}": {"name": "x", "reviewers_may_download": True, "look": LOOK},
         "{member}": {"role": "reviewer"},
         "invitations": {"email": "x@example.org", "role": "owner"},
         "places": {"name": "x"},
@@ -292,7 +296,7 @@ def test_setting_aside_needs_a_reason_and_can_be_undone(world: World, visitor: C
 def test_changes_are_recorded_and_stay(world: World) -> None:
     before = timezone.now()
     client = world.client(world.owner)
-    send(client, "PUT", world.url(), {"name": "Neu", "reviewers_may_download": False})
+    send(client, "PUT", world.url(), {"name": "Neu", "reviewers_may_download": False, "look": LOOK})
     [latest, first] = client.get(world.url("/changes")).json()["items"]
     assert (latest["person"], latest["action"], latest["subject"]) == ("Olga", "project.changed", "Neu")
     assert latest["at"] >= before.isoformat()[:19]
@@ -413,3 +417,33 @@ def test_the_list_of_surveys_counts_answers(world: World, visitor: Client) -> No
     first, second = world.client(world.owner).get(world.url("/surveys")).json()
     assert (first["published"], first["answers"], first["waiting"]) == (1, 1, 1)
     assert (second["published"], second["answers"]) == (0, 0)
+
+
+def test_a_project_shows_its_own_colours_and_name(world: World) -> None:
+    client = world.client(world.owner)
+    world.published()
+    look = {"slanted": "wohl", "field": "#0e4a3b", "on_field": "#d8f26e"}
+    body = {"name": "wohlOpti", "reviewers_may_download": True, "look": look}
+    assert send(client, "PUT", world.url(), body).json()["look"] == look
+    assert Client().get("/api/survey/hitze").json()["project"] == {"name": "wohlOpti", **look}
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"field": "#ffd21f", "on_field": "#ffffff"}, "too_little_contrast"),
+        ({"slanted": "Opti"}, "not_the_beginning"),
+        ({"slanted": "wohlOpti"}, "not_the_beginning"),
+        ({"field": "red"}, "invalid"),
+    ],
+)
+def test_a_look_that_cannot_be_read_is_refused(world: World, change: dict[str, str], code: str) -> None:
+    body = {"name": "wohlOpti", "reviewers_may_download": True, "look": LOOK | change}
+    reply = send(world.client(world.owner), "PUT", world.url(), body)
+    assert reply.status_code == 422
+    assert [problem["code"] for problem in reply.json()["problems"]] == [code]
+
+
+def test_contrast_is_measured_by_the_international_rules() -> None:
+    assert contrast("#ffffff", "#000000") == pytest.approx(21)
+    assert contrast("#777777", "#ffffff") == pytest.approx(4.48, abs=0.01)

@@ -9,6 +9,7 @@ import {
   Field,
   Progress,
   RatedChoice,
+  type ScaleName,
   Slider,
   TextArea,
   TextInput,
@@ -31,7 +32,7 @@ interface QuestionProps {
   change: (part: Partial<Answers>) => void
 }
 
-function Mood({ text, answers, change, error }: QuestionProps & { error: boolean }) {
+function Mood({ text, answers, change, error, scale }: QuestionProps & { error: boolean; scale: ScaleName }) {
   return (
     <Field
       size="large"
@@ -51,7 +52,7 @@ function Mood({ text, answers, change, error }: QuestionProps & { error: boolean
         }}
         low={text.low}
         high={text.high}
-        scale="default"
+        scale={scale}
       />
     </Field>
   )
@@ -137,12 +138,13 @@ function Note({ text, answers, change }: QuestionProps) {
 
 export interface QuestionsDialogProps {
   text: Texts
+  scale: ScaleName
   onClose: () => void
   onSave: (mood: number) => void
 }
 
 /** The four question types, one per screen. */
-export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps) {
+export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialogProps) {
   const [answers, setAnswers] = useState(EMPTY)
   const [step, setStep] = useState(0)
   const [error, setError] = useState(false)
@@ -153,7 +155,7 @@ export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps)
   }
   const props = { text, answers, change }
   const steps = [
-    <Mood key="mood" {...props} error={error} />,
+    <Mood key="mood" {...props} error={error} scale={scale} />,
     <Purpose key="purpose" {...props} />,
     <Influences key="influences" {...props} />,
     <Note key="note" {...props} />,
@@ -177,6 +179,7 @@ export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps)
         <>
           {step > 0 && (
             <Button
+              icon="arrowLeft"
               onClick={() => {
                 setStep(step - 1)
               }}
@@ -184,7 +187,7 @@ export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps)
               {text.back}
             </Button>
           )}
-          <Button kind="primary" onClick={next}>
+          <Button kind="primary" icon={last ? 'send' : 'arrowRight'} iconAt="end" onClick={next}>
             {last ? text.save : text.next}
           </Button>
         </>
@@ -197,6 +200,7 @@ export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps)
           title={text.discard}
           confirmLabel={text.discardYes}
           cancelLabel={text.discardNo}
+          confirmIcon="trash"
           onConfirm={onClose}
           onCancel={() => {
             setLeaving(false)

@@ -8,18 +8,19 @@ import {
   ConfirmDialog,
   Empty,
   Navigation,
+  ProjectName,
   scaleColour,
+  type ScaleName,
   SearchInput,
   Select,
   SortHead,
   Table,
-  Wordmark,
 } from '..'
 
 const STATES = {
-  waiting: { label: 'Waiting', kind: 'warning' },
-  approved: { label: 'Approved', kind: 'success' },
-  aside: { label: 'Set aside', kind: 'neutral' },
+  waiting: { label: 'Waiting', kind: 'warning', icon: 'clock' },
+  approved: { label: 'Approved', kind: 'success', icon: 'success' },
+  aside: { label: 'Set aside', kind: 'neutral', icon: 'archive' },
 } as const
 
 type State = keyof typeof STATES
@@ -41,7 +42,15 @@ const SAMPLE: Answer[] = [
   { id: 5, time: '12:07', station: 'Tram stop', mood: 50, note: 'test', state: 'aside' },
 ]
 
-const PAGES = ['Overview', 'Answers', 'Questions', 'Questionnaires', 'Stations', 'Places', 'People']
+const PAGES = [
+  { label: 'Overview', icon: 'overview' },
+  { label: 'Answers', icon: 'answers' },
+  { label: 'Questions', icon: 'question' },
+  { label: 'Questionnaires', icon: 'questionnaire' },
+  { label: 'Stations', icon: 'qrCode' },
+  { label: 'Places', icon: 'place' },
+  { label: 'People', icon: 'people' },
+] as const
 
 type SortBy = 'time' | 'mood'
 
@@ -66,7 +75,7 @@ function useAnswers() {
 
 type Answers = ReturnType<typeof useAnswers>
 
-function AnswerTable({ shown, selected, setSelected, sort, setSort }: Answers) {
+function AnswerTable({ shown, selected, setSelected, sort, setSort, scale }: Answers & { scale: ScaleName }) {
   const head = (by: SortBy) => ({
     sorted: sort.by === by ? (sort.down ? ('descending' as const) : ('ascending' as const)) : null,
     onSort: () => {
@@ -103,12 +112,14 @@ function AnswerTable({ shown, selected, setSelected, sort, setSort }: Answers) {
             </td>
             <td>
               <span className="gallery-mood">
-                <span style={{ background: scaleColour('default', answer.mood / 100) }} />
+                <span style={{ background: scaleColour(scale, answer.mood / 100) }} />
                 {answer.mood}
               </span>
             </td>
             <td>
-              <Badge kind={STATES[answer.state].kind}>{STATES[answer.state].label}</Badge>
+              <Badge kind={STATES[answer.state].kind} icon={STATES[answer.state].icon}>
+                {STATES[answer.state].label}
+              </Badge>
             </td>
             <td>{answer.station}</td>
             <td>{answer.note}</td>
@@ -163,6 +174,7 @@ function Toolbar(answers: Answers) {
         </Button>
         <Button
           size="small"
+          icon="archive"
           disabled={none}
           onClick={() => {
             setAsking(true)
@@ -175,6 +187,7 @@ function Toolbar(answers: Answers) {
         <ConfirmDialog
           title="Set these answers aside?"
           confirmLabel="Set aside"
+          confirmIcon="archive"
           cancelLabel="Cancel"
           onConfirm={() => {
             answers.mark('aside')
@@ -192,19 +205,20 @@ function Toolbar(answers: Answers) {
 }
 
 /** The page of a project where its owner looks through the answers. */
-export function AnswersPage() {
+export function AnswersPage({ scale }: { scale: ScaleName }) {
   const answers = useAnswers()
   const count = (state: State) => answers.answers.filter((answer) => answer.state === state).length
   return (
     <main className="gallery-page">
       <h1>
-        <Wordmark light="wohl" bold="Opti" />
+        <ProjectName slanted="wohl">Opti</ProjectName>
       </h1>
       <Navigation
         label="Project"
-        items={PAGES.map((label) => ({
-          href: label === 'Answers' ? '#studio' : `#studio-${label.toLowerCase()}`,
+        items={PAGES.map(({ label, icon }) => ({
+          href: window.location.hash,
           label,
+          icon,
           current: label === 'Answers',
         }))}
       />
@@ -226,9 +240,11 @@ export function AnswersPage() {
         </dl>
         <Toolbar {...answers} />
         {answers.shown.length > 0 ? (
-          <AnswerTable {...answers} />
+          <AnswerTable {...answers} scale={scale} />
         ) : (
-          <Empty title="Nothing found">Try another word, or show every status.</Empty>
+          <Empty title="Nothing found" icon="search">
+            Try another word, or show every status.
+          </Empty>
         )}
       </Card>
     </main>

@@ -30,7 +30,6 @@ export function newSurvey(title: string): SurveyDocument {
     others_answers: { shown: false, questions: [], approval: true },
     marker_question: null,
     palette: 'default',
-    accent: null,
   }
 }
 

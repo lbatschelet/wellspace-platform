@@ -4,10 +4,11 @@ import './gallery.css'
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { Navigation } from '..'
+import { Navigation, scalesFor, type Scheme, SchemePicker, SCHEMES, schemeStyle } from '..'
 import { AnswersPage } from './AnswersPage'
 import { ControlsPage } from './ControlsPage'
 import { FoundationsPage } from './FoundationsPage'
+import { NAMED_SCHEMES } from './schemes'
 import { SurveyPage } from './SurveyPage'
 
 const PAGES = [
@@ -19,6 +20,7 @@ const PAGES = [
 
 function Gallery() {
   const [hash, setHash] = useState(window.location.hash)
+  const [scheme, setScheme] = useState<Scheme>(SCHEMES.lake)
   useEffect(() => {
     const follow = () => {
       setHash(window.location.hash)
@@ -29,6 +31,11 @@ function Gallery() {
       window.removeEventListener('hashchange', follow)
     }
   }, [])
+  useEffect(() => {
+    for (const [name, colour] of Object.entries(schemeStyle(scheme))) {
+      document.documentElement.style.setProperty(name, colour)
+    }
+  }, [scheme])
   const current = PAGES.find(({ href }) => hash.startsWith(href)) ?? PAGES[0]
   if (!current) return null
   const Page = current.page
@@ -39,8 +46,17 @@ function Gallery() {
           label="Gallery"
           items={PAGES.map(({ href, label }) => ({ href, label, current: href === current.href }))}
         />
+        <div className="gallery-schemes">
+          <SchemePicker
+            label="Colours of the project"
+            schemes={NAMED_SCHEMES}
+            customLabel="Your own colour"
+            value={scheme}
+            onChange={setScheme}
+          />
+        </div>
       </div>
-      <Page />
+      <Page scale={scalesFor(scheme.field)[0] ?? 'default'} />
     </>
   )
 }

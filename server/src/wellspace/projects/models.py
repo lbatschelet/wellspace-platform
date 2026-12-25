@@ -15,6 +15,11 @@ class Project(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=200)
     reviewers_may_download = models.BooleanField(default=True)
+    # How it looks to participants: the beginning of the name that is slanted, the colour of the question
+    # sheet, and the colour of what stands on it.
+    slanted = models.CharField(max_length=200, blank=True)
+    field = models.CharField(max_length=7, default="#2166ac")
+    on_field = models.CharField(max_length=7, default="#ffffff")
     created_at = models.DateTimeField(auto_now_add=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 

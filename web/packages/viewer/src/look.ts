@@ -15,7 +15,7 @@ import {
 import { contains } from './ring'
 import type { Place } from './types'
 
-export const PAPER = '#eceae4'
+export const PAPER = '#f0f0f0'
 const MASK_SIDE = 256
 const EVERYTHING = 1e6
 
@@ -34,12 +34,15 @@ void main() {
 const PALE = `
 #include <dithering_fragment>
 float outside = 1.0 - texture2D(uMask, (vPlace.xy - uMaskArea.xy) / uMaskArea.zw).r;
+// Grey, so that only answers carry colour. The weights are how bright the eye sees red, green and blue.
+float grey = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+gl_FragColor.rgb = vec3(min(1.0, grey * 1.06));
 float below = vPlace.z < uFloor.x ? 0.75 : 0.0;
 gl_FragColor.rgb = mix(gl_FragColor.rgb, uPaper, max(outside * 0.55, below));
 `
 
 /**
- * How the place is drawn: outside the boundary it fades towards paper, so that one sees where answers
+ * How the place is drawn: in grey. Outside the boundary it fades towards paper, so that one sees where answers
  * may go. Above the chosen floor nothing is drawn, below it everything is faint.
  */
 export class Look {

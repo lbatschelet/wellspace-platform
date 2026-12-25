@@ -1203,6 +1203,9 @@
       "ProjectChangeIn": {
         "additionalProperties": false,
         "properties": {
+          "look": {
+            "$ref": "#/components/schemas/ProjectLook"
+          },
           "name": {
             "maxLength": 200,
             "minLength": 1,
@@ -1216,9 +1219,42 @@
         },
         "required": [
           "name",
-          "reviewers_may_download"
+          "reviewers_may_download",
+          "look"
         ],
         "title": "ProjectChangeIn",
+        "type": "object"
+      },
+      "ProjectForParticipants": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Field",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_field": {
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "On Field",
+            "type": "string"
+          },
+          "slanted": {
+            "maxLength": 200,
+            "title": "Slanted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slanted",
+          "field",
+          "on_field",
+          "name"
+        ],
+        "title": "ProjectForParticipants",
         "type": "object"
       },
       "ProjectIn": {
@@ -1237,6 +1273,34 @@
         "title": "ProjectIn",
         "type": "object"
       },
+      "ProjectLook": {
+        "additionalProperties": false,
+        "description": "How a project looks to participants.",
+        "properties": {
+          "field": {
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Field",
+            "type": "string"
+          },
+          "on_field": {
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "On Field",
+            "type": "string"
+          },
+          "slanted": {
+            "maxLength": 200,
+            "title": "Slanted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slanted",
+          "field",
+          "on_field"
+        ],
+        "title": "ProjectLook",
+        "type": "object"
+      },
       "ProjectOut": {
         "additionalProperties": false,
         "properties": {
@@ -1244,6 +1308,9 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "look": {
+            "$ref": "#/components/schemas/ProjectLook"
           },
           "may_download": {
             "title": "May Download",
@@ -1271,7 +1338,8 @@
           "name",
           "role",
           "reviewers_may_download",
-          "may_download"
+          "may_download",
+          "look"
         ],
         "title": "ProjectOut",
         "type": "object"
@@ -1795,18 +1863,6 @@
       "SurveyDocument": {
         "additionalProperties": false,
         "properties": {
-          "accent": {
-            "anyOf": [
-              {
-                "pattern": "^#[0-9a-f]{6}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Accent"
-          },
           "consent": {
             "default": {},
             "patternProperties": {
@@ -1983,17 +2039,6 @@
       "SurveyForParticipants": {
         "additionalProperties": false,
         "properties": {
-          "accent": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Accent"
-          },
           "consent": {
             "patternProperties": {
               "^[a-z]{2,3}(-[A-Z]{2})?$": {
@@ -2061,6 +2106,9 @@
             "title": "Place",
             "type": "string"
           },
+          "project": {
+            "$ref": "#/components/schemas/ProjectForParticipants"
+          },
           "questions": {
             "items": {
               "discriminator": {
@@ -2126,7 +2174,7 @@
           "others_need_approval",
           "marker_question",
           "palette",
-          "accent"
+          "project"
         ],
         "title": "SurveyForParticipants",
         "type": "object"

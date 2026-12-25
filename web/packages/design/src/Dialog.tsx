@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 import { Button, IconButton } from './Button'
+import type { IconName } from './Icon'
 
 export interface DialogProps {
   title: string
@@ -51,6 +52,7 @@ export interface ConfirmDialogProps {
   children: ReactNode
   confirmLabel: string
   cancelLabel: string
+  confirmIcon?: IconName
   onConfirm: () => void
   onCancel: () => void
 }
@@ -61,6 +63,7 @@ export function ConfirmDialog({
   children,
   confirmLabel,
   cancelLabel,
+  confirmIcon,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -72,7 +75,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button onClick={onCancel}>{cancelLabel}</Button>
-          <Button kind="danger" onClick={onConfirm}>
+          <Button kind="danger" icon={confirmIcon} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>

@@ -230,3 +230,11 @@ button.line-main {
 .plan-draft {
   stroke: var(--accent);
 }
+.look-sample {
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--on-field);
+  font-family: var(--font-display);
+  font-size: var(--size-l);
+}

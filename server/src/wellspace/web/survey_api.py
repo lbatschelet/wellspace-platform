@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -12,11 +13,12 @@ from ninja import Router, Status
 from wellspace.answers import services as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
+from wellspace.projects import services as projects
 from wellspace.questiontypes.registry import Question
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import Palette, SurveyDocument
 from wellspace.web import guard
-from wellspace.web.schemas import place_url, position_of
+from wellspace.web.schemas import ProjectLook, place_url, position_of
 
 if TYPE_CHECKING:
     from wellspace.surveys.models import SurveyVersion
@@ -29,6 +31,10 @@ class StationOut(Strict):
     name: Text
     position: Position | None
     view: View | None
+
+
+class ProjectForParticipants(ProjectLook):
+    name: str
 
 
 class SurveyForParticipants(Strict):
@@ -45,7 +51,7 @@ class SurveyForParticipants(Strict):
     others_need_approval: bool
     marker_question: str | None
     palette: Palette
-    accent: str | None
+    project: ProjectForParticipants
 
 
 class VisitIn(Strict):
@@ -82,6 +88,7 @@ def _used(document: SurveyDocument) -> set[str]:
 def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
     document = surveys.read(version)
     used = _used(document)
+    project = version.survey.project
     return SurveyForParticipants(
         version=version.number,
         title=document.title,
@@ -100,7 +107,7 @@ def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
         others_need_approval=document.others_answers.approval,
         marker_question=document.marker_question,
         palette=document.palette,
-        accent=document.accent,
+        project=ProjectForParticipants(name=project.name, **asdict(projects.look_of(project))),
     )
 
 

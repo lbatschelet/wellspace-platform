@@ -172,7 +172,7 @@ def read(version: SurveyVersion) -> SurveyDocument:
 def for_participants(key: str) -> SurveyVersion:
     """The version a new visitor gets. Unpublished and unknown surveys cannot be told apart."""
     version = (
-        SurveyVersion.objects.select_related("survey", "place_version")
+        SurveyVersion.objects.select_related("survey__project", "place_version")
         .filter(survey__key=key, survey__project__deleted_at=None)
         .order_by("-number")
         .first()

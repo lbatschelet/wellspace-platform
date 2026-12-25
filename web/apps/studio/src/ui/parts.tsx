@@ -14,10 +14,12 @@ export function NameForm(props: {
   label: string
   button: string
   start?: string
+  mayBeEmpty?: boolean
   busy: boolean
   onSubmit: (name: string) => void
 }) {
   const [name, setName] = useState(props.start ?? '')
+  const complete = props.mayBeEmpty === true || name.trim() !== ''
   return (
     <form
       className="name-form"
@@ -37,7 +39,7 @@ export function NameForm(props: {
           }}
         />
       </Field>
-      <Button type="submit" kind="primary" disabled={props.busy || !name.trim() || name === props.start}>
+      <Button type="submit" kind="primary" disabled={props.busy || !complete || name === props.start}>
         {props.button}
       </Button>
     </form>

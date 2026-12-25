@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from wellspace.common.errors import NotAllowedError, NotFoundError, refuse
+from wellspace.projects.look import Look, check
 from wellspace.projects.models import Change, Membership, Project, Role
 
 if TYPE_CHECKING:
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 
     from wellspace.accounts.models import User
 
-__all__ = ["Access", "Role"]
+__all__ = ["Access", "Look", "Role"]
 
 RECOVERABLE = timedelta(days=30)
 
@@ -68,14 +69,20 @@ def create(user: User, name: str) -> Access:
     return result
 
 
+def look_of(project: Project) -> Look:
+    return Look(slanted=project.slanted, field=project.field, on_field=project.on_field)
+
+
 @transaction.atomic
-def change(who: Access, *, name: str, reviewers_may_download: bool) -> None:
+def change(who: Access, *, name: str, reviewers_may_download: bool, look: Look) -> None:
     who.require_owner()
+    check(look, name)
     project = who.project
-    before = {"name": project.name, "reviewers_may_download": project.reviewers_may_download}
-    project.name = name
-    project.reviewers_may_download = reviewers_may_download
-    project.save(update_fields=["name", "reviewers_may_download"])
+    after = {"name": name, "reviewers_may_download": reviewers_may_download, **asdict(look)}
+    before = {key: getattr(project, key) for key in after}
+    for key, value in after.items():
+        setattr(project, key, value)
+    project.save(update_fields=list(after))
     record(who, "project.changed", name, {"before": before})
 
 
