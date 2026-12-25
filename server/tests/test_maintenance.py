@@ -5,9 +5,10 @@ from datetime import timedelta
 import pytest
 from django.apps import apps
 from django.conf import settings
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import Client
 from django.utils import timezone
+from pytest_django.fixtures import Settings
 
 from tests.world import PASSWORD, Visit, World
 from wellspace.accounts import services as accounts
@@ -65,3 +66,17 @@ def test_the_pages_are_served(client: Client) -> None:
         for address in addresses:
             assert client.get(address).content.decode() == app
     assert client.get("/")["Location"] == "/studio"
+
+
+@pytest.mark.django_db
+def test_the_example_can_be_published(client: Client, settings: Settings) -> None:
+    settings.DEBUG = True
+    call_command("demo")
+    call_command("demo")
+    assert client.get("/api/survey/turbinenplatz").status_code == 200
+
+
+def test_the_example_is_not_for_real_servers(settings: Settings) -> None:
+    settings.DEBUG = False
+    with pytest.raises(CommandError):
+        call_command("demo")

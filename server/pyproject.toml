@@ -71,6 +71,11 @@ packages = ["wellspace", "tests"]
 exclude = ["migrations/"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
 
+[[tool.mypy.overrides]]
+# Publishes no types.
+module = "whitenoise"
+ignore_missing_imports = true
+
 [tool.django-stubs]
 django_settings_module = "wellspace.config.settings"
 

@@ -1,0 +1,125 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const SURVEY = '/s/turbinenplatz'
+
+async function open(page: Page, address = SURVEY) {
+  await page.goto(address)
+  await page.getByRole('button', { name: 'Los geht’s' }).click()
+}
+
+/** Marks the middle of the place and agrees to take part. */
+async function markSpot(page: Page) {
+  await page.getByRole('button', { name: 'Ort markieren' }).click()
+  const place = await page.locator('.place').boundingBox()
+  if (!place) throw new Error('no place')
+  await page.mouse.click(place.x + place.width / 2, place.y + place.height / 2)
+}
+
+async function answer(page: Page) {
+  await page.getByRole('slider', { name: 'Wie wohl fühlst du dich hier?' }).press('End')
+  await page.getByRole('checkbox', { name: 'Schatten' }).check()
+  await page.getByRole('radio', { name: 'Etwas anderes' }).check()
+  await page.getByRole('textbox', { name: 'Bitte angeben' }).fill('Zmittag ässe')
+}
+
+async function accessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
+}
+
+test('a person marks a spot, answers, and takes the answer back', async ({ page }) => {
+  await page.goto(SURVEY)
+  await expect(page.getByRole('heading', { name: 'Hitze am Turbinenplatz' })).toBeVisible()
+  await accessible(page)
+  await page.getByRole('button', { name: 'Los geht’s' }).click()
+  await accessible(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await accessible(page)
+
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText('Bitte beantworte diese Frage.')).toBeVisible()
+  await answer(page)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText(/Deine Antwort ist gespeichert/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Deine Stelle' }).click()
+  await expect(page.getByText('Zmittag ässe')).toBeVisible()
+  await page.getByRole('button', { name: 'Antwort zurückziehen' }).click()
+  await page.getByRole('button', { name: 'Antwort zurückziehen' }).last().click()
+  await expect(page.getByText('Deine Antwort ist gelöscht.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Deine Stelle' })).toHaveCount(0)
+})
+
+test('[A15] an answer given without internet is sent once the connection is back', async ({ page, context }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
+  const saved = page.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
+  await context.setOffline(false)
+  await saved
+})
+
+test('[A2] the questions stay the same after a reload and in another language', async ({ page }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await expect(page.getByRole('slider').first()).toBeVisible()
+  const count = await page.getByRole('group').count()
+  const wish = await page.getByRole('group', { name: 'Was würdest du ändern?' }).isVisible()
+  await page.reload()
+  await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en')
+  await page.getByRole('button', { name: 'Mark a spot' }).click()
+  await page.locator('.place').click()
+  // No consent is asked for again: it is still the same visit.
+  await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
+  await expect(page.getByRole('group')).toHaveCount(count)
+  await expect(page.getByRole('group', { name: 'What would you change?' })).toBeVisible({ visible: wish })
+})
+
+test('unsaved answers are not thrown away without asking', async ({ page }) => {
+  await open(page, `${SURVEY}/brunnen`)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Weiter ausfüllen' }).last().click()
+  await expect(page.getByRole('textbox', { name: 'Bitte angeben' })).toHaveValue('Zmittag ässe')
+})
+
+test('[A14] a spot outside the area is refused at once', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Ort markieren' }).click()
+  await page.locator('.place').click({ position: { x: 6, y: 300 } })
+  await expect(page.getByText('Diese Stelle liegt ausserhalb des Gebiets.')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('[A17] a shared tablet remembers nothing', async ({ page }) => {
+  await page.clock.install()
+  await open(page, '/kiosk/turbinenplatz/brunnen')
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  const reloaded = page.waitForEvent('load')
+  await page.clock.fastForward(61_000)
+  await reloaded
+  await expect(page.getByRole('button', { name: 'Los geht’s' })).toBeVisible()
+  const stored = await page.evaluate(() => localStorage.length + sessionStorage.length)
+  expect(stored).toBe(0)
+})
+
+test('[D7] the credit for the map data is always shown', async ({ page }) => {
+  await open(page)
+  await expect(page.getByText('Umriss von Hand gezeichnet')).toBeVisible()
+})
+
+test('an unknown address says so', async ({ page }) => {
+  await page.goto('/s/gibt-es-nicht')
+  await expect(page.getByText('Unter dieser Adresse gibt es keine Umfrage.')).toBeVisible()
+})

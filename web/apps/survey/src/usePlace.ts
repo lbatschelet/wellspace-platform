@@ -1,0 +1,79 @@
+import type { Survey } from '@wellspace/api'
+import type { CreateViewer, Marker, Place, PlaceViewer, Position, ViewerEvents } from '@wellspace/viewer'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+export interface Shown {
+  markers: readonly Marker[]
+  draft: Position | null
+  placing: boolean
+  floor: number | null
+}
+
+export interface PlaceState {
+  /** For the element that holds the view. */
+  attach: (element: HTMLDivElement | null) => void
+  /** Null while loading. */
+  place: Place | null
+  failed: boolean
+  /** Back to where the visit began. */
+  showStart: () => void
+}
+
+function startView(survey: Survey, station: string | null, place: Place) {
+  const spot = survey.stations.find((entry) => entry.key === station)
+  if (spot?.view) return spot.view
+  return spot?.position ? { ...place.start_view, target: spot.position } : place.start_view
+}
+
+/** Connects the 3D view, which draws by itself, with what the app wants it to show. */
+export function usePlace(
+  createViewer: CreateViewer,
+  survey: Survey,
+  station: string | null,
+  shown: Shown,
+  events: ViewerEvents,
+): PlaceState {
+  const [element, attach] = useState<HTMLDivElement | null>(null)
+  const viewer = useRef<PlaceViewer | null>(null)
+  const [place, setPlace] = useState<Place | null>(null)
+  const [failed, setFailed] = useState(false)
+  const onPlace = useEffectEvent((position: Position) => events.onPlace?.(position))
+  const onOutside = useEffectEvent(() => events.onOutside?.())
+  const onMarker = useEffectEvent((id: string) => events.onMarker?.(id))
+
+  useEffect(() => {
+    if (!element) return
+    const current = createViewer(element, { onPlace, onOutside, onMarker })
+    viewer.current = current
+    let left = false
+    current.load(survey.place).then(
+      (loaded) => {
+        if (left) return
+        current.show(startView(survey, station, loaded))
+        setPlace(loaded)
+      },
+      () => {
+        if (!left) setFailed(true)
+      },
+    )
+    return () => {
+      left = true
+      viewer.current = null
+      current.dispose()
+    }
+  }, [createViewer, element, survey, station])
+
+  useEffect(() => viewer.current?.setMarkers(shown.markers), [shown.markers, place, element])
+  useEffect(() => viewer.current?.setDraft(shown.draft), [shown.draft, element])
+  useEffect(() => viewer.current?.setPlacing(shown.placing), [shown.placing, element])
+  useEffect(() => viewer.current?.setFloor(shown.floor), [shown.floor, place, element])
+
+  return {
+    attach,
+    place,
+    failed,
+    showStart: () => {
+      if (place) viewer.current?.show(startView(survey, station, place))
+    },
+  }
+}

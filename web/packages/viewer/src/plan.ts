@@ -90,8 +90,8 @@ class PlanViewer {
 
   private size(): { width: number; height: number; metres: number } {
     const box = this.svg.getBoundingClientRect()
-    const width = box.width || 1
-    return { width, height: box.height || 1, metres: this.window.width / width }
+    const [width, height] = [box.width || 1, box.height || 1]
+    return { width, height, metres: this.window.width / Math.min(width, height) }
   }
 
   private positionAt(event: MouseEvent): Position {

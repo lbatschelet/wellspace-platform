@@ -9,8 +9,9 @@ from wellspace.common.geometry import Position, View
 from wellspace.common.schema import Key, Language, RichText, ShortText, Strict, Text
 from wellspace.questiontypes.registry import Question
 
+# The colour scales of web/packages/design/src/scales.ts, low end first.
 Palette = Literal[
-    "red-blue", "red-green", "orange-purple", "brown-teal", "pink-green", "purple-orange", "red-grey"
+    "default", "brownTeal", "purpleGreen", "orangePurple", "pinkGreen", "warmCool", "redYellowBlue"
 ]
 
 
@@ -85,7 +86,7 @@ class SurveyDocument(Strict):
     others_answers: OthersAnswers = OthersAnswers()
     # The slider that gives markers their colour.
     marker_question: Key | None = None
-    palette: Palette = "red-blue"
+    palette: Palette = "default"
     accent: Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")] | None = None
 
     @model_validator(mode="after")

@@ -1,0 +1,73 @@
+import { ApiError, type NewSubmission } from '@wellspace/api'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import { lasting } from './memory'
+import { Outbox, type Post } from './outbox'
+
+const body: NewSubmission = {
+  visit: 'v',
+  position: { e: 2_600_000, n: 1_200_000, h: 400 },
+  answers: [{ question: 'mood', state: 'answered', value: 80 }],
+}
+const offline = new ApiError(0, null)
+const post = { send: vi.fn<Post['send']>(), withdraw: vi.fn<Post['withdraw']>() }
+
+const open = () => new Outbox(lasting('test:', localStorage), post)
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  localStorage.clear()
+  post.send.mockReset().mockResolvedValue({ waits_for_approval: true })
+  post.withdraw.mockReset().mockResolvedValue(undefined)
+})
+afterEach(() => vi.useRealTimers())
+
+it('reports an answer as saved only once the server confirmed it', async () => {
+  const outbox = open()
+  const adding = outbox.add('a', body)
+  expect(outbox.list()[0]?.state).toBe('waiting')
+  await expect(adding).resolves.toBe('saved')
+  expect(outbox.list()[0]).toMatchObject({ state: 'saved', needsApproval: true })
+})
+
+it('[A15] keeps an answer that could not be sent and sends the same one again', async () => {
+  post.send.mockRejectedValueOnce(offline).mockRejectedValueOnce(new ApiError(503, null))
+  const outbox = open()
+  await expect(outbox.add('a', body)).resolves.toBe('waiting')
+  await vi.advanceTimersByTimeAsync(2_000)
+  expect(outbox.unsent).toBe(true)
+  await vi.advanceTimersByTimeAsync(5_000)
+  expect(outbox.unsent).toBe(false)
+  expect(post.send.mock.calls).toEqual([
+    ['a', body],
+    ['a', body],
+    ['a', body],
+  ])
+})
+
+it('[A15] still has the answer after the page was closed', async () => {
+  post.send.mockRejectedValueOnce(offline)
+  await open().add('a', body)
+  const later = open()
+  expect(later.unsent).toBe(true)
+  await later.flush()
+  expect(later.list()[0]?.state).toBe('saved')
+})
+
+it('does not keep trying what the server refuses', async () => {
+  post.send.mockRejectedValue(new ApiError(422, { problems: [] }))
+  const outbox = open()
+  await expect(outbox.add('a', body)).resolves.toBe('refused')
+  await vi.advanceTimersByTimeAsync(600_000)
+  expect(post.send).toHaveBeenCalledOnce()
+})
+
+it('takes an answer back only once the server has done so', async () => {
+  const outbox = open()
+  await outbox.add('a', body)
+  post.withdraw.mockRejectedValueOnce(offline)
+  await expect(outbox.withdraw('a')).rejects.toBe(offline)
+  expect(outbox.list()).toHaveLength(1)
+  await outbox.withdraw('a')
+  expect(outbox.list()).toHaveLength(0)
+})

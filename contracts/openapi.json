@@ -1891,15 +1891,15 @@
             }
           },
           "palette": {
-            "default": "red-blue",
+            "default": "default",
             "enum": [
-              "red-blue",
-              "red-green",
-              "orange-purple",
-              "brown-teal",
-              "pink-green",
-              "purple-orange",
-              "red-grey"
+              "default",
+              "brownTeal",
+              "purpleGreen",
+              "orangePurple",
+              "pinkGreen",
+              "warmCool",
+              "redYellowBlue"
             ],
             "title": "Palette",
             "type": "string"
@@ -2046,13 +2046,13 @@
           },
           "palette": {
             "enum": [
-              "red-blue",
-              "red-green",
-              "orange-purple",
-              "brown-teal",
-              "pink-green",
-              "purple-orange",
-              "red-grey"
+              "default",
+              "brownTeal",
+              "purpleGreen",
+              "orangePurple",
+              "pinkGreen",
+              "warmCool",
+              "redYellowBlue"
             ],
             "title": "Palette",
             "type": "string"

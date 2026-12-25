@@ -1,0 +1,68 @@
+import {
+  type Api,
+  ApiError,
+  type OthersAnswer,
+  type Survey,
+  type Text,
+  textIn,
+  unwrap,
+  type Visit,
+} from '@wellspace/api'
+
+import type { Address } from './address'
+import type { Memory } from './memory'
+
+export type Opened =
+  | { kind: 'open'; survey: Survey; others: OthersAnswer[] }
+  | { kind: 'closed'; title: Text }
+  | { kind: 'missing' }
+
+/** Opens the survey. Throws only if trying again could help. */
+export async function openSurvey(api: Api, key: string): Promise<Opened> {
+  const params = { params: { path: { key } } }
+  try {
+    const survey = await unwrap(api.GET('/api/survey/{key}', params))
+    // Nice to have: the survey also works without them.
+    const others = survey.others_shown
+      ? await unwrap(api.GET('/api/survey/{key}/answers', params)).catch(() => [])
+      : []
+    return { kind: 'open', survey, others }
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.temporary) throw error
+    if (error.status === 410) return { kind: 'closed', title: (error.body as { title: Text }).title }
+    return { kind: 'missing' }
+  }
+}
+
+export function needsConsent(survey: Survey): boolean {
+  return Object.values(survey.consent).some((text) => text.trim() !== '')
+}
+
+export function startLanguage(survey: Survey, remembered: unknown, wanted: readonly string[]): string {
+  const short = wanted.map((language) => language.split('-')[0] ?? '')
+  const candidates = [remembered, ...wanted, ...short]
+  return (
+    candidates.find((entry): entry is string => survey.languages.includes(entry as string)) ??
+    survey.default_language
+  )
+}
+
+export function speaker(survey: Survey, language: string) {
+  return (text: Text) => textIn(text, language, survey.default_language)
+}
+
+/** The visit of this browser session, if it saw the version that is current now. */
+export function rememberedVisit(memory: Memory, survey: Survey): Visit | null {
+  const visit = memory.read('visit') as Visit | null
+  return visit?.version === survey.version ? visit : null
+}
+
+export async function startVisit(
+  api: Api,
+  address: Address,
+  options: { language: string; consent: boolean },
+): Promise<Visit> {
+  const path = { key: address.survey }
+  const body = { ...options, station: address.station }
+  return unwrap(api.POST('/api/survey/{key}/visits', { params: { path }, body }))
+}

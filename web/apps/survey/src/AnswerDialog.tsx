@@ -1,0 +1,156 @@
+import type { GivenAnswer, Question, Survey, Text, Visit } from '@wellspace/api'
+import { Button, ConfirmDialog, Dialog, Progress } from '@wellspace/design'
+import { type Finished, QuestionField, typeOf } from '@wellspace/questions'
+import { useState } from 'react'
+
+import { markerQuestion } from './markers'
+import type { Words } from './words'
+
+export interface AnswerDialogProps {
+  survey: Survey
+  visit: Visit
+  say: (text: Text) => string
+  words: Words
+  onCancel: () => void
+  onSend: (answers: GivenAnswer[]) => void
+}
+
+interface Entry {
+  question: Question
+  required: boolean
+}
+
+function entriesOf(survey: Survey, visit: Visit): Entry[] {
+  return visit.shown.flatMap(({ question: key, required }) => {
+    const question = survey.questions.find((entry) => entry.key === key)
+    return question ? [{ question, required }] : []
+  })
+}
+
+type Drafts = Record<string, unknown>
+
+function check({ question, required }: Entry, drafts: Drafts): Finished | 'other_missing' | 'required' {
+  const type = typeOf(question)
+  const finished = type.finish(drafts[question.key] ?? type.empty, question)
+  return finished !== 'other_missing' && required && finished.state !== 'answered' ? 'required' : finished
+}
+
+function errorOf(result: ReturnType<typeof check>, words: Words): string | undefined {
+  if (result === 'required') return words.requiredMissing
+  return result === 'other_missing' ? words.otherText : undefined
+}
+
+/** The questions about one spot: all on one page, or one after the other. */
+export function AnswerDialog({ survey, visit, say, words, onCancel, onSend }: AnswerDialogProps) {
+  const entries = entriesOf(survey, visit)
+  const stepwise = visit.display === 'step'
+  const [step, setStep] = useState(0)
+  const [drafts, setDrafts] = useState<Drafts>({})
+  const [checked, setChecked] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const visible = stepwise ? entries.slice(step, step + 1) : entries
+  const last = !stepwise || step === entries.length - 1
+
+  const goOn = () => {
+    const wrong = visible.find((entry) => typeof check(entry, drafts) === 'string')
+    setChecked(Boolean(wrong))
+    if (wrong) {
+      document.getElementById(`question-${wrong.question.key}`)?.scrollIntoView({ block: 'center' })
+    } else if (last) {
+      onSend(
+        entries.flatMap((entry) => {
+          const answer = check(entry, drafts)
+          return typeof answer === 'string' ? [] : [{ question: entry.question.key, ...answer }]
+        }),
+      )
+    } else setStep(step + 1)
+  }
+  const cancel = () => {
+    if (Object.keys(drafts).length > 0) setLeaving(true)
+    else onCancel()
+  }
+  const footer = (
+    <StepButtons
+      words={words}
+      last={last}
+      onNext={goOn}
+      onBack={
+        stepwise && step > 0
+          ? () => {
+              setChecked(false)
+              setStep(step - 1)
+            }
+          : null
+      }
+    />
+  )
+  const progress = words.questionOf
+    .replace('{n}', String(step + 1))
+    .replace('{total}', String(entries.length))
+  return (
+    <>
+      <Dialog
+        title={words.mySpot}
+        closeLabel={words.close}
+        onClose={cancel}
+        position="beside"
+        footer={footer}
+      >
+        {stepwise && <Progress label={progress} value={step + 1} max={entries.length} />}
+        {visible.map((entry) => (
+          <div key={entry.question.key} id={`question-${entry.question.key}`}>
+            <QuestionField
+              question={entry.question}
+              required={entry.required}
+              requiredLabel={words.required}
+              error={checked ? errorOf(check(entry, drafts), words) : undefined}
+              value={drafts[entry.question.key] ?? typeOf(entry.question).empty}
+              onChange={(value) => {
+                setDrafts({ ...drafts, [entry.question.key]: value })
+              }}
+              say={say}
+              words={words}
+              scale={entry.question.key === markerQuestion(survey)?.key ? survey.palette : undefined}
+            />
+          </div>
+        ))}
+      </Dialog>
+      {leaving && (
+        <ConfirmDialog
+          title={words.discardTitle}
+          confirmLabel={words.discard}
+          cancelLabel={words.keep}
+          onConfirm={onCancel}
+          onCancel={() => {
+            setLeaving(false)
+          }}
+        >
+          {words.discardText}
+        </ConfirmDialog>
+      )}
+    </>
+  )
+}
+
+interface StepButtonsProps {
+  words: Words
+  last: boolean
+  onNext: () => void
+  /** Null where there is nothing to go back to. */
+  onBack: (() => void) | null
+}
+
+function StepButtons({ words, last, onNext, onBack }: StepButtonsProps) {
+  return (
+    <>
+      {onBack && (
+        <Button icon="arrowLeft" onClick={onBack}>
+          {words.back}
+        </Button>
+      )}
+      <Button kind="primary" onClick={onNext}>
+        {last ? words.save : words.next}
+      </Button>
+    </>
+  )
+}

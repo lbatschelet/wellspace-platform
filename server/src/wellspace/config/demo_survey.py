@@ -1,0 +1,111 @@
+"""An example survey that uses every question type, two languages, a pool and a station."""
+
+from uuid import UUID
+
+from wellspace.surveys.document import SurveyDocument
+
+BOUNDARY = [
+    (2_681_330.0, 1_249_290.0),
+    (2_681_470.0, 1_249_260.0),
+    (2_681_500.0, 1_249_400.0),
+    (2_681_360.0, 1_249_430.0),
+]
+
+
+def _both(de: str, en: str) -> dict[str, str]:
+    return {"de": de, "en": en}
+
+
+def _options(*entries: tuple[str, str, str]) -> list[dict[str, object]]:
+    return [{"key": key, "label": _both(de, en)} for key, de, en in entries]
+
+
+def document(place: UUID) -> SurveyDocument:
+    return SurveyDocument.model_validate(
+        {
+            "title": _both("Hitze am Turbinenplatz", "Heat on Turbinenplatz"),
+            "languages": ["de", "en"],
+            "default_language": "de",
+            "info": _both(
+                "Wie heiss fühlt es sich hier an?\n\nMarkiere eine Stelle auf dem Platz und erzähle uns, "
+                "wie du dich dort fühlst. Es dauert etwa zwei Minuten.",
+                "How hot does it feel here?\n\nMark a spot on the square and tell us how you feel there. "
+                "It takes about two minutes.",
+            ),
+            "consent": _both(
+                "Deine Antworten werden ohne Namen gespeichert und für ein Forschungsprojekt ausgewertet. "
+                "Du kannst sie in diesem Besuch jederzeit zurückziehen.",
+                "Your answers are stored without your name and used for a research project. "
+                "You can withdraw them at any time during this visit.",
+            ),
+            "place": str(place),
+            "questions": [
+                {
+                    "key": "comfort",
+                    "type": "slider",
+                    "label": _both("Wie wohl fühlst du dich hier?", "How comfortable do you feel here?"),
+                    "low": _both("unwohl", "uncomfortable"),
+                    "high": _both("wohl", "comfortable"),
+                },
+                {
+                    "key": "reasons",
+                    "type": "influence",
+                    "label": _both("Was beeinflusst das?", "What influences this?"),
+                    "help": _both(
+                        "Wähle aus, was wichtig ist, und bewerte es.", "Tick what matters and rate it."
+                    ),
+                    "low": _both("negativ", "negative"),
+                    "high": _both("positiv", "positive"),
+                    "options": _options(
+                        ("shade", "Schatten", "Shade"),
+                        ("water", "Wasser", "Water"),
+                        ("wind", "Wind", "Wind"),
+                        ("surface", "Bodenbelag", "Ground surface"),
+                    ),
+                },
+                {
+                    "key": "activity",
+                    "type": "choice",
+                    "label": _both("Was machst du hier?", "What are you doing here?"),
+                    "options": _options(
+                        ("passing", "Ich gehe vorbei", "Passing by"),
+                        ("resting", "Ich mache Pause", "Having a break"),
+                        ("meeting", "Ich treffe jemanden", "Meeting someone"),
+                    ),
+                    "other": {"label": _both("Etwas anderes", "Something else")},
+                },
+                {
+                    "key": "wish",
+                    "type": "text",
+                    "label": _both("Was würdest du ändern?", "What would you change?"),
+                },
+                {
+                    "key": "return",
+                    "type": "text",
+                    "label": _both("Wann kommst du gerne hierher?", "When do you like to come here?"),
+                },
+            ],
+            "questionnaires": [
+                {
+                    "key": "main",
+                    "name": "Standard",
+                    "slots": [
+                        {"kind": "fixed", "question": "comfort", "required": True},
+                        {"kind": "fixed", "question": "reasons"},
+                        {"kind": "fixed", "question": "activity"},
+                        {"kind": "pool", "questions": ["wish", "return"], "draw": 1},
+                    ],
+                }
+            ],
+            "default_questionnaire": "main",
+            "stations": [
+                {
+                    "key": "brunnen",
+                    "name": _both("Beim Brunnen", "At the fountain"),
+                    "position": {"e": 2_681_410, "n": 1_249_340, "h": 403},
+                }
+            ],
+            "others_answers": {"shown": True, "questions": ["reasons"], "approval": True},
+            "marker_question": "comfort",
+        }
+    )

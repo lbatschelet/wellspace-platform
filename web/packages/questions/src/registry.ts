@@ -1,0 +1,26 @@
+import type { Question } from '@wellspace/api'
+
+import { choice } from './choice/view'
+import { influence } from './influence/view'
+import { slider } from './slider/view'
+import { text } from './text/view'
+import type { QuestionType } from './types'
+
+type AnyType = QuestionType<Question, unknown>
+
+/** Outside its own folder a type's draft is opaque: only the type itself can read it. */
+function seal<Q extends Question, Draft>(type: QuestionType<Q, Draft>): AnyType {
+  return type as unknown as AnyType
+}
+
+/** Every question type the server knows. The compiler complains when one is missing here. */
+const TYPES: Record<Question['type'], AnyType> = {
+  slider: seal(slider),
+  choice: seal(choice),
+  influence: seal(influence),
+  text: seal(text),
+}
+
+export function typeOf(question: Question): AnyType {
+  return TYPES[question.type]
+}
