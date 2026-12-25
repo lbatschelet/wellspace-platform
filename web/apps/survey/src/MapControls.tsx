@@ -1,5 +1,14 @@
 import type { Survey, Text } from '@wellspace/api'
-import { Button, IconButton, LanguagePicker, Notice, ProjectName, Scale, Segments, Tray } from '@wellspace/design'
+import {
+  Button,
+  IconButton,
+  LanguagePicker,
+  Notice,
+  ProjectName,
+  Scale,
+  Segments,
+  Tray,
+} from '@wellspace/design'
 
 import { markerQuestion } from './markers'
 import type { PlaceState } from './usePlace'

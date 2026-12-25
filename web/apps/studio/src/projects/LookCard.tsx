@@ -1,5 +1,13 @@
 import type { Project } from '@wellspace/api'
-import { Card, Field, ProjectName, type SchemeName, SchemePicker, SCHEMES, schemeStyle } from '@wellspace/design'
+import {
+  Card,
+  Field,
+  ProjectName,
+  type SchemeName,
+  SchemePicker,
+  SCHEMES,
+  schemeStyle,
+} from '@wellspace/design'
 import type { CSSProperties } from 'react'
 
 import { NameForm } from '../ui/parts'
