@@ -29,7 +29,7 @@ async function chooseLook(page: Page) {
 
 async function drawPlace(page: Page) {
   await page.getByRole('link', { name: 'Places' }).click()
-  await expect(page.getByRole('heading', { name: 'Places' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Places', exact: true })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Limmatplatz')
   await page.getByRole('button', { name: 'Create place' }).click()
   await page.getByText('Outline only').click()
