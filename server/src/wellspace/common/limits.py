@@ -6,13 +6,21 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
-from django.db.models import F
+from django.db import connection
 from django.utils import timezone
 
 from wellspace.common.errors import WellspaceError
 from wellspace.common.models import Attempts
 
 KEPT = timedelta(days=1)
+# A whole class behind one address shares one row, so everybody waits until it is written. This one
+# statement does not wait for the disk: after a power cut a few attempts may be forgotten, never an answer.
+COUNT = """
+INSERT INTO common_attempts (fingerprint, period, count)
+SELECT %s, %s, 1 WHERE set_config('synchronous_commit', 'off', true) = 'off'
+ON CONFLICT (fingerprint, period) DO UPDATE SET count = common_attempts.count + 1
+RETURNING count
+"""
 
 
 class TooManyError(WellspaceError):
@@ -40,11 +48,10 @@ def _fingerprint(limit: Limit, who: str, start: datetime) -> str:
 def count(limit: Limit, who: str) -> None:
     """Counts one attempt. Raises `TooManyError` once the limit is passed."""
     start = _start(limit.period)
-    row, created = Attempts.objects.get_or_create(fingerprint=_fingerprint(limit, who, start), period=start)
-    if created:
-        return
-    Attempts.objects.filter(pk=row.pk).update(count=F("count") + 1)
-    if row.count + 1 > limit.count:
+    with connection.cursor() as cursor:
+        cursor.execute(COUNT, [_fingerprint(limit, who, start), start])
+        [reached] = cursor.fetchone()
+    if reached > limit.count:
         raise TooManyError(limit.name)
 
 

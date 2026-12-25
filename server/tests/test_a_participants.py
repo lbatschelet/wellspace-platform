@@ -327,3 +327,12 @@ def test_reading_others_answers_asks_the_database_a_fixed_number_of_times(
     # Open the project, then the survey, the submissions and their answers.
     with django_assert_num_queries(4):
         assert len(visitor.get("/api/survey/hitze/answers").json()) == count
+
+
+@pytest.mark.promise("A9")
+@pytest.mark.django_db(transaction=True)
+def test_only_the_count_of_attempts_does_not_wait_for_the_disk() -> None:
+    limits.count(limits.Limit("test", 5, timedelta(hours=1)), "somebody")
+    with connection.cursor() as cursor:
+        cursor.execute("SHOW synchronous_commit")
+        assert cursor.fetchone() == ("on",)
