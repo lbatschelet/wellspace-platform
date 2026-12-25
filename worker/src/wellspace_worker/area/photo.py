@@ -21,7 +21,9 @@ class Photo:
     year: str
 
 
-def read_photo(fetcher: Fetcher, address: str, zoom: tuple[int, float], years: list[str], window: Window) -> Photo:
+def read_photo(
+    fetcher: Fetcher, address: str, zoom: tuple[int, float], years: list[str], window: Window
+) -> Photo:
     """`zoom` is the level and how many metres one dot covers there."""
     level, dot = zoom
     side = TILE * dot

@@ -26,11 +26,21 @@ class Collected:
     """What the layers of a sheet have contributed so far, in LV95 and LN02."""
 
     window: Window
+    keep_partly_inside: bool = False
     ground: Part | None = None
     photo: Material | None = None
     buildings: list[Part] = field(default_factory=list)
     trees: Floats = field(default_factory=lambda: np.zeros((0, 4)))
     contributions: list["Contribution"] = field(default_factory=list)
+
+    def wants(self, building: Floats) -> bool:
+        """Whole buildings only: one cut open would look broken. One that reaches into the boundary stays
+        even if it sticks out of the window."""
+        if self.keep_partly_inside:
+            low, high = building.min(axis=0), building.max(axis=0)
+            return self.window.meets(low, high)
+        inside, inner = self.window.holds(building), self.window.inner.holds(building)
+        return bool(inside.all() or inner.any())
 
 
 def import_area(task: dict[str, Any], transport: httpx.BaseTransport | None = None) -> Imported:
@@ -51,7 +61,9 @@ def check_size(sheet: Sheet, boundary: Floats) -> None:
     west, south, east, north = sheet.covers
     low, high = boundary.min(axis=0), boundary.max(axis=0)
     if (low < [west, south]).any() or (high > [east, north]).any():
-        raise Refused("outside_the_source", f"{sheet.name} does not cover all of this area. Choose another source.")
+        raise Refused(
+            "outside_the_source", f"{sheet.name} does not cover all of this area. Choose another source."
+        )
     longest = float((high - low).max())
     if longest > sheet.longest_side_m:
         raise Refused(
@@ -98,13 +110,13 @@ def _credits(contributions: list[Contribution]) -> list[dict[str, str]]:
     owners: dict[tuple[str, str], list[Contribution]] = {}
     for each in contributions:
         owners.setdefault((each.layer.credit, each.layer.credit_url), []).append(each)
-    credits = []
+    lines = []
     for (credit, url), group in owners.items():
         parts = ", ".join(f"{each.layer.name} {each.date[:4]}".strip() for each in group)
         days = [each.date for each in group if len(each.date) == len("2026-12-31")]
         newest = {"data_date": max(days)} if days else {}
-        credits.append({"text": f"{credit} ({parts})", "url": url, **newest})
-    return credits
+        lines.append({"text": f"{credit} ({parts})", "url": url, **newest})
+    return lines
 
 
 def _edition(urls: list[str]) -> str:
@@ -115,11 +127,9 @@ def _edition(urls: list[str]) -> str:
 
 def _read_buildings(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
     urls = tiles3d.find_tiles(fetcher, layer.address, collected.window)
-    for part in tiles3d.read_buildings(fetcher, urls, dict(layer.options["colors"])):
-        # Whole buildings only: a building cut open would look broken. One that reaches into the boundary
-        # stays even if it sticks out of the window.
-        if collected.window.holds(part.positions).all() or collected.window.inner.holds(part.positions).any():
-            collected.buildings.append(part)
+    for building in tiles3d.read_buildings(fetcher, urls, dict(layer.options["colors"])):
+        if collected.wants(np.concatenate([part.positions for part in building])):
+            collected.buildings += building
     collected.contributions.append(Contribution(layer, _edition(urls)))
 
 

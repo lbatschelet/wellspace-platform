@@ -1,4 +1,4 @@
-"""The rectangle that is cut out: the boundary and a little around it, so that people recognise where they are."""
+"""The rectangle that is cut out: the boundary and a little around it, to recognise the surroundings."""
 
 from dataclasses import dataclass
 
@@ -25,12 +25,19 @@ class Window:
     @property
     def inner(self) -> "Window":
         """Without the margin."""
-        return Window(self.west + MARGIN_M, self.south + MARGIN_M, self.east - MARGIN_M, self.north - MARGIN_M)
+        return Window(
+            self.west + MARGIN_M, self.south + MARGIN_M, self.east - MARGIN_M, self.north - MARGIN_M
+        )
 
     @property
     def corners(self) -> Floats:
         return np.array(
-            [[self.west, self.south], [self.east, self.south], [self.east, self.north], [self.west, self.north]]
+            [
+                [self.west, self.south],
+                [self.east, self.south],
+                [self.east, self.north],
+                [self.west, self.north],
+            ]
         )
 
     @property
@@ -40,3 +47,9 @@ class Window:
     def holds(self, points: Floats) -> Mask:
         e, n = points[:, 0], points[:, 1]
         return np.asarray((e >= self.west) & (e <= self.east) & (n >= self.south) & (n <= self.north))
+
+    def meets(self, low: Floats, high: Floats) -> bool:
+        """Whether a box with these corners has anything in common with the window."""
+        return bool(
+            low[0] <= self.east and high[0] >= self.west and low[1] <= self.north and high[1] >= self.south
+        )

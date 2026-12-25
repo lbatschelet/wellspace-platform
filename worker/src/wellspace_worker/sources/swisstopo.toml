@@ -45,18 +45,35 @@ address = "https://3d.geo.admin.ch/ch.swisstopo.vegetation.3d/v1/tileset.json"
 credit = "© swisstopo"
 credit_url = "https://www.swisstopo.admin.ch"
 
+# Corners read from the official survey map (layer ch.kantone.cadastralwebmap-farbe) at 10 cm per dot. Heights
+# are the ones swisstopo lists for the same buildings (GELAENDEPUNKT and DACH_MAX), not those of the 3D files.
+
 [[known_points]]
-what = "placeholder"
+what = "Schiffbaustrasse, east corner of the long house at Schiffbauplatz, at the ground"
 layer = "buildings"
-position = [0, 0, 0]
-tolerance_m = 0.5
+position = [2681617.95, 1249161.75, 403.09]
+tolerance_m = 0.3
+
 [[known_points]]
-what = "placeholder"
+what = "The same house, south corner, at the ground"
 layer = "buildings"
-position = [0, 0, 0]
-tolerance_m = 0.5
+position = [2681610.75, 1249151.50, 403.09]
+tolerance_m = 0.3
+
 [[known_points]]
-what = "placeholder"
+what = "The same house, north corner, at the ground"
 layer = "buildings"
-position = [0, 0, 0]
+position = [2681591.55, 1249180.45, 403.09]
+tolerance_m = 0.3
+
+[[known_points]]
+what = "The same house, ridge of the roof"
+layer = "buildings"
+position = [2681609.07, 1249160.11, 414.85]
+tolerance_m = 0.1
+
+[[known_points]]
+what = "The ground beside it"
+layer = "terrain"
+position = [2681605.0, 1249165.0, 403.09]
 tolerance_m = 0.5

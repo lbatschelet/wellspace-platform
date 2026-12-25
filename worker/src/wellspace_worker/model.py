@@ -44,7 +44,9 @@ def import_model(task: dict[str, Any], folder: Path) -> Imported:
 
 def _read(path: Path, sha256: str) -> bytes:
     if path.stat().st_size > MOST_BYTES:
-        raise Refused("file_too_large", f"The file is larger than {MOST_BYTES // 1_000_000} MB. Reduce the model first.")
+        raise Refused(
+            "file_too_large", f"The file is larger than {MOST_BYTES // 1_000_000} MB. Reduce the model first."
+        )
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha256:
         raise Failed("upload_damaged", "The file changed on the way to us. Please upload it again.")
@@ -86,5 +88,3 @@ def _half(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 def _turns_right(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> bool:
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) <= 0
-
-

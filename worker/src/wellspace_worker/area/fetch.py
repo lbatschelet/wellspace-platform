@@ -21,7 +21,10 @@ class Fetcher:
     def __init__(self, hosts: Iterable[str], transport: httpx.BaseTransport | None = None) -> None:
         self.hosts = frozenset(hosts)
         self.client = httpx.Client(
-            timeout=30, transport=transport, headers={"User-Agent": "wellspace-worker"}, follow_redirects=False
+            timeout=30,
+            transport=transport,
+            headers={"User-Agent": "wellspace-worker"},
+            follow_redirects=False,
         )
         self.pool = ThreadPoolExecutor(AT_ONCE)
 
@@ -73,6 +76,6 @@ class Fetcher:
 
     def _check(self, url: str) -> None:
         if urlsplit(url).scheme != "https" or self._host(url) not in self.hosts:
-            raise Failed("address_not_official", f"The source points to {self._host(url)}, which is not on its sheet.")
-
-
+            raise Failed(
+                "address_not_official", f"The source points to {self._host(url)}, which is not on its sheet."
+            )

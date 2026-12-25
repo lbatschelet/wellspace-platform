@@ -31,7 +31,7 @@ PHOTO_PIECE_M = 150
 MOST_PIECES_PER_SIDE = 8
 
 PIXELS_PER_ERROR = 16
-"""The viewer loads detail once an error covers this many pixels. So an error of one picture dot counts 16-fold."""
+"""The viewer loads detail once an error covers this many pixels, so one dot of a picture counts 16-fold."""
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,9 @@ def write_place(scene: Scene, description: Description, folder: Path) -> Written
     fine = Scene([part for part in simple if len(part.faces)], scene.copies)
     pieces = list(_pieces(fine))
     contents = {f"piece-{column}-{row}.glb": piece for (column, row), piece in pieces}
-    written = {name: write_glb(_with_small_pictures(piece, PIECE_PICTURE)) for name, piece in contents.items()}
+    written = {
+        name: write_glb(_with_small_pictures(piece, PIECE_PICTURE)) for name, piece in contents.items()
+    }
     first, first_error = _first_view(fine, list(written.values()))
     tileset = _tileset(fine, contents if first is not None else {}, first_error, list(written))
     files = {**written, "tileset.json": _encode(tileset)}
@@ -87,7 +89,7 @@ def _judge(total: int) -> list[dict[str, str]]:
         raise Refused(
             "place_too_large",
             f"Even after we reduced it, the place is {megabytes:.0f} MB. At most {REFUSE_TOTAL / 1e6:.0f} MB "
-            "is possible. Remove details that nobody needs, such as furniture or screws, or use a smaller area.",
+            "is possible. Remove details nobody needs, such as furniture or screws, or use a smaller area.",
         )
     if total <= WARN_TOTAL:
         return []
@@ -142,7 +144,7 @@ def _pieces_per_side(scene: Scene, side: float) -> int:
 
 
 def _first_view(fine: Scene, pieces: list[bytes]) -> tuple[bytes | None, float]:
-    """The coarse view and its error in metres. None if a single piece is small enough to come first itself."""
+    """The coarse view and its error in metres. None if a single piece is small enough to come first."""
     if len(pieces) == 1 and len(pieces[0]) < FIRST_VIEW_LIMIT / 2:
         return None, 0.0
     error, triangles, picture = COARSE_ERROR_M, FIRST_TRIANGLES, FIRST_PICTURE
@@ -267,5 +269,3 @@ def _ground(scene: Scene, middle: Floats, otherwise: float) -> float:
     distance = np.hypot(*(points[:, :2] - middle).T)
     near = points[distance <= max(float(np.quantile(distance, 0.1)), 1e-6), 2]
     return float(np.quantile(near, 0.1)) if len(near) else otherwise
-
-

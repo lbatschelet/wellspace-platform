@@ -12,6 +12,7 @@ from wellspace_worker.area.tiles3d import changed
 from wellspace_worker.area.window import Window
 from wellspace_worker.scene import Floats, Ints, Material, Part
 
+WORLD_CORNER = np.array([-180.0, -90.0])
 HEADER_BYTES = 88
 HEIGHTS_AT = 24
 FULL = 32767
@@ -26,9 +27,7 @@ def read_terrain(fetcher: Fetcher, address: str, zoom: int, window: Window) -> P
     if len(tiles) > MOST_TILES:
         raise changed("the ground comes in many more pieces than expected")
     urls = [address.format(z=zoom, x=x, y=y) for x, y in tiles]
-    pieces = [
-        terrain_in(data, zoom, x, y) for data, (x, y) in zip(fetcher.get_all(urls), tiles, strict=True)
-    ]
+    pieces = [terrain_in(data, zoom, x, y) for data, (x, y) in zip(fetcher.get_all(urls), tiles, strict=True)]
     offsets = np.cumsum([0, *(len(positions) for positions, _ in pieces[:-1])])
     faces = [faces + offset for (_, faces), offset in zip(pieces, offsets, strict=True)]
     return Part(np.concatenate([positions for positions, _ in pieces]), np.concatenate(faces))
@@ -36,9 +35,9 @@ def read_terrain(fetcher: Fetcher, address: str, zoom: int, window: Window) -> P
 
 def _tiles(window: Window, zoom: int) -> list[tuple[int, int]]:
     width = 180 / 2**zoom
-    degrees = swiss.to_degrees(window.corners)[:, :2]
-    first = np.floor((degrees.min(axis=0) + [180, 90]) / width).astype(int)
-    last = np.floor((degrees.max(axis=0) + [180, 90]) / width).astype(int)
+    degrees = swiss.to_degrees(window.corners)[:, :2] - WORLD_CORNER
+    first = np.floor(degrees.min(axis=0) / width).astype(int)
+    last = np.floor(degrees.max(axis=0) / width).astype(int)
     return [(int(x), int(y)) for x in range(first[0], last[0] + 1) for y in range(first[1], last[1] + 1)]
 
 
@@ -77,7 +76,12 @@ def _faces(data: bytes, start: int, corners: int) -> Ints:
 
 def cut(part: Part, window: Window) -> Part:
     """The part inside the window, with straight edges."""
-    for axis, limit, sign in ((0, window.west, 1), (0, window.east, -1), (1, window.south, 1), (1, window.north, -1)):
+    for axis, limit, sign in (
+        (0, window.west, 1),
+        (0, window.east, -1),
+        (1, window.south, 1),
+        (1, window.north, -1),
+    ):
         part = _cut_along(part, axis, limit, sign)
     return part
 

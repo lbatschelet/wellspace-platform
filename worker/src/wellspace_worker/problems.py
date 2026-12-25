@@ -1,7 +1,7 @@
 """The two ways a job can end without a place. Both carry a stable code and a sentence for the person."""
 
 
-class Problem(Exception):
+class Problem(Exception):  # noqa: N818 - most of these are nobody's error
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code

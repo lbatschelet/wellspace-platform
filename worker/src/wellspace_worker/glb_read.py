@@ -32,7 +32,9 @@ KINDS: dict[int, type[np.number[Any]]] = {
     5125: np.uint32,
     5126: np.float32,
 }
+INSTANCING = "EXT_mesh_gpu_instancing"
 UNDERSTOOD = {
+    INSTANCING,
     "EXT_meshopt_compression",
     "EXT_texture_webp",
     "KHR_draco_mesh_compression",
@@ -57,7 +59,7 @@ def read_glb(data: bytes) -> list[Mesh]:
     """All triangles of the file, where the file's own nodes put them, in the file's own axes."""
     try:
         return _File(data).meshes()
-    except (KeyError, IndexError, ValueError, TypeError, struct.error, OSError, RecursionError) as error:
+    except (KeyError, IndexError, ValueError, TypeError, struct.error, OSError, RuntimeError) as error:
         raise Refused("unreadable_file", UNREADABLE) from error
 
 
@@ -76,7 +78,9 @@ class _File:
             if (mesh := self._primitive(primitive)) is not None
         ]
         if not found:
-            raise Refused("empty_model", "The file contains no surfaces. Check what you selected for the export.")
+            raise Refused(
+                "empty_model", "The file contains no surfaces. Check what you selected for the export."
+            )
         return found
 
     def _check_extensions(self) -> None:
@@ -103,13 +107,28 @@ class _File:
         while waiting:
             visited += 1
             if visited > MOST_NODES:
-                raise Refused("too_many_objects", "The model has too many separate objects. Join them and try again.")
+                raise Refused(
+                    "too_many_objects", "The model has too many separate objects. Join them and try again."
+                )
             number, above = waiting.pop()
             node = nodes[number]
             matrix = above @ _node_matrix(node)
             if "mesh" in node:
-                yield node["mesh"], matrix
+                copies = self._copies(node.get("extensions", {}).get(INSTANCING))
+                visited += len(copies)
+                yield from ((node["mesh"], matrix @ copy) for copy in copies)
             waiting += [(child, matrix) for child in node.get("children", [])]
+
+    def _copies(self, extension: dict[str, Any] | None) -> list[Floats]:
+        """Where the copies of a mesh stand that is drawn many times. Without the extension: once, in place."""
+        if extension is None:
+            return [np.eye(4)]
+        attributes = extension["attributes"].items()
+        columns = {name.lower(): self._accessor(number).tolist() for name, number in attributes}
+        count = max(len(column) for column in columns.values())
+        if count > MOST_NODES:
+            raise ValueError("Too many copies")
+        return [_node_matrix({name: column[i] for name, column in columns.items()}) for i in range(count)]
 
     # Triangles
 
@@ -231,14 +250,18 @@ class _File:
             raise _outside()
         picture = Image.open(io.BytesIO(self._view(image["bufferView"])), formats=("JPEG", "PNG", "WEBP"))
         if picture.width * picture.height > MOST_PIXELS:
-            raise Refused("picture_too_large", "A picture in the model is larger than 8192 by 8192 pixels. Make it smaller.")
+            raise Refused(
+                "picture_too_large",
+                "A picture in the model is larger than 8192 by 8192 pixels. Make it smaller.",
+            )
         return picture.convert("RGBA" if picture.has_transparency_data else "RGB")
 
 
 def _outside() -> Refused:
     return Refused(
         "files_missing",
-        "The model refers to files that are not part of it. Export it as one single GLB file, with pictures included.",
+        "The model refers to files that are not part of it. "
+        "Export it as one single GLB file, with pictures included.",
     )
 
 
@@ -260,12 +283,19 @@ def _chunks(data: bytes) -> tuple[dict[str, Any], bytes]:
 
 def _unpack(packed: dict[str, Any], data: bytes) -> bytes:
     if packed.get("filter", "NONE") != "NONE":
-        raise Refused("unsupported_feature", "The model is compressed in a way Wellspace cannot read. Export it uncompressed.")
+        raise Refused(
+            "unsupported_feature",
+            "The model is compressed in a way Wellspace cannot read. Export it uncompressed.",
+        )
     count, stride = packed["count"], packed["byteStride"]
     if packed["mode"] == "ATTRIBUTES":
-        return bytes(meshoptimizer.decode_vertex_buffer(count, stride, data, np.dtype(np.uint8)).tobytes())
-    decode = meshoptimizer.decode_index_buffer if packed["mode"] == "TRIANGLES" else meshoptimizer.decode_index_sequence
-    return bytes(decode(count, stride, data).tobytes())
+        # The decoder fills one item of this type per corner, so the type has to be as wide as the row.
+        row = np.dtype((np.void, stride))
+        return bytes(meshoptimizer.decode_vertex_buffer(count, stride, data, row).tobytes())
+    triangles = packed["mode"] == "TRIANGLES"
+    decode = meshoptimizer.decode_index_buffer if triangles else meshoptimizer.decode_index_sequence
+    indices = decode(count, np.dtype(np.uint32).itemsize, data)
+    return bytes(indices.astype(f"<u{stride}").tobytes())
 
 
 def _node_matrix(node: dict[str, Any]) -> Floats:

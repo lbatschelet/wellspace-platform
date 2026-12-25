@@ -19,7 +19,10 @@ def trees(places: Floats) -> Copies:
 def _shape() -> Part:
     trunk = _lathe(((-0.05, 0.03), (0.3, 0.025)))
     crown = _lathe(RINGS)
-    parts = [Part(p.positions, p.faces, colors=np.tile(c, (len(p.positions), 1))) for p, c in ((trunk, TRUNK), (crown, CROWN))]
+    parts = [
+        Part(p.positions, p.faces, colors=np.tile(c, (len(p.positions), 1)))
+        for p, c in ((trunk, TRUNK), (crown, CROWN))
+    ]
     return merge(parts)[0]
 
 
@@ -31,7 +34,12 @@ def _lathe(rings: tuple[tuple[float, float], ...]) -> Part:
     there = (here + 1) % SIDES
     faces = []
     for ring in range(len(rings) - 1):
-        a, b, c, d = here + ring * SIDES, there + ring * SIDES, here + (ring + 1) * SIDES, there + (ring + 1) * SIDES
+        a, b, c, d = (
+            here + ring * SIDES,
+            there + ring * SIDES,
+            here + (ring + 1) * SIDES,
+            there + (ring + 1) * SIDES,
+        )
         faces += [np.column_stack([a, b, d]), np.column_stack([a, d, c])]
     every = np.concatenate(faces)
     corners = positions[every]

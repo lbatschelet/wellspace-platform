@@ -38,7 +38,9 @@ class Box:
         middle = np.array([[*window.middle, height]])
         half = np.hypot(window.east - window.west, window.north - window.south) / 2
         corners = np.radians(swiss.to_degrees(window.corners)[:, :2])
-        return cls(swiss.to_globe(middle)[0], float(half), np.array([corners.min(axis=0), corners.max(axis=0)]))
+        return cls(
+            swiss.to_globe(middle)[0], float(half), np.array([corners.min(axis=0), corners.max(axis=0)])
+        )
 
     def touches(self, volume: dict[str, Any]) -> bool:
         if "region" in volume:
@@ -128,35 +130,41 @@ def _inner_tiles(data: bytes) -> list[bytes]:
 def _open(data: bytes, magic: bytes, extra: int = 0) -> _Tile:
     try:
         found, version, _, json_size, binary_size, names, name_numbers = struct.unpack_from(HEADER, data)
-        if found != magic or version != 1:
-            raise ValueError(found)
         start = HEADER_BYTES + extra
         middle = start + json_size
         end = middle + binary_size
-        return _Tile(json.loads(data[start:middle]), data[middle:end], data[end + names + name_numbers :])
+        tile = _Tile(json.loads(data[start:middle]), data[middle:end], data[end + names + name_numbers :])
     except (struct.error, ValueError) as error:
         raise changed("a file has a different format") from error
+    if found != magic or version != 1:
+        raise changed("a file has a different format")
+    return tile
 
 
-def read_buildings(fetcher: Fetcher, urls: list[str], colors: dict[str, str]) -> list[Part]:
-    """All buildings of these files in Swiss coordinates, one part per building and colour."""
+def read_buildings(fetcher: Fetcher, urls: list[str], colors: dict[str, str]) -> list[list[Part]]:
+    """All buildings of these files in Swiss coordinates. A building has one part per colour."""
     files = [tile for data in fetcher.get_all(urls) for tile in _inner_tiles(data)]
-    return [part for tile in files for part in buildings_in(tile, colors)]
+    return [building for tile in files for building in buildings_in(tile, colors)]
 
 
-def buildings_in(data: bytes, colors: dict[str, str]) -> list[Part]:
+def buildings_in(data: bytes, colors: dict[str, str]) -> list[list[Part]]:
     tile = _open(data, b"b3dm")
     centre = np.array(tile.features.get("RTC_CENTER", (0, 0, 0)))
-    parts = []
+    buildings: dict[int, list[Part]] = {}
     for mesh in read_glb(tile.model):
         # Corners first go to their place on the globe and only then to Swiss coordinates. Directions are
         # left out: walls and roofs are flat, and the globe's axes mean nothing here.
         part = replace(mesh.part.moved(Y_UP_TO_Z_UP), normals=None)
-        part = replace(part, positions=swiss.from_globe(part.positions + centre), material=_painted(part.material, colors))
+        part = replace(
+            part,
+            positions=swiss.from_globe(part.positions + centre),
+            material=_painted(part.material, colors),
+        )
         numbers = np.zeros(len(part.positions), int) if mesh.batch is None else mesh.batch
         building = numbers[part.faces[:, 0]]
-        parts += [part.only(part.faces[building == number]) for number in np.unique(building)]
-    return parts
+        for number in np.unique(building).tolist():
+            buildings.setdefault(number, []).append(part.only(part.faces[building == number]))
+    return list(buildings.values())
 
 
 def _painted(material: Material, colors: dict[str, str]) -> Material:

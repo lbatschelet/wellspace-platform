@@ -1,11 +1,13 @@
 """Removes triangles nobody would miss, up to a stated error in metres."""
 
 from dataclasses import replace
+from typing import Any
 
 import meshoptimizer
 import numpy as np
+from numpy.typing import NDArray
 
-from wellspace_worker.scene import Floats, Ints, Part, unit
+from wellspace_worker.scene import Ints, Part, unit
 
 FINE = meshoptimizer.SIMPLIFY_ERROR_ABSOLUTE | meshoptimizer.SIMPLIFY_LOCK_BORDER
 ALMOST_FLAT = 0.998
@@ -51,10 +53,10 @@ def without_needless_normals(part: Part) -> Part:
     return replace(part, normals=None) if (turned > ALMOST_FLAT).mean() > MOSTLY else part
 
 
-def _same_rows(table: Floats | Ints) -> tuple[Ints, Ints]:
+def _same_rows(table: NDArray[np.number[Any]]) -> tuple[Ints, Ints]:
     """For each different row where it first occurs, and for every row the number of its kind."""
-    table = np.ascontiguousarray(table)
-    rows = table.view(np.dtype((np.void, table.dtype.itemsize * table.shape[1]))).reshape(-1)
+    solid = np.ascontiguousarray(table)
+    rows = solid.view(np.dtype((np.void, solid.dtype.itemsize * solid.shape[1]))).reshape(-1)
     _, first, same = np.unique(rows, return_index=True, return_inverse=True)
     return first, same
 

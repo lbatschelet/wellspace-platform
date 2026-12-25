@@ -73,7 +73,7 @@ class _Writer:
         )
 
     def finish(self) -> bytes:
-        document = {"asset": {"version": "2.0", "generator": "Wellspace"}, "scene": 0}
+        document: dict[str, Any] = {"asset": {"version": "2.0", "generator": "Wellspace"}, "scene": 0}
         document |= {key: value for key, value in self.json.items() if value}
         document["scenes"] = [{"nodes": list(range(len(self.json["nodes"])))}]
         document["buffers"] = [{"byteLength": len(self.data)}]
@@ -225,5 +225,3 @@ class _Writer:
         extension = {"EXT_texture_webp": {"source": len(images) - 1}}
         textures.append({"sampler": 0, "extensions": extension})
         return len(textures) - 1
-
-

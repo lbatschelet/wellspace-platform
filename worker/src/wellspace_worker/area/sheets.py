@@ -66,7 +66,9 @@ def parse(document: dict[str, Any]) -> Sheet:
     fields = dict(document)
     layers = tuple(_layer(layer) for layer in fields.pop("layers", []))
     points = tuple(_known_point(point) for point in fields.pop("known_points", []))
-    sheet = Sheet(**{**fields, "covers": tuple(fields.get("covers", ())), "layers": layers, "known_points": points})
+    sheet = Sheet(
+        **{**fields, "covers": tuple(fields.get("covers", ())), "layers": layers, "known_points": points}
+    )
     _check(sheet)
     return sheet
 
