@@ -1,0 +1,171 @@
+/* Only for the gallery: how its pages are laid out. Nothing here reaches the apps. */
+html,
+body,
+#root {
+  height: 100%;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+}
+.gallery-bar {
+  flex: none;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 5px max(var(--space-2), calc((100vw - 1160px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.gallery-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+.gallery-columns {
+  columns: 320px;
+  column-gap: var(--space-5);
+}
+.gallery-columns[data-wide] {
+  columns: 420px;
+}
+.gallery-columns > * {
+  margin-bottom: var(--space-5);
+  break-inside: avoid;
+}
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gallery-place {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #dcdedf;
+}
+.gallery-place > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.gallery-place > button[data-placing='true'] {
+  cursor: crosshair;
+}
+.gallery-place img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-corner {
+  position: absolute;
+  display: grid;
+  gap: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-4));
+}
+.gallery-corner[data-at='top-left'] {
+  top: var(--space-5);
+  left: var(--space-5);
+}
+.gallery-corner[data-at='top-right'] {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+.gallery-corner[data-at='bottom-left'] {
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  left: var(--space-4);
+}
+.gallery-corner .ws-scale {
+  width: 200px;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+}
+.gallery-spot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--spot);
+  box-shadow:
+    0 0 0 2px var(--text),
+    var(--shadow);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.gallery-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.gallery-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.gallery-stats dt {
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+.gallery-stats dd {
+  margin: 0;
+  font-size: var(--size-xxl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.gallery-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+.gallery-tools + .gallery-row {
+  min-height: var(--touch-small);
+}
+.gallery-mood {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gallery-mood span {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+}
+
+.gallery-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: var(--space-3);
+}
+.gallery-swatches div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  font-size: var(--size-s);
+}
+.gallery-swatches i {
+  height: 72px;
+  margin-bottom: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.gallery-swatches small {
+  color: var(--text-soft);
+  font-size: inherit;
+}

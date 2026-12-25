@@ -1,0 +1,204 @@
+.ws-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+.ws-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+@media (max-width: 600px) {
+  .ws-card {
+    padding: var(--space-4);
+  }
+}
+
+.ws-navigation ul {
+  display: flex;
+  gap: 2px;
+  /* Room for the focus ring, which the scrolling edge would cut off. */
+  margin: -5px;
+  padding: 5px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ws-navigation a {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-small);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ws-navigation a[aria-current='page'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (hover: hover) {
+  .ws-navigation a:not([aria-current]):hover {
+    background: var(--accent-soft);
+  }
+}
+
+.ws-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--size-s);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ws-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.ws-badge[data-kind='success'] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.ws-badge[data-kind='warning'] {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.ws-badge[data-kind='error'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ws-table {
+  min-width: 0;
+  overflow-x: auto;
+}
+.ws-table table {
+  min-width: 640px;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ws-table th {
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1.5px solid var(--line);
+  color: var(--text-soft);
+  font-size: var(--size-s);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.ws-table td {
+  height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.ws-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ws-table tr[data-selected='true'] td {
+  background: var(--accent-softer);
+}
+.ws-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-small);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ws-sort .ws-icon {
+  width: 1em;
+  height: 1em;
+  opacity: 0;
+  transition: transform var(--quick);
+}
+[aria-sort='ascending'] .ws-sort,
+[aria-sort='descending'] .ws-sort {
+  color: var(--text);
+}
+[aria-sort='ascending'] .ws-sort .ws-icon,
+[aria-sort='descending'] .ws-sort .ws-icon {
+  opacity: 1;
+}
+[aria-sort='ascending'] .ws-sort .ws-icon {
+  transform: rotate(180deg);
+}
+
+.ws-sortable {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-sortable li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ws-sortable li[data-dragging='true'] {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.ws-sortable-content {
+  flex: 1;
+  min-width: 0;
+}
+.ws-sortable-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch-small);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--text-soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.ws-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+.ws-empty p {
+  max-width: 44ch;
+  color: var(--text-soft);
+}
+/* In a table a choice needs no frame of its own. */
+.ws-table .ws-choice {
+  padding: 0;
+  border: 0;
+  background: none;
+}

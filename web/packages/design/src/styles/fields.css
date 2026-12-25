@@ -1,0 +1,250 @@
+.ws-field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ws-field-label {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.ws-field[data-size='large'] > .ws-field-label {
+  font-size: var(--size-l);
+  letter-spacing: -0.01em;
+}
+.ws-field-star {
+  color: var(--danger);
+}
+.ws-field-help {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+.ws-field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--danger);
+  font-size: var(--size-s);
+  font-weight: 600;
+}
+
+.ws-input {
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  transition: border-color var(--quick);
+}
+textarea.ws-input {
+  display: block;
+  resize: vertical;
+}
+.ws-input::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+.ws-input:focus {
+  border-color: var(--accent);
+}
+.ws-field[data-invalid='true'] .ws-input {
+  border-color: var(--danger);
+}
+.ws-input:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-soft);
+}
+.ws-select {
+  position: relative;
+}
+.ws-select .ws-input {
+  padding-right: calc(var(--space-6) + var(--space-1));
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ws-select .ws-icon {
+  position: absolute;
+  top: calc(50% - 0.625em);
+  right: var(--space-4);
+  pointer-events: none;
+}
+.ws-search {
+  position: relative;
+}
+.ws-search .ws-input {
+  padding-left: calc(var(--space-6) + var(--space-1));
+}
+.ws-search .ws-icon {
+  position: absolute;
+  top: calc(50% - 0.625em);
+  left: var(--space-4);
+  color: var(--text-soft);
+  pointer-events: none;
+}
+
+.ws-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--choice-width, 220px)), 1fr));
+  gap: var(--space-2);
+}
+.ws-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    background var(--quick),
+    border-color var(--quick);
+}
+.ws-choice > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.ws-choice[data-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ws-choice:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.ws-choice:has(:focus-visible) input {
+  outline: none;
+}
+.ws-choice input {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  appearance: none;
+  cursor: pointer;
+}
+.ws-choice input[type='radio'] {
+  border-radius: 50%;
+}
+.ws-choice input::before {
+  content: '';
+  transform: scale(0);
+  transition: transform var(--quick);
+}
+.ws-choice input[type='checkbox']::before {
+  width: 14px;
+  height: 14px;
+  background: var(--mark);
+  clip-path: polygon(14% 47%, 0 61%, 37% 95%, 100% 21%, 85% 8%, 36% 67%);
+}
+.ws-choice input[type='radio']::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+.ws-choice input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ws-choice input:checked::before {
+  transform: scale(1);
+}
+@media (hover: hover) {
+  .ws-choice:hover {
+    border-color: var(--line-strong);
+  }
+  .ws-choice[data-checked='true']:hover {
+    border-color: var(--accent);
+  }
+}
+
+.ws-rated {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    background var(--quick),
+    border-color var(--quick);
+}
+.ws-rated[data-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+}
+.ws-rated .ws-choice {
+  border: 0;
+  background: none;
+}
+.ws-rated .ws-slider {
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.ws-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--touch);
+  cursor: pointer;
+}
+.ws-switch input {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  appearance: none;
+  cursor: pointer;
+  transition: background var(--quick);
+}
+.ws-switch input::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--quick);
+}
+.ws-switch input:checked {
+  background: var(--accent);
+}
+.ws-switch input:checked::before {
+  background: var(--mark);
+  transform: translateX(20px);
+}
+.ws-switch input:disabled {
+  opacity: 0.5;
+}
+
+/* Windows high contrast drops backgrounds, so the native controls come back. */
+@media (forced-colors: active) {
+  .ws-choice input,
+  .ws-switch input {
+    appearance: auto;
+  }
+  .ws-choice input::before,
+  .ws-switch input::before {
+    content: none;
+  }
+}
