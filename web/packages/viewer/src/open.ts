@@ -1,0 +1,80 @@
+import { fetchPlace } from './fetchPlace'
+import { createPlanViewer } from './plan'
+import type { CreateViewer, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
+
+function draws3d(): boolean {
+  return document.createElement('canvas').getContext('webgl2') !== null
+}
+
+async function choose(place: Place): Promise<CreateViewer> {
+  if (place.tileset === null || !draws3d()) return createPlanViewer
+  return (await import('./scene')).createSceneViewer
+}
+
+/**
+ * Picks the view that fits the place and the device, and fetches the large 3D part only then.
+ * What the app asks for before that is remembered and shown as soon as there is a view.
+ */
+class ChoosingViewer implements PlaceViewer {
+  private viewer: PlaceViewer | null = null
+  private markers: readonly Marker[] = []
+  private draft: Position | null = null
+  private placing = false
+  private floor: number | null = null
+  private gone = false
+
+  constructor(
+    private readonly element: HTMLElement,
+    private readonly events: ViewerEvents,
+  ) {}
+
+  async load(url: string): Promise<Place> {
+    const place = await fetchPlace(url)
+    const create = await choose(place)
+    if (this.gone) return place
+    this.viewer?.dispose()
+    this.viewer = create(this.element, this.events)
+    this.viewer.setPlacing(this.placing)
+    const loaded = await this.viewer.load(url)
+    this.viewer.setMarkers(this.markers)
+    this.viewer.setDraft(this.draft)
+    this.viewer.setFloor(this.floor)
+    return loaded
+  }
+
+  setMarkers(markers: readonly Marker[]): void {
+    this.markers = markers
+    this.viewer?.setMarkers(markers)
+  }
+
+  setDraft(position: Position | null): void {
+    this.draft = position
+    this.viewer?.setDraft(position)
+  }
+
+  setPlacing(on: boolean): void {
+    this.placing = on
+    this.viewer?.setPlacing(on)
+  }
+
+  setFloor(index: number | null): void {
+    this.floor = index
+    this.viewer?.setFloor(index)
+  }
+
+  show(view?: View): void {
+    this.viewer?.show(view)
+  }
+
+  view(): View {
+    if (!this.viewer) throw new Error('Nothing is shown yet')
+    return this.viewer.view()
+  }
+
+  dispose(): void {
+    this.gone = true
+    this.viewer?.dispose()
+  }
+}
+
+export const createViewer: CreateViewer = (element, events) => new ChoosingViewer(element, events)

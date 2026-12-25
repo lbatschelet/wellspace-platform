@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from 'three'
 
+import { credits } from './credits'
 import { fetchPlace } from './fetchPlace'
 import { Gestures } from './gestures'
 import { Look, PAPER } from './look'
@@ -22,7 +23,7 @@ import { Model } from './model'
 import { type Cluster, Pins } from './pins'
 import { type Pixel, Rig } from './rig'
 import { contains } from './ring'
-import type { CreateViewer, Credit, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
+import type { CreateViewer, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
 
 const SHARPEST = 2
 const CLOSER = 0.45
@@ -200,22 +201,6 @@ function sun(): DirectionalLight {
 function plate(place: Place): Mesh {
   const ring = place.boundary.map(([e, n]) => new Vector2(e - place.origin.e, n - place.origin.n))
   return new Mesh(new ShapeGeometry(new Shape(ring)), new MeshLambertMaterial({ color: '#ffffff' }))
-}
-
-function credits(list: readonly Credit[]): HTMLElement {
-  const line = document.createElement('p')
-  line.className = 'viewer-credits'
-  list.forEach(({ text, url }, i) => {
-    if (i > 0) line.append(' · ')
-    if (!url) {
-      line.append(text)
-      return
-    }
-    const link = document.createElement('a')
-    Object.assign(link, { href: url, textContent: text, target: '_blank', rel: 'noreferrer' })
-    line.append(link)
-  })
-  return line
 }
 
 export const createSceneViewer: CreateViewer = (element, events) => new SceneViewer(element, events)

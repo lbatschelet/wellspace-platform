@@ -1,3 +1,6 @@
+import './viewer.css'
+
+import { credits } from './credits'
 import { fetchPlace } from './fetchPlace'
 import { contains } from './ring'
 import type { CreateViewer, Marker, Place, Position, View, ViewerEvents } from './types'
@@ -46,6 +49,8 @@ class PlanViewer {
 
   async load(url: string): Promise<Place> {
     this.place = await fetchPlace(url)
+    this.element.querySelector('.viewer-credits')?.remove()
+    this.element.append(credits(this.place.credits))
     this.show()
     return this.place
   }
@@ -85,8 +90,8 @@ class PlanViewer {
 
   private size(): { width: number; height: number; metres: number } {
     const box = this.svg.getBoundingClientRect()
-    const width = box.width || 1
-    return { width, height: box.height || 1, metres: this.window.width / width }
+    const [width, height] = [box.width || 1, box.height || 1]
+    return { width, height, metres: this.window.width / Math.min(width, height) }
   }
 
   private positionAt(event: MouseEvent): Position {

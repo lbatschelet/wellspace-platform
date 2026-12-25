@@ -1,0 +1,43 @@
+import { createBrowserRouter } from 'react-router'
+
+import { AnswersPage } from './answers/AnswersPage'
+import { InvitationPage, LoginPage } from './Entrance'
+import { ProjectFrame, StudioFrame } from './Frame'
+import { PlacesPage } from './places/PlacesPage'
+import { ChangesPage } from './projects/ChangesPage'
+import { PeoplePage } from './projects/PeoplePage'
+import { ProjectsPage } from './projects/ProjectsPage'
+import { SettingsPage } from './projects/SettingsPage'
+import { SurveysPage } from './projects/SurveysPage'
+import { SurveyPage } from './editor/SurveyPage'
+import { Problem } from './ui/Problem'
+
+export function createRouter() {
+  return createBrowserRouter([
+    { path: '/studio/login', element: <LoginPage /> },
+    { path: '/studio/invitation/:secret', element: <InvitationPage /> },
+    {
+      path: '/studio',
+      element: <StudioFrame />,
+      errorElement: <Problem />,
+      children: [
+        { index: true, element: <ProjectsPage /> },
+        {
+          path: 'projects/:project',
+          element: <ProjectFrame />,
+          errorElement: <Problem />,
+          children: [
+            { index: true, element: <SurveysPage /> },
+            { path: 'places', element: <PlacesPage /> },
+            { path: 'people', element: <PeoplePage /> },
+            { path: 'changes', element: <ChangesPage /> },
+            { path: 'settings', element: <SettingsPage /> },
+            { path: 'surveys/:survey', element: <SurveyPage /> },
+            { path: 'surveys/:survey/answers', element: <AnswersPage /> },
+          ],
+        },
+      ],
+    },
+    { path: '*', element: <Problem /> },
+  ])
+}

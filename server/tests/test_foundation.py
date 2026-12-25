@@ -2,7 +2,6 @@ import pytest
 from django.test import Client
 
 from wellspace.common.errors import Problem, RefusedError
-from wellspace.common.schema import in_language
 from wellspace.config import environment
 
 
@@ -22,16 +21,3 @@ def test_a_missing_setting_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_a_refusal_carries_every_problem() -> None:
     error = RefusedError([Problem("a", "First."), Problem("b", "Second.")])
     assert str(error) == "First.; Second."
-
-
-@pytest.mark.promise("A3")
-@pytest.mark.parametrize(
-    ("text", "shown"),
-    [
-        ({"de": "Hallo", "fr": "Salut"}, "Salut"),
-        ({"de": "Hallo"}, "Hallo"),
-        ({"de": "Hallo", "fr": " "}, "Hallo"),
-    ],
-)
-def test_missing_translations_fall_back(text: dict[str, str], shown: str) -> None:
-    assert in_language(text, "fr", default="de") == shown

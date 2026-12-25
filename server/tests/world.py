@@ -1,0 +1,181 @@
+"""Short words for setting up tests: people, a project, a place, a survey with answers."""
+
+import copy
+import json
+from typing import Any
+from uuid import UUID, uuid4
+
+from django.test import Client
+
+from wellspace.accounts import services as accounts
+from wellspace.accounts.models import User
+from wellspace.places import services as places
+from wellspace.projects import services as projects
+from wellspace.surveys import services as surveys
+from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys.models import Survey, SurveyVersion
+
+PASSWORD = "a long enough password"
+CORNER = (2_681_200.0, 1_249_200.0)
+BOUNDARY = [CORNER, (2_681_300.0, 1_249_200.0), (2_681_300.0, 1_249_300.0), (2_681_200.0, 1_249_300.0)]
+INSIDE = {"e": 2_681_250.0, "n": 1_249_250.0, "h": 402.5}
+OUTSIDE = {"e": 2_681_350.0, "n": 1_249_250.0, "h": 402.5}
+
+DOCUMENT: dict[str, Any] = {
+    "title": {"de": "Hitze im Quartier", "en": "Heat in the area"},
+    "languages": ["de", "en"],
+    "default_language": "de",
+    "info": {"de": "Worum es geht", "en": "What this is about"},
+    "questions": [
+        {
+            "key": "mood",
+            "type": "slider",
+            "label": {"de": "Wie fühlst du dich?", "en": "How do you feel?"},
+            "low": {"de": "schlecht", "en": "bad"},
+            "high": {"de": "gut", "en": "good"},
+        },
+        {
+            "key": "why",
+            "type": "choice",
+            "multiple": True,
+            "label": {"de": "Warum?", "en": "Why?"},
+            "options": [
+                {"key": "shade", "label": {"de": "Schatten", "en": "Shade"}},
+                {"key": "noise", "label": {"de": "Lärm", "en": "Noise"}},
+            ],
+            "other": {"label": {"de": "Anderes", "en": "Other"}},
+        },
+        {
+            "key": "influence",
+            "type": "influence",
+            "label": {"de": "Einfluss", "en": "Influence"},
+            "options": [{"key": "trees", "label": {"de": "Bäume", "en": "Trees"}}],
+            "low": {"de": "negativ", "en": "negative"},
+            "high": {"de": "positiv", "en": "positive"},
+        },
+        {"key": "note", "type": "text", "label": {"de": "Bemerkung", "en": "Remark"}},
+    ],
+    "questionnaires": [
+        {
+            "key": "main",
+            "name": "Interner Name",
+            "slots": [
+                {"kind": "fixed", "question": "mood"},
+                {"kind": "fixed", "question": "why", "required": True},
+                {"kind": "pool", "questions": ["influence", "note"], "draw": 1},
+            ],
+        }
+    ],
+    "default_questionnaire": "main",
+    "stations": [{"key": "bench", "name": {"de": "Bank", "en": "Bench"}, "position": INSIDE}],
+    "marker_question": "mood",
+}
+
+
+def document(**changes: Any) -> dict[str, Any]:
+    return {**copy.deepcopy(DOCUMENT), **changes}
+
+
+def fixed(*questions: str) -> dict[str, Any]:
+    """A questionnaire that always shows exactly these questions."""
+    slots = [{"kind": "fixed", "question": key} for key in questions]
+    return {"questionnaires": [{"key": "main", "slots": slots}]}
+
+
+class World:
+    def __init__(self) -> None:
+        self.owner = self.person("Olga")
+        self.access = projects.create(self.owner, "Zürich")
+        self.project = self.access.project
+
+    @staticmethod
+    def person(name: str) -> User:
+        email = f"{name.lower()}@example.org"
+        return accounts.create(email, name, PASSWORD, can_create_projects=True)
+
+    def member(self, name: str, role: str) -> User:
+        user = self.person(name)
+        projects.join(self.project, user, projects.Role(role))
+        return user
+
+    @staticmethod
+    def client(user: User) -> Client:
+        client = Client()
+        client.force_login(user)
+        return client
+
+    def place(self, name: str = "Turbinenplatz", boundary: Any = BOUNDARY) -> UUID:
+        place = places.create(self.access, name)
+        self.new_place_version(place.pk, boundary)
+        return place.pk
+
+    def new_place_version(self, place: UUID, boundary: Any = BOUNDARY) -> UUID:
+        task = places.PlainTask(kind="plain", boundary=boundary, height=402, credit="Test")
+        return places.import_version(self.access, place, task).pk
+
+    def draft(self, key: str = "hitze", **changes: Any) -> Survey:
+        content = document(**changes)
+        content.setdefault("place", str(self.place()))
+        return surveys.create(self.access, key, SurveyDocument.model_validate(content))
+
+    def published(self, key: str = "hitze", **changes: Any) -> SurveyVersion:
+        survey = self.draft(key, **changes)
+        return surveys.publish(self.access, survey.pk, survey.revision)
+
+    def url(self, path: str = "") -> str:
+        return f"/api/studio/projects/{self.project.pk}{path}"
+
+
+def send(client: Client, method: str, url: str, body: Any = None) -> Any:
+    return client.generic(method, url, "" if body is None else _json(body), content_type="application/json")
+
+
+def fetch(client: Client, url: str) -> tuple[int, Any, str]:
+    """Status, content and caching rule of a file, with the file closed again."""
+    reply: Any = client.get(url)
+    content = b"".join(reply.streaming_content) if reply.streaming else reply.content
+    # Not reply.close(): that would also close the test's database connection.
+    for close in reply._resource_closers:
+        close()
+    return reply.status_code, json.loads(content or "null"), reply.get("Cache-Control", "")
+
+
+def _json(body: Any) -> str:
+    return json.dumps(body, default=str)
+
+
+ANSWERS: dict[str, dict[str, Any]] = {
+    "mood": {"state": "answered", "value": 80},
+    "why": {"state": "answered", "value": {"options": ["shade"], "other": None}},
+    "influence": {"state": "answered", "value": {"trees": 0.5}},
+    "note": {"state": "answered", "value": "Schön kühl"},
+}
+
+
+class Visit:
+    """A participant with a phone."""
+
+    def __init__(self, client: Client, key: str = "hitze", **options: Any) -> None:
+        self.client, self.key = client, key
+        reply = send(client, "POST", f"/api/survey/{key}/visits", {"language": "de", **options})
+        assert reply.status_code == 201, reply.content
+        self.data: dict[str, Any] = reply.json()
+
+    @property
+    def shown(self) -> list[str]:
+        return [entry["question"] for entry in self.data["shown"]]
+
+    def submit(self, submission: UUID | None = None, position: Any = None, **changes: Any) -> Any:
+        """Answers everything that was shown. `changes` replaces answers, None leaves one out."""
+        given = {key: ANSWERS[key] for key in self.shown} | changes
+        body = {
+            "visit": self.data["id"],
+            "position": position or INSIDE,
+            "answers": [{"question": key, **answer} for key, answer in given.items() if answer],
+        }
+        self.last = submission or uuid4()
+        return send(self.client, "PUT", f"/api/survey/{self.key}/submissions/{self.last}", body)
+
+    def withdraw(self) -> Any:
+        url = f"/api/survey/{self.key}/submissions/{self.last}?visit={self.data['id']}"
+        return send(self.client, "DELETE", url)

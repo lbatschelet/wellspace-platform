@@ -1,0 +1,221 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  background: var(--surface);
+}
+.top-person {
+  margin-inline-start: auto;
+  color: var(--text-soft);
+}
+.brand {
+  color: var(--accent);
+  font-size: var(--size-l);
+  font-weight: 700;
+  text-decoration: none;
+}
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+.page a:not([class], nav a) {
+  color: var(--accent);
+}
+.entrance {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 440px;
+  margin: 12vh auto 0;
+  padding: var(--space-4);
+}
+.page-head,
+.line,
+.editor-bar,
+.save-bar,
+.actions,
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-head {
+  justify-content: space-between;
+}
+.editor-bar {
+  justify-content: space-between;
+}
+.editor-bar .ws-segments {
+  overflow-x: auto;
+}
+.editor-bar .ws-segment {
+  flex: none;
+}
+.save-bar {
+  position: sticky;
+  z-index: 1;
+  top: var(--space-2);
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.project-name {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.stack,
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+}
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.name-form > .ws-field {
+  flex: 1 1 220px;
+}
+.line-main {
+  flex: 1;
+  min-height: var(--touch-small);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+span.line-main {
+  display: grid;
+  align-items: center;
+}
+button.line-main {
+  cursor: pointer;
+}
+.option-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+}
+.slot {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+.with-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+.problems {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-4);
+}
+.button-link {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.answers {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+.answers dt {
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+.answers dd {
+  margin: 0;
+}
+.boundary-map {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+.boundary-map svg {
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  cursor: crosshair;
+  touch-action: none;
+}
+.boundary-zoom {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+.boundary-area {
+  fill: var(--accent);
+  fill-opacity: 0.25;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.boundary-corner {
+  fill: var(--on-accent);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  cursor: move;
+}
+.point-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--space-2);
+}
+.station-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.spot-map {
+  height: 340px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+.plan-area {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.plan-draft {
+  stroke: var(--accent);
+}

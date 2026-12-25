@@ -19,6 +19,7 @@ This repository is the new platform. The studies running today live in
 | `web/packages/questions` | One folder per question type: participant view and editor |
 | `web/packages/api` | Generated from the server's description of itself; never edited by hand |
 | `contracts/` | What the parts promise each other |
+| `checks/` | Checks of the whole, running platform: speed, start, backup and restore |
 
 ## Start it on your computer
 
@@ -26,10 +27,15 @@ You need Docker.
 
     docker compose up --build
 
-Then open http://localhost:8080. `make help` lists the commands for working on the code.
+Create your account, which asks for a password, and open http://localhost:8080/studio:
+
+    docker compose exec server python manage.py create_administrator you@example.org "Your name"
+
+`make help` lists the commands for working on the code.
 
 ## Read next
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules, and the checks that enforce them
 - [contracts/promises.yaml](contracts/promises.yaml): every promise, each linked to its tests
+- [docs/running.md](docs/running.md): how to run it on a server, with backups
 - [docs/decisions](docs/decisions): why things are the way they are

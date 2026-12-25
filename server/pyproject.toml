@@ -46,7 +46,7 @@ extend-exclude = ["migrations"]
 [tool.ruff.lint]
 select = [
   "A", "ARG", "B", "BLE", "C4", "C90", "DJ", "DTZ", "E", "ERA", "F", "I", "ISC", "N", "PERF", "PIE", "PL",
-  "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TC", "TRY", "UP", "W",
+  "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TRY", "UP", "W",
 ]
 ignore = [
   "TRY003", # Messages belong where the error is raised.
@@ -58,11 +58,9 @@ ignore = [
 max-complexity = 8
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "PLR2004", "PLR0913"]
-
-[tool.ruff.lint.flake8-type-checking]
-runtime-evaluated-base-classes = ["ninja.Schema", "pydantic.BaseModel", "wellspace.common.schema.Strict"]
-runtime-evaluated-decorators = ["wellspace.http.guard.route"]
+# The framework passes these by name, needed or not.
+"src/wellspace/web/*.py" = ["ARG001"]
+"tests/**" = ["ARG001", "S101", "S105", "S106", "PLR2004", "PLR0913", "PLR0917"]
 
 [tool.mypy]
 python_version = "3.13"
@@ -72,6 +70,11 @@ mypy_path = "src"
 packages = ["wellspace", "tests"]
 exclude = ["migrations/"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+
+[[tool.mypy.overrides]]
+# Publishes no types.
+module = "whitenoise"
+ignore_missing_imports = true
 
 [tool.django-stubs]
 django_settings_module = "wellspace.config.settings"
@@ -105,7 +108,7 @@ type = "layers"
 containers = ["wellspace"]
 layers = [
   "config",
-  "http",
+  "web",
   "export",
   "answers",
   "surveys",

@@ -1,0 +1,69 @@
+"""The files of finished places, and the pages of the two apps."""
+
+from __future__ import annotations
+
+import mimetypes
+from functools import cache
+from pathlib import Path
+from uuid import UUID
+
+from django.conf import settings
+from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
+from django.http.response import HttpResponseBase
+from django.shortcuts import redirect
+from django.views.decorators.http import require_safe
+
+from wellspace.common.errors import NotFoundError
+from wellspace.places import files
+from wellspace.places import services as places
+from wellspace.surveys import services as surveys
+from wellspace.web import guard
+
+TYPES = {".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp"}
+YEAR = 60 * 60 * 24 * 365
+
+
+@require_safe
+def health(_request: HttpRequest) -> JsonResponse:
+    return JsonResponse({"status": "ok"})
+
+
+@require_safe
+def home(_request: HttpRequest) -> HttpResponse:
+    return redirect("/studio")
+
+
+@require_safe
+def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBase:
+    public = surveys.is_public(version)
+    member = request.user.is_authenticated and places.belongs_to(version, guard.person(request))
+    if not (public or member):
+        return HttpResponse(status=404)
+    try:
+        path = files.locate(version, name)
+    except NotFoundError:
+        return HttpResponse(status=404)
+    kind = TYPES.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    # Versions never change, so a browser never has to ask again.
+    who = "public" if public else "private"
+    headers = {"Cache-Control": f"{who}, max-age={YEAR}, immutable"}
+    return FileResponse(path.open("rb"), content_type=kind, headers=headers)
+
+
+@cache
+def _page(app: str) -> bytes:
+    return Path(settings.WEB, app, "dist", "index.html").read_bytes()
+
+
+def _app(name: str) -> HttpResponse:
+    return HttpResponse(_page(name), headers={"Cache-Control": "no-cache"})
+
+
+@require_safe
+def survey_app(_request: HttpRequest, path: str = "") -> HttpResponse:
+    return _app("survey")
+
+
+@require_safe
+def studio_app(_request: HttpRequest, path: str = "") -> HttpResponse:
+    return _app("studio")

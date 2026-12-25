@@ -1,0 +1,103 @@
+html,
+body,
+#app {
+  height: 100%;
+}
+.screen {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+.place {
+  position: absolute;
+  inset: 0;
+}
+.controls-top {
+  position: absolute;
+  inset: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.controls-top > *,
+.controls-bottom > * {
+  pointer-events: auto;
+}
+.title {
+  margin: var(--space-2) 0 0 var(--space-2);
+}
+.title button {
+  min-height: var(--touch-small);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.floors {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.controls-bottom {
+  position: absolute;
+  /* The lowest line belongs to the credit of the map data. */
+  inset: auto var(--space-3) calc(24px + max(var(--space-2), env(safe-area-inset-bottom)));
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.controls-bottom .ws-scale {
+  width: min(260px, 70vw);
+  padding: 18px 20px 14px;
+}
+.status {
+  position: absolute;
+  inset: calc(max(var(--space-3), env(safe-area-inset-top)) + 72px) var(--space-3) auto;
+  display: grid;
+  justify-items: center;
+}
+.status span {
+  padding-inline: var(--space-3);
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+.message {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 480px;
+  margin: 20vh auto 0;
+  padding: var(--space-4);
+}
+.prose {
+  white-space: pre-line;
+}
+.summary {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+.summary dt {
+  font-weight: 600;
+}
+.summary dd {
+  margin: 0;
+}
+.plan-area {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.plan-draft {
+  stroke: var(--accent);
+}

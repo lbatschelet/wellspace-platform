@@ -17,16 +17,15 @@
 .viewer-pin,
 .viewer-draft {
   position: absolute;
-  top: -14px;
-  left: -14px;
+  top: -16px;
+  left: -16px;
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 3px solid #fff;
+  border: 0;
   border-radius: 50%;
-  background: var(--pin, var(--accent, #2f6f5e));
-  box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+  background: var(--pin, var(--accent, #2166ac));
 }
 .viewer-pin {
   color: #fff;
@@ -39,17 +38,17 @@
 .viewer-pin::after {
   content: '';
   position: absolute;
-  inset: -11px;
+  inset: -9px;
 }
 .viewer-pin-waiting {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .viewer-draft {
   top: -20px;
   left: -20px;
   width: 40px;
   height: 40px;
-  border-width: 5px;
+  border: 5px solid #fff;
 }
 .viewer-draft[hidden] {
   display: none;

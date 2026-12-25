@@ -1,11 +1,15 @@
-from django.http import HttpRequest, JsonResponse
 from django.urls import path
-from django.views.decorators.http import require_safe
 
+from wellspace.web import pages
+from wellspace.web.api import api
 
-@require_safe
-def health(_request: HttpRequest) -> JsonResponse:
-    return JsonResponse({"status": "ok"})
-
-
-urlpatterns = [path("health", health)]
+urlpatterns = [
+    path("health", pages.health),
+    path("api/", api.urls),
+    path("places/<uuid:version>/<path:name>", pages.place_file),
+    path("s/<path:path>", pages.survey_app),
+    path("kiosk/<path:path>", pages.survey_app),
+    path("studio", pages.studio_app),
+    path("studio/<path:path>", pages.studio_app),
+    path("", pages.home),
+]

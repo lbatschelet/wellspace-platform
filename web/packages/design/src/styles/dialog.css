@@ -24,6 +24,7 @@
  * The question sheet: one field in the project's colour. Everything on it uses only the two colours of the
  * scheme, so what is chosen turns into the reverse of the sheet.
  */
+.ws-sheet,
 .ws-dialog[data-position='beside'] {
   --accent: var(--on-field);
   --on-accent: var(--field);
@@ -148,4 +149,15 @@
 .ws-notice[data-kind='success'] {
   background: var(--success-soft);
   color: var(--success);
+}
+
+.ws-sheet {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--field);
+  color: var(--on-field);
 }

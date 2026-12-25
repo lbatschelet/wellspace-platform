@@ -1,0 +1,151 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+test.use({ locale: 'en-GB' })
+
+async function accessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
+}
+
+async function signIn(page: Page) {
+  await page.goto('/studio')
+  await page.getByLabel('Email').fill('demo@example.org')
+  await page.getByLabel('Password').fill('wellspace-demo')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
+}
+
+async function chooseLook(page: Page) {
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('radio', { name: 'Forest' }).check()
+  await page.getByRole('button', { name: 'Use these colours' }).click()
+  await expect(page.getByRole('button', { name: 'Use these colours' })).toBeDisabled()
+  await page.getByLabel(/Beginning of the name/).fill('Limmat')
+  await page.getByRole('button', { name: 'Use', exact: true }).click()
+  await expect(page.locator('.ws-project-name em')).toHaveText('Limmat')
+  await accessible(page)
+}
+
+async function drawPlace(page: Page) {
+  await page.getByRole('link', { name: 'Places' }).click()
+  await expect(page.getByRole('heading', { name: 'Places', exact: true })).toBeVisible()
+  await page.getByLabel('Name', { exact: true }).fill('Limmatplatz')
+  await page.getByRole('button', { name: 'Create place' }).click()
+  await page.getByText('Outline only').click()
+  const map = page.getByRole('application', { name: 'Map for drawing the area' })
+  const zoomIn = page.getByRole('button', { name: 'Closer' })
+  for (let step = 0; step < 4; step++) await zoomIn.click()
+  for (const position of [
+    { x: 200, y: 100 },
+    { x: 500, y: 120 },
+    { x: 480, y: 330 },
+    { x: 210, y: 320 },
+  ])
+    await map.click({ position })
+  await page.getByLabel('Credit').fill('Journey')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Create this place' }).click()
+  await expect(page.getByText('Ready')).toBeVisible()
+}
+
+async function addQuestion(page: Page, type: string, label: string) {
+  await page.getByRole('button', { name: type, exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Question').fill(label)
+  await page.getByRole('button', { name: 'Add question' }).click()
+}
+
+async function writeSurvey(page: Page) {
+  await page.getByRole('link', { name: 'Surveys' }).click()
+  await page.getByLabel('Title').fill('Hitze am Limmatplatz')
+  await page.getByRole('button', { name: 'Create survey' }).click()
+  await expect(page.getByText('Before you can publish')).toBeVisible()
+
+  await page.getByRole('textbox', { name: /^Information/ }).fill('Worum geht es hier?')
+  await page.getByText('Questions', { exact: true }).click()
+  await addQuestion(page, 'Slider', 'Wie wohl fühlst du dich?')
+  await page
+    .getByRole('dialog')
+    .getByLabel(/left end/i)
+    .fill('unwohl')
+  await page
+    .getByRole('dialog')
+    .getByLabel(/right end/i)
+    .fill('wohl')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Done' }).click()
+
+  await page.getByText('Place and display').click()
+  await page.getByLabel('Where people leave their answers').selectOption('Limmatplatz')
+
+  await page.getByText('Stations', { exact: true }).click()
+  await page.getByLabel('Name of a new station').fill('Brunnen')
+  await page.getByRole('button', { name: 'Add station' }).click()
+  await page.getByRole('button', { name: 'Set the position' }).click()
+  await page.locator('.spot-map svg').click()
+  await page.getByRole('button', { name: 'Use this spot and view' }).click()
+  await accessible(page)
+}
+
+test('an owner makes a place and a survey, someone answers, the owner reviews and downloads', async ({
+  page,
+  browser,
+}) => {
+  await signIn(page)
+  await accessible(page)
+  await page.getByLabel('Name', { exact: true }).fill('Limmatplatz study')
+  await page.getByRole('button', { name: 'Create project' }).click()
+  await chooseLook(page)
+  await drawPlace(page)
+  await writeSurvey(page)
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByText(/Participants see version 1/)).toBeVisible()
+  await expect(page.getByText('Everything is saved.')).toBeVisible()
+  const station = await page.getByRole('link', { name: /\/s\/.*\/brunnen/ }).getAttribute('href')
+
+  const phone = await browser.newPage({ locale: 'de-CH' })
+  await phone.goto(station ?? '')
+  await phone.getByRole('button', { name: 'Los geht’s' }).click()
+  await expect(phone.locator('.screen')).toHaveCSS('--field', '#0e4a3b')
+  await phone.getByRole('button', { name: 'Ort markieren' }).click()
+  await phone.locator('.place').click()
+  await phone.getByRole('slider', { name: 'Wie wohl fühlst du dich?' }).press('End')
+  await phone.getByRole('button', { name: 'Absenden' }).click()
+  await expect(phone.getByText(/Danke/)).toBeVisible()
+
+  await page.getByRole('link', { name: 'See answers' }).click()
+  await expect(page.getByText('100')).toBeVisible()
+  await accessible(page)
+  await page.getByRole('checkbox', { name: /Choose the answer/ }).check()
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(page.getByRole('cell', { name: 'approved' })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download' }).click()
+  expect((await download).suggestedFilename()).toMatch(/\.zip$/)
+})
+
+test('unsaved work is not lost by a wrong click', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
+  await page.getByRole('link', { name: 'Edit survey' }).click()
+  await page.getByRole('textbox', { name: 'Title (de)' }).fill('Something else')
+  await page.getByRole('link', { name: 'Places' }).click()
+  await page.getByRole('button', { name: 'Stay here' }).last().click()
+  await expect(page.getByRole('textbox', { name: 'Title (de)' })).toHaveValue('Something else')
+})
+
+test('two people cannot overwrite each other', async ({ page, context }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
+  await page.getByRole('link', { name: 'Edit survey' }).click()
+  const info = (of: Page) => of.getByRole('textbox', { name: /^Information/ })
+  await info(page).fill('Mine')
+  const other = await context.newPage()
+  await other.goto(page.url())
+  await info(other).fill('Theirs')
+  await other.getByRole('button', { name: 'Save' }).click()
+  await expect(other.getByText('Everything is saved.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: /load the other version/ }).click()
+  await expect(info(page)).toHaveValue('Theirs')
+})

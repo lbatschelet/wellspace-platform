@@ -1,0 +1,87 @@
+import { createApi, unwrap } from '@wellspace/api'
+import { queryOptions } from '@tanstack/react-query'
+
+/** Everything the studio reads from the server, each under its own name so that it can be refreshed. */
+export const api = createApi()
+
+const inProject = (project: string) => ({ params: { path: { project } } })
+const inSurvey = (project: string, survey: string) => ({ params: { path: { project, survey } } })
+
+export const read = {
+  session: () =>
+    queryOptions({ queryKey: ['session'], queryFn: () => unwrap(api.GET('/api/studio/session')) }),
+  projects: () =>
+    queryOptions({ queryKey: ['projects'], queryFn: () => unwrap(api.GET('/api/studio/projects')) }),
+  deletedProjects: () =>
+    queryOptions({
+      queryKey: ['deleted-projects'],
+      queryFn: () => unwrap(api.GET('/api/studio/deleted-projects')),
+    }),
+  project: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}', inProject(project))),
+    }),
+  members: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'members'],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}/members', inProject(project))),
+    }),
+  invitations: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'invitations'],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}/invitations', inProject(project))),
+    }),
+  changes: (project: string, offset: number) =>
+    queryOptions({
+      queryKey: ['project', project, 'changes', offset],
+      queryFn: () =>
+        unwrap(
+          api.GET('/api/studio/projects/{project}/changes', {
+            params: { path: { project }, query: { offset } },
+          }),
+        ),
+    }),
+  places: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'places'],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}/places', inProject(project))),
+      // While something is being imported, look again until it is finished.
+      refetchInterval: ({ state }) =>
+        state.data?.some((place) => place.versions.some((version) => version.state === 'working'))
+          ? 3000
+          : false,
+    }),
+  surveys: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'surveys'],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}/surveys', inProject(project))),
+    }),
+  survey: (project: string, survey: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'survey', survey],
+      queryFn: () =>
+        unwrap(api.GET('/api/studio/projects/{project}/surveys/{survey}', inSurvey(project, survey))),
+    }),
+  problems: (project: string, survey: string, revision: number) =>
+    queryOptions({
+      queryKey: ['project', project, 'survey', survey, 'problems', revision],
+      queryFn: () =>
+        unwrap(
+          api.GET('/api/studio/projects/{project}/surveys/{survey}/problems', inSurvey(project, survey)),
+        ),
+    }),
+  submissions: (project: string, survey: string, shelf: Shelf, offset: number) =>
+    queryOptions({
+      queryKey: ['project', project, 'survey', survey, 'submissions', shelf, offset],
+      queryFn: () =>
+        unwrap(
+          api.GET('/api/studio/projects/{project}/surveys/{survey}/submissions', {
+            params: { path: { project, survey }, query: { shelf, offset, limit: PAGE } },
+          }),
+        ),
+    }),
+}
+
+export const PAGE = 50
+export type Shelf = 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'

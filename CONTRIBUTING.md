@@ -7,10 +7,10 @@ enforces every rule it can; the last column says which check does.
 
 | Rule | Checked by |
 | --- | --- |
-| The server is one application made of modules. A module may use only modules below it: `http` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter |
+| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter |
 | A module is used through its `services.py`. Nobody else touches its tables (`models.py`) | import-linter |
-| `http` holds no business rules. It checks who is asking, calls a service and shapes the reply | review |
-| A question type is one folder in `server/src/wellspace/questiontypes/` and one in `web/packages/questions/`. Adding one changes no other module | test |
+| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply | review |
+| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module | test |
 | The two web apps never import each other. Packages never import apps | eslint |
 | The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json` | test, CI |
 | The worker cannot reach answers or accounts | import-linter, test |
@@ -43,8 +43,8 @@ test's name.
 
 | Limit | Checked by |
 | --- | --- |
-| Survey app: at most 0.4 MB of code, compressed, without the 3D view's data | CI |
-| Saving an answer: at most 0.3 s with 200 people at once | speed test |
+| Survey app: at most 0.4 MB of code, compressed, with the 3D view but without the place | CI |
+| Saving an answer: at most 0.3 s for 95 of 100 answers, with 200 people at once | `make speed`, CI |
 | A page of the studio or survey asks the database a fixed number of times, however much data there is | tests |
 
 ## Changing data

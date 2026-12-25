@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest'
+
+import { area, type Corner, tilesFor, toCorner, toPixel, type Window } from './tiles'
+
+const SIZE = { width: 720, height: 440 }
+const TURBINENPLATZ: Window = { e: 2_681_400, n: 1_249_350, level: 9 }
+
+test('a corner drawn on the map stays where it was drawn', () => {
+  const corner: Corner = [2_681_330, 1_249_290]
+  const { x, y } = toPixel(TURBINENPLATZ, SIZE, corner)
+  expect(toCorner(TURBINENPLATZ, SIZE, x, y)).toEqual(corner)
+})
+
+test('north is up', () => {
+  const north = toPixel(TURBINENPLATZ, SIZE, [2_681_400, 1_249_400])
+  expect(north).toEqual({ x: 360, y: 220 - 50 / 1.5 })
+})
+
+test('the tiles cover the whole window', () => {
+  const tiles = tilesFor(TURBINENPLATZ, SIZE)
+  expect(Math.min(...tiles.map((tile) => tile.x))).toBeLessThanOrEqual(0)
+  expect(Math.min(...tiles.map((tile) => tile.y))).toBeLessThanOrEqual(0)
+  expect(Math.max(...tiles.map((tile) => tile.x))).toBeGreaterThanOrEqual(SIZE.width - 256)
+  expect(Math.max(...tiles.map((tile) => tile.y))).toBeGreaterThanOrEqual(SIZE.height - 256)
+})
+
+test('tiles come from swisstopo, counted from the corner of its grid', () => {
+  const [first] = tilesFor(
+    { e: 2_420_000 + 128 * 5, n: 1_350_000 - 128 * 5, level: 6 },
+    { width: 256, height: 256 },
+  )
+  expect(first?.url).toBe(
+    'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/2056/21/0/0.jpeg',
+  )
+})
+
+test('measures an area whichever way round it was drawn', () => {
+  const square: Corner[] = [
+    [2_600_000, 1_200_000],
+    [2_600_100, 1_200_000],
+    [2_600_100, 1_200_100],
+    [2_600_000, 1_200_100],
+  ]
+  expect(area(square)).toBe(10_000)
+  expect(area(square.toReversed())).toBe(10_000)
+  expect(area([])).toBe(0)
+})

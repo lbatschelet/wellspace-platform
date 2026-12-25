@@ -1,0 +1,195 @@
+"""The download: one row per submission, one row per question, and a codebook, packed in a ZIP file."""
+
+from __future__ import annotations
+
+import io
+import zipfile
+from dataclasses import dataclass
+from datetime import UTC, datetime, tzinfo
+from typing import TYPE_CHECKING
+from zoneinfo import ZoneInfo
+
+from wellspace.answers import review
+from wellspace.answers import services as answers
+from wellspace.common.errors import NotAllowedError
+from wellspace.export import codebook, table
+from wellspace.projects import services as projects
+from wellspace.surveys import services as surveys
+
+if TYPE_CHECKING:
+    from wellspace.answers.models import Answer, Submission
+    from wellspace.projects.services import Access
+    from wellspace.questiontypes.base import Cell
+    from wellspace.questiontypes.registry import Question
+    from wellspace.surveys.document import SurveyDocument
+    from wellspace.surveys.models import Survey
+
+# Goes up when a column is renamed, removed or changes its meaning.
+FORMAT = 1
+SWISS_TIME = ZoneInfo("Europe/Zurich")
+_NO_VALUE: dict[str, Cell] = {"": None}
+# ZIP files carry a time of writing. A fixed one keeps equal data equal.
+_NO_TIME = (1980, 1, 1, 0, 0, 0)
+
+BASE_COLUMNS = {
+    "format": "Version of this file format",
+    "selection": "Which submissions this file contains: all, or only those with this status",
+    "id": "The submission: one marker with its answers",
+    "visit_id": "Random number of the visit. Several submissions of one visit share it",
+    "survey_key": "Web address of the survey",
+    "survey_version": "Published version the participant saw",
+    "place_version": "Version of the 3D place the participant saw",
+    "language": "Language of the survey app when the visit began",
+    "station_key": "Station the visit began at, empty if none",
+    "questionnaire_key": "Questionnaire that was shown",
+    "lv95_e": "East in LV95, metres",
+    "lv95_n": "North in LV95, metres",
+    "ln02_h": "Height in LN02, metres above sea level",
+    "created_at_utc": "Time the answer was saved, UTC",
+    "created_at_swiss": "The same time in Switzerland",
+    "approval": "Whether other participants may see it: waiting, approved or rejected",
+    "set_aside": "1 if a project owner set it aside from the analysis, otherwise 0",
+    "set_aside_reason": "Why it was set aside",
+}
+STATES = "not_shown, skipped (shown but not answered), untouched (slider left alone) or answered"
+QUESTION_COLUMNS = {
+    "position": "Place of the question in the questionnaire as shown, starting at 1",
+    "question_key": "The question",
+    "question_type": "Type of the question",
+    "question": "Wording in the survey's default language",
+    "state": STATES,
+    "part": "Part of the answer, for questions with several parts",
+    "value": "The answer",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _Column:
+    question: str
+    part: str
+
+    @property
+    def name(self) -> str:
+        return f"answer__{self.question}" + (f"__{self.part}" if self.part else "")
+
+
+class _Export:
+    def __init__(self, who: Access, survey: Survey, shelf: review.Shelf) -> None:
+        self.survey = survey
+        self.shelf = shelf
+        self.versions = [(version, surveys.read(version)) for version in surveys.versions(survey)]
+        self.documents = {version.pk: document for version, document in self.versions}
+        self.submissions = sorted(review.submissions(who, survey, shelf), key=lambda s: (s.created_at, s.pk))
+        self.questions = self._questions()
+
+    def _questions(self) -> dict[str, list[str]]:
+        """Every question ever published with all parts it ever had, in order of first appearance."""
+        found: dict[str, list[str]] = {}
+        for _, document in self.versions:
+            for question in document.questions:
+                parts = found.setdefault(question.key, [])
+                parts += [part for part in question.columns() if part not in parts]
+        return found
+
+    def document(self, submission: Submission) -> SurveyDocument:
+        return self.documents[submission.visit.survey_version_id]
+
+    def base(self, submission: Submission) -> list[Cell]:
+        visit, note = submission.visit, review.note(submission)
+        return [
+            FORMAT,
+            self.shelf,
+            str(submission.pk),
+            str(visit.pk),
+            self.survey.key,
+            visit.survey_version.number,
+            visit.survey_version.place_version.number,
+            visit.language,
+            visit.station,
+            visit.questionnaire,
+            submission.e,
+            submission.n,
+            submission.h,
+            _time(submission.created_at, UTC),
+            _time(submission.created_at, SWISS_TIME),
+            submission.approval,
+            int(note is not None),
+            note.reason if note else "",
+        ]
+
+    def per_submission(self) -> bytes:
+        columns = [_Column(key, part) for key, parts in self.questions.items() for part in parts]
+        names = [name for key in self.questions for name in self._names(key, columns)]
+        rows = (self.base(s) + self._wide(s) for s in self.submissions)
+        return table.write([*BASE_COLUMNS, *names], rows)
+
+    @staticmethod
+    def _names(key: str, columns: list[_Column]) -> list[str]:
+        return [f"answer__{key}__state", *(column.name for column in columns if column.question == key)]
+
+    def _wide(self, submission: Submission) -> list[Cell]:
+        given = {answer.question: answer for answer in submission.answers.all()}
+        cells: list[Cell] = []
+        for key, parts in self.questions.items():
+            answer = given.get(key)
+            values = _parts(self.document(submission).question(key), answer)
+            cells += [answer.state if answer else "not_shown", *(values.get(part) for part in parts)]
+        return cells
+
+    def per_question(self) -> bytes:
+        rows = (row for submission in self.submissions for row in self._long(submission))
+        return table.write([*BASE_COLUMNS, *QUESTION_COLUMNS], rows)
+
+    def _long(self, submission: Submission) -> list[list[Cell]]:
+        document, base = self.document(submission), self.base(submission)
+        given = {answer.question: answer for answer in submission.answers.all()}
+        rows: list[list[Cell]] = []
+        for position, shown in enumerate(answers.shown_in(submission.visit), start=1):
+            question, answer = document.question(shown.question), given.get(shown.question)
+            if question is None or answer is None:
+                continue
+            wording = question.label.get(document.default_language, "")
+            values: dict[str, Cell] = {p: v for p, v in _parts(question, answer).items() if v is not None}
+            for part, value in (values or _NO_VALUE).items():
+                rows.append(
+                    [*base, position, question.key, question.type, wording, answer.state, part, value]
+                )
+        return rows
+
+    def codebook(self) -> bytes:
+        columns = {**BASE_COLUMNS, **QUESTION_COLUMNS}
+        for key, parts in self.questions.items():
+            columns[f"answer__{key}__state"] = f"Question “{key}”: {STATES}"
+            for part in parts:
+                columns[_Column(key, part).name] = f"Question “{key}”: the answer" + (
+                    f", part “{part}”" if part else ""
+                )
+        return codebook.write(columns, self.versions)
+
+
+def _time(moment: datetime, zone: tzinfo) -> str:
+    return moment.astimezone(zone).isoformat(timespec="seconds")
+
+
+def _parts(question: Question | None, answer: Answer | None) -> dict[str, Cell]:
+    if question is None or answer is None or answer.state != "answered":
+        return {}
+    return dict(zip(question.columns(), question.cells(answer.value), strict=True))
+
+
+def download(who: Access, survey: Survey, shelf: review.Shelf = "all") -> tuple[str, bytes]:
+    """File name and content. A download of only part of the answers says so in both."""
+    if not who.may_download:
+        raise NotAllowedError
+    export = _Export(who, survey, shelf)
+    name = f"wellspace-{survey.key}" + ("" if shelf == "all" else f"-only-{shelf}")
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file, content in (
+            ("submissions", export.per_submission()),
+            ("answers", export.per_question()),
+            ("codebook", export.codebook()),
+        ):
+            archive.writestr(zipfile.ZipInfo(f"{name}-{file}.csv", _NO_TIME), content, zipfile.ZIP_DEFLATED)
+    projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
+    return f"{name}.zip", buffer.getvalue()

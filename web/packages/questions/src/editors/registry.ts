@@ -1,0 +1,55 @@
+import type { Question, QuestionOf, Text } from '@wellspace/api'
+import type { ComponentType } from 'react'
+
+import { ChoiceEditor } from '../choice/editor'
+import { InfluenceEditor } from '../influence/editor'
+import { SliderEditor } from '../slider/editor'
+import { TextEditor } from '../text/editor'
+import type { EditorProps } from './types'
+
+interface TypeInfo {
+  name: string
+  about: string
+  Editor: ComponentType<EditorProps<Question>>
+  create: (key: string, label: Text) => Question
+}
+
+function info<Type extends Question['type']>(
+  name: string,
+  about: string,
+  Editor: ComponentType<EditorProps<QuestionOf<Type>>>,
+  settings: Omit<QuestionOf<Type>, 'key' | 'label' | 'help' | 'retired'>,
+): TypeInfo {
+  return {
+    name,
+    about,
+    Editor: Editor as unknown as TypeInfo['Editor'],
+    create: (key, label) =>
+      ({ key, label, help: {}, retired: false, ...settings }) as unknown as QuestionOf<Type>,
+  }
+}
+
+/** What the studio knows about each type. The compiler complains when one is missing here. */
+export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
+  slider: info('Slider', 'A scale between two ends', SliderEditor, {
+    type: 'slider',
+    min: 0,
+    max: 100,
+    step: 1,
+    low: {},
+    high: {},
+  }),
+  choice: info('Multiple choice', 'One or several answers from a list', ChoiceEditor, {
+    type: 'choice',
+    multiple: false,
+    options: [],
+    other: null,
+  }),
+  influence: info('Influence', 'Tick what matters, then rate it', InfluenceEditor, {
+    type: 'influence',
+    options: [],
+    low: {},
+    high: {},
+  }),
+  text: info('Text', 'An open answer', TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
+}

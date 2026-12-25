@@ -1,0 +1,130 @@
+"""Each question type for itself, and the rules every type follows."""
+
+import json
+from typing import get_args
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+from pydantic import JsonValue, TypeAdapter
+
+from wellspace.questiontypes.base import BaseQuestion, InvalidAnswerError
+from wellspace.questiontypes.registry import Question
+
+NAMES = {"de": "Text", "en": "Text"}
+OPTIONS = [
+    {"key": "shade", "label": {"de": "Schatten"}},
+    {"key": "noise", "label": {"de": "Lärm"}},
+    {"key": "smell", "label": {"de": "Geruch"}, "retired": True},
+]
+
+
+def make(**settings: object) -> BaseQuestion:
+    question: BaseQuestion = TypeAdapter(Question).validate_python({"key": "q", "label": NAMES, **settings})
+    return question
+
+
+SLIDER = make(type="slider", low=NAMES, high=NAMES)
+ONE = make(type="choice", options=OPTIONS)
+MANY = make(type="choice", options=OPTIONS, multiple=True, other={"label": NAMES, "max_length": 10})
+INFLUENCE = make(type="influence", options=OPTIONS, low=NAMES, high=NAMES)
+TEXT = make(type="text", max_length=20)
+ALL = [SLIDER, ONE, MANY, INFLUENCE, TEXT]
+
+anything = st.recursive(
+    st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
+    lambda inner: (
+        st.lists(inner, max_size=3)
+        | st.dictionaries(st.sampled_from(["shade", "options", "other", "x"]), inner)
+    ),
+    max_leaves=5,
+)
+
+
+def test_the_examples_cover_every_type() -> None:
+    types = get_args(get_args(Question)[0])
+    assert {type(question) for question in ALL} == set(types)
+
+
+@pytest.mark.promise("A10")
+@pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
+@given(value=anything)
+def test_any_input_is_either_refused_or_stored_in_a_stable_form(
+    question: BaseQuestion, value: JsonValue
+) -> None:
+    try:
+        stored = question.check(value)
+    except InvalidAnswerError:
+        return
+    assert question.check(stored) == stored
+    assert json.loads(json.dumps(stored)) == stored
+    assert len(question.cells(stored)) == len(question.columns())
+
+
+@pytest.mark.promise("A10")
+@pytest.mark.parametrize(
+    ("question", "value"),
+    [
+        (SLIDER, 101),
+        (SLIDER, "50"),
+        (SLIDER, True),
+        (ONE, {"options": []}),
+        (ONE, {"options": ["shade", "noise"]}),
+        (ONE, {"options": ["smell"]}),
+        (ONE, {"options": [], "other": "x"}),
+        (MANY, {"options": ["shade", "shade"]}),
+        (MANY, {"options": [], "other": "  "}),
+        (MANY, {"options": [], "other": "far too long a text"}),
+        (INFLUENCE, {}),
+        (INFLUENCE, {"shade": 1.5}),
+        (INFLUENCE, {"unknown": 0.5}),
+        (TEXT, "   "),
+        (TEXT, "x" * 21),
+    ],
+)
+def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> None:
+    with pytest.raises(InvalidAnswerError):
+        question.check(value)
+
+
+@pytest.mark.parametrize(
+    ("question", "value", "cells"),
+    [
+        (SLIDER, 42.5, [42.5]),
+        (ONE, {"options": ["noise"], "other": None}, ["noise"]),
+        (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
+        (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
+        (TEXT, " schön ", ["schön"]),
+    ],
+)
+def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells: list[object]) -> None:
+    assert question.cells(question.check(value)) == cells
+
+
+@pytest.mark.parametrize(
+    ("parts", "code"),
+    [
+        ({"type": "slider", "min": 5, "max": 5}, "empty_range"),
+        ({"type": "slider", "min": 0, "max": 1, "step": 2}, "step_too_large"),
+        ({"type": "choice", "options": OPTIONS[1:]}, "too_few_options"),
+        ({"type": "choice", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
+        ({"type": "influence", "options": OPTIONS[2:]}, "too_few_options"),
+    ],
+)
+def test_unfinished_questions_say_what_is_missing(parts: dict[str, object], code: str) -> None:
+    assert code in {problem.code for problem in make(**parts).problems()}
+
+
+@pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
+def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
+    assert list(question.problems()) == []
+
+
+def test_retired_options_need_no_translation() -> None:
+    assert "options.smell" not in dict(INFLUENCE.texts())
+    assert dict(MANY.texts()).keys() == {"label", "options.shade", "options.noise", "other"}
+
+
+@pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
+def test_the_codebook_entry_is_plain_data(question: BaseQuestion) -> None:
+    assert json.dumps(question.meaning())

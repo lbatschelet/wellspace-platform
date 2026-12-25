@@ -19,8 +19,3 @@ LongText = Annotated[str, StringConstraints(max_length=20_000)]
 # A text in several languages.
 Text = dict[Language, ShortText]
 RichText = dict[Language, LongText]
-
-
-def in_language(text: dict[str, str], language: str, default: str) -> str:
-    """The text in `language`, or in the default language where the translation is missing."""
-    return text.get(language, "").strip() or text.get(default, "").strip()

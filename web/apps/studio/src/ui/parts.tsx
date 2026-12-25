@@ -1,0 +1,113 @@
+import { Button, Field, Notice, TextInput } from '@wellspace/design'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { type ReactNode, useState } from 'react'
+import { useParams } from 'react-router'
+
+import { read } from '../data'
+
+export function ErrorNotice({ error }: { error: string | null }) {
+  return error ? <Notice kind="error">{error}</Notice> : null
+}
+
+/** A form with one text field, for creating or renaming something. */
+export function NameForm(props: {
+  label: string
+  button: string
+  start?: string
+  mayBeEmpty?: boolean
+  busy: boolean
+  onSubmit: (name: string) => void
+}) {
+  const [name, setName] = useState(props.start ?? '')
+  const complete = props.mayBeEmpty === true || name.trim() !== ''
+  return (
+    <form
+      className="name-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        props.onSubmit(name.trim())
+        if (props.start === undefined) setName('')
+      }}
+    >
+      <Field label={props.label}>
+        <TextInput
+          aria-label={props.label}
+          maxLength={200}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value)
+          }}
+        />
+      </Field>
+      <Button type="submit" kind="primary" disabled={props.busy || !complete || name === props.start}>
+        {props.button}
+      </Button>
+    </form>
+  )
+}
+
+export function Page({
+  title,
+  actions,
+  children,
+}: {
+  title: string
+  actions?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <>
+      <div className="page-head">
+        <h1>{title}</h1>
+        {actions}
+      </div>
+      {children}
+    </>
+  )
+}
+
+export function Pager(props: {
+  total: number
+  offset: number
+  size: number
+  onChange: (offset: number) => void
+}) {
+  const { total, offset, size, onChange } = props
+  if (total <= size) return null
+  return (
+    <div className="pager">
+      <Button
+        size="small"
+        disabled={offset === 0}
+        onClick={() => {
+          onChange(offset - size)
+        }}
+      >
+        Newer
+      </Button>
+      <span>
+        {offset + 1}–{Math.min(offset + size, total)} of {total}
+      </span>
+      <Button
+        size="small"
+        disabled={offset + size >= total}
+        onClick={() => {
+          onChange(offset + size)
+        }}
+      >
+        Older
+      </Button>
+    </div>
+  )
+}
+
+export function formatTime(time: string): string {
+  return new Date(time).toLocaleString('en-CH', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+/** The project of the current page, and whether this person may change it. */
+export function useProject() {
+  const { project = '' } = useParams()
+  const { data } = useSuspenseQuery(read.project(project))
+  return { ...data, isOwner: data.role === 'owner' }
+}

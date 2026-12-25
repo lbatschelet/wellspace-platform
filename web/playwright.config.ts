@@ -1,0 +1,29 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const executablePath = process.env.CHROMIUM_PATH
+
+/** Whole journeys through the real application, in a real browser. */
+export default defineConfig({
+  testDir: './tests/journeys',
+  outputDir: './test-results',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  use: {
+    baseURL: 'http://localhost:4200',
+    locale: 'de-CH',
+    screenshot: 'only-on-failure',
+    // Colours are checked while nothing is still fading in.
+    contextOptions: { reducedMotion: 'reduce' },
+    launchOptions: executablePath ? { executablePath } : {},
+  },
+  projects: [
+    { name: 'phone', testMatch: /participant/, use: { ...devices['Pixel 7'], locale: 'de-CH' } },
+    { name: 'desktop', testMatch: /participant|studio/, use: { viewport: { width: 1280, height: 800 } } },
+  ],
+  webServer: {
+    command: './scripts/test-server.sh',
+    url: 'http://localhost:4200/health',
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+})
