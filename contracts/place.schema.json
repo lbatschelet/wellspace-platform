@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellspace.ch/contracts/place.schema.json",
+  "title": "Finished place",
+  "description": "place.json: the first file a 3D view loads. All other files sit beside it and are named relative to it. Scene coordinates are LV95/LN02 minus the origin, in metres: x east, y north, z up.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "origin", "boundary", "extent", "tileset", "credits", "start_view", "floors", "size"],
+  "properties": {
+    "format": {"const": 1},
+    "origin": {"$ref": "#/$defs/position"},
+    "boundary": {
+      "description": "Where answers may be placed: one ring in LV95, not repeated at the end.",
+      "type": "array", "minItems": 3, "maxItems": 500, "items": {"$ref": "#/$defs/point"}
+    },
+    "extent": {
+      "description": "Corners of a box around everything that is drawn.",
+      "type": "object", "additionalProperties": false, "required": ["min", "max"],
+      "properties": {"min": {"$ref": "#/$defs/position"}, "max": {"$ref": "#/$defs/position"}}
+    },
+    "tileset": {"description": "3D Tiles 1.1 tileset, relative path. Null only for a plain place without a model.", "type": ["string", "null"], "pattern": "^[A-Za-z0-9_./-]+$"},
+    "credits": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["text"],
+        "properties": {
+          "text": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "pattern": "^https://"},
+          "data_date": {"type": "string", "format": "date"}
+        }
+      }
+    },
+    "start_view": {"$ref": "#/$defs/view"},
+    "floors": {
+      "description": "Lowest first. Empty where floors make no sense.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "from", "to"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "from": {"description": "Height in LN02", "type": "number"},
+          "to": {"type": "number"}
+        }
+      }
+    },
+    "size": {
+      "type": "object", "additionalProperties": false, "required": ["first_view_bytes", "total_bytes"],
+      "properties": {
+        "first_view_bytes": {"type": "integer", "minimum": 0},
+        "total_bytes": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "point": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2},
+    "position": {
+      "type": "object", "additionalProperties": false, "required": ["e", "n", "h"],
+      "properties": {
+        "e": {"type": "number", "minimum": 2480000, "maximum": 2840000},
+        "n": {"type": "number", "minimum": 1070000, "maximum": 1300000},
+        "h": {"type": "number", "minimum": -500, "maximum": 5000}
+      }
+    },
+    "view": {
+      "type": "object", "additionalProperties": false, "required": ["target", "distance", "bearing"],
+      "properties": {
+        "target": {"$ref": "#/$defs/position"},
+        "distance": {"description": "Metres from the camera to the target", "type": "number", "exclusiveMinimum": 0},
+        "bearing": {"description": "Direction the camera looks, degrees clockwise from north", "type": "number", "minimum": 0, "exclusiveMaximum": 360}
+      }
+    }
+  }
+}

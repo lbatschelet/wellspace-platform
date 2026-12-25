@@ -1,0 +1,32 @@
+/* The apps use only these names. A project may override --accent. */
+:root {
+  --accent: #2f6f5e;
+  --on-accent: #fff;
+  --surface: #fff;
+  --surface-sunken: #f4f4f1;
+  --text: #1d2422;
+  --text-soft: #5b6562;
+  --line: #d9ddd9;
+  --danger: #b3372b;
+  --warning: #8a5a00;
+  --success: #2f6f5e;
+  --focus: #1b63d8;
+
+  --font: system-ui, sans-serif;
+  --size-s: 0.875rem;
+  --size-m: 1rem;
+  --size-l: 1.25rem;
+  --size-xl: 1.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+
+  --radius: 12px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 24px rgb(0 0 0 / 0.14);
+  --touch: 44px;
+}

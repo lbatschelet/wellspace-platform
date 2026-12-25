@@ -1,0 +1,153 @@
+[project]
+name = "wellspace"
+version = "0.1.0"
+description = "The Wellspace application"
+requires-python = ">=3.13,<3.14"
+license = "AGPL-3.0-only"
+dependencies = [
+  "django>=5.2.20,<5.3",
+  "django-ninja>=1.8,<2",
+  "psycopg[binary]>=3.3,<4",
+  "argon2-cffi>=25.1",
+  "gunicorn>=27",
+  "whitenoise>=6.12",
+  "jsonschema>=4.25",
+]
+
+[dependency-groups]
+dev = [
+  "django-stubs[compatible-mypy]>=5.2",
+  "hypothesis>=6.179",
+  "import-linter>=2.18",
+  "mypy>=1.18",
+  "pip-audit>=2.10",
+  "pytest>=9",
+  "pytest-cov>=7.1",
+  "pytest-django>=4.14",
+  "pytest-xdist>=3.8",
+  "pyyaml>=6",
+  "ruff>=0.17",
+  "types-jsonschema",
+  "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wellspace"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = [
+  "A", "ARG", "B", "BLE", "C4", "C90", "DJ", "DTZ", "E", "ERA", "F", "I", "ISC", "N", "PERF", "PIE", "PL",
+  "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TC", "TRY", "UP", "W",
+]
+ignore = [
+  "TRY003", # Messages belong where the error is raised.
+  "RUF001", # Typographic characters in texts are intended.
+  "RUF012", # Django's Meta classes use plain lists.
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "PLR0913"]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["ninja.Schema", "pydantic.BaseModel", "wellspace.common.schema.Strict"]
+runtime-evaluated-decorators = ["wellspace.http.guard.route"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
+mypy_path = "src"
+packages = ["wellspace", "tests"]
+exclude = ["migrations/"]
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+
+[tool.django-stubs]
+django_settings_module = "wellspace.config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "wellspace.config.settings"
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -ra"
+markers = ["promise(id): the test proves this promise from contracts/promises.yaml"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["wellspace"]
+omit = ["*/migrations/*", "*/config/wsgi.py"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.importlinter]
+root_package = "wellspace"
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "A module uses only modules below it"
+type = "layers"
+containers = ["wellspace"]
+layers = [
+  "config",
+  "http",
+  "export",
+  "answers",
+  "surveys",
+  "places",
+  "projects",
+  "accounts",
+  "questiontypes",
+  "common",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+id = "tables-accounts"
+name = "Only accounts touches the tables of accounts"
+type = "protected"
+protected_modules = ["wellspace.accounts.models"]
+allowed_importers = ["wellspace.accounts"]
+
+[[tool.importlinter.contracts]]
+id = "tables-projects"
+name = "Only projects touches the tables of projects"
+type = "protected"
+protected_modules = ["wellspace.projects.models"]
+allowed_importers = ["wellspace.projects"]
+
+[[tool.importlinter.contracts]]
+id = "tables-places"
+name = "Only places touches the tables of places"
+type = "protected"
+protected_modules = ["wellspace.places.models"]
+allowed_importers = ["wellspace.places"]
+
+[[tool.importlinter.contracts]]
+id = "tables-surveys"
+name = "Only surveys touches the tables of surveys"
+type = "protected"
+protected_modules = ["wellspace.surveys.models"]
+allowed_importers = ["wellspace.surveys"]
+
+[[tool.importlinter.contracts]]
+id = "tables-answers"
+name = "Only answers touches the tables of answers"
+type = "protected"
+protected_modules = ["wellspace.answers.models"]
+allowed_importers = ["wellspace.answers"]

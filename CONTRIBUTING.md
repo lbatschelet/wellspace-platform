@@ -1,0 +1,60 @@
+# Working on Wellspace
+
+The code has to stay understandable for one person with little time. These rules serve that. A machine
+enforces every rule it can; the last column says which check does.
+
+## Structure
+
+| Rule | Checked by |
+| --- | --- |
+| The server is one application made of modules. A module may use only modules below it: `http` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter |
+| A module is used through its `services.py`. Nobody else touches its tables (`models.py`) | import-linter |
+| `http` holds no business rules. It checks who is asking, calls a service and shapes the reply | review |
+| A question type is one folder in `server/src/wellspace/questiontypes/` and one in `web/packages/questions/`. Adding one changes no other module | test |
+| The two web apps never import each other. Packages never import apps | eslint |
+| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json` | test, CI |
+| The worker cannot reach answers or accounts | import-linter, test |
+
+## Code
+
+| Rule | Checked by |
+| --- | --- |
+| Python is fully typed; TypeScript is strict, without `any` | mypy, tsc, eslint |
+| One style, applied automatically | ruff, prettier |
+| Functions stay small: complexity at most 8 | ruff, eslint |
+| Names say what a thing is. A comment explains why, never what | review |
+| No commented-out code, no "just in case" options | review |
+| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review |
+
+## Tests
+
+| Rule | Checked by |
+| --- | --- |
+| Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open | `tests/test_promises.py` |
+| A bug fix starts with a test that fails | review |
+| Tests use a real PostgreSQL, not a stand-in | CI |
+| At least 90 % of server lines are covered. This is a floor, not a goal | CI |
+| Tests never use the internet | CI |
+
+In Python a promise is named with `@pytest.mark.promise("A7")`, in TypeScript by putting `[A7]` in the
+test's name.
+
+## Speed
+
+| Limit | Checked by |
+| --- | --- |
+| Survey app: at most 0.4 MB of code, compressed, without the 3D view's data | CI |
+| Saving an answer: at most 0.3 s with 200 people at once | speed test |
+| A page of the studio or survey asks the database a fixed number of times, however much data there is | tests |
+
+## Changing data
+
+- Published surveys, finished places and saved answers never change. The database refuses it too.
+- A database change is a migration that works while the previous version still runs: add first, remove
+  in a later release.
+
+## Pull requests
+
+- One topic per pull request, onto `main`, with all checks green.
+- Say what changes for a person using Wellspace, and how you tested it.
+- A decision that is hard to reverse gets a short record in `docs/decisions/`.

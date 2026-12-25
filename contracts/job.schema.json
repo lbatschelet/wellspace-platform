@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellspace.ch/contracts/job.schema.json",
+  "title": "Import job",
+  "description": "What the application asks the 3D worker to do. Contains nothing about people, surveys or answers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "task"],
+  "properties": {
+    "format": {"const": 1},
+    "id": {"type": "string", "format": "uuid"},
+    "task": {
+      "oneOf": [
+        {
+          "title": "Own model",
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "file", "sha256", "up_axis", "reference_points", "boundary", "credit"],
+          "properties": {
+            "kind": {"const": "model"},
+            "file": {"description": "Name of the upload inside the job's input folder", "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.glb$"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "up_axis": {"enum": ["y", "z"]},
+            "reference_points": {
+              "description": "The same spots in the model and in Switzerland.",
+              "type": "array", "minItems": 3, "maxItems": 50,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["model", "position"],
+                "properties": {
+                  "model": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                  "position": {"$ref": "place.schema.json#/$defs/position"}
+                }
+              }
+            },
+            "boundary": {"description": "Null: use the outline of the model", "oneOf": [{"type": "null"}, {"$ref": "place.schema.json#/properties/boundary"}]},
+            "credit": {"type": "string", "minLength": 1}
+          }
+        },
+        {
+          "title": "Area of an official map",
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "source", "boundary"],
+          "properties": {
+            "kind": {"const": "area"},
+            "source": {"description": "ID of a source sheet in the worker", "type": "string", "pattern": "^[a-z0-9-]+$"},
+            "boundary": {"$ref": "place.schema.json#/properties/boundary"}
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellspace.ch/contracts/job-result.schema.json",
+  "title": "Import result",
+  "description": "What the 3D worker reports. finished: the files are in the job's output folder, place.json among them. refused: the person has to change something. failed: a fault on our side.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "job", "outcome", "problems", "report"],
+  "properties": {
+    "format": {"const": 1},
+    "job": {"type": "string", "format": "uuid"},
+    "outcome": {"enum": ["finished", "refused", "failed"]},
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["code", "message"],
+        "properties": {
+          "code": {"description": "Stable name, for example model_too_large", "type": "string", "pattern": "^[a-z0-9_]+$"},
+          "message": {"description": "Plain English: what is wrong and what to do about it", "type": "string", "minLength": 1}
+        }
+      }
+    },
+    "report": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "input_bytes": {"type": "integer", "minimum": 0},
+        "triangles": {"type": "integer", "minimum": 0},
+        "dimensions_m": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 3, "maxItems": 3},
+        "reference_error_m": {"description": "Largest distance between a reference point and where it ended up", "type": ["number", "null"], "minimum": 0},
+        "seconds": {"type": "number", "minimum": 0}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"outcome": {"enum": ["refused", "failed"]}}}, "then": {"properties": {"problems": {"minItems": 1}}}}
+  ]
+}
