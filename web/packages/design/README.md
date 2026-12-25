@@ -9,9 +9,10 @@ and the components exported from `src/index.ts`.
   only the two colours of the scheme: what is chosen becomes the reverse of the sheet.
 - **The place is grey**, and the page around it black and white. Other colours belong to the answers.
 - **The sheet never changes colour with an answer.** That could influence what people say.
-- **Two voices in type.** Special Gothic asks and answers: very wide for questions and figures, normal to read
-  and press. The wide cut has one weight, so never set it bold. Hedvig Letters Serif only names the project,
-  small and quiet, since that is often just the name of the place.
+- **One typeface, very different widths.** Special Gothic is very wide for questions and figures and normal to
+  read and press. The wide cut has one weight, so never set it bold.
+- **A project's name stays small.** It is often just the name of the place. Its first part is light and
+  slanted, the rest bold: `<ProjectName slanted="wohl">Opti</ProjectName>`.
 - **Every action has a picture.** Solid for things, strokes for directions and signs, always with words or a
   label. An arrow that leads on stands at the end of its button. Answers written by researchers get none.
 - **Large, round, flat.** No shadows, no lines around things, no blur, which is slow on older phones.
@@ -49,7 +50,6 @@ can be translated.
 accessibility with axe and leaves screenshots in `dist/screens/`. Set `CHROMIUM_PATH` to use an installed
 browser.
 
-[Special Gothic](https://github.com/AlistairMcCready/Special-Gothic) and
-[Hedvig Letters Serif](https://github.com/KanonFoundry/HedvigLetters) are under the SIL Open Font License and
-served by us: 76 KB together. Nothing is loaded from a font service. The icons are from
+[Special Gothic](https://github.com/AlistairMcCready/Special-Gothic) is under the SIL Open Font License and
+served by us: 54 KB. Nothing is loaded from a font service. The icons are from
 [Phosphor](https://phosphoricons.com) (MIT). To add one, copy its path into `src/icons.ts`.

@@ -211,7 +211,7 @@ export function AnswersPage({ scale }: { scale: ScaleName }) {
   return (
     <main className="gallery-page">
       <h1>
-        <ProjectName>wohlOpti</ProjectName>
+        <ProjectName slanted="wohl">Opti</ProjectName>
       </h1>
       <Navigation
         label="Project"

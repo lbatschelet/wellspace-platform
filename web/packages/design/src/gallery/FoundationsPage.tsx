@@ -67,14 +67,15 @@ export function FoundationsPage() {
         ))}
       </div>
       <div className="gallery-columns" data-wide>
-        <Card title="Type">
+        <Card title="Special Gothic">
+          <ProjectName slanted="feel">vonRoll</ProjectName>
+          <ProjectName slanted="wohl">Opti</ProjectName>
+          <ProjectName slanted="Zürich ">West</ProjectName>
           <ProjectName>Turbinenplatz</ProjectName>
-          <ProjectName>Zürich West</ProjectName>
-          <ProjectName>feelvonRoll</ProjectName>
           <p className="gallery-question">How do you feel here?</p>
           <p>
-            Hedvig Letters Serif names the project and does nothing else. Special Gothic is wide for questions
-            and figures, and normal for everything you read or press.
+            Special Gothic throughout: very wide for questions and figures, normal for everything you read or
+            press. The first part of a project’s name is light and slanted.
           </p>
         </Card>
         <Card title="Icons">

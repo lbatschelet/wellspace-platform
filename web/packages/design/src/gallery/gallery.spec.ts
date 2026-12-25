@@ -109,3 +109,10 @@ test('things can be put in order by dragging', async ({ page }) => {
   await page.mouse.up()
   await expect(page.getByRole('button', { name: 'Move Shade, 3 of 4' })).toBeVisible()
 })
+
+test('reads the two parts of a project’s name as one word', async ({ page }) => {
+  await page.goto('/#survey')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('wohlOpti')
+  // The heading around it uses the wide cut, which has no bold.
+  await expect(page.locator('.ws-project-name')).toHaveCSS('font-family', /^"Special Gothic",/)
+})

@@ -11,13 +11,23 @@
   align-items: stretch;
 }
 .ws-project-name {
-  font-family: var(--font-name);
-  font-size: var(--size-l);
-  font-weight: 400;
+  font-family: var(--font);
+  font-size: var(--size-name);
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text);
   overflow-wrap: anywhere;
+}
+/* The typeface has no italic. This slants it by the same angle in every browser. */
+.ws-project-name em {
+  display: inline-block;
+  margin-right: 0.06em;
+  font-style: normal;
+  font-weight: 400;
+  white-space: pre;
+  transform: skewX(-10deg);
+  transform-origin: 0 80%;
 }
 /* A light edge as on the names of a printed map, so it can be read above dark roofs. */
 .ws-project-name[data-on-place='true'] {
