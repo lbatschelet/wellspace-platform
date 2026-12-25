@@ -134,8 +134,9 @@ def fetch(client: Client, url: str) -> tuple[int, Any, str]:
     """Status, content and caching rule of a file, with the file closed again."""
     reply: Any = client.get(url)
     content = b"".join(reply.streaming_content) if reply.streaming else reply.content
-    if reply.streaming:
-        reply.file_to_stream.close()
+    # Not reply.close(): that would also close the test's database connection.
+    for close in reply._resource_closers:
+        close()
     return reply.status_code, json.loads(content or "null"), reply.get("Cache-Control", "")
 
 
