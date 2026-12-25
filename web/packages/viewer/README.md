@@ -19,6 +19,7 @@ await viewer.load('/places/12/place.json')
 | ------------- | ------------------------------------------------------------------------------------ |
 | `scene.ts`    | Joins the parts below, and draws only when something has changed.                    |
 | `model.ts`    | Loads the pieces the camera needs, coarse first, and finds the point under a finger. |
+| `uploads.ts`  | Hands images to the graphics chip one at a time, so that phones do not stall.        |
 | `rig.ts`      | The camera. It leans back by a fixed angle and never leaves the place.               |
 | `gestures.ts` | Fingers, mouse and keyboard.                                                         |
 | `look.ts`     | Fades what is outside the boundary, and hides the floors above the chosen one.       |

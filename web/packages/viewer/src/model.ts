@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 import type { Look } from './look'
 import type { Pixel, Rig } from './rig'
+import { Uploads } from './uploads'
 
 /** Detail loads once an error covers this many pixels. The worker writes its files for this number. */
 const ERROR_PX = 16
@@ -18,6 +19,7 @@ export class Model {
 
   constructor(
     url: string,
+    private readonly renderer: WebGLRenderer,
     private readonly rig: Rig,
     private readonly look: Look,
     onChange: () => void,
@@ -27,6 +29,11 @@ export class Model {
     this.tiles.lruCache.maxBytesSize = MOST_MEMORY_BYTES
     const loader = new GLTFLoader(this.tiles.manager).setMeshoptDecoder(MeshoptDecoder)
     this.tiles.manager.addHandler(/\.glb$/, loader)
+    const uploads = new Uploads((image) => {
+      renderer.initTexture(image)
+    })
+    // A piece counts as loaded only once this has resolved, and is shown after that.
+    this.tiles.registerPlugin({ processTileModel: (piece: Object3D) => uploads.prepare(piece) })
     this.tiles.setCamera(rig.camera)
     this.tiles.addEventListener('needs-update', onChange)
     this.recognisable = new Promise((resolve, reject) => {
@@ -45,8 +52,8 @@ export class Model {
     return this.tiles.group
   }
 
-  update(renderer: WebGLRenderer): void {
-    this.tiles.setResolutionFromRenderer(this.rig.camera, renderer)
+  update(): void {
+    this.tiles.setResolutionFromRenderer(this.rig.camera, this.renderer)
     this.tiles.update()
   }
 
