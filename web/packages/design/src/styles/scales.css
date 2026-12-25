@@ -1,0 +1,175 @@
+.ws-slider {
+  --thumb: 76px;
+  --rail: 88px;
+  --inset: calc((var(--rail) - var(--thumb)) / 2);
+  --fill-end: calc(var(--rail) / 2 + var(--at) * (100% - var(--rail)));
+  --handle: var(--accent);
+}
+.ws-rated .ws-slider {
+  --thumb: 44px;
+  --rail: 52px;
+  --handle: currentcolor;
+}
+.ws-slider-rail {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.ws-slider-track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: var(--track, var(--fill));
+  overflow: hidden;
+  pointer-events: none;
+}
+.ws-rated .ws-slider-track {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+}
+/* From the middle outwards. */
+.ws-slider-track::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: min(50%, var(--fill-end));
+  right: calc(100% - max(50%, var(--fill-end)));
+  background: color-mix(in srgb, currentcolor 28%, transparent);
+}
+.ws-slider-track::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: currentcolor;
+  opacity: 0.4;
+}
+.ws-slider[data-scale='true'] .ws-slider-track::before {
+  content: none;
+}
+.ws-slider[data-scale='true'] .ws-slider-track::after {
+  background: #111111;
+}
+.ws-slider input {
+  position: relative;
+  width: calc(100% - 2 * var(--inset));
+  height: var(--rail);
+  margin: 0 var(--inset);
+  background: none;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
+  /* A finger that starts on the slider can still scroll the page. */
+  touch-action: pan-y;
+}
+.ws-slider input:focus-visible {
+  outline-offset: 5px;
+  border-radius: var(--radius-pill);
+}
+.ws-slider input::-webkit-slider-runnable-track {
+  height: var(--thumb);
+}
+.ws-slider input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--handle);
+  appearance: none;
+}
+.ws-slider input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--handle);
+}
+/* On a colour scale the handle is a white ring around the colour the answer will have. */
+.ws-slider[data-scale='true'] input::-webkit-slider-thumb {
+  border: 11px solid #ffffff;
+  background: var(--thumb-colour);
+  box-shadow: 0 0 0 2px #111111;
+}
+.ws-slider[data-scale='true'] input::-moz-range-thumb {
+  border: 11px solid #ffffff;
+  background: var(--thumb-colour);
+  box-shadow: 0 0 0 2px #111111;
+}
+/* Not answered yet: an empty handle with two arrows that ask to be moved. */
+.ws-slider[data-touched='false'] {
+  --empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8l-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E")
+    center / 62% no-repeat #ffffff;
+}
+.ws-slider[data-touched='false'] input::-webkit-slider-thumb {
+  border: 0;
+  background: var(--empty);
+  box-shadow: 0 0 0 2px #111111;
+}
+.ws-slider[data-touched='false'] input::-moz-range-thumb {
+  border: 0;
+  background: var(--empty);
+  box-shadow: 0 0 0 2px #111111;
+}
+@media (forced-colors: active) {
+  .ws-slider input {
+    appearance: auto;
+  }
+  .ws-slider-track {
+    display: none;
+  }
+}
+.ws-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.ws-slider-ends > :last-child {
+  text-align: right;
+}
+
+.ws-scale {
+  min-width: 0;
+}
+.ws-scale-bar {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius-pill);
+}
+.ws-scale .ws-slider-ends {
+  font-size: var(--size-s);
+}
+.ws-scale-value {
+  position: absolute;
+  top: 50%;
+  left: calc(17px + var(--at) * (100% - 34px));
+  width: 34px;
+  height: 34px;
+  border: 5px solid #ffffff;
+  border-radius: 50%;
+  background: var(--thumb-colour);
+  box-shadow: 0 0 0 2px #111111;
+  transform: translate(-50%, -50%);
+}
+
+.ws-progress {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.ws-progress-steps {
+  display: flex;
+  gap: 5px;
+}
+.ws-progress-steps span {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-strong);
+  transition: background var(--calm);
+}
+.ws-progress-steps span[data-done='true'] {
+  background: var(--accent);
+}

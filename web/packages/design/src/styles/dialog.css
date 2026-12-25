@@ -1,0 +1,151 @@
+.ws-dialog {
+  width: min(560px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-5));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: inherit;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    opacity var(--calm),
+    transform var(--calm);
+}
+.ws-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ws-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+/*
+ * The question sheet: one field in the project's colour. Everything on it uses only the two colours of the
+ * scheme, so what is chosen turns into the reverse of the sheet.
+ */
+.ws-dialog[data-position='beside'] {
+  --accent: var(--on-field);
+  --on-accent: var(--field);
+  --accent-hover: color-mix(in srgb, var(--on-field) 88%, var(--field));
+  --surface: var(--field);
+  --text: var(--on-field);
+  --text-soft: var(--on-field);
+  --line-strong: var(--on-field);
+  --fill: var(--field-shade);
+  --fill-strong: var(--field-shade);
+  --danger: var(--on-field);
+  --focus: var(--on-field);
+  background: var(--field);
+  color: var(--on-field);
+}
+/* A window above the sheet is black on white again. */
+.ws-dialog .ws-dialog {
+  --accent: #111111;
+  --on-accent: #ffffff;
+  --surface: #ffffff;
+  --text: #111111;
+  --fill: #ececec;
+  --fill-strong: #dcdcdc;
+  --danger: #b3261e;
+  --focus: #0050ff;
+  background: #ffffff;
+  color: #111111;
+}
+/* Beside the place, so the spot being asked about stays in view. */
+.ws-dialog[data-position='beside'] {
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  margin: auto var(--space-5) auto auto;
+}
+.ws-dialog[data-position='beside']::backdrop {
+  background: rgb(0 0 0 / 0.12);
+}
+.ws-dialog-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+}
+.ws-dialog-head h2 {
+  padding-top: calc((var(--touch) - 1.05em) / 2);
+}
+.ws-dialog-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: 6px var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ws-dialog-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
+}
+/* The title of a question sheet only says where you are. The question is the headline. */
+.ws-dialog[data-position='beside'] > .ws-dialog-head h2 {
+  font-family: var(--font);
+  font-size: var(--size-m);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.ws-dialog-foot > .ws-button {
+  min-height: 60px;
+}
+@starting-style {
+  .ws-dialog[open] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+/* On phones a sheet from below: the buttons are where the thumb is. */
+@media (max-width: 600px) {
+  .ws-dialog,
+  .ws-dialog[data-position='beside'] {
+    width: 100%;
+    max-height: calc(100dvh - var(--space-6));
+    margin: auto 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .ws-dialog-foot > .ws-button {
+    flex: 1;
+    padding-inline: var(--space-3);
+  }
+  @starting-style {
+    .ws-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+}
+
+.ws-notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--fill);
+  font-weight: 600;
+}
+.ws-notice > .ws-icon {
+  margin-top: 0.125em;
+}
+.ws-notice > div {
+  min-width: 0;
+}
+.ws-notice[data-kind='error'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ws-notice[data-kind='warning'] {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.ws-notice[data-kind='success'] {
+  background: var(--success-soft);
+  color: var(--success);
+}

@@ -1,0 +1,75 @@
+.ws-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  transition:
+    background var(--quick),
+    transform var(--quick);
+}
+.ws-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ws-button[data-kind='primary'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ws-button[data-kind='danger'] {
+  background: var(--danger);
+  color: #ffffff;
+}
+.ws-button[data-kind='quiet'] {
+  background: transparent;
+}
+.ws-button[data-size='small'] {
+  min-height: var(--touch-small);
+  padding: var(--space-1) 18px;
+  font-size: var(--size-s);
+}
+.ws-button[data-size='large'] {
+  min-height: 68px;
+  padding-inline: 28px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.ws-button[data-icon-at='end'] {
+  flex-direction: row-reverse;
+}
+.ws-button[data-icon-only='true'] {
+  width: var(--touch);
+  padding: 0;
+}
+/* The bigger the button, the bigger its picture. */
+.ws-button[data-icon-only='true'] .ws-icon,
+.ws-button[data-size='large'] .ws-icon {
+  --icon: 1.6em;
+}
+.ws-button[data-icon-only='true'][data-size='small'] {
+  width: var(--touch-small);
+}
+.ws-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (hover: hover) {
+  .ws-button:hover:not(:disabled) {
+    background: var(--fill-strong);
+  }
+  .ws-button[data-kind='primary']:hover:not(:disabled) {
+    background: var(--accent-hover, var(--field-shade));
+  }
+  .ws-button[data-kind='danger']:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 85%, black);
+  }
+}

@@ -1,0 +1,219 @@
+/* Only for the gallery: how its pages are laid out. Nothing here reaches the apps. */
+html,
+body,
+#root {
+  height: 100%;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+}
+.gallery-bar {
+  flex: none;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 5px max(var(--space-2), calc((100vw - 1160px) / 2));
+  background: var(--surface);
+}
+.gallery-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+.gallery-columns {
+  columns: 320px;
+  column-gap: var(--space-5);
+}
+.gallery-columns[data-wide] {
+  columns: 420px;
+}
+.gallery-columns > * {
+  margin-bottom: var(--space-5);
+  break-inside: avoid;
+}
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gallery-place {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+.gallery-place > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.gallery-place > button[data-placing='true'] {
+  cursor: crosshair;
+}
+.gallery-place img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The place is grey, so that only answers carry colour. In the apps this is the 3D view's part. */
+  filter: grayscale(1) contrast(1.05) brightness(1.06);
+}
+.gallery-corner {
+  position: absolute;
+  display: grid;
+  gap: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-4));
+}
+.gallery-corner[data-at='top-left'] {
+  top: var(--space-5);
+  left: var(--space-5);
+}
+.gallery-corner[data-at='top-right'] {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+.gallery-corner[data-at='bottom-left'] {
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  left: var(--space-4);
+}
+.gallery-corner .ws-scale {
+  width: 260px;
+  padding: 18px 20px 14px;
+}
+.gallery-corner .ws-notice {
+  background: var(--surface);
+  color: var(--text);
+}
+.gallery-spot {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--spot);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.gallery-spot[data-mine='true'] {
+  outline: 5px solid #ffffff;
+}
+
+.gallery-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.gallery-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.gallery-stats dt {
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+.gallery-stats dd {
+  margin: 0;
+  font-size: var(--size-xxl);
+  font-family: var(--font-display);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.gallery-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+.gallery-tools + .gallery-row {
+  min-height: var(--touch-small);
+}
+.gallery-mood {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gallery-mood span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.gallery-schemes {
+  padding: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gallery-schemes .ws-schemes {
+  --touch: 40px;
+  flex-wrap: nowrap;
+  width: max-content;
+  padding-right: 8px;
+}
+.gallery-schemes .ws-swatch::before {
+  inset: 12px;
+}
+.gallery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.gallery-bar > * {
+  max-width: 100%;
+}
+.gallery-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+}
+.gallery-pair {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-5);
+  min-height: 190px;
+  padding: 22px;
+  border-radius: var(--radius-l);
+  background: var(--field);
+  color: var(--on-field);
+}
+.gallery-pair p {
+  font-family: var(--font-display);
+  font-size: var(--size-l);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.gallery-pair .ws-scale-bar {
+  height: 28px;
+  margin-top: 8px;
+}
+.gallery-question {
+  font-family: var(--font-display);
+  font-size: var(--size-l);
+}
+.gallery-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery-icons li {
+  --icon: 2rem;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--size-s);
+}

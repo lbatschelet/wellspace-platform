@@ -1,0 +1,116 @@
+/* What floats above the 3D place: plain white shapes, with no shadow or blur to slow phones. */
+.ws-tray {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: calc(var(--touch) / 2);
+  background: var(--surface);
+}
+.ws-tray[data-direction='column'] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ws-project-name {
+  font-family: var(--font);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+/* The typeface has no italic. This slants it by the same angle in every browser. */
+.ws-project-name em {
+  display: inline-block;
+  margin-right: 0.06em;
+  font-style: normal;
+  font-weight: 400;
+  white-space: pre;
+  transform: skewX(-10deg);
+  transform-origin: 0 80%;
+}
+
+.ws-segments {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ws-segments[data-direction='column'] {
+  flex-direction: column;
+}
+.ws-segment {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--quick),
+    color var(--quick);
+}
+.ws-segments[data-direction='column'] .ws-segment {
+  padding: 0;
+}
+.ws-segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-segment[data-checked='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ws-segment:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .ws-segment[data-checked='true'] {
+    outline: 2px solid;
+  }
+}
+
+.ws-language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--touch);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+.ws-language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  font: inherit;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-language:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .ws-segment[data-checked='false']:hover,
+  .ws-language:hover {
+    background: var(--fill);
+  }
+}
