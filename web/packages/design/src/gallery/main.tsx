@@ -1,4 +1,5 @@
 import '../styles.css'
+import '../looks/looks.css'
 import './gallery.css'
 
 import { StrictMode, useEffect, useState } from 'react'
@@ -11,11 +12,21 @@ import { FoundationsPage } from './FoundationsPage'
 import { SurveyPage } from './SurveyPage'
 
 const PAGES = [
-  { href: '#survey', label: 'Survey', page: SurveyPage },
-  { href: '#studio', label: 'Studio', page: AnswersPage },
-  { href: '#controls', label: 'Controls', page: ControlsPage },
-  { href: '#foundations', label: 'Colour and type', page: FoundationsPage },
+  { id: 'survey', label: 'Survey', page: SurveyPage },
+  { id: 'studio', label: 'Studio', page: AnswersPage },
+  { id: 'controls', label: 'Controls', page: ControlsPage },
+  { id: 'foundations', label: 'Colour and type', page: FoundationsPage },
 ]
+
+/** Directions to choose from. Only the chosen one stays. */
+const LOOKS = [
+  { id: 'first', label: 'First' },
+  { id: 'way', label: 'Signpost' },
+  { id: 'sheet', label: 'Map sheet' },
+  { id: 'field', label: 'Colour field' },
+]
+
+const address = (look: string, page: string) => (look === 'first' ? `#${page}` : `#${look}-${page}`)
 
 function Gallery() {
   const [hash, setHash] = useState(window.location.hash)
@@ -29,18 +40,36 @@ function Gallery() {
       window.removeEventListener('hashchange', follow)
     }
   }, [])
-  const current = PAGES.find(({ href }) => hash.startsWith(href)) ?? PAGES[0]
+  const look = LOOKS.find(({ id }) => hash.startsWith(`#${id}-`))?.id ?? 'first'
+  useEffect(() => {
+    if (look === 'first') delete document.documentElement.dataset.look
+    else document.documentElement.dataset.look = look
+  }, [look])
+  const current = PAGES.find(({ id }) => hash.endsWith(id)) ?? PAGES[0]
   if (!current) return null
   const Page = current.page
   return (
     <>
+      <nav className="gallery-looks" aria-label="Directions">
+        <div>
+          {LOOKS.map(({ id, label }) => (
+            <a key={id} href={address(id, current.id)} aria-current={id === look ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
       <div className="gallery-bar">
         <Navigation
           label="Gallery"
-          items={PAGES.map(({ href, label }) => ({ href, label, current: href === current.href }))}
+          items={PAGES.map(({ id, label }) => ({
+            href: address(look, id),
+            label,
+            current: id === current.id,
+          }))}
         />
       </div>
-      <Page />
+      <Page key={look} />
     </>
   )
 }

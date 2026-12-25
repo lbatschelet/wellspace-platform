@@ -146,6 +146,7 @@ export function SurveyPage() {
         <span
           key={index}
           className="gallery-spot"
+          data-mine={spot.mood === null || undefined}
           style={{
             left: `${spot.x}%`,
             top: `${spot.y}%`,

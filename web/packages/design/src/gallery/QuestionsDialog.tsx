@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Button,
@@ -9,6 +9,7 @@ import {
   Field,
   Progress,
   RatedChoice,
+  scaleColour,
   Slider,
   TextArea,
   TextInput,
@@ -147,6 +148,19 @@ export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps)
   const [step, setStep] = useState(0)
   const [error, setError] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const root = document.documentElement.style
+    if (answers.mood !== null) {
+      const colour = scaleColour('default', answers.mood / 100)
+      const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => (parseInt(colour.slice(i, i + 2), 16) / 255) ** 2.2)
+      root.setProperty('--answer', colour)
+      root.setProperty('--on-answer', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#000' : '#fff')
+    }
+    return () => {
+      root.removeProperty('--answer')
+      root.removeProperty('--on-answer')
+    }
+  }, [answers.mood])
   const change = (part: Partial<Answers>) => {
     setAnswers((before) => ({ ...before, ...part }))
     setError(false)

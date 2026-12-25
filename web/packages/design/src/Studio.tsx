@@ -48,7 +48,7 @@ export function Navigation({ label, items }: NavigationProps) {
     <nav className="ws-navigation" aria-label={label}>
       <ul>
         {items.map((item) => (
-          <li key={item.href}>
+          <li key={item.label}>
             <a href={item.href} aria-current={item.current ? 'page' : undefined}>
               {item.label}
             </a>

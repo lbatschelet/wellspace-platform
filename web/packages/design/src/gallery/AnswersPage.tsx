@@ -203,7 +203,7 @@ export function AnswersPage() {
       <Navigation
         label="Project"
         items={PAGES.map((label) => ({
-          href: label === 'Answers' ? '#studio' : `#studio-${label.toLowerCase()}`,
+          href: window.location.hash,
           label,
           current: label === 'Answers',
         }))}
