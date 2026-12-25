@@ -12,6 +12,7 @@ import {
   Notice,
   RatedChoice,
   Scale,
+  type ScaleName,
   Segments,
   Select,
   Slider,
@@ -50,7 +51,7 @@ function Buttons() {
   )
 }
 
-function Sliders() {
+function Sliders({ scale }: { scale: ScaleName }) {
   const [plain, setPlain] = useState<number | null>(72)
   const [fresh, setFresh] = useState<number | null>(null)
   const [coloured, setColoured] = useState<number | null>(20)
@@ -65,7 +66,7 @@ function Sliders() {
         <Slider label="Answered" {...SHADE} value={plain} onChange={setPlain} />
       </Field>
       <Field label="In the colours of the map">
-        <Slider label="In the colours" {...SHADE} value={coloured} onChange={setColoured} scale="default" />
+        <Slider label="In the colours" {...SHADE} value={coloured} onChange={setColoured} scale={scale} />
       </Field>
       <Field label="Tick, then rate">
         <RatedChoice
@@ -79,7 +80,7 @@ function Sliders() {
         />
       </Field>
       <Field label="One answer to read">
-        <Scale label="One answer" scale="default" low="Not good at all" high="Very good" at={0.8} />
+        <Scale label="One answer" scale={scale} low="Not good at all" high="Very good" at={0.8} />
       </Field>
     </Card>
   )
@@ -209,12 +210,12 @@ function Messages() {
   )
 }
 
-export function ControlsPage() {
+export function ControlsPage({ scale }: { scale: ScaleName }) {
   return (
     <main className="gallery-page">
       <h1>Controls</h1>
       <div className="gallery-columns">
-        <Sliders />
+        <Sliders scale={scale} />
         <Choices />
         <Buttons />
         <Fields />

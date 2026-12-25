@@ -4,7 +4,8 @@ import { Icon, type IconName } from './Icon'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   kind?: 'primary' | 'normal' | 'quiet' | 'danger'
-  size?: 'normal' | 'small'
+  /** Large for the one thing to do on a screen. */
+  size?: 'small' | 'normal' | 'large'
   icon?: IconName
 }
 

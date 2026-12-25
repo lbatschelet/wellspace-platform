@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Button,
@@ -9,7 +9,7 @@ import {
   Field,
   Progress,
   RatedChoice,
-  scaleColour,
+  type ScaleName,
   Slider,
   TextArea,
   TextInput,
@@ -32,7 +32,7 @@ interface QuestionProps {
   change: (part: Partial<Answers>) => void
 }
 
-function Mood({ text, answers, change, error }: QuestionProps & { error: boolean }) {
+function Mood({ text, answers, change, error, scale }: QuestionProps & { error: boolean; scale: ScaleName }) {
   return (
     <Field
       size="large"
@@ -52,7 +52,7 @@ function Mood({ text, answers, change, error }: QuestionProps & { error: boolean
         }}
         low={text.low}
         high={text.high}
-        scale="default"
+        scale={scale}
       />
     </Field>
   )
@@ -138,36 +138,24 @@ function Note({ text, answers, change }: QuestionProps) {
 
 export interface QuestionsDialogProps {
   text: Texts
+  scale: ScaleName
   onClose: () => void
   onSave: (mood: number) => void
 }
 
 /** The four question types, one per screen. */
-export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps) {
+export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialogProps) {
   const [answers, setAnswers] = useState(EMPTY)
   const [step, setStep] = useState(0)
   const [error, setError] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  useEffect(() => {
-    const root = document.documentElement.style
-    if (answers.mood !== null) {
-      const colour = scaleColour('default', answers.mood / 100)
-      const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => (parseInt(colour.slice(i, i + 2), 16) / 255) ** 2.2)
-      root.setProperty('--answer', colour)
-      root.setProperty('--on-answer', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#000' : '#fff')
-    }
-    return () => {
-      root.removeProperty('--answer')
-      root.removeProperty('--on-answer')
-    }
-  }, [answers.mood])
   const change = (part: Partial<Answers>) => {
     setAnswers((before) => ({ ...before, ...part }))
     setError(false)
   }
   const props = { text, answers, change }
   const steps = [
-    <Mood key="mood" {...props} error={error} />,
+    <Mood key="mood" {...props} error={error} scale={scale} />,
     <Purpose key="purpose" {...props} />,
     <Influences key="influences" {...props} />,
     <Note key="note" {...props} />,

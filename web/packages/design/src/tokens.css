@@ -1,27 +1,33 @@
 /*
- * Sun and shade: indigo ink does the work, a spot of sun marks what is chosen.
- * The strong colours belong to the answers, so nothing else on the screen competes with them.
+ * One field of colour per project, on a grey place. Everything else is black and white, because the other
+ * colours belong to the answers.
  *
- * The apps use only these names. A project may override --accent, --on-accent and --mark on the root.
+ * The apps use only these names. A project sets --field, --on-field and --field-shade, always together and
+ * always from scheme.ts, which keeps text readable. `data-scheme` marks an element that has its own.
  */
+:root,
+[data-scheme] {
+  --accent: var(--field);
+  --on-accent: var(--on-field);
+}
 :root {
   color-scheme: light;
 
-  --accent: #352d6b;
-  --on-accent: #fff;
-  /* Small marks on top of the accent: a tick, a plus. */
-  --mark: #ffcb3d;
-  /* Tints of the accent: always this light, so text on them stays readable whatever a project picks. */
-  --accent-soft: oklch(from var(--accent) 0.94 min(c, 0.028) h);
-  --accent-softer: oklch(from var(--accent) 0.97 min(c, 0.014) h);
+  --field: #2166ac;
+  --on-field: #ffffff;
+  /* A step away from the text colour: things that lie on the field. */
+  --field-shade: #1a528a;
 
-  --surface: #fff;
-  --surface-sunken: #f4f3f8;
-  --text: #211d36;
-  --text-soft: #5d5873;
+  --surface: #ffffff;
+  --surface-sunken: #e9e9e9;
+  --text: #111111;
+  --text-soft: #4d4d4d;
+  /* Quiet fills: buttons, tracks. */
+  --fill: #ececec;
+  --fill-strong: #dcdcdc;
   /* Lines that only separate, and lines that show where a control is. */
-  --line: #dfdde8;
-  --line-strong: #85809b;
+  --line: #d4d4d4;
+  --line-strong: #111111;
 
   --danger: #b3261e;
   --danger-soft: #fdeeec;
@@ -29,14 +35,16 @@
   --warning-soft: #fff4d6;
   --success: #1c6b4c;
   --success-soft: #e6f5ee;
-  --focus: #1b63d8;
+  --focus: #0050ff;
 
-  --font: 'Figtree', 'Figtree fallback', system-ui, sans-serif;
-  --size-s: 0.875rem;
-  --size-m: 1rem;
-  --size-l: 1.25rem;
-  --size-xl: 1.75rem;
-  --size-xxl: 2.25rem;
+  --font: 'Special Gothic', 'Special Gothic fallback', system-ui, sans-serif;
+  /* For questions, titles and figures. It has one weight, so never set it bold. */
+  --font-display: 'Special Gothic Expanded', 'Special Gothic Expanded fallback', system-ui, sans-serif;
+  --size-s: 0.9375rem;
+  --size-m: 1.0625rem;
+  --size-l: 1.375rem;
+  --size-xl: 2rem;
+  --size-xxl: 3.25rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -46,28 +54,17 @@
   --space-6: 40px;
 
   /* The larger the thing, the rounder its corners. */
-  --radius-s: 8px;
-  --radius: 14px;
-  --radius-l: 20px;
-  --radius-xl: 28px;
+  --radius-s: 7px;
+  --radius: 26px;
+  --radius-l: 34px;
+  --radius-xl: 44px;
   --radius-pill: 999px;
 
-  --shadow-s: 0 1px 2px rgb(33 29 54 / 0.08), 0 2px 8px rgb(33 29 54 / 0.06);
-  --shadow: 0 2px 6px rgb(33 29 54 / 0.08), 0 12px 32px rgb(33 29 54 / 0.16);
-
-  --touch: 48px;
-  --touch-small: 40px;
+  --touch: 52px;
+  --touch-small: 42px;
 
   --quick: 140ms cubic-bezier(0.2, 0, 0, 1);
-  --calm: 280ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-/* Browsers from before 2024. */
-@supports not (color: oklch(from red l c h)) {
-  :root {
-    --accent-soft: color-mix(in srgb, var(--accent) 9%, white);
-    --accent-softer: color-mix(in srgb, var(--accent) 5%, white);
-  }
+  --calm: 300ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

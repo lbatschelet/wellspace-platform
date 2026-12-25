@@ -1,6 +1,17 @@
 import { type MouseEvent, useState } from 'react'
 
-import { Button, Dialog, IconButton, LanguagePicker, Notice, Scale, scaleColour, Tray, Wordmark } from '..'
+import {
+  Button,
+  Dialog,
+  IconButton,
+  LanguagePicker,
+  Notice,
+  Scale,
+  scaleColour,
+  type ScaleName,
+  Tray,
+  Wordmark,
+} from '..'
 import desk from './place-desk.webp'
 import phone from './place-phone.webp'
 import { QuestionsDialog } from './QuestionsDialog'
@@ -57,33 +68,41 @@ function TopRight({
   )
 }
 
-function BottomLeft({ language, step, setStep, saved }: PartProps & { step: Step; saved: boolean }) {
+function BottomLeft({
+  language,
+  step,
+  setStep,
+  saved,
+  scale,
+}: PartProps & { step: Step; saved: boolean; scale: ScaleName }) {
   const text = TEXTS[language]
   return (
     <div className="gallery-corner" data-at="bottom-left">
       {saved && step === 'look' && <Notice kind="success">{text.saved}</Notice>}
       {step === 'place' && <Notice>{text.tap}</Notice>}
+      {step === 'place' ? (
+        <Button
+          size="large"
+          onClick={() => {
+            setStep('look')
+          }}
+        >
+          {text.cancel}
+        </Button>
+      ) : (
+        <Button
+          size="large"
+          kind="primary"
+          icon="plus"
+          onClick={() => {
+            setStep('place')
+          }}
+        >
+          {text.add}
+        </Button>
+      )}
       <Tray direction="column">
-        {step === 'place' ? (
-          <Button
-            onClick={() => {
-              setStep('look')
-            }}
-          >
-            {text.cancel}
-          </Button>
-        ) : (
-          <Button
-            kind="primary"
-            icon="plus"
-            onClick={() => {
-              setStep('place')
-            }}
-          >
-            {text.add}
-          </Button>
-        )}
-        <Scale label={text.mood} scale="default" low={text.low} high={text.high} />
+        <Scale label={text.mood} scale={scale} low={text.low} high={text.high} />
       </Tray>
     </div>
   )
@@ -115,7 +134,7 @@ function About({ language, setStep }: PartProps) {
 }
 
 /** The controls of a survey above a picture of a running one. The picture stands in for the 3D view. */
-export function SurveyPage() {
+export function SurveyPage({ scale }: { scale: ScaleName }) {
   const [language, setLanguage] = useState<Language>('en')
   const [step, setStep] = useState<Step>('look')
   const [spots, setSpots] = useState(OTHERS)
@@ -150,7 +169,7 @@ export function SurveyPage() {
           style={{
             left: `${spot.x}%`,
             top: `${spot.y}%`,
-            ['--spot' as string]: spot.mood === null ? 'var(--mark)' : scaleColour('default', spot.mood),
+            ['--spot' as string]: spot.mood === null ? 'var(--field)' : scaleColour(scale, spot.mood),
           }}
         />
       ))}
@@ -159,10 +178,11 @@ export function SurveyPage() {
         <Wordmark light="wohl" bold="Opti" />
       </h1>
       <TopRight language={language} setLanguage={setLanguage} setStep={setStep} />
-      <BottomLeft language={language} step={step} setStep={setStep} saved={saved} />
+      <BottomLeft language={language} step={step} setStep={setStep} saved={saved} scale={scale} />
 
       {step === 'answer' && (
         <QuestionsDialog
+          scale={scale}
           text={text}
           onClose={() => {
             setStep('look')

@@ -9,42 +9,43 @@
 .ws-field-label {
   margin-bottom: var(--space-2);
   padding: 0;
-  font-weight: 700;
-  line-height: 1.35;
+  font-weight: 650;
+  line-height: 1.25;
   text-wrap: balance;
 }
 .ws-field[data-size='large'] > .ws-field-label {
-  font-size: var(--size-l);
-  letter-spacing: -0.01em;
-}
-.ws-field-star {
-  color: var(--danger);
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8.2vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  /* German words are long and this type is wide. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .ws-field-help {
-  margin-top: calc(-1 * var(--space-2));
+  margin: -6px 0 var(--space-1);
   color: var(--text-soft);
-  font-size: var(--size-s);
 }
 .ws-field-error {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   color: var(--danger);
-  font-size: var(--size-s);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .ws-input {
   width: 100%;
   min-height: var(--touch);
-  padding: var(--space-3) var(--space-4);
-  border: 1.5px solid var(--line-strong);
+  padding: var(--space-3) 20px;
+  border: 2px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: transparent;
   color: inherit;
   font: inherit;
-  line-height: 1.4;
-  transition: border-color var(--quick);
+  line-height: 1.35;
 }
 textarea.ws-input {
   display: block;
@@ -54,72 +55,69 @@ textarea.ws-input {
   color: var(--text-soft);
   opacity: 1;
 }
-.ws-input:focus {
-  border-color: var(--accent);
-}
 .ws-field[data-invalid='true'] .ws-input {
   border-color: var(--danger);
 }
 .ws-input:disabled {
-  background: var(--surface-sunken);
+  border-color: var(--line);
   color: var(--text-soft);
 }
-.ws-select {
+.ws-input option {
+  background: #ffffff;
+  color: #111111;
+}
+.ws-select,
+.ws-search {
   position: relative;
 }
 .ws-select .ws-input {
-  padding-right: calc(var(--space-6) + var(--space-1));
+  padding-right: 48px;
   appearance: none;
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.ws-select .ws-icon {
-  position: absolute;
-  top: calc(50% - 0.625em);
-  right: var(--space-4);
-  pointer-events: none;
-}
-.ws-search {
-  position: relative;
-}
-.ws-search .ws-input {
-  padding-left: calc(var(--space-6) + var(--space-1));
-}
+.ws-select .ws-icon,
 .ws-search .ws-icon {
   position: absolute;
   top: calc(50% - 0.625em);
-  left: var(--space-4);
-  color: var(--text-soft);
+  right: 18px;
   pointer-events: none;
+}
+.ws-search .ws-icon {
+  right: auto;
+  left: 18px;
+}
+.ws-search .ws-input {
+  padding-left: 48px;
 }
 
 .ws-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--choice-width, 220px)), 1fr));
-  gap: var(--space-2);
+  gap: 6px;
 }
 .ws-choice {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--touch);
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  line-height: 1.35;
+  min-height: 56px;
+  padding: var(--space-2) 20px var(--space-2) 16px;
+  border-radius: 28px;
+  background: var(--fill);
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
   transition:
     background var(--quick),
-    border-color var(--quick);
+    color var(--quick);
 }
 .ws-choice > span {
   min-width: 0;
   overflow-wrap: break-word;
 }
 .ws-choice[data-checked='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .ws-choice:has(:focus-visible) {
   outline: 3px solid var(--focus);
@@ -135,9 +133,10 @@ textarea.ws-input {
   width: 24px;
   height: 24px;
   margin: 0;
-  border: 1.5px solid var(--line-strong);
+  border: 2px solid currentcolor;
   border-radius: var(--radius-s);
-  background: var(--surface);
+  background: none;
+  color: inherit;
   appearance: none;
   cursor: pointer;
 }
@@ -146,55 +145,45 @@ textarea.ws-input {
 }
 .ws-choice input::before {
   content: '';
+  background: var(--accent);
   transform: scale(0);
   transition: transform var(--quick);
 }
 .ws-choice input[type='checkbox']::before {
   width: 14px;
   height: 14px;
-  background: var(--mark);
   clip-path: polygon(14% 47%, 0 61%, 37% 95%, 100% 21%, 85% 8%, 36% 67%);
 }
 .ws-choice input[type='radio']::before {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--mark);
 }
 .ws-choice input:checked {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--on-accent);
+  background: var(--on-accent);
 }
 .ws-choice input:checked::before {
   transform: scale(1);
 }
-@media (hover: hover) {
-  .ws-choice:hover {
-    border-color: var(--line-strong);
-  }
-  .ws-choice[data-checked='true']:hover {
-    border-color: var(--accent);
-  }
-}
 
 .ws-rated {
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition:
-    background var(--quick),
-    border-color var(--quick);
-}
-.ws-rated[data-checked='true'] {
-  border-color: var(--accent);
-  background: var(--accent-softer);
+  border-radius: 28px;
+  background: var(--fill);
+  transition: background var(--quick);
 }
 .ws-rated .ws-choice {
-  border: 0;
   background: none;
 }
+.ws-rated[data-checked='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .ws-rated .ws-slider {
-  padding: 0 var(--space-4) var(--space-3);
+  padding: 0 10px 14px;
+}
+.ws-rated .ws-slider-ends {
+  padding-inline: 8px;
 }
 
 .ws-switch {
@@ -203,16 +192,18 @@ textarea.ws-input {
   justify-content: space-between;
   gap: var(--space-4);
   min-height: var(--touch);
+  font-weight: 600;
   cursor: pointer;
 }
 .ws-switch input {
   flex: none;
-  width: 48px;
-  height: 28px;
+  width: 58px;
+  height: 34px;
   margin: 0;
   padding: 3px;
+  border: 2px solid var(--line-strong);
   border-radius: var(--radius-pill);
-  background: var(--line-strong);
+  background: none;
   appearance: none;
   cursor: pointer;
   transition: background var(--quick);
@@ -220,21 +211,21 @@ textarea.ws-input {
 .ws-switch input::before {
   content: '';
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--line-strong);
   transition: transform var(--quick);
 }
 .ws-switch input:checked {
   background: var(--accent);
 }
 .ws-switch input:checked::before {
-  background: var(--mark);
-  transform: translateX(20px);
+  background: var(--on-accent);
+  transform: translateX(24px);
 }
 .ws-switch input:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 /* Windows high contrast drops backgrounds, so the native controls come back. */

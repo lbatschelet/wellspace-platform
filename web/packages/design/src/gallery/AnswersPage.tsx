@@ -9,6 +9,7 @@ import {
   Empty,
   Navigation,
   scaleColour,
+  type ScaleName,
   SearchInput,
   Select,
   SortHead,
@@ -66,7 +67,7 @@ function useAnswers() {
 
 type Answers = ReturnType<typeof useAnswers>
 
-function AnswerTable({ shown, selected, setSelected, sort, setSort }: Answers) {
+function AnswerTable({ shown, selected, setSelected, sort, setSort, scale }: Answers & { scale: ScaleName }) {
   const head = (by: SortBy) => ({
     sorted: sort.by === by ? (sort.down ? ('descending' as const) : ('ascending' as const)) : null,
     onSort: () => {
@@ -103,7 +104,7 @@ function AnswerTable({ shown, selected, setSelected, sort, setSort }: Answers) {
             </td>
             <td>
               <span className="gallery-mood">
-                <span style={{ background: scaleColour('default', answer.mood / 100) }} />
+                <span style={{ background: scaleColour(scale, answer.mood / 100) }} />
                 {answer.mood}
               </span>
             </td>
@@ -192,7 +193,7 @@ function Toolbar(answers: Answers) {
 }
 
 /** The page of a project where its owner looks through the answers. */
-export function AnswersPage() {
+export function AnswersPage({ scale }: { scale: ScaleName }) {
   const answers = useAnswers()
   const count = (state: State) => answers.answers.filter((answer) => answer.state === state).length
   return (
@@ -226,7 +227,7 @@ export function AnswersPage() {
         </dl>
         <Toolbar {...answers} />
         {answers.shown.length > 0 ? (
-          <AnswerTable {...answers} />
+          <AnswerTable {...answers} scale={scale} />
         ) : (
           <Empty title="Nothing found">Try another word, or show every status.</Empty>
         )}

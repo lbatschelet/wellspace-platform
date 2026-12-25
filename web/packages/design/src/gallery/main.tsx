@@ -1,35 +1,26 @@
 import '../styles.css'
-import '../looks/looks.css'
 import './gallery.css'
 
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { Navigation } from '..'
+import { Navigation, scalesFor, type Scheme, SchemePicker, SCHEMES, schemeStyle } from '..'
 import { AnswersPage } from './AnswersPage'
 import { ControlsPage } from './ControlsPage'
 import { FoundationsPage } from './FoundationsPage'
+import { NAMED_SCHEMES } from './schemes'
 import { SurveyPage } from './SurveyPage'
 
 const PAGES = [
-  { id: 'survey', label: 'Survey', page: SurveyPage },
-  { id: 'studio', label: 'Studio', page: AnswersPage },
-  { id: 'controls', label: 'Controls', page: ControlsPage },
-  { id: 'foundations', label: 'Colour and type', page: FoundationsPage },
+  { href: '#survey', label: 'Survey', page: SurveyPage },
+  { href: '#studio', label: 'Studio', page: AnswersPage },
+  { href: '#controls', label: 'Controls', page: ControlsPage },
+  { href: '#foundations', label: 'Colour and type', page: FoundationsPage },
 ]
-
-/** Directions to choose from. Only the chosen one stays. */
-const LOOKS = [
-  { id: 'first', label: 'First' },
-  { id: 'way', label: 'Signpost' },
-  { id: 'sheet', label: 'Map sheet' },
-  { id: 'field', label: 'Colour field' },
-]
-
-const address = (look: string, page: string) => (look === 'first' ? `#${page}` : `#${look}-${page}`)
 
 function Gallery() {
   const [hash, setHash] = useState(window.location.hash)
+  const [scheme, setScheme] = useState<Scheme>(SCHEMES.lake)
   useEffect(() => {
     const follow = () => {
       setHash(window.location.hash)
@@ -40,36 +31,32 @@ function Gallery() {
       window.removeEventListener('hashchange', follow)
     }
   }, [])
-  const look = LOOKS.find(({ id }) => hash.startsWith(`#${id}-`))?.id ?? 'first'
   useEffect(() => {
-    if (look === 'first') delete document.documentElement.dataset.look
-    else document.documentElement.dataset.look = look
-  }, [look])
-  const current = PAGES.find(({ id }) => hash.endsWith(id)) ?? PAGES[0]
+    for (const [name, colour] of Object.entries(schemeStyle(scheme))) {
+      document.documentElement.style.setProperty(name, colour)
+    }
+  }, [scheme])
+  const current = PAGES.find(({ href }) => hash.startsWith(href)) ?? PAGES[0]
   if (!current) return null
   const Page = current.page
   return (
     <>
-      <nav className="gallery-looks" aria-label="Directions">
-        <div>
-          {LOOKS.map(({ id, label }) => (
-            <a key={id} href={address(id, current.id)} aria-current={id === look ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </div>
-      </nav>
       <div className="gallery-bar">
         <Navigation
           label="Gallery"
-          items={PAGES.map(({ id, label }) => ({
-            href: address(look, id),
-            label,
-            current: id === current.id,
-          }))}
+          items={PAGES.map(({ href, label }) => ({ href, label, current: href === current.href }))}
         />
+        <div className="gallery-schemes">
+          <SchemePicker
+            label="Colours of the project"
+            schemes={NAMED_SCHEMES}
+            customLabel="Your own colour"
+            value={scheme}
+            onChange={setScheme}
+          />
+        </div>
       </div>
-      <Page key={look} />
+      <Page scale={scalesFor(scheme.field)[0] ?? 'default'} />
     </>
   )
 }
