@@ -1,0 +1,49 @@
+{
+  "asset": { "version": "1.1" },
+  "geometricError": 1600.0,
+  "root": {
+    "boundingVolume": { "box": [0.0, 0.0, 4.5, 50.0, 0, 0, 0, 50.0, 0, 0, 0, 5.5] },
+    "children": [
+      {
+        "boundingVolume": { "box": [0.0, 0.0, 3.5, 50.0, 0, 0, 0, 50.0, 0, 0, 0, 4.5] },
+        "content": { "uri": "piece-0-0.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": {
+          "box": [-30.0, 10.0, 4.75, 4.384062043356593, 0, 0, 0, 4.384062043356595, 0, 0, 0, 5.25]
+        },
+        "content": { "uri": "piece-0-1.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": { "box": [0.0, 0.0, -0.5, 50.0, 0, 0, 0, 50.0, 0, 0, 0, 0.5] },
+        "content": { "uri": "piece-0-2.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": { "box": [10.0, 5.0, 4.5, 10.0, 0, 0, 0, 5.0, 0, 0, 0, 4.5] },
+        "content": { "uri": "piece-1-1.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": { "box": [0.0, 0.0, -0.5, 50.0, 0, 0, 0, 50.0, 0, 0, 0, 0.5] },
+        "content": { "uri": "piece-2-0.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": { "box": [18.0, 5.0, 4.5, 2.0, 0, 0, 0, 5.0, 0, 0, 0, 4.5] },
+        "content": { "uri": "piece-2-1.glb" },
+        "geometricError": 0
+      },
+      {
+        "boundingVolume": { "box": [0.0, 0.0, -0.5, 50.0, 0, 0, 0, 50.0, 0, 0, 0, 0.5] },
+        "content": { "uri": "piece-2-2.glb" },
+        "geometricError": 0
+      }
+    ],
+    "content": { "uri": "first.glb" },
+    "geometricError": 9.6,
+    "refine": "REPLACE"
+  }
+}
