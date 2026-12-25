@@ -1,6 +1,8 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
-interface Labelled { 'aria-label': string }
+interface Labelled {
+  'aria-label': string
+}
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement> & Labelled) {
   return <input type="text" {...props} className="ws-input" />
