@@ -79,7 +79,7 @@ class SceneViewer implements PlaceViewer {
       return place
     }
     const tileset = new URL(place.tileset, new URL(url, window.location.href)).toString()
-    this.model = new Model(tileset, this.rig, this.look, this.draw)
+    this.model = new Model(tileset, this.renderer, this.rig, this.look, this.draw)
     this.scene.add(this.model.group)
     this.draw()
     await this.model.recognisable
@@ -184,7 +184,7 @@ class SceneViewer implements PlaceViewer {
     if (this.waiting || this.gone) return
     this.waiting = requestAnimationFrame(() => {
       this.waiting = 0
-      this.model?.update(this.renderer)
+      this.model?.update()
       this.renderer.render(this.scene, this.rig.camera)
       this.pins.update()
     })
