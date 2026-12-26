@@ -24,6 +24,8 @@ from wellspace.answers.services import (
     start_visit,
     submit,
     withdraw,
+    withdraw_again,
+    withdrawn,
 )
 
 __all__ = [
@@ -48,4 +50,6 @@ __all__ = [
     "submit",
     "take_back",
     "withdraw",
+    "withdraw_again",
+    "withdrawn",
 ]

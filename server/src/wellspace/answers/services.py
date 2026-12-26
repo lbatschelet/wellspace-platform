@@ -22,6 +22,7 @@ from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
     from datetime import datetime
 
     from wellspace.questiontypes.contract import Question
@@ -203,8 +204,25 @@ def withdraw(key: str, submission_id: UUID, visit_id: UUID) -> None:
         if found is None:
             raise NotFoundError
         if found.withdrawn_at is None:
-            Answer.objects.filter(submission=found).delete()
-            Submission.objects.filter(pk=found.pk).update(withdrawn_at=timezone.now(), e=None, n=None, h=None)
+            _empty([found.pk])
+
+
+def withdrawn() -> list[UUID]:
+    """For the list that goes into every backup."""
+    return [row.pk for row in Submission.objects.exclude(withdrawn_at=None).order_by("pk")]
+
+
+def withdraw_again(ids: Collection[UUID]) -> None:
+    """After a backup was restored that is older than these withdrawals. It may not know all of them."""
+    with erasing():
+        _empty(ids)
+
+
+def _empty(ids: Collection[UUID]) -> None:
+    Answer.objects.filter(submission_id__in=ids).delete()
+    Submission.objects.filter(pk__in=ids, withdrawn_at=None).update(
+        withdrawn_at=timezone.now(), e=None, n=None, h=None
+    )
 
 
 def others(version: Version) -> list[Other]:
