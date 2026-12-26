@@ -79,7 +79,7 @@ F: # Download
 U: # Survey app
   U1: {text: "From a spot on the map a person gets to a saved answer, and is told so"}
   U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking"}
-  U3: {text: "Questions can be answered on one page or one by one, and a missing answer is pointed out"}
+  U3: {text: "Questions are asked one after the other, and a missing answer is pointed out"}
   U4: {text: "Own answers can be read and taken back, those of others only read"}
   U5: {text: "A visit belongs to one station: the same browser at another station begins a new one"}
   U6: {text: "The place opens where the visit began, and one can always return there"}

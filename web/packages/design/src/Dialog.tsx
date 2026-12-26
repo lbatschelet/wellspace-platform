@@ -12,11 +12,21 @@ export interface DialogProps {
   position?: 'middle' | 'beside'
   /** Buttons that stay visible while the content scrolls. */
   footer?: ReactNode
+  /** Which part of the content is shown. Another one begins at its top. */
+  page?: number
   children: ReactNode
 }
 
 /** A window above the page. Its head stays visible while scrolling, so it can be closed on every screen. */
-export function Dialog({ title, closeLabel, onClose, position = 'middle', footer, children }: DialogProps) {
+export function Dialog({
+  title,
+  closeLabel,
+  onClose,
+  position = 'middle',
+  footer,
+  page,
+  children,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -41,7 +51,9 @@ export function Dialog({ title, closeLabel, onClose, position = 'middle', footer
         <h2 id={titleId}>{title}</h2>
         <IconButton icon="close" label={closeLabel} onClick={onClose} />
       </header>
-      <div className="ws-dialog-body">{children}</div>
+      <div key={page} className="ws-dialog-body">
+        {children}
+      </div>
       {footer && <footer className="ws-dialog-foot">{footer}</footer>}
     </dialog>
   )

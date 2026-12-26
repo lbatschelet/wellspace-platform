@@ -33,7 +33,6 @@ export const N_TO_Z = {
   Older: 'Ältere',
   'Once someone invites you to a project, you find it here.':
     'Sobald dich jemand in ein Projekt einlädt, findest du es hier.',
-  'One question per screen': 'Eine Frage pro Bildschirm',
   'Only after an owner has approved them': 'Erst wenn jemand mit Leitungsrolle sie freigegeben hat',
   'Only owners can change the settings of this project.':
     'Nur die Projektleitung kann die Einstellungen ändern.',

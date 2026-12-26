@@ -64,7 +64,6 @@ class VisitIn(Strict):
 class VisitOut(Strict):
     id: UUID
     version: int
-    display: str
     shown: list[answers.Shown]
 
 
@@ -133,7 +132,6 @@ def start_visit(request: HttpRequest, key: str, body: VisitIn) -> Status[VisitOu
         VisitOut(
             id=visit.id,
             version=visit.version,
-            display=visit.display,
             shown=visit.shown,
         ),
     )

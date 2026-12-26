@@ -1,6 +1,6 @@
 """The survey as one document. See docs/decisions/0003-survey-is-one-document.md."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -50,9 +50,16 @@ class Questionnaire(Strict):
     key: Key
     # For the owner only, participants never see it.
     name: ShortText = ""
-    display: Literal["scroll", "step"] = "scroll"
     slots: Annotated[list[Slot], Field(max_length=100)] = []
     retired: bool = False
+
+    @model_validator(mode="before")
+    @classmethod
+    def _forget_the_display(cls, given: Any) -> Any:
+        """Questions once could stand on one page. Published versions still say so, and they never change."""
+        if isinstance(given, dict):
+            return {key: value for key, value in given.items() if key != "display"}
+        return given
 
     def questions(self) -> list[str]:
         return [key for slot in self.slots for key in slot.choices()]

@@ -103,23 +103,21 @@ it('calls a question by its key as long as it has no text', async () => {
 
 it('sorts, requires, takes out and adds the questions of a questionnaire', async () => {
   const { user, saved } = await part('Questionnaires')
+  // How they are shown is no choice: every switch belongs to one question.
+  expect(screen.getAllByRole('switch').filter((entry) => !entry.closest('li'))).toEqual([])
   fireEvent.keyDown(button('Move Stimmung, 1 of 3'), { key: 'ArrowDown' })
   expect(button('Move Stimmung, 2 of 3')).toBeVisible()
   await user.click(button('Take out Wunsch'))
   await user.click(around(button('Take out Warum'), 'li').getByRole('switch'))
   await user.selectOptions(screen.getByLabelText('Add a question'), 'Wunsch')
   expect(screen.queryByLabelText('Add a question')).toBeNull()
-  await user.click(screen.getByRole('switch', { name: 'One question per screen' }))
   expect((await saved()).questionnaires[0]).toMatchObject({
-    display: 'step',
     slots: [
       { question: 'mood', required: false },
       { question: 'why', required: true },
       { question: 'wish', required: false },
     ],
   })
-  await user.click(screen.getByRole('switch', { name: 'One question per screen' }))
-  expect((await saved()).questionnaires[0]?.display).toBe('scroll')
 })
 
 it('draws questions at random from those that were ticked', async () => {
