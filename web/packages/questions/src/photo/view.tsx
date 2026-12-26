@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 
 import { type QuestionType, SKIPPED, type ViewProps } from '../types'
 import { shrink } from './shrink'
+import { PHOTO } from './words'
 
 interface Photo {
   number: string
@@ -20,8 +21,6 @@ interface Answer {
   words: string | null
   lost: boolean
 }
-
-const PHOTO = { de: 'Foto', en: 'Photo', fr: 'Photo', it: 'Foto' }
 
 const taken = ({ photo }: Draft): Photo | null => (typeof photo === 'string' ? null : photo)
 

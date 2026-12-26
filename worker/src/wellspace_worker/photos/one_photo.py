@@ -41,13 +41,13 @@ def _read(source: Path) -> Pixels:
 
 
 def main() -> None:
-    source, target, memory_mb, seconds = Path(sys.argv[1]), Path(sys.argv[2]), *map(int, sys.argv[3:5])
-    limit(memory_mb, seconds)
+    _, source, target, memory_mb, seconds = sys.argv
+    limit(int(memory_mb), int(seconds))
     forbid_internet()
     try:
-        rewrite(source, target)
+        rewrite(Path(source), Path(target))
     except NoPhotoError as error:
-        sys.stderr.write(f"{source.name}: {error}\n")
+        sys.stderr.write(f"{Path(source).name}: {error}\n")
         sys.exit(UNREADABLE)
 
 

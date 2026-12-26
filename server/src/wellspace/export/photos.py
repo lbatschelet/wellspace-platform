@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC
 from typing import TYPE_CHECKING
 
 from wellspace.export import table
@@ -32,7 +31,7 @@ def _parts(name: str, photos: list[Stored]) -> Iterator[Part]:
         content = _content(photo)
         if content is not None:
             yield file, [content]
-        at = photo.removed_at.astimezone(UTC).isoformat(timespec="seconds") if photo.removed_at else ""
+        at = photo.removed_at.isoformat(timespec="seconds") if photo.removed_at else ""
         there = file if content is not None else ""
         rows.append([str(photo.submission), photo.question, str(photo.id), there, photo.state, at])
     yield name, [table.write(COLUMNS, rows)]
