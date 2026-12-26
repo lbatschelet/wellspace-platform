@@ -73,7 +73,7 @@ F: # Download
   F8: {text: The same data gives the same file}
   F9: {text: "Umlauts are right in Excel, and no answer can run as a formula"}
   F10: {text: A filtered download says so}
-  F11: {text: "Every row says whether the spot lay in the sun or in the shade of a house or tree, and says so where nobody can tell", open: Not computed yet}
+  F11: {text: "Every row says whether the spot lay in the sun or in the shade of a house or tree, and says so where nobody can tell"}
 U: # Survey app
   U1: {text: "From a spot on the map a person gets to a saved answer, and is told so"}
   U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking"}

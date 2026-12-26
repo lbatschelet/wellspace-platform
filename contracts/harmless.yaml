@@ -248,3 +248,11 @@
   change: 'return replace(part, normals=None) if (turned > ALMOST_FLAT).mean() > MOSTLY else part'
   to: 'return replace(part, normals=None) if (turned >= ALMOST_FLAT).mean() > MOSTLY else part'
   because: No direction lies exactly at the threshold.
+- file: server/src/wellspace/export/download.py
+  change: 'self.places = places.versions({version.place for version in self.versions.values()})'
+  to: 'self.places = places.versions(None)'
+  because: Reads all places of the project instead of those in use. Each is looked up by its number afterwards.
+- file: server/src/wellspace/places/shade.py
+  change: 'highest = max(height for height in grids if height != NO_LEAF)'
+  to: 'highest = max(height for height in grids if height == NO_LEAF)'
+  because: The way towards the sun then ends at the edge of the place. That takes longer and finds nothing more.

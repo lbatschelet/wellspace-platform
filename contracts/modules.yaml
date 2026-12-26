@@ -200,8 +200,8 @@ places:
     L7: {text: Whoever asks for a file opens the project it belongs to and no other}
     L8: {text: "Erased places leave no files behind, and places that stay lose none"}
     L9: {text: "Lists take the same number of questions to the database, however long they are"}
-    L10: {text: "The sun stands where astronomers say, to a tenth of a degree, seen from the Swiss grid", open: Not computed yet}
-    L11: {text: "The same spot, moment and version always give the same shade", open: Not computed yet}
+    L10: {text: "The sun stands where astronomers say, to a tenth of a degree, seen from the Swiss grid"}
+    L11: {text: "The same spot, moment and version always give the same shade"}
 surveys:
   offers:
     SurveyDocument: {text: A whole survey as its owner writes it}

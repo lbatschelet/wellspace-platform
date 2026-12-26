@@ -2,7 +2,9 @@
 
 import csv
 import io
+import time
 import zipfile
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -11,7 +13,8 @@ import pytest
 from django.test import Client
 from pytest_django import DjangoAssertNumQueries
 
-from tests.world import INSIDE, Visit, World, document, fixed
+from tests.skylines import build
+from tests.world import BOUNDARY, INSIDE, Visit, World, document, fixed
 from wellspace.answers import contract as answers
 from wellspace.answers.models import Submission
 from wellspace.common.database import erasing
@@ -51,6 +54,7 @@ def test_columns_are_stable(world: World, survey: UUID) -> None:
         "format", "selection", "id", "visit_id", "survey_key", "survey_version", "place_version", "language",
         "station_key", "questionnaire_key", "lv95_e", "lv95_n", "ln02_h", "created_at_utc",
         "created_at_swiss", "approval", "set_aside", "set_aside_reason",
+        "shade", "shade_share", "sun_height", "shade_scan_year",
     ]  # fmt: skip
     assert list(files["submissions"][0]) == [
         *base,
@@ -83,7 +87,10 @@ def test_the_four_states_can_be_told_apart(world: World, visitor: Client) -> Non
 @pytest.mark.promise("F3", "F4")
 def test_every_row_says_where_it_comes_from(world: World, survey: UUID) -> None:
     files = unpack(world, survey)
+    [saved] = Submission.objects.all()
     expected = {
+        "id": str(saved.pk),
+        "visit_id": str(saved.visit_id),
         "survey_key": "hitze",
         "survey_version": "1",
         "place_version": "1",
@@ -108,13 +115,79 @@ def test_the_long_file_has_one_row_per_part(world: World, survey: UUID) -> None:
     assert rows[0]["question"] == "Wie fühlst du dich?"
 
 
+@pytest.fixture
+def clock_in_tokyo(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Whoever runs their own server may have set its clock to any zone."""
+    with monkeypatch.context() as changed:
+        changed.setenv("TZ", "Asia/Tokyo")
+        time.tzset()
+        yield
+    time.tzset()
+
+
 @pytest.mark.promise("F5")
-def test_times_in_utc_and_swiss_time(world: World, survey: UUID) -> None:
+def test_times_in_utc_and_swiss_time(world: World, survey: UUID, clock_in_tokyo: None) -> None:
     with erasing():
         Submission.objects.update(created_at=datetime(2027, 7, 1, 22, 30, tzinfo=UTC))
     [row] = unpack(world, survey)["submissions"]
     assert row["created_at_utc"] == "2027-07-01T22:30:00+00:00"
     assert row["created_at_swiss"] == "2027-07-02T00:30:00+02:00"
+
+
+@pytest.mark.promise("F11")
+def test_every_row_says_if_the_spot_lay_in_the_sun(world: World, survey: UUID, visitor: Client) -> None:
+    """A wall stands 8 m south of all answers. At noon in July it is too low to matter, in winter not."""
+    place = surveys.versions(world.access, survey)[0].place
+    west, south = INSIDE["e"] - 50, INSIDE["n"] - 50
+    build(place, west, south, {(e, 42): 10 for e in range(100)}, INSIDE["h"])
+    for _ in range(3):
+        Visit(visitor).submit()
+    moments = [
+        datetime(2027, 7, 1, 11, 30, tzinfo=UTC),
+        datetime(2027, 9, 13, 11, 30, tzinfo=UTC),
+        datetime(2027, 12, 21, 11, 30, tzinfo=UTC),
+        datetime(2027, 12, 21, 23, 30, tzinfo=UTC),
+    ]
+    for submission, moment in zip(Submission.objects.order_by("created_at"), moments, strict=True):
+        with erasing():
+            Submission.objects.filter(pk=submission.pk).update(created_at=moment)
+    files = unpack(world, survey)
+    columns = ("shade", "shade_share", "sun_height", "shade_scan_year")
+    expected = [
+        ("sun", "0", "65.7", "2024"),
+        ("uncertain", "0.76", "46.4", "2024"),
+        ("house", "1", "19.2", "2024"),
+        ("night", "", "-66", "2024"),
+    ]
+    assert [tuple(row[name] for name in columns) for row in files["submissions"]] == expected
+    assert {tuple(row[name] for name in columns) for row in files["answers"]} == set(expected)
+
+
+@pytest.mark.promise("F11")
+def test_without_a_laser_scan_nobody_can_tell(world: World, survey: UUID) -> None:
+    with erasing():
+        Submission.objects.update(created_at=datetime(2027, 7, 1, 11, 30, tzinfo=UTC))
+    [row] = unpack(world, survey)["submissions"]
+    assert (row["shade"], row["shade_share"], row["shade_scan_year"]) == ("unknown", "", "")
+    assert row["sun_height"] == "65.7"
+
+
+@pytest.mark.promise("F11")
+def test_answers_count_for_the_houses_they_were_given_between(
+    world: World, survey: UUID, visitor: Client
+) -> None:
+    """The place is imported again, and now there is a scan of it. The answer before knows none."""
+    draft = surveys.get(world.access, survey)
+    bigger = [*BOUNDARY[:2], (2_681_400.0, 1_249_400.0), BOUNDARY[3]]
+    assert draft.document.place
+    later = world.new_place_version(draft.document.place, bigger)
+    build(later, INSIDE["e"] - 50, INSIDE["n"] - 50, {}, INSIDE["h"])
+    surveys.publish(world.access, survey, draft.revision)
+    Visit(visitor).submit()
+    with erasing():
+        Submission.objects.update(created_at=datetime(2027, 7, 1, 11, 30, tzinfo=UTC))
+    rows = unpack(world, survey)["submissions"]
+    assert {(row["place_version"], row["shade"]) for row in rows} == {("1", "unknown"), ("2", "sun")}
 
 
 @pytest.mark.promise("F6")

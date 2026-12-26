@@ -1785,3 +1785,26 @@ V8:
   file: web/apps/studio/src/answers/AnswerSearch.tsx
   change: const PAUSE_MS = 300
   to: const PAUSE_MS = 0
+F11:
+- what: Every answer counts as given in the sun
+  file: server/src/wellspace/export/download.py
+  change: '            shade.kind,'
+  to: '            "sun",'
+- what: A place without a scan counts as sunny
+  file: server/src/wellspace/places/shade.py
+  change: '        return Shade("unknown", None, sun.height, scanned)'
+  to: '        return Shade("sun", None, sun.height, scanned)'
+L10:
+- what: The direction is not turned to the Swiss grid
+  file: server/src/wellspace/places/sun.py
+  change: '(degrees(azimuth) - apart) % 360'
+  to: 'degrees(azimuth) % 360'
+- what: The earth's path counts as a circle
+  file: server/src/wellspace/places/sun.py
+  change: 'radians(mean_longitude + ahead '
+  to: 'radians(mean_longitude '
+L11:
+- what: Walls are half as high
+  file: server/src/wellspace/places/shade.py
+  change: '            if self.grids[cell] > at:'
+  to: '            if self.grids[cell] / 2 > at:'

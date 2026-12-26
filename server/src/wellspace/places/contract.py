@@ -16,6 +16,7 @@ from wellspace.places.services import (
     unlock,
     versions,
 )
+from wellspace.places.shade import Shade, shades
 from wellspace.places.tasks import AreaTask, ModelTask, PlainTask
 
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
     "ModelTask",
     "Place",
     "PlainTask",
+    "Shade",
     "State",
     "Version",
     "boundary",
@@ -34,6 +36,7 @@ __all__ = [
     "locate",
     "newest_ready",
     "of_project",
+    "shades",
     "start_import",
     "unlock",
     "versions",
