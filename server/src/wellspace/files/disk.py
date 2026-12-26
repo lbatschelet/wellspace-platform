@@ -9,6 +9,7 @@ files/<id>.jpg                    what is kept
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import stat
 from pathlib import Path
@@ -56,12 +57,18 @@ def is_plain(result: Path, largest: int) -> bool:
     return stat.S_ISREG(found.st_mode) and found.st_size <= largest
 
 
+def _no_link(path: str, flags: int) -> int:
+    """Fails for a link, also one that was put there after the check."""
+    return os.open(path, flags | os.O_NOFOLLOW)
+
+
 def take_over(result: Path, number: UUID) -> int:
     """Copies what the helper made. A copy, because the folders are separate disks. Says how large it is."""
     target = kept(number)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(exist_ok=True)
     partial = target.with_suffix(".part")
-    shutil.copyfile(result, partial, follow_symlinks=False)
+    with open(result, "rb", opener=_no_link) as copy, partial.open("wb") as file:
+        shutil.copyfileobj(copy, file)
     partial.replace(target)
     return target.stat().st_size
 

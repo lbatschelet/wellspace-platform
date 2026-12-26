@@ -149,6 +149,16 @@ def test_what_cannot_be_used_is_unreadable_and_the_answer_stays(
 
 
 @pytest.mark.promise("K7")
+def test_a_link_put_there_after_the_check_is_not_followed(photo: UUID) -> None:
+    disk.cleaned().mkdir(parents=True)
+    link = disk.cleaned() / f"{photo}.jpg"
+    link.symlink_to(disk.incoming() / str(photo))
+    with pytest.raises(OSError, match="symbolic links"):
+        disk.take_over(link, photo)
+    assert not disk.kept(photo).exists()
+
+
+@pytest.mark.promise("K7")
 def test_a_copy_of_exactly_the_largest_size_is_used(photo: UUID, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(kept, "LARGEST_COPY", len(CLEAN))
     cleaned(photo)
