@@ -57,6 +57,18 @@ def test_others_can_never_be_shown_what_somebody_said_about_themselves(world: Wo
     assert _missing(world, "b", questions=questions, marker_question=None) == []
 
 
+@pytest.mark.promise("A18")
+def test_a_photo_belongs_to_a_spot_and_not_to_the_person(world: World) -> None:
+    view = {"key": "view", "type": "photo", "label": {"de": "Was siehst du?", "en": "What do you see?"}}
+    questions = [*_about(), {**view, "about_person": True}]
+    survey = world.draft(questions=questions, **fixed("mood", "view"))
+    [problem] = surveys.missing(world.access, survey.id)
+    assert (problem.code, problem.where) == ("file_about_person", "questions.view.about_person")
+    assert problem.message == "Ask for files at every spot."
+    questions[-1] = {**view, "about_person": False}
+    assert _missing(world, "b", questions=questions, **fixed("mood", "view")) == []
+
+
 def test_says_in_words_what_to_change(world: World) -> None:
     survey = world.draft(questions=_about("mood"), **fixed("mood"))
     assert [problem.message for problem in surveys.missing(world.access, survey.id)] == [

@@ -22,6 +22,7 @@ const GERMAN: Partial<Record<string, string>> = {
   duplicate_option: 'Zwei Antwortmöglichkeiten haben denselben Schlüssel.',
   empty_model: 'Die Datei enthält keine Flächen. Prüfe, was du für den Export ausgewählt hast.',
   empty_range: 'Der tiefste Wert muss unter dem höchsten liegen.',
+  file_about_person: 'Eine Datei gehört zu einer Stelle. Schalte hier «Zur Person» aus.',
   file_missing: 'Die Datei fehlt. Sende sie noch einmal.',
   file_too_large: 'Die Datei ist grösser als {0} MB. Verkleinere zuerst das Modell.',
   files_missing:

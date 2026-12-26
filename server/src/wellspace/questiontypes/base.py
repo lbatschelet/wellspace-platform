@@ -61,7 +61,9 @@ class BaseQuestion(Strict, ABC):
 
     def problems(self) -> Iterator[Problem]:
         """What has to be fixed before publishing, apart from missing texts."""
-        yield from ()
+        # A file belongs to one answer, so it cannot be sent again with the next spot.
+        if self.about_person and self.takes:
+            yield Problem("file_about_person", "Ask for files at every spot.", "about_person")
 
     def search(self, _word: str) -> Iterator[Written | Holds]:
         """Where a word may be found in the answers to this question. Numbers are not searched."""
