@@ -2,7 +2,8 @@
 # promise by its ID, breaks.yaml breaks it, and `open` at the module says why it is not there yet.
 #
 # `offers` lists everything a module offers. In the server it stands in the module's contract.py, in the web part
-# in the package's index.ts: the only files that others may use. What is not listed here cannot be offered, and what is listed exists, unless the module is `open`.
+# in the package's index.ts: the only files that others may use. What is not listed here cannot be offered, and what is
+# listed exists, unless the module is `open`.
 questiontypes:
   offers:
     Question: {text: "A question of any type, as it stands in a survey. `type` names its type"}

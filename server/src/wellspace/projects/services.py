@@ -31,7 +31,7 @@ class Access:
     """Proof that a person belongs to a project. Services of other modules ask for it, so none can forget."""
 
     project: Project
-    user: Person
+    person: Person
     role: Role
 
     def require_owner(self) -> None:
@@ -43,33 +43,33 @@ class Access:
         return self.role is Role.OWNER or self.project.reviewers_may_download
 
 
-def access(user: Person, project_id: UUID) -> Access:
+def access(person: Person, project_id: UUID) -> Access:
     membership = (
         Membership.objects.select_related("project")
-        .filter(user_id=user.id, project_id=project_id, project__deleted_at=None)
+        .filter(user_id=person.id, project_id=project_id, project__deleted_at=None)
         .first()
     )
     if membership is None:
         raise NotFoundError
     open_project(project_id)
-    return Access(membership.project, user, Role(membership.role))
+    return Access(membership.project, person, Role(membership.role))
 
 
-def of(user: Person) -> list[Access]:
+def of(person: Person) -> list[Access]:
     memberships = Membership.objects.select_related("project").filter(
-        user_id=user.id, project__deleted_at=None
+        user_id=person.id, project__deleted_at=None
     )
-    return [Access(m.project, user, Role(m.role)) for m in memberships.order_by("-project__created_at")]
+    return [Access(m.project, person, Role(m.role)) for m in memberships.order_by("-project__created_at")]
 
 
 @transaction.atomic
-def create(user: Person, name: str) -> Access:
-    if not user.can_create_projects:
+def create(person: Person, name: str) -> Access:
+    if not person.can_create_projects:
         raise NotAllowedError
     project = Project.objects.create(name=name)
     open_project(project.pk)
-    Membership.objects.create(project=project, user_id=user.id, role=Role.OWNER)
-    result = Access(project, user, Role.OWNER)
+    Membership.objects.create(project=project, user_id=person.id, role=Role.OWNER)
+    result = Access(project, person, Role.OWNER)
     record(result, "project.created", name)
     return result
 
@@ -99,20 +99,20 @@ def delete(who: Access) -> None:
     record(who, "project.deleted", who.project.name)
 
 
-def deleted(user: Person) -> QuerySet[Project]:
+def deleted(person: Person) -> QuerySet[Project]:
     return Project.objects.filter(
-        memberships__user=user.id, memberships__role=Role.OWNER, deleted_at__gt=timezone.now() - RECOVERABLE
+        memberships__user=person.id, memberships__role=Role.OWNER, deleted_at__gt=timezone.now() - RECOVERABLE
     )
 
 
 @transaction.atomic
-def restore(user: Person, project_id: UUID) -> Access:
-    project = deleted(user).filter(pk=project_id).first()
+def restore(person: Person, project_id: UUID) -> Access:
+    project = deleted(person).filter(pk=project_id).first()
     if project is None:
         raise NotFoundError
     project.deleted_at = None
     project.save(update_fields=["deleted_at"])
-    who = access(user, project_id)
+    who = access(person, project_id)
     record(who, "project.restored", project.name)
     return who
 
@@ -133,16 +133,16 @@ def members(who: Access) -> QuerySet[Membership]:
 
 
 @transaction.atomic
-def set_role(who: Access, user_id: UUID, role: Role | None) -> None:
+def set_role(who: Access, person_id: UUID, role: Role | None) -> None:
     """Gives a member another role, or none: then they leave the project."""
-    if user_id != who.user.id or role is not None:
+    if person_id != who.person.id or role is not None:
         who.require_owner()
     # Locks the project's memberships, so that two owners cannot remove each other at the same moment.
     rows = {m.user_id: m for m in Membership.objects.select_for_update().filter(project=who.project)}
-    member = rows.get(user_id)
+    member = rows.get(person_id)
     if member is None:
         raise NotFoundError
-    others = [m for m in rows.values() if m.role == Role.OWNER and m.user_id != user_id]
+    others = [m for m in rows.values() if m.role == Role.OWNER and m.user_id != person_id]
     if role is not Role.OWNER and not others:
         raise refuse("last_owner", "A project needs at least one owner. Make someone else owner first.")
     if role is None:
@@ -150,19 +150,23 @@ def set_role(who: Access, user_id: UUID, role: Role | None) -> None:
     else:
         member.role = role
         member.save(update_fields=["role"])
-    record(who, "member.changed", str(user_id), {"role": role})
+    record(who, "member.changed", str(person_id), {"role": role})
 
 
-def join(project: Project, user: Person, role: Role) -> None:
+def join(project: Project, person: Person, role: Role) -> None:
     """Never takes a role away: an invitation as reviewer does not demote an owner."""
     open_project(project.pk)
-    Membership.objects.get_or_create(project=project, user_id=user.id, defaults={"role": role})
-    record(Access(project, user, role), "member.joined", user.name, {"role": role})
+    Membership.objects.get_or_create(project=project, user_id=person.id, defaults={"role": role})
+    record(Access(project, person, role), "member.joined", person.name, {"role": role})
 
 
 def record(who: Access, action: str, subject: str = "", details: dict[str, object] | None = None) -> None:
     Change.objects.create(
-        project=who.project, user_id=who.user.id, action=action, subject=subject[:300], details=details or {}
+        project=who.project,
+        user_id=who.person.id,
+        action=action,
+        subject=subject[:300],
+        details=details or {},
     )
 
 

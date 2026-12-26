@@ -159,7 +159,7 @@ def _same_or_new(who: Access, place: Place, task: dict[str, Any]) -> tuple[Place
         return same, False
     last = PlaceVersion.objects.filter(place=place).aggregate(last=Max("number"))["last"] or 0
     version = PlaceVersion.objects.create(
-        place=place, number=last + 1, task=task, fingerprint=fingerprint, created_by_id=who.user.id
+        place=place, number=last + 1, task=task, fingerprint=fingerprint, created_by_id=who.person.id
     )
     projects.record(who, "place.import_started", place.name, {"version": version.number})
     return version, True

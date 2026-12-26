@@ -138,7 +138,11 @@ def publish(who: Access, survey_id: UUID, revision: int) -> SurveyVersion:
         raise RefusedError(found)
     number = (survey.versions.aggregate(last=Max("number"))["last"] or 0) + 1
     version = SurveyVersion.objects.create(
-        survey=survey, number=number, document=survey.draft, place_version=place, published_by_id=who.user.id
+        survey=survey,
+        number=number,
+        document=survey.draft,
+        place_version=place,
+        published_by_id=who.person.id,
     )
     survey.open, survey.closed_at = True, None
     survey.save(update_fields=["open", "closed_at"])

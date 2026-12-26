@@ -72,7 +72,7 @@ def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[Submissi
 def decide(who: Access, survey: Survey, ids: list[UUID], approval: Approval) -> None:
     """Whether other participants may see these answers. Has no effect on the download."""
     _selected(who, survey, ids).update(
-        approval=approval, approval_by_id=who.user.id, approval_at=timezone.now()
+        approval=approval, approval_by_id=who.person.id, approval_at=timezone.now()
     )
     projects.record(who, f"answers.{approval}", survey.key, {"answers": [str(pk) for pk in ids]})
 
@@ -83,7 +83,7 @@ def set_aside(who: Access, survey: Survey, ids: list[UUID], reason: str) -> None
     if not reason:
         raise refuse("reason_missing", "Say why these answers are set aside.", "reason")
     for submission in _selected(who, survey, ids).exclude(set_aside__in=ACTIVE_NOTES):
-        SetAside.objects.create(submission=submission, reason=reason, by_id=who.user.id)
+        SetAside.objects.create(submission=submission, reason=reason, by_id=who.person.id)
     projects.record(
         who, "answers.set_aside", survey.key, {"answers": [str(p) for p in ids], "reason": reason}
     )
@@ -93,5 +93,5 @@ def set_aside(who: Access, survey: Survey, ids: list[UUID], reason: str) -> None
 def take_back(who: Access, survey: Survey, ids: list[UUID]) -> None:
     """Undoes `set_aside`."""
     notes = ACTIVE_NOTES.filter(submission__in=_selected(who, survey, ids))
-    notes.update(undone_at=timezone.now(), undone_by_id=who.user.id)
+    notes.update(undone_at=timezone.now(), undone_by_id=who.person.id)
     projects.record(who, "answers.taken_back", survey.key, {"answers": [str(p) for p in ids]})

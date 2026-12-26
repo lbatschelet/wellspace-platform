@@ -405,7 +405,7 @@ B10:
 - what: Cannot be undone
   file: server/src/wellspace/answers/review.py
   change: |2
-        notes.update(undone_at=timezone.now(), undone_by=who.user)
+        notes.update(undone_at=timezone.now(), undone_by_id=who.person.id)
   to: ''
 B11:
 - what: Closing a survey is not recorded
@@ -421,12 +421,12 @@ B11:
 - what: A new member is not recorded
   file: server/src/wellspace/projects/services.py
   change: |2
-        record(Access(project, user, role), "member.joined", user.name, {"role": role})
+        record(Access(project, person, role), "member.joined", person.name, {"role": role})
   to: ''
 - what: A changed role is not recorded
   file: server/src/wellspace/projects/services.py
   change: |2
-        record(who, "member.changed", str(user_id), {"role": role})
+        record(who, "member.changed", str(person_id), {"role": role})
   to: ''
 - what: A deleted project is not recorded
   file: server/src/wellspace/projects/services.py
@@ -461,11 +461,11 @@ B12:
 - what: Another person's account can be entered without password
   file: server/src/wellspace/projects/invitations.py
   change: |2-
-        if user is None:
+        if person is None:
             raise refuse("wrong_password"
   to: |2-
-        user = user or accounts.find(invitation.email)
-        if user is None:
+        person = person or accounts.find(invitation.email)
+        if person is None:
             raise refuse("wrong_password"
 C1:
 - what: The application waits for ever
@@ -673,7 +673,7 @@ D7:
 D8:
 - what: Everybody may see places that are not published
   file: server/src/wellspace/web/pages.py
-  change: '    if not (public or member):'
+  change: '    if not (public or (person and places.belongs_to(version, person))):'
   to: '    if False:'
 E1:
 - what: A sheet without a licence is taken

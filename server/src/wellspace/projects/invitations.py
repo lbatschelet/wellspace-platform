@@ -54,15 +54,15 @@ def _issue(email: str, invited_by: Person, **scope: object) -> Issued:
 @transaction.atomic
 def to_project(who: Access, email: str, role: Role) -> Issued:
     who.require_owner()
-    issued = _issue(email, who.user, project=who.project, role=role)
+    issued = _issue(email, who.person, project=who.project, role=role)
     services.record(who, "member.invited", issued.invitation.email, {"role": role})
     return issued
 
 
-def to_platform(user: Person, email: str) -> Issued:
-    if not user.is_administrator:
+def to_platform(person: Person, email: str) -> Issued:
+    if not person.is_administrator:
         raise NotAllowedError
-    return _issue(email, user)
+    return _issue(email, person)
 
 
 def of_project(who: Access) -> QuerySet[Invitation]:
@@ -101,21 +101,21 @@ def accept(secret: str, *, name: str, password: str) -> Person:
     invitation = _valid().select_for_update(of=("self",)).filter(secret_hash=_hash(secret)).first()
     if invitation is None:
         raise NotFoundError
-    user = _person(invitation, name, password)
+    person = _person(invitation, name, password)
     if invitation.project:
-        services.join(invitation.project, user, Role(invitation.role))
+        services.join(invitation.project, person, Role(invitation.role))
     invitation.used_at = timezone.now()
     invitation.save(update_fields=["used_at"])
-    return user
+    return person
 
 
 def _person(invitation: Invitation, name: str, password: str) -> Person:
     to_the_platform = invitation.project_id is None
     if accounts.find(invitation.email) is None:
         return accounts.create(invitation.email, name, password, can_create_projects=to_the_platform)
-    user = accounts.check_login(invitation.email, password)
-    if user is None:
+    person = accounts.check_login(invitation.email, password)
+    if person is None:
         raise refuse("wrong_password", "This email already has an account. Enter its password.", "password")
     if to_the_platform:
-        return accounts.allow_projects(user)
-    return user
+        return accounts.allow_projects(person)
+    return person
