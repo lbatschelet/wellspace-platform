@@ -17,7 +17,13 @@ export default defineConfig({
     launchOptions: {
       ...(executablePath && { executablePath }),
       // The browser knows no address but this computer's: tests never use the internet.
-      args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+      args: [
+        '--no-proxy-server',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost',
+        // A microphone that beeps, on computers that have none, and nobody there to allow it.
+        '--use-fake-device-for-media-stream',
+        '--use-fake-ui-for-media-stream',
+      ],
     },
   },
   projects: [

@@ -61,6 +61,7 @@ def filled(visit: dict) -> dict:
         "reasons": {"shade": 0.5, "wind": -0.5},
         "activity": {"options": ["resting"], "other": None},
         "view": {"photo": None, "words": "Der Brunnen"},
+        "say": {"voice": None, "words": "Den Brunnen"},
         "wish": "Mehr Bäume",
         "return": "Am Abend",
     }
