@@ -8,7 +8,7 @@ import { renderSVG } from 'uqr'
 import { NameForm } from '../ui/parts'
 import { newStation, replaced } from './document'
 import { SpotDialog } from './SpotDialog'
-import type { SectionProps } from './SurveyPage'
+import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
 import { t } from '../words'
 

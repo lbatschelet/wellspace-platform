@@ -11,6 +11,15 @@ concurrency:
 env:
   WELLSPACE_DEBUG: "1"
 jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@v7
+      - run: cd server && uv sync --locked
+      - run: make check-rules
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -83,6 +92,32 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: journeys, path: web/test-results, retention-days: 7 }
+  breaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: wellspace
+          POSTGRES_PASSWORD: wellspace
+          POSTGRES_DB: wellspace
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v7
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: cd server && uv sync --locked
+      - run: cd worker && uv sync --locked
+      - run: cd web && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - run: make breaks ONLY="$ONLY"
+        env:
+          ONLY: ${{ github.event_name == 'pull_request' && format('--since origin/{0}', github.base_ref) || '' }}
   platform:
     runs-on: ubuntu-latest
     timeout-minutes: 20

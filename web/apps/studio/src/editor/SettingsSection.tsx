@@ -3,7 +3,7 @@ import { Card, Choice, ChoiceList, Field, Notice, Scale, scalesFor, Select, Swit
 import { Link } from 'react-router'
 
 import { useProject } from '../ui/parts'
-import type { SectionProps } from './SurveyPage'
+import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
 import { t } from '../words'
 

@@ -53,6 +53,13 @@ def test_every_promise_is_tested_or_open() -> None:
     assert not missing, f"No test names these promises: {sorted(missing)}"
 
 
+def test_every_tested_promise_can_be_broken_on_purpose() -> None:
+    """checks/breaks.py makes each break and expects the tests that name the promise to fail."""
+    breaks = yaml.safe_load((REPOSITORY / "contracts" / "breaks.yaml").read_text())
+    tested = {key for key, promise in promises().items() if "open" not in promise}
+    assert breaks.keys() == tested, f"Fix contracts/breaks.yaml: {sorted(breaks.keys() ^ tested)}"
+
+
 def test_no_tested_promise_is_listed_as_open() -> None:
     stale = {key for key, promise in promises().items() if "open" in promise} & named_in_tests()
     assert not stale, f"Remove `open` from these promises, they have tests: {sorted(stale)}"

@@ -37,7 +37,7 @@ def test_a_place_has_the_same_form_whatever_it_was_made_from(
         assert named | {"place.json", "tileset.json"} == {path.name for path in folder.iterdir()}
 
 
-@pytest.mark.promise("D4")
+@pytest.mark.promise("D4", "E6")
 def test_a_large_place_starts_with_a_coarse_view(tmp_path: Path) -> None:
     noise = Material(texture=picture(1500))
     wall = Part(
@@ -113,7 +113,7 @@ def test_a_photograph_is_cut_into_pieces_without_moving(tmp_path: Path) -> None:
         face = part.faces[0]
         x = part.positions[face, 0].mean() - SPOT[0]
         u, v = part.uvs[face].mean(axis=0) * part.material.texture.size
-        red, _, blue = part.material.texture.convert("RGB").getpixel((int(u), int(v)))  # type: ignore[misc]
+        red, _, blue = part.material.texture.convert("RGB").getpixel((int(u), int(v)))  # type: ignore[misc]  # may be a number or colours
         assert (red > blue) == (x < side / 2)
 
 

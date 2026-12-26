@@ -6,6 +6,7 @@ import { api } from '../data'
 import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { BoundaryMap } from './BoundaryMap'
+import type { ImportFormProps } from './importing'
 import { ModelForm } from './ModelForm'
 import type { Corner } from './tiles'
 import { t } from '../words'
@@ -17,12 +18,6 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: 'model', label: t('Own 3D model') },
   { value: 'plain', label: t('Outline only') },
 ]
-
-export interface ImportFormProps {
-  project: string
-  place: string
-  onDone: () => void
-}
 
 /** Three ways to make a place. */
 export function ImportForm(props: ImportFormProps) {

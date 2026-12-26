@@ -1,0 +1,856 @@
+# Deliberate breaks: ways to break each promise in promises.yaml.
+# checks/breaks.py makes each change in a copy of the code and expects a test that names the promise to fail.
+# `change` stands in `file` exactly once and becomes `to`. `in_a_browser`: only a journey can notice.
+A1:
+- what: Versions can be changed in the database
+  file: server/src/wellspace/surveys/migrations/0001_initial.py
+  change: |2
+            protect("surveys_surveyversion"),
+  to: ''
+- what: Participants get the draft instead of the version
+  file: server/src/wellspace/surveys/services.py
+  change: '    return SurveyDocument.model_validate(version.document)'
+  to: '    return SurveyDocument.model_validate(version.survey.draft)'
+A2:
+- what: Every question of a pool is shown, nothing drawn
+  file: server/src/wellspace/answers/services.py
+  change: _random.sample(slot.questions, slot.draw)
+  to: list(slot.questions)
+- what: Always the first ones, not random
+  file: server/src/wellspace/answers/services.py
+  change: _random.sample(slot.questions, slot.draw)
+  to: slot.questions[:slot.draw]
+- what: Drawn again when read
+  file: server/src/wellspace/answers/services.py
+  change: '    return [Shown.model_validate(entry) for entry in visit.shown]'
+  to: |2-
+        q = surveys.read(visit.survey_version).questionnaire(visit.questionnaire)
+        return _draw(q) if q else []
+- what: A new draw after a reload
+  file: web/apps/survey/src/main.tsx
+  change: 'session: kiosk ? forgetful() : lasting(prefix, window.sessionStorage)'
+  to: 'session: forgetful()'
+  in_a_browser: true
+A3:
+- what: The fallback is gone
+  file: web/packages/api/src/text.ts
+  change: '[text?.[language], text?.[fallback]]'
+  to: '[text?.[language]]'
+- what: The survey app falls back to its own language, not the survey's
+  file: web/apps/survey/src/survey.ts
+  change: textIn(text, language, survey.default_language)
+  to: textIn(text, language, language)
+- what: A closed survey is named in the first language
+  file: web/apps/survey/src/survey.ts
+  change: textIn(closed.title, language, closed.default_language)
+  to: textIn(closed.title, language, Object.keys(closed.title)[0] ?? '')
+- what: The server does not say which language is the default of a closed survey
+  file: server/src/wellspace/web/api.py
+  change: ', default_language=error.default_language'
+  to: ''
+A4:
+- what: A closed survey looks as if it did not exist
+  file: server/src/wellspace/surveys/services.py
+  change: |2-
+            raise ClosedError(read(version))
+        return version
+  to: |2-
+            raise NotFoundError
+        return version
+- what: An unpublished survey says that it is closed
+  file: server/src/wellspace/surveys/services.py
+  change: |2-
+        if version is None:
+            raise NotFoundError
+        if not
+  to: |2-
+        if version is None:
+            raise ClosedError({})
+        if not
+- what: Answers are taken for ever after closing
+  file: server/src/wellspace/surveys/services.py
+  change: '    return survey.open or ('
+  to: '    return True or survey.open or ('
+A5:
+- what: The survey app also gets unused questions
+  file: server/src/wellspace/web/survey_api.py
+  change: ' if question.key in used]'
+  to: ']'
+- what: The survey app gets the project number and who published
+  file: server/src/wellspace/web/survey_api.py
+  change: project=ProjectForParticipants(name=project.name,
+  to: project=ProjectForParticipants(name=f"{project.name} {version.published_by.email}",
+A6:
+- what: Shown although the owner does not allow it
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        if not document.others_answers.shown:
+            submissions = submissions.none()
+  to: ''
+- what: Shown before approval
+  file: server/src/wellspace/answers/services.py
+  change: approval=Submission.Approval.APPROVED, withdrawn_at=None
+  to: withdrawn_at=None
+- what: Answers set aside are shown
+  file: server/src/wellspace/answers/services.py
+  change: ).exclude(set_aside__in=SetAside.objects.filter(undone_at=None))
+  to: )
+- what: Questions the owner did not choose are shown
+  file: server/src/wellspace/web/survey_api.py
+  change: if a.question in visible and
+  to: if
+A7:
+- what: Saved in two steps
+  file: server/src/wellspace/answers/services.py
+  change: |-
+    @transaction.atomic
+    def _save
+  to: def _save
+A8:
+- what: The second one is an error
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        if saved:
+            return saved
+  to: |2
+        if saved:
+            raise NotFoundError
+- what: 'Two at the same moment: error'
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        except IntegrityError:
+  to: |2
+        except ZeroDivisionError:
+A9:
+- what: An error while saving is confirmed all the same
+  file: server/src/wellspace/web/survey_api.py
+  change: |2-
+        saved = answers.submit(key, submission, body)
+        return
+  to: |2-
+        try:
+            saved = answers.submit(key, submission, body)
+        except Exception:
+            from django.utils import timezone
+            return SavedOut(id=submission, saved_at=timezone.now(), waits_for_approval=False)
+        return
+- what: The database confirms before it has written to disk
+  file: server/src/wellspace/answers/services.py
+  change: |2-
+        document = surveys.read(visit.survey_version)
+        submission = Submission
+  to: |2-
+        from django.db import connection
+        connection.cursor().execute("SET LOCAL synchronous_commit = off")
+        document = surveys.read(visit.survey_version)
+        submission = Submission
+A10:
+- what: Required questions are not checked
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        if required:
+            raise InvalidAnswerError(f"{answer.question}: an answer is required")
+  to: ''
+- what: Answers to questions not shown are taken
+  file: server/src/wellspace/answers/services.py
+  change: ' or given.keys() - shown.keys()'
+  to: ''
+- what: Slider limits are not checked
+  file: server/src/wellspace/questiontypes/base.py
+  change: ' or not low <= value <= high'
+  to: ''
+- what: Unknown options are taken
+  file: server/src/wellspace/questiontypes/base.py
+  change: 'if len(set(keys)) != len(keys) or not set(keys) <= offered:'
+  to: 'if len(set(keys)) != len(keys):'
+A11:
+- what: Outside is taken
+  file: server/src/wellspace/answers/services.py
+  change: '    if not geometry.contains(boundary, (new.position.e, new.position.n)):'
+  to: '    if False:'
+A12:
+- what: Answers can be changed in the database
+  file: server/src/wellspace/answers/migrations/0002_protect_answers.py
+  change: |2
+            protect("answers_answer"),
+  to: ''
+- what: Positions can be changed in the database
+  file: server/src/wellspace/answers/migrations/0002_protect_answers.py
+  change: |2
+            protect("answers_submission", operation="UPDATE", when=CHANGED),
+  to: ''
+- what: Visits can be changed in the database
+  file: server/src/wellspace/answers/migrations/0002_protect_answers.py
+  change: |2
+            protect("answers_visit"),
+  to: ''
+A13:
+- what: The address is stored in clear
+  file: server/src/wellspace/common/limits.py
+  change: '    return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()'
+  to: '    return who[:64]'
+- what: The fingerprint can be guessed (no secret)
+  file: server/src/wellspace/common/limits.py
+  change: '    return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()'
+  to: '    return hashlib.sha256(message).hexdigest()'
+- what: Kept for 30 days
+  file: server/src/wellspace/common/limits.py
+  change: KEPT = timedelta(days=1)
+  to: KEPT = timedelta(days=30)
+- what: The daily clean-up forgets it
+  file: server/src/wellspace/config/maintenance.py
+  change: |2
+        limits.forget_old()
+  to: ''
+A14:
+- what: The plan takes a tap outside
+  file: web/packages/viewer/src/plan.ts
+  change: if (contains(this.place.boundary, position)) this
+  to: if (position) this
+- what: The 3D view takes a tap outside
+  file: web/packages/viewer/src/scene.ts
+  change: if (position && contains(this.place.boundary, position)) this
+  to: if (position) this
+A15:
+- what: Lost when the page closes
+  file: web/apps/survey/src/main.tsx
+  change: 'device: kiosk ? forgetful() : lasting(prefix, window.localStorage)'
+  to: 'device: forgetful()'
+  in_a_browser: true
+- what: No second attempt
+  file: web/apps/survey/src/outbox.ts
+  change: |2
+          else this.tryLater()
+  to: |2
+          else void 0
+A16:
+- what: The server takes an untouched slider as answered
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        return Answer(question=answer.question, state=answer.state)
+  to: |2
+        return Answer(question=answer.question, state="skipped")
+- what: An untouched slider counts as answered
+  file: web/packages/questions/src/slider/view.tsx
+  change: 'value === null ? { state: ''untouched'', value: null }'
+  to: 'value === null ? { state: ''answered'', value: 50 }'
+A17:
+- what: The shared tablet writes answers down
+  file: web/apps/survey/src/main.tsx
+  change: 'device: kiosk ? forgetful() : '
+  to: 'device: '
+  in_a_browser: true
+- what: The shared tablet never starts over
+  file: web/apps/survey/src/main.tsx
+  change: 'onReady={kiosk ? startKiosk : undefined}'
+  to: onReady={undefined}
+  in_a_browser: true
+B1:
+- what: The studio needs no login check
+  file: server/src/wellspace/web/studio_api.py
+  change: router = Router(tags=["studio"], auth=guard.signed_in)
+  to: router = Router(tags=["studio"])
+- what: No check that a request comes from our pages
+  file: server/src/wellspace/web/guard.py
+  change: '    if check_csrf(request):'
+  to: '    if False:'
+- what: Login without a limit per account
+  file: server/src/wellspace/web/studio_api.py
+  change: |2
+        count(guard.SECRETS, accounts.normal_email(body.email))
+  to: ''
+B2:
+- what: Says 'not allowed' instead of 'does not exist'
+  file: server/src/wellspace/projects/services.py
+  change: |2
+        if membership is None:
+            raise NotFoundError
+  to: |2
+        if membership is None:
+            raise NotAllowedError
+- what: The database shows the rows of every project
+  file: server/src/wellspace/common/lock.py
+  change: SELECT set_config('role', '{ROLE}', false), set_config
+  to: SELECT set_config('role', 'none', false), set_config
+B3:
+- what: Reviewers may save drafts
+  file: server/src/wellspace/surveys/services.py
+  change: |
+    since `revision`."""
+        who.require_owner()
+  to: |
+    since `revision`."""
+- what: Reviewers may import places
+  file: server/src/wellspace/places/services.py
+  change: |
+    exactly the same task."""
+        who.require_owner()
+  to: |
+    exactly the same task."""
+- what: Reviewers may set answers aside
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        who.require_owner()
+  to: ''
+- what: Reviewers may download without permission
+  file: server/src/wellspace/export/download.py
+  change: |2
+        if not who.may_download:
+            raise NotAllowedError
+  to: ''
+- what: Owners may not change a project
+  file: server/src/wellspace/projects/services.py
+  change: |2-
+        who.require_owner()
+        check(look, name)
+  to: |2-
+        if who.role is Role.OWNER:
+            raise NotAllowedError
+        check(look, name)
+- what: Owners may not set answers aside
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        reason = reason.strip()
+  to: |2
+        if who.role == "owner":
+            raise refuse("no", "no", "reason")
+        reason = reason.strip()
+B4:
+- what: The last owner can leave
+  file: server/src/wellspace/projects/services.py
+  change: '    if role is not Role.OWNER and not others:'
+  to: '    if False:'
+- what: Two owners remove each other at the same moment
+  file: server/src/wellspace/projects/services.py
+  change: Membership.objects.select_for_update().filter(project=who.project)
+  to: Membership.objects.filter(project=who.project)
+B5:
+- what: The later one wins silently
+  file: server/src/wellspace/surveys/services.py
+  change: |2-
+        if survey.revision != revision:
+            raise ConflictError
+        lost
+  to: '    lost'
+- what: Publishing something another person just changed
+  file: server/src/wellspace/surveys/services.py
+  change: |2-
+        if survey.revision != revision:
+            raise ConflictError
+        document
+  to: '    document'
+B6:
+- what: A saved draft is visible at once
+  file: server/src/wellspace/web/survey_api.py
+  change: |2-
+        document = surveys.read(version)
+        used = _used(document)
+  to: |2-
+        document = SurveyDocument.model_validate(version.survey.draft)
+        used = _used(document)
+B7:
+- what: Publishing replaces the last version's number
+  file: server/src/wellspace/surveys/services.py
+  change: |-
+    ["last"] or 0) + 1
+        version = SurveyVersion
+  to: |-
+    ["last"] or 0) + 2
+        version = SurveyVersion
+B8:
+- what: Only the first problem is named
+  file: server/src/wellspace/surveys/checks.py
+  change: |-
+    def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
+        """`boundary` is that of the chosen place, or None if the survey has no finished place."""
+        return [
+  to: |-
+    def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
+        """x"""
+        return all_problems(document, boundary)[:1]
+
+
+    def all_problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
+        return [
+- what: A missing translation is not noticed
+  file: server/src/wellspace/surveys/checks.py
+  change: '        if not text.get(language, "").strip():'
+  to: '        if False:'
+- what: A station outside is not noticed
+  file: server/src/wellspace/surveys/checks.py
+  change: 'elif boundary and not geometry.contains(boundary, (station.position.e, station.position.n)):'
+  to: 'elif False:'
+B9:
+- what: Questions can be deleted
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+            ("questions", before.questions, {q.key for q in new.questions}),
+  to: ''
+- what: Stations can be deleted
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+            ("stations", before.stations, {s.key for s in new.stations}),
+  to: ''
+- what: A question may change its type
+  file: server/src/wellspace/surveys/services.py
+  change: '        if types.get(question.key, question.type) != question.type:'
+  to: '        if False:'
+B10:
+- what: No reason needed
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        if not reason:
+            raise refuse("reason_missing", "Say why these answers are set aside.", "reason")
+  to: ''
+- what: Cannot be undone
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        notes.update(undone_at=timezone.now(), undone_by=who.user)
+  to: ''
+B11:
+- what: Closing a survey is not recorded
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+            projects.record(who, "survey.opened" if is_open else "survey.closed", survey.key)
+  to: ''
+- what: A published survey is not recorded
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+        projects.record(who, "survey.published", survey.key, {"version": number})
+  to: ''
+- what: A new member is not recorded
+  file: server/src/wellspace/projects/services.py
+  change: |2
+        record(Access(project, user, role), "member.joined", user.name, {"role": role})
+  to: ''
+- what: A changed role is not recorded
+  file: server/src/wellspace/projects/services.py
+  change: |2
+        record(who, "member.changed", str(user_id), {"role": role})
+  to: ''
+- what: A deleted project is not recorded
+  file: server/src/wellspace/projects/services.py
+  change: |2
+        record(who, "project.deleted", who.project.name)
+  to: ''
+- what: A withdrawn invitation is not recorded
+  file: server/src/wellspace/projects/invitations.py
+  change: |2
+        services.record(who, "member.uninvited", invitation.email)
+  to: ''
+- what: A new place version is not recorded
+  file: server/src/wellspace/places/services.py
+  change: |2
+        projects.record(who, "place.import_started", place.name, {"version": version.number})
+  to: ''
+- what: Records can be edited in the database
+  file: server/src/wellspace/projects/migrations/0001_initial.py
+  change: |2
+            protect("projects_change"),
+  to: ''
+B12:
+- what: Works twice
+  file: server/src/wellspace/projects/invitations.py
+  change: |2
+        invitation.save(update_fields=["used_at"])
+  to: ''
+- what: Never expires
+  file: server/src/wellspace/projects/invitations.py
+  change: return Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
+  to: return Invitation.objects.filter(used_at=None).exclude(
+- what: Another person's account can be entered without password
+  file: server/src/wellspace/projects/invitations.py
+  change: |2-
+        if user is None:
+            raise refuse("wrong_password"
+  to: |2-
+        user = user or accounts.find(invitation.email)
+        if user is None:
+            raise refuse("wrong_password"
+C1:
+- what: The application waits for ever
+  file: server/src/wellspace/places/services.py
+  change: |2
+            if version.created_at > timezone.now() - PATIENCE:
+  to: |2
+            if True:
+- what: A broken result stops everything
+  file: server/src/wellspace/places/services.py
+  change: '    if broken or result["job"] != str(version.pk):'
+  to: '    if False:'
+- what: A crash in the import leaves no result
+  file: worker/src/wellspace_worker/one_job.py
+  change: |2
+        except Exception as error:  # noqa: BLE001 - every job has to end with a result
+  to: |2
+        except ZeroDivisionError as error:
+- what: A killed process leaves no result
+  file: worker/src/wellspace_worker/jobs.py
+  change: |2
+        if not report.exists():
+            raise _too_much()
+  to: ''
+- what: A job that takes the worker down does so for ever
+  file: worker/src/wellspace_worker/jobs.py
+  change: '    if attempts >= MOST_ATTEMPTS:'
+  to: '    if False:'
+C2:
+- what: The application starts a second import
+  file: server/src/wellspace/places/services.py
+  change: |2
+        if same:
+            return same, False
+  to: ''
+- what: The worker does it again
+  file: worker/src/wellspace_worker/jobs.py
+  change: |2
+            if not done.exists():
+  to: |2
+            if True:
+- what: The same input gives other files
+  file: worker/src/wellspace_worker/place_write.py
+  change: ensure_ascii=False).encode()
+  to: ensure_ascii=False).encode() + (b" " * (__import__("time").time_ns() % 97))
+C3:
+- what: The reason is lost in the application
+  file: server/src/wellspace/places/services.py
+  change: state, problems=result["problems"], report
+  to: state, report
+- what: 'Reference points: no advice'
+  file: worker/src/wellspace_worker/fit.py
+  change: |2
+                "Check that each point marks the same spot in the model and on the map, and which way is up.",
+  to: |2
+                "",
+C4:
+- what: Shown before the worker is finished
+  file: server/src/wellspace/places/services.py
+  change: project_id=project_id, state=State.READY)
+  to: project_id=project_id)
+- what: A half-copied place counts
+  file: server/src/wellspace/places/files.py
+  change: |2
+        partial = target.with_name(target.name + ".part")
+  to: |2
+        partial = target
+- what: Half a result can be read
+  file: worker/src/wellspace_worker/jobs.py
+  change: '    draft = folder / ".result.json"'
+  to: '    draft = folder / "result.json"'
+C5:
+- what: The original is not kept
+  file: server/src/wellspace/places/files.py
+  change: |2
+        shutil.rmtree(job(version), ignore_errors=True)
+  to: |2
+        shutil.rmtree(job(version), ignore_errors=True)
+        shutil.rmtree(original(version), ignore_errors=True)
+- what: The worker changes its input
+  file: worker/src/wellspace_worker/model.py
+  change: |2
+        data = path.read_bytes()
+  to: |2
+        data = path.read_bytes()
+        path.unlink()
+C6:
+- what: An upload may open connections
+  file: worker/src/wellspace_worker/one_job.py
+  change: |2
+            forbid_internet()
+  to: ''
+C7:
+- what: The job file carries a name
+  file: server/src/wellspace/places/services.py
+  change: '{"format": 1, "id": str(version.pk), "task": version.task}'
+  to: '{"format": 1, "id": str(version.pk), "task": version.task, "by": version.created_by.email}'
+C8:
+- what: No memory limit
+  file: worker/src/wellspace_worker/one_job.py
+  change: |2
+        resource.setrlimit(resource.RLIMIT_AS, (memory_mb * MEBIBYTE, memory_mb * MEBIBYTE))
+  to: ''
+- what: Imports take the computer away from surveys
+  file: worker/src/wellspace_worker/one_job.py
+  change: |2
+        os.nice(10)
+  to: ''
+- what: A job that only waits is never stopped
+  file: worker/src/wellspace_worker/jobs.py
+  change: check=False, timeout=limits.seconds)
+  to: check=False)
+C9:
+- what: Dimensions missing
+  file: worker/src/wellspace_worker/one_job.py
+  change: |2
+            "dimensions_m": written.dimensions,
+  to: ''
+- what: The fit is always reported as perfect
+  file: worker/src/wellspace_worker/one_job.py
+  change: None if error is None else round(error, 3)
+  to: None if error is None else 0.0
+- what: People never see the report
+  file: server/src/wellspace/places/services.py
+  change: manifest=manifest, report=report)
+  to: manifest=manifest)
+D1:
+- what: A place that breaks the form is taken
+  file: server/src/wellspace/places/services.py
+  change: '    if broken or files.has_links(version.pk):'
+  to: '    if False:'
+- what: The worker writes another form
+  file: worker/src/wellspace_worker/place_write.py
+  change: |2
+            "floors": list(description.floors),
+  to: |2
+            "levels": list(description.floors),
+D2:
+- what: Up is on its side
+  file: worker/src/wellspace_worker/model.py
+  change: turn = FROM_Y_UP if task["up_axis"] == "y" else np.eye(4)
+  to: turn = np.eye(4)
+- what: Centimetres count as metres
+  file: worker/src/wellspace_worker/fit.py
+  change: '    scale = _exact_unit('
+  to: '    scale = 1.0 or _exact_unit('
+D3:
+- what: An own model lies 20 cm off
+  file: worker/src/wellspace_worker/fit.py
+  change: centre_real - matrix[:3, :3] @ centre_model
+  to: centre_real - matrix[:3, :3] @ centre_model + 0.2
+- what: Simplifying moves the walls by up to 50 cm
+  file: worker/src/wellspace_worker/place_write.py
+  change: FINE_ERROR_M = 0.02
+  to: FINE_ERROR_M = 0.5
+- what: A tap in 3D is 30 cm off
+  file: web/packages/viewer/src/scene.ts
+  change: 'e: origin.e + x,'
+  to: 'e: origin.e + x + 0.3,'
+D4:
+- what: The first view may be 30 MB
+  file: worker/src/wellspace_worker/place_write.py
+  change: '        if len(data) < FIRST_VIEW_LIMIT * 0.95:'
+  to: '        if len(data) < 30_000_000:'
+- what: No coarse view at all
+  file: worker/src/wellspace_worker/place_write.py
+  change: '    if len(pieces) == 1 and len(pieces[0]) < FIRST_VIEW_LIMIT / 2:'
+  to: '    if True:'
+D5:
+- what: A finished place can be changed
+  file: server/src/wellspace/places/migrations/0001_initial.py
+  change: |2
+            protect("places_placeversion", when="OLD.state = 'ready'"),
+  to: ''
+D6:
+- what: Positions are rounded to whole metres when saved
+  file: server/src/wellspace/answers/services.py
+  change: '        **position.model_dump(),'
+  to: '        **{axis: round(value) for axis, value in position.model_dump().items()},'
+- what: Participants see a new version of the place before the survey is published again
+  file: server/src/wellspace/web/survey_api.py
+  change: '        place=place_url(version.place_version_id),'
+  to: '        place=place_url(version.place_version.place.versions.latest("number").pk),'
+D7:
+- what: The worker forgets the credit
+  file: worker/src/wellspace_worker/place_write.py
+  change: '"credits": list(description.credits),'
+  to: '"credits": [{"text": "map"}],'
+- what: A plain place has no credit
+  file: server/src/wellspace/places/services.py
+  change: '"credits": [{"text": task.credit}],'
+  to: '"credits": [{"text": "map"}],'
+- what: The credit is empty
+  file: web/packages/viewer/src/credits.ts
+  change: |2
+      return line
+  to: |2
+      line.replaceChildren()
+      return line
+- what: The 3D view shows no credit
+  file: web/packages/viewer/src/scene.ts
+  change: |2
+        this.frame.append(credits(place.credits))
+  to: ''
+D8:
+- what: Everybody may see places that are not published
+  file: server/src/wellspace/web/pages.py
+  change: '    if not (public or member):'
+  to: '    if False:'
+E1:
+- what: A sheet without a licence is taken
+  file: worker/src/wellspace_worker/area/sheets.py
+  change: |2
+        if empty:
+  to: |2
+        if False:
+- what: An unofficial owner is taken
+  file: worker/src/wellspace_worker/area/sheets.py
+  change: '    if sheet.kind not in OFFICIAL:'
+  to: '    if False:'
+E2:
+- what: Any address is fetched
+  file: worker/src/wellspace_worker/area/fetch.py
+  change: 'self._host(url) not in self.hosts:'
+  to: 'False:'
+- what: Follows a redirect elsewhere
+  file: worker/src/wellspace_worker/area/fetch.py
+  change: follow_redirects=False
+  to: follow_redirects=True
+E3:
+- what: The conversion is 1 m off
+  file: worker/src/wellspace_worker/area/terrain.py
+  change: '    return swiss.from_degrees(degrees), faces'
+  to: '    return swiss.from_degrees(degrees) + 1.0, faces'
+- what: The check accepts any distance
+  file: worker/src/wellspace_worker/area/check.py
+  change: '        return self.distance_m <= self.point.tolerance_m'
+  to: '        return True'
+E4:
+- what: The date is missing
+  file: worker/src/wellspace_worker/area/importer.py
+  change: '        newest = {"data_date": max(days)} if days else {}'
+  to: '        newest: dict[str, str] = {}'
+- what: The owner is missing
+  file: worker/src/wellspace_worker/area/importer.py
+  change: f"{credit} ({parts})"
+  to: f"({parts})"
+E5:
+- what: A dead server is ignored
+  file: worker/src/wellspace_worker/area/fetch.py
+  change: |2-
+            raise Failed(
+                "source_unreachable"
+  to: |2-
+            return None
+            raise Failed(
+                "source_unreachable"
+E6:
+- what: A finished place points to the source
+  file: worker/src/wellspace_worker/place_write.py
+  change: '            "content": {"uri": "first.glb"},'
+  to: '            "content": {"uri": "https://3d.geo.admin.ch/first.glb"},'
+E7:
+- what: Any size is started
+  file: worker/src/wellspace_worker/area/importer.py
+  change: '    if longest > sheet.longest_side_m:'
+  to: '    if False:'
+- what: Checked only after loading
+  file: worker/src/wellspace_worker/area/importer.py
+  change: |2
+        check_size(sheet, boundary)
+        collected = Collected(Window.around(boundary))
+        with Fetcher({layer.host for layer in sheet.layers}, transport) as fetcher:
+            for layer in sheet.layers:
+                READERS[layer.reader](fetcher, layer, collected)
+  to: |2
+        collected = Collected(Window.around(boundary))
+        with Fetcher({layer.host for layer in sheet.layers}, transport) as fetcher:
+            for layer in sheet.layers:
+                READERS[layer.reader](fetcher, layer, collected)
+        check_size(sheet, boundary)
+F1:
+- what: A column gets another name
+  file: server/src/wellspace/export/download.py
+  change: '    "station_key": "Station'
+  to: '    "station": "Station'
+- what: The format has no number
+  file: server/src/wellspace/export/download.py
+  change: |2
+                FORMAT,
+  to: |2
+                None,
+- what: Question columns change their name
+  file: server/src/wellspace/export/download.py
+  change: return f"answer__{self.question}"
+  to: return f"a__{self.question}"
+F2:
+- what: Untouched looks like skipped
+  file: server/src/wellspace/export/download.py
+  change: '            cells += [answer.state if answer'
+  to: '            cells += ["skipped" if answer and answer.state == "untouched" else answer.state if answer'
+- what: Not shown looks like skipped
+  file: server/src/wellspace/export/download.py
+  change: else "not_shown"
+  to: else "skipped"
+F3:
+- what: The station is missing
+  file: server/src/wellspace/export/download.py
+  change: |2
+                visit.station,
+  to: |2
+                "",
+- what: The place version is missing
+  file: server/src/wellspace/export/download.py
+  change: |2
+                visit.survey_version.place_version.number,
+  to: |2
+                None,
+F4:
+- what: East and north swapped
+  file: server/src/wellspace/export/download.py
+  change: |2-
+                submission.e,
+                submission.n,
+  to: |2-
+                submission.n,
+                submission.e,
+- what: No height
+  file: server/src/wellspace/export/download.py
+  change: |2
+                submission.h,
+  to: |2
+                None,
+F5:
+- what: Swiss time without summer time
+  file: server/src/wellspace/export/download.py
+  change: ZoneInfo("Europe/Zurich")
+  to: ZoneInfo("Etc/GMT-1")
+F6:
+- what: Answers set aside are missing
+  file: server/src/wellspace/answers/review.py
+  change: '    notes = Prefetch('
+  to: |2-
+        if shelf == "all":
+            found = found.exclude(set_aside__in=ACTIVE_NOTES)
+        notes = Prefetch(
+- what: The reason is missing
+  file: server/src/wellspace/export/download.py
+  change: '            note.reason if note else "",'
+  to: '            "",'
+F7:
+- what: Only the newest version is in the codebook
+  file: server/src/wellspace/export/download.py
+  change: codebook.write(columns, self.versions)
+  to: codebook.write(columns, self.versions[-1:])
+- what: Only the default language is in the codebook
+  file: server/src/wellspace/export/codebook.py
+  change: '    for language in sorted(text):'
+  to: '    for language in sorted(text)[:1]:'
+F8:
+- what: The order is up to chance
+  file: server/src/wellspace/export/download.py
+  change: 'key=lambda s: (s.created_at, s.pk))'
+  to: 'key=lambda s: __import__("random").random())'
+- what: The time of the download is in the file
+  file: server/src/wellspace/export/download.py
+  change: '"{name}-{file}.csv", _NO_TIME)'
+  to: '"{name}-{file}.csv", datetime.now(UTC).timetuple()[:6])'
+F9:
+- what: No mark for Excel
+  file: server/src/wellspace/export/table.py
+  change: '"utf-8-sig"'
+  to: '"utf-8"'
+- what: Formulas run
+  file: server/src/wellspace/export/table.py
+  change: '        return f"''{cell}"'
+  to: '        return cell'
+F10:
+- what: The file name says nothing
+  file: server/src/wellspace/export/download.py
+  change: ("" if shelf == "all" else f"-only-{shelf}")
+  to: '""'
+- what: The column says 'all'
+  file: server/src/wellspace/export/download.py
+  change: |2
+                self.shelf,
+  to: |2
+                "all",

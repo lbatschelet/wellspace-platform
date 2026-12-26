@@ -25,6 +25,7 @@ dev = [
   "mypy>=1.18",
   "pytest>=9",
   "pytest-cov>=7.1",
+  "pytest-socket>=0.8.1",
   "ruff>=0.17",
   "types-jsonschema",
 ]
@@ -67,17 +68,20 @@ follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -ra"
+addopts = "--strict-markers --strict-config -ra --allow-hosts=127.0.0.1,::1"
 markers = ["promise(id): the test proves this promise from contracts/promises.yaml"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
+patch = ["subprocess"]
 source_pkgs = ["wellspace_worker"]
 
 [tool.coverage.report]
-fail_under = 90
 show_missing = true
+
+[tool.coverage.json]
+output = "coverage/coverage.json"
 
 [tool.importlinter]
 root_package = "wellspace_worker"
@@ -96,3 +100,9 @@ name = "Code that opens uploads cannot reach the internet"
 type = "forbidden"
 source_modules = ["wellspace_worker.model"]
 forbidden_modules = ["httpx", "wellspace_worker.area"]
+
+[[tool.importlinter.contracts]]
+id = "circles"
+name = "No two files need each other"
+type = "acyclic_siblings"
+ancestors = ["wellspace_worker", "wellspace_worker.**"]

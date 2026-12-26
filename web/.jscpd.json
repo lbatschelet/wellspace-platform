@@ -1,0 +1,14 @@
+{
+  "minLines": 6,
+  "minTokens": 50,
+  "threshold": 0,
+  "reporters": ["console"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/migrations/**",
+    "**/*.test.*",
+    "**/packages/api/src/schema.ts",
+    "**/packages/design/src/fonts.css"
+  ]
+}

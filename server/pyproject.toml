@@ -24,6 +24,7 @@ dev = [
   "pytest>=9",
   "pytest-cov>=7.1",
   "pytest-django>=4.14",
+  "pytest-socket>=0.8.1",
   "pytest-xdist>=3.8",
   "pyyaml>=6",
   "ruff>=0.17",
@@ -82,20 +83,23 @@ django_settings_module = "wellspace.config.settings"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "wellspace.config.settings"
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -ra"
+addopts = "--strict-markers --strict-config -ra --allow-hosts=127.0.0.1,::1"
 markers = ["promise(id): the test proves this promise from contracts/promises.yaml"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
+patch = ["subprocess"]
 source_pkgs = ["wellspace"]
-omit = ["*/migrations/*", "*/config/wsgi.py"]
+omit = ["*/migrations/*"]
 
 [tool.coverage.report]
-fail_under = 90
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.coverage.json]
+output = "coverage/coverage.json"
 
 [tool.importlinter]
 root_package = "wellspace"
@@ -154,3 +158,9 @@ name = "Only answers touches the tables of answers"
 type = "protected"
 protected_modules = ["wellspace.answers.models"]
 allowed_importers = ["wellspace.answers"]
+
+[[tool.importlinter.contracts]]
+id = "circles"
+name = "No two files need each other"
+type = "acyclic_siblings"
+ancestors = ["wellspace", "wellspace.**"]

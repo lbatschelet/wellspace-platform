@@ -3,7 +3,7 @@ import type { Position } from '@wellspace/viewer'
 import { useState } from 'react'
 
 import type { Address } from './address'
-import type { Services } from './App'
+import type { Services } from './services'
 import type { Outbox } from './outbox'
 import { needsConsent, rememberedVisit, startVisit } from './survey'
 import type { Words } from './words'

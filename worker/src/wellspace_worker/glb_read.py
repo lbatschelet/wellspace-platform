@@ -267,7 +267,7 @@ def _outside() -> Refused:
 
 def _chunks(data: bytes) -> tuple[dict[str, Any], bytes]:
     magic, version, _ = struct.unpack_from("<4sII", data)
-    if magic != b"glTF" or version != 2:  # noqa: PLR2004
+    if magic != b"glTF" or version != 2:  # noqa: PLR2004 - the format's only version
         raise ValueError("Not a GLB file of version 2")
     length, kind = struct.unpack_from("<I4s", data, HEADER)
     start = HEADER + CHUNK_HEADER

@@ -74,6 +74,18 @@ class BaseQuestion(Strict, ABC):
         """What the codebook says about the possible answers."""
 
 
+class NamedEndsQuestion(BaseQuestion):
+    """Shared by types that rate between two ends, each with a name."""
+
+    low: Text = {}
+    high: Text = {}
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        yield from super().texts()
+        yield "low", self.low
+        yield "high", self.high
+
+
 def says(text: Text, word: str) -> bool:
     """Whether the word appears in any language."""
     return any(word.casefold() in translation.casefold() for translation in text.values())

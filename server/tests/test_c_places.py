@@ -2,6 +2,7 @@
 
 import io
 import json
+import shutil
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -100,7 +101,7 @@ def test_a_job_follows_the_contract_and_names_nobody(client: Client, world: Worl
             assert private not in text
 
 
-@pytest.mark.promise("C1")
+@pytest.mark.promise("C1", "C3")
 @pytest.mark.parametrize("outcome", ["refused", "failed"])
 def test_a_job_that_did_not_work_says_why(client: Client, world: World, place: UUID, outcome: str) -> None:
     version = start_area(client, world, place)
@@ -198,6 +199,35 @@ def test_a_place_can_be_used_only_once_complete(client: Client, world: World, pl
     assert fetch(client, f"/places/{version.pk}/place.json")[1] == json.loads(json.dumps(PLACE))
 
 
+@pytest.mark.promise("C4")
+def test_a_copy_that_was_cut_off_is_made_again(
+    client: Client, world: World, place: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    version = start_area(client, world, place)
+    finish(version)
+
+    def cut_off(_source: Path, target: Path) -> None:
+        target.mkdir()
+        (target / "tileset.json").write_text("{}")
+        raise OSError("no space left")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, "copytree", cut_off)
+        with pytest.raises(OSError, match="no space left"):
+            services.collect_results()
+    assert collected(version).state == "ready"
+    assert fetch(client, f"/places/{version.pk}/place.json")[0] == 200
+
+
+@pytest.mark.promise("C9")
+def test_the_studio_shows_the_report(client: Client, world: World, place: UUID) -> None:
+    version = start_area(client, world, place)
+    finish(version, report={"triangles": 12, "dimensions_m": [20, 10, 9], "reference_error_m": 0.2})
+    collected(version)
+    [shown] = client.get(world.url(f"/places/{place}")).json()["versions"]
+    assert shown["report"] == {"triangles": 12, "dimensions_m": [20, 10, 9], "reference_error_m": 0.2}
+
+
 @pytest.mark.promise("C5")
 def test_the_original_upload_is_kept(client: Client, world: World, place: UUID) -> None:
     version = PlaceVersion.objects.get(pk=upload(client, world, place).json()["id"])
@@ -232,6 +262,7 @@ def test_a_new_version_of_a_place_leaves_answers_where_they_are(world: World, vi
     world.new_place_version(place, bigger)
     # Participants see the new place only once the survey is published again.
     seen = visitor.get("/api/survey/hitze").json()["place"]
+    assert str(first.place_version_id) in seen
     draft = SurveyDocument.model_validate(document(place=place, title={"de": "Neu", "en": "New"}))
     survey = surveys.save_draft(world.access, first.survey_id, 1, draft)
     surveys.publish(world.access, survey.pk, survey.revision)

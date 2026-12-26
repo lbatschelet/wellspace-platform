@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Written by openapi-typescript.
+  "ignore": ["packages/api/src/schema.ts"],
+  // What a package offers must be used by somebody.
+  "includeEntryExports": true,
+}

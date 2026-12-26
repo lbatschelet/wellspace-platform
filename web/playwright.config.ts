@@ -14,11 +14,19 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     // Colours are checked while nothing is still fading in.
     contextOptions: { reducedMotion: 'reduce' },
-    launchOptions: executablePath ? { executablePath } : {},
+    launchOptions: {
+      ...(executablePath && { executablePath }),
+      // The browser knows no address but this computer's: tests never use the internet.
+      args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+    },
   },
   projects: [
     { name: 'phone', testMatch: /participant/, use: { ...devices['Pixel 7'], locale: 'de-CH' } },
-    { name: 'desktop', testMatch: /participant|studio/, use: { viewport: { width: 1280, height: 800 } } },
+    {
+      name: 'desktop',
+      testMatch: /participant|studio|offline/,
+      use: { viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: {
     command: './scripts/test-server.sh',

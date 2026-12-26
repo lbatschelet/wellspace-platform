@@ -21,7 +21,7 @@ export interface Credit {
   data_date?: string
 }
 
-export interface Floor {
+interface Floor {
   name: string
   from: number
   to: number

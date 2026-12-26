@@ -16,7 +16,7 @@ import { moved } from '@wellspace/questions/editors'
 import { NameForm } from '../ui/parts'
 import { newQuestionnaire, replaced, slotQuestions } from './document'
 import { Preview } from './Preview'
-import type { SectionProps } from './SurveyPage'
+import type { SectionProps } from './section'
 import { t } from '../words'
 
 export function QuestionnairesSection({ survey, onChange, writing }: SectionProps) {

@@ -91,7 +91,7 @@ def _cut_along(part: Part, axis: int, limit: float, sign: int) -> Part:
     distance = (part.positions[:, axis] - limit) * sign
     inside = distance[part.faces] >= 0
     count = inside.sum(axis=1)
-    faces = [part.faces[count == 3]]  # noqa: PLR2004
+    faces = [part.faces[count == 3]]  # noqa: PLR2004 - all three corners
     positions = [part.positions]
     total = len(part.positions)
     for wanted in (1, 2):

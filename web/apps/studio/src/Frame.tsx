@@ -95,6 +95,6 @@ export function ProjectFrame() {
 }
 
 /** The design's navigation gives an address, the router wants to know where `to`. */
-export function PageLink({ href, ...rest }: Omit<LinkProps, 'to'> & { href: string }) {
+function PageLink({ href, ...rest }: Omit<LinkProps, 'to'> & { href: string }) {
   return <Link to={href} {...rest} />
 }

@@ -4,24 +4,16 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue
 
 from wellspace.common.errors import Problem
-from wellspace.common.schema import Text
-from wellspace.questiontypes.base import BaseQuestion, Cell, number
+from wellspace.questiontypes.base import Cell, NamedEndsQuestion, number
 
 
-class SliderQuestion(BaseQuestion):
+class SliderQuestion(NamedEndsQuestion):
     """A line between two ends. Starts in the middle; whether it was touched is recorded."""
 
     type: Literal["slider"]
     min: float = 0
     max: float = 100
     step: Annotated[float, Field(gt=0)] = 1
-    low: Text = {}
-    high: Text = {}
-
-    def texts(self) -> Iterator[tuple[str, Text]]:
-        yield from super().texts()
-        yield "low", self.low
-        yield "high", self.high
 
     def problems(self) -> Iterator[Problem]:
         if self.min >= self.max:

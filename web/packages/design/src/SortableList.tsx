@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 
 import { Icon } from './Icon'
 
-export interface SortableItem {
+interface SortableItem {
   id: string
   content: ReactNode
   /** Read out for the handle, such as "Move Shade, 2 of 5". */

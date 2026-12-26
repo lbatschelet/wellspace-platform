@@ -25,3 +25,13 @@ def world(db: None) -> World:
 @pytest.fixture
 def visitor() -> Client:
     return Client()
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--promise", help="run only the tests that name this promise, such as A7")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    promise = config.getoption("--promise")
+    if promise:
+        items[:] = [item for item in items if any(promise in m.args for m in item.iter_markers("promise"))]

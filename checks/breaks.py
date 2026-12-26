@@ -1,0 +1,156 @@
+"""Breaks every promise on purpose and expects its tests to notice. Needs PostgreSQL and `make setup`.
+
+    make breaks                          everything
+    make breaks ONLY="A7 C4"             some promises
+    make breaks ONLY="--since main"      only parts of the code that changed
+
+The breaks are listed in contracts/breaks.yaml. They are made in copies, never in the repository itself.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from queue import SimpleQueue
+
+import yaml
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+PARTS = ("server", "worker", "web")
+LONGEST_S = 300
+NOTICED, UNNOTICED = 1, 0
+"""What pytest, vitest and playwright return when a test failed, and when none did."""
+
+
+@dataclass(frozen=True)
+class Break:
+    promise: str
+    what: str
+    file: str
+    change: str
+    to: str
+    in_a_browser: bool = False
+
+    @property
+    def part(self) -> str:
+        return self.file.split("/", maxsplit=1)[0]
+
+
+def read() -> list[Break]:
+    listed = yaml.safe_load((REPOSITORY / "contracts" / "breaks.yaml").read_text())
+    return [Break(promise, **entry) for promise, entries in listed.items() for entry in entries]
+
+
+def changed_parts(since: str) -> set[str]:
+    """Contracts and checks concern every part."""
+    command = ["git", "diff", "--name-only", f"{since}...HEAD"]
+    done = subprocess.run(command, cwd=REPOSITORY, check=True, capture_output=True, text=True)
+    folders = {name.split("/", maxsplit=1)[0] for name in done.stdout.splitlines()}
+    return folders & set(PARTS) if folders <= {*PARTS, "docs"} else set(PARTS)
+
+
+class Copy:
+    """A copy of the repository in which the code may be broken."""
+
+    def __init__(self, folder: Path, number: int) -> None:
+        self.folder, self.number = folder, number
+        ignored = shutil.ignore_patterns(".git", ".venv", "data", "coverage", "test-results", ".*_cache")
+        shutil.copytree(REPOSITORY, folder, symlinks=True, ignore=ignored)
+
+    def problem(self, broken: Break) -> str | None:
+        """Why this break is not noticed, or None if it is."""
+        path = self.folder / broken.file
+        original = path.read_text()
+        if original.count(broken.change) != 1:
+            return "outdated: `change` must stand in the file exactly once"
+        path.write_text(original.replace(broken.change, broken.to))
+        try:
+            return self._run(broken)
+        finally:
+            path.write_text(original)
+
+    def _run(self, broken: Break) -> str | None:
+        for command in self._commands(broken):
+            try:
+                done = subprocess.run(
+                    command,
+                    cwd=self.folder / broken.part,
+                    env=self._environment(broken.part),
+                    capture_output=True,
+                    text=True,
+                    timeout=LONGEST_S,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                return "the tests never ended"
+        if done.returncode == NOTICED:
+            return None
+        if done.returncode == UNNOTICED:
+            return "NOT NOTICED"
+        return f"the tests could not run\n{(done.stdout + done.stderr)[-1500:]}"
+
+    def _commands(self, broken: Break) -> list[list[str]]:
+        if broken.part != "web":
+            python = str(REPOSITORY / broken.part / ".venv" / "bin" / "python")
+            options = ["-x", "-q", "-p", "no:cacheprovider", "--promise", broken.promise]
+            return [[python, "-m", "pytest", *options]]
+        name = rf"\[{broken.promise}\]"
+        if broken.in_a_browser:
+            return [["pnpm", "run", "build"], ["pnpm", "exec", "playwright", "test", "--grep", name]]
+        return [["pnpm", "exec", "vitest", "run", "--testNamePattern", name]]
+
+    def _environment(self, part: str) -> dict[str, str]:
+        return {
+            **os.environ,
+            "WELLSPACE_DEBUG": "1",
+            "WELLSPACE_DB_NAME": f"wellspace_breaks_{self.number}",
+            "PYTHONPATH": str(self.folder / part / "src"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("promises", nargs="*", help="such as A7")
+    parser.add_argument("--since", help="a branch: leave out parts of the code that did not change")
+    chosen = parser.parse_args()
+    parts = changed_parts(chosen.since) if chosen.since else set(PARTS)
+    breaks = [b for b in read() if b.part in parts and (not chosen.promises or b.promise in chosen.promises)]
+    # Vitest and the browser use all processors themselves, so these run alone, afterwards.
+    quick = [b for b in breaks if b.part != "web"]
+    with tempfile.TemporaryDirectory(prefix="wellspace-breaks-") as folder:
+        problems = _all(quick, Path(folder), os.cpu_count() or 1)
+        problems += _all([b for b in breaks if b.part == "web"], Path(folder) / "web", 1)
+    sys.stdout.write(f"{len(breaks) - problems} of {len(breaks)} deliberate breaks were noticed.\n")
+    sys.exit(bool(problems))
+
+
+def _all(breaks: list[Break], folder: Path, at_once: int) -> int:
+    """How many went unnoticed."""
+    if not breaks:
+        return 0
+    free: SimpleQueue[Copy] = SimpleQueue()
+    for number in range(at_once):
+        free.put(Copy(folder / str(number), number))
+
+    def attempt(broken: Break) -> bool:
+        copy = free.get()
+        try:
+            problem = copy.problem(broken)
+        finally:
+            free.put(copy)
+        sys.stdout.write(f"{broken.promise:4}{broken.what}: {problem or 'noticed'}\n")
+        sys.stdout.flush()
+        return problem is not None
+
+    with ThreadPoolExecutor(at_once) as pool:
+        return sum(pool.map(attempt, breaks))
+
+
+if __name__ == "__main__":
+    main()

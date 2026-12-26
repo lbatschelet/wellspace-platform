@@ -68,6 +68,22 @@ test('[A15] an answer given without internet is sent once the connection is back
   await saved
 })
 
+test('[A15] an answer survives closing the page before it could be sent', async ({ page, context }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
+  await page.close()
+  await context.setOffline(false)
+  const later = await context.newPage()
+  const saved = later.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
+  await later.goto(SURVEY)
+  await saved
+})
+
 test('[A2] the questions stay the same after a reload and in another language', async ({ page }) => {
   await open(page)
   await markSpot(page)

@@ -34,7 +34,7 @@ class ChoiceQuestion(OptionQuestion):
 
     def problems(self) -> Iterator[Problem]:
         yield from super().problems()
-        if len(self.offered) + bool(self.other) < 2:  # noqa: PLR2004
+        if len(self.offered) + bool(self.other) < 2:  # noqa: PLR2004 - a choice needs two
             yield Problem("too_few_options", "Offer at least two options.", "options")
 
     def search(self, word: str) -> Iterator[Written | Holds]:
