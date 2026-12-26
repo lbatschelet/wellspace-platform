@@ -10,6 +10,7 @@ dependencies = [
   "jsonschema>=4.25",
   "meshoptimizer==0.2.30a0",
   "numpy>=2.5",
+  "opencv-python-headless>=4.12",
   "pillow>=13",
   "pyproj>=3.8",
   "referencing>=0.36",
@@ -17,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 wellspace-worker = "wellspace_worker.command:main"
+wellspace-photos = "wellspace_worker.photos.command:main"
 
 [dependency-groups]
 dev = [
@@ -99,7 +101,7 @@ forbidden_modules = ["wellspace", "django", "psycopg"]
 id = "uploads-offline"
 name = "Code that opens uploads cannot reach the internet"
 type = "forbidden"
-source_modules = ["wellspace_worker.model"]
+source_modules = ["wellspace_worker.model", "wellspace_worker.photos"]
 forbidden_modules = ["httpx", "wellspace_worker.area"]
 
 [[tool.importlinter.contracts]]
