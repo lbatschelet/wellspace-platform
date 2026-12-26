@@ -20,6 +20,70 @@ def _options(*entries: tuple[str, str, str]) -> list[dict[str, object]]:
     return [{"key": key, "label": _both(de, en)} for key, de, en in entries]
 
 
+def _questions() -> list[dict[str, object]]:
+    return [
+        {
+            "key": "comfort",
+            "type": "slider",
+            "label": _both("Wie wohl fühlst du dich hier?", "How comfortable do you feel here?"),
+            "low": _both("unwohl", "uncomfortable"),
+            "high": _both("wohl", "comfortable"),
+        },
+        {
+            "key": "heat",
+            "type": "steps",
+            "label": _both("Wie empfindest du die Temperatur gerade?", "How does the temperature feel?"),
+            "options": _options(
+                ("very-cold", "sehr kalt", "very cold"),
+                ("cold", "kalt", "cold"),
+                ("cool", "kühl", "cool"),
+                ("slightly-cool", "etwas kühl", "slightly cool"),
+                ("neutral", "neutral", "neutral"),
+                ("slightly-warm", "etwas warm", "slightly warm"),
+                ("warm", "warm", "warm"),
+                ("hot", "heiss", "hot"),
+                ("very-hot", "sehr heiss", "very hot"),
+            ),
+            "unsure": _both("Weiss nicht", "Don't know"),
+        },
+        {
+            "key": "reasons",
+            "type": "influence",
+            "label": _both("Was beeinflusst das?", "What influences this?"),
+            "help": _both("Wähle aus, was wichtig ist, und bewerte es.", "Tick what matters and rate it."),
+            "low": _both("negativ", "negative"),
+            "high": _both("positiv", "positive"),
+            "options": _options(
+                ("shade", "Schatten", "Shade"),
+                ("water", "Wasser", "Water"),
+                ("wind", "Wind", "Wind"),
+                ("surface", "Bodenbelag", "Ground surface"),
+            ),
+        },
+        {
+            "key": "activity",
+            "type": "choice",
+            "label": _both("Was machst du hier?", "What are you doing here?"),
+            "options": _options(
+                ("passing", "Ich gehe vorbei", "Passing by"),
+                ("resting", "Ich mache Pause", "Having a break"),
+                ("meeting", "Ich treffe jemanden", "Meeting someone"),
+            ),
+            "other": {"label": _both("Etwas anderes", "Something else")},
+        },
+        {
+            "key": "wish",
+            "type": "text",
+            "label": _both("Was würdest du ändern?", "What would you change?"),
+        },
+        {
+            "key": "return",
+            "type": "text",
+            "label": _both("Wann kommst du gerne hierher?", "When do you like to come here?"),
+        },
+    ]
+
+
 def document(place: UUID) -> SurveyDocument:
     return SurveyDocument.model_validate(
         {
@@ -39,58 +103,14 @@ def document(place: UUID) -> SurveyDocument:
                 "You can withdraw them at any time during this visit.",
             ),
             "place": str(place),
-            "questions": [
-                {
-                    "key": "comfort",
-                    "type": "slider",
-                    "label": _both("Wie wohl fühlst du dich hier?", "How comfortable do you feel here?"),
-                    "low": _both("unwohl", "uncomfortable"),
-                    "high": _both("wohl", "comfortable"),
-                },
-                {
-                    "key": "reasons",
-                    "type": "influence",
-                    "label": _both("Was beeinflusst das?", "What influences this?"),
-                    "help": _both(
-                        "Wähle aus, was wichtig ist, und bewerte es.", "Tick what matters and rate it."
-                    ),
-                    "low": _both("negativ", "negative"),
-                    "high": _both("positiv", "positive"),
-                    "options": _options(
-                        ("shade", "Schatten", "Shade"),
-                        ("water", "Wasser", "Water"),
-                        ("wind", "Wind", "Wind"),
-                        ("surface", "Bodenbelag", "Ground surface"),
-                    ),
-                },
-                {
-                    "key": "activity",
-                    "type": "choice",
-                    "label": _both("Was machst du hier?", "What are you doing here?"),
-                    "options": _options(
-                        ("passing", "Ich gehe vorbei", "Passing by"),
-                        ("resting", "Ich mache Pause", "Having a break"),
-                        ("meeting", "Ich treffe jemanden", "Meeting someone"),
-                    ),
-                    "other": {"label": _both("Etwas anderes", "Something else")},
-                },
-                {
-                    "key": "wish",
-                    "type": "text",
-                    "label": _both("Was würdest du ändern?", "What would you change?"),
-                },
-                {
-                    "key": "return",
-                    "type": "text",
-                    "label": _both("Wann kommst du gerne hierher?", "When do you like to come here?"),
-                },
-            ],
+            "questions": _questions(),
             "questionnaires": [
                 {
                     "key": "main",
                     "name": "Standard",
                     "slots": [
                         {"kind": "fixed", "question": "comfort", "required": True},
+                        {"kind": "fixed", "question": "heat"},
                         {"kind": "fixed", "question": "reasons"},
                         {"kind": "fixed", "question": "activity"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},
