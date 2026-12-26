@@ -8,7 +8,7 @@ import type { AppProps, Services } from './services'
 import { ConsentDialog, DoneDialog, InfoDialog, ReadDialog } from './dialogs'
 import { MapControls, Status } from './MapControls'
 import { markers } from './markers'
-import type { Outbox, Sent } from './outbox'
+import type { Sent } from './outbox'
 import { speaker, startLanguage } from './survey'
 import { type Answering, useAnswering } from './useAnswering'
 import { useOutbox } from './useOutbox'
@@ -85,7 +85,7 @@ export function SurveyScreen(props: SurveyScreenProps) {
           answering.look()
         }}
       />
-      <Dialogs {...{ survey, words, say, answering, outbox, sent, others }} links={!address.kiosk} />
+      <Dialogs {...{ survey, words, say, answering, sent, others }} links={!address.kiosk} />
     </main>
   )
 }
@@ -95,13 +95,12 @@ interface DialogsProps {
   words: Words
   say: (text: Text) => string
   answering: Answering
-  outbox: Outbox
   sent: readonly Sent[]
   others: OthersAnswer[]
   links: boolean
 }
 
-function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsProps) {
+function Dialogs({ answering, sent, others, links, ...shared }: DialogsProps) {
   const { mode, look } = answering
   const close = () => {
     look()
@@ -122,6 +121,7 @@ function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsP
         <AnswerDialog
           {...shared}
           visit={mode.visit}
+          known={mode.known}
           onCancel={close}
           onSend={(answers) => void answering.send(mode.position, mode.visit, answers)}
         />
@@ -147,10 +147,7 @@ function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsP
           own={sent.find((item) => item.id === mode.id)}
           other={others.find((item) => item.id === mode.id)}
           onClose={close}
-          onWithdraw={async (id) => {
-            await outbox.withdraw(id)
-            look(shared.words.takenBack)
-          }}
+          onWithdraw={answering.takeBack}
         />
       )
     default:

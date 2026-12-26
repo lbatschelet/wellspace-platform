@@ -2,6 +2,7 @@ import type { GivenAnswer, Survey, Visit } from '@wellspace/api'
 import type { Position } from '@wellspace/viewer'
 import { useState } from 'react'
 
+import { forgetPerson, rememberedPerson, rememberPerson } from './aboutPerson'
 import type { Address } from './address'
 import type { Services } from './services'
 import type { Outbox } from './outbox'
@@ -14,7 +15,7 @@ export type Mode =
   /** The spot can still be moved. */
   | { kind: 'confirming'; position: Position }
   | { kind: 'consent'; position: Position }
-  | { kind: 'answering'; position: Position; visit: Visit }
+  | { kind: 'answering'; position: Position; visit: Visit; known: GivenAnswer[] }
   | { kind: 'reading'; id: string }
 
 export interface AnsweringOptions {
@@ -40,7 +41,7 @@ export function useAnswering({ address, services, survey, outbox, language, word
   }
   const answer = (position: Position, visit: Visit) => {
     rememberVisit(session, { visit, station: address.station })
-    setMode({ kind: 'answering', position, visit })
+    setMode({ kind: 'answering', position, visit, known: rememberedPerson(session, visit) })
   }
   const begin = async (position: Position, consent: boolean) => {
     try {
@@ -76,12 +77,22 @@ export function useAnswering({ address, services, survey, outbox, language, word
     },
     send: async (position: Position, visit: Visit, answers: GivenAnswer[]) => {
       look(words.saving)
+      rememberPerson(session, survey, visit.id, answers)
       const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, position, answers })
       const waits = survey.others_shown && survey.others_need_approval
       const saved = waits ? words.savedWaiting : words.saved
       setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])
       // Whoever is already busy with the next spot is not interrupted.
       if (state !== 'refused') setMode((current) => (current.kind === 'looking' ? { kind: 'done' } : current))
+      // Perhaps because of what was said about the person: then it has to be asked again.
+      else forgetPerson(session, visit.id)
+    },
+    takeBack: async (id: string) => {
+      const visit = outbox.list().find((item) => item.id === id)?.body.visit
+      await outbox.withdraw(id)
+      // With the last answer of a visit goes what was said about the person.
+      if (visit && !outbox.list().some((item) => item.body.visit === visit)) forgetPerson(session, visit)
+      look(words.takenBack)
     },
   }
 }

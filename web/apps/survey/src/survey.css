@@ -145,3 +145,12 @@ body,
     display: none;
   }
 }
+/* Marks where the questions turn from the place to the person. */
+.about-you {
+  margin-bottom: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 2px solid currentcolor;
+}
+.about-you p {
+  margin-top: var(--space-1);
+}

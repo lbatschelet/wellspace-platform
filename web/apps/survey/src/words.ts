@@ -1,5 +1,7 @@
 /** The app's own words. The survey's texts come from its owner. */
 const de = {
+  aboutYou: 'Zu dir',
+  aboutYouText: 'Das fragen wir nur einmal, auch wenn du weitere Stellen markierst.',
   add: 'Ort markieren',
   another: 'Weitere Stelle markieren',
   answered: 'Beantwortet',
@@ -57,6 +59,8 @@ const de = {
 export type Words = typeof de
 
 const en: Words = {
+  aboutYou: 'About you',
+  aboutYouText: 'We ask this only once, even if you mark more spots.',
   add: 'Mark a spot',
   another: 'Mark another spot',
   answered: 'Answered',
@@ -112,6 +116,8 @@ const en: Words = {
 }
 
 const fr: Words = {
+  aboutYou: 'À propos de toi',
+  aboutYouText: 'Nous ne le demandons qu’une fois, même si tu marques d’autres endroits.',
   add: 'Marquer un lieu',
   another: 'Marquer un autre endroit',
   answered: 'Répondu',
@@ -167,6 +173,8 @@ const fr: Words = {
 }
 
 const it: Words = {
+  aboutYou: 'Su di te',
+  aboutYouText: 'Lo chiediamo una volta sola, anche se segni altri punti.',
   add: 'Segna un luogo',
   another: 'Segna un altro punto',
   answered: 'Risposto',
