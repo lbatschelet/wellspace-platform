@@ -1455,3 +1455,64 @@ R4:
   to: |2
                 if visited > MOST_NODES:
                     return
+R5:
+- what: Heights are lost
+  file: worker/src/wellspace_worker/glb_write.py
+  change: low = positions.min(axis=0)
+  to: low = positions.min(axis=0) * [1, 0, 1]
+- what: Directions are not turned with the rest
+  file: worker/src/wellspace_worker/glb_write.py
+  change: np.rint(y_up(part.normals) * BYTE_MAX)
+  to: np.rint(part.normals * BYTE_MAX)
+- what: Holes in pictures are filled
+  file: worker/src/wellspace_worker/glb_write.py
+  change: '            document["alphaMode"] = "MASK"'
+  to: '            document["alphaMode"] = "OPAQUE"'
+- what: Too little room for the numbers of the corners
+  file: worker/src/wellspace_worker/glb_write.py
+  change: small = corners <= SMALL_MESH
+  to: small = True
+R6:
+- what: Names are listed by chance
+  file: worker/src/wellspace_worker/glb_write.py
+  change: document["extensionsRequired"] = sorted(self.extensions - {"KHR_materials_unlit"})
+  to: 'document["extensionsRequired"] = sorted(self.extensions - {"KHR_materials_unlit"}, key=lambda _: __import__("random").random())'
+T1:
+- what: Ten times too much
+  file: worker/src/wellspace_worker/simplify.py
+  change: '        target_error=error,'
+  to: '        target_error=error * 10,'
+- what: Edges move
+  file: worker/src/wellspace_worker/simplify.py
+  change: options=FINE if keep_edges else COARSE
+  to: options=COARSE
+T2:
+- what: Corners with other colours are joined
+  file: worker/src/wellspace_worker/simplify.py
+  change: (part.normals, part.uvs, part.colors) if
+  to: (part.normals, part.uvs) if
+- what: Backs are kept
+  file: worker/src/wellspace_worker/simplify.py
+  change: _same_rows(np.sort(spots[real], axis=1))
+  to: _same_rows(spots[real])
+T3:
+- what: Rounded shapes become flat
+  file: worker/src/wellspace_worker/simplify.py
+  change: ALMOST_FLAT = 0.998
+  to: ALMOST_FLAT = 0.2
+T4:
+- what: Units are measured, not known
+  file: worker/src/wellspace_worker/fit.py
+  change: |2
+                return unit
+  to: |2
+                return scale
+- what: Turned the wrong way
+  file: worker/src/wellspace_worker/fit.py
+  change: '[[cos, -sin, 0], [sin, cos, 0], [0, 0, 1]]'
+  to: '[[cos, sin, 0], [-sin, cos, 0], [0, 0, 1]]'
+T5:
+- what: Spots above each other are taken
+  file: worker/src/wellspace_worker/fit.py
+  change: 'if spread < LEAST_SPREAD or real_spread < LEAST_SPREAD:'
+  to: 'if spread < LEAST_SPREAD:'

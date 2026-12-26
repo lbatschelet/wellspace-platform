@@ -375,14 +375,12 @@ worker/glb_read:
     R3: {text: "A file that cannot be read is refused with advice, whatever is wrong with it"}
     R4: {text: Too many triangles or objects and pictures that are too large are refused with advice}
 worker/glb_write:
-  open: comes next
   offers:
     write_glb: {text: A scene as one small GLB file}
   promises:
     R5: {text: "What is written reads back the same: places to a hundred-thousandth of the size, colours, directions and pictures"}
     R6: {text: The same scene gives the same bytes}
 worker/simplify:
-  open: comes next
   offers:
     simplify: {text: Leaves out triangles that nobody would miss}
     weld: {text: Joins corners that are the same}
@@ -392,7 +390,6 @@ worker/simplify:
     T2: {text: "Joining changes nothing that can be seen, and a triangle that is there twice is drawn once"}
     T3: {text: Directions go only where nearly every triangle is flat}
 worker/fit:
-  open: comes next
   offers:
     fit: {text: "Finds where a model stands, from spots known in both"}
     Fit: {text: The answer}

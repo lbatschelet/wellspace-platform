@@ -7,6 +7,8 @@ import numpy as np
 from wellspace_worker.problems import Refused
 from wellspace_worker.scene import Floats
 
+__all__ = ["Fit", "fit"]
+
 UNITS_M = {"metres": 1.0, "centimetres": 0.01, "millimetres": 0.001, "inches": 0.0254, "feet": 0.3048}
 UNIT_TOLERANCE = 0.03
 LEAST_SPREAD = 1e-6

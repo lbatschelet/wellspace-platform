@@ -1,4 +1,7 @@
-"""Removes triangles nobody would miss, up to a stated error in metres."""
+"""Removes triangles nobody would miss, up to a stated error in metres.
+
+The library estimates the error. Measured, single spots move up to about twice as far.
+"""
 
 from dataclasses import replace
 from typing import Any
@@ -8,6 +11,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from wellspace_worker.scene import Ints, Part, unit
+
+__all__ = ["simplify", "weld", "without_needless_normals"]
 
 FINE = meshoptimizer.SIMPLIFY_ERROR_ABSOLUTE | meshoptimizer.SIMPLIFY_LOCK_BORDER
 ALMOST_FLAT = 0.998
@@ -62,7 +67,7 @@ def _same_rows(table: NDArray[np.number[Any]]) -> tuple[Ints, Ints]:
 
 
 def simplify(part: Part, error: float, triangles: int = 0, *, keep_edges: bool = True) -> Part:
-    """At most `error` metres away from the original, and not fewer than about `triangles` triangles.
+    """About `error` metres away from the original, and not fewer than about `triangles` triangles.
 
     With `keep_edges` the open edges stay where they are, which neighbouring pieces rely on.
     """

@@ -14,6 +14,8 @@ from PIL import Image
 
 from wellspace_worker.scene import Copies, Floats, Ints, Material, Part, Scene
 
+__all__ = ["write_glb"]
+
 UNSIGNED_SHORT, UNSIGNED_INT, FLOAT = 5123, 5125, 5126
 BYTE, UNSIGNED_BYTE = 5120, 5121
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
@@ -130,7 +132,7 @@ class _Writer:
         primitive = {
             "attributes": attributes,
             "indices": self._indices(part.faces, len(part.positions)),
-            "material": self._material(part.material),
+            "material": self._material(part.material if part.colors is None else Material()),
         }
         self.json["meshes"].append({"primitives": [primitive]})
         return len(self.json["meshes"]) - 1
