@@ -65,9 +65,10 @@ is lost together with it. `--hard-links` keeps files single there too:
 People may withdraw their answers. Delete backups after 30 days, so that withdrawn answers disappear there too.
 Deleting one folder never harms the others.
 
-`scripts/restore.sh backups/<date>` puts a backup into a new, empty platform. After a restore, answers withdrawn
-since that backup are back: look at the time of the backup, and delete them again if you know of any. A backup
-that is a single `.tar` file is older, and needs the scripts of the version that made it.
+`scripts/restore.sh backups/<date>` puts a backup into a new, empty platform. Answers and projects
+that people deleted after that backup are deleted again, if a newer backup lies beside it: every backup has a
+list of what was deleted, `gone.list`, with random numbers only. So copy the whole folder `backups/` to the new
+server, not just the backup you want. What was deleted after the newest backup is back. A backup that is a single `.tar` file is older, and needs the scripts of the version that made it.
 
 Both scripts are tested with every change: `checks/whole_platform.py` loses everything and brings it back.
 

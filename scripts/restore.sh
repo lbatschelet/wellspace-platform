@@ -16,5 +16,13 @@ docker compose exec -T db pg_restore -U wellspace --clean --if-exists --single-t
 tar -C "$source/files" -cf - originals places | docker compose run --rm -T --no-deps server tar -C /data -xf -
 # The backup may come from an older version.
 docker compose run --rm -T --no-deps migrate
+# What people deleted later must not come back. The backups beside this one know it. An owner may have brought
+# a project back again, so only the newest list counts there. An answer taken back stays taken back.
+mapfile -t lists < <(find "$(dirname "$source")" -mindepth 2 -maxdepth 2 -name gone.list ! -path '*.part/*' \
+  -printf '%T@ %p\n' | sort -n | cut -d ' ' -f 2-)
+if [ "${#lists[@]}" -gt 0 ]; then
+  { sed -n '/^submission /p' "${lists[@]}" | sort -u; sed -n '/^project /p' "${lists[-1]}"; } \
+    | docker compose run --rm -T --no-deps server python manage.py gone --delete-again
+fi
 docker compose start server caretaker
 echo "Restored."

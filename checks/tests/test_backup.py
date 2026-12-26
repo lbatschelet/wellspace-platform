@@ -16,6 +16,8 @@ case "$*" in
   pg_dump*) cat ../database ;;
   psql*) echo 0 ;;
   pg_restore*) cat > ../database ;;
+  "python manage.py gone") cat ../gone ;;
+  "python manage.py gone --delete-again") cat > ../deleted-again ;;
   find*) "$@"; [ ! -e ../vanishes ] || rm -f "$(cat ../vanishes)" ;;
   "tar -C /data -xf -") tar -xf - ;;
   tar*) [ ! -e ../offline ] || exit 1; tee ../asked | grep -v "^$(cat ../unreadable)$" | "$@" ;;
@@ -32,6 +34,7 @@ class Stage:
         (folder / "tools/docker").chmod(0o755)
         (folder / "database").write_text("answers")
         (folder / "unreadable").write_text("nothing")
+        (folder / "gone").write_text("")
         self.add("places/1/place.json")
         self.add("originals/1/a model with spaces.glb")
 
@@ -136,3 +139,24 @@ def test_only_its_owner_can_read_a_backup(stage: Stage) -> None:
 def test_something_else_is_not_restored(stage: Stage) -> None:
     assert stage.run("restore.sh", stage.data) == 1
     assert (stage.folder / "database").read_text() == "answers"
+
+
+def test_what_was_deleted_after_a_backup_is_deleted_again(stage: Stage) -> None:
+    lists = {
+        "monday": "submission 1\nproject a then\n",
+        "tuesday": "submission 1\nsubmission 2\nproject b then\n",
+        # Somebody had restored monday by now, which never knew the second submission.
+        "wednesday": "submission 1\nproject c then\n",
+    }
+    for name, text in lists.items():
+        (stage.folder / "gone").write_text(text)
+        stage.backup(name)
+    assert stage.run("restore.sh", stage.backups / "monday") == 0
+    again = (stage.folder / "deleted-again").read_text()
+    assert again == "submission 1\nsubmission 2\nproject c then\n"
+
+
+def test_a_backup_without_a_list_can_be_restored(stage: Stage) -> None:
+    (stage.backup("monday") / "gone.list").unlink()
+    assert stage.run("restore.sh", stage.backups / "monday") == 0
+    assert not (stage.folder / "deleted-again").exists()

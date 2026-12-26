@@ -38,6 +38,9 @@ LC_ALL=C comm -13 "${before:-$part/none}/files.list" "$part/first.list" | cut -d
   | docker compose exec -T -w /data server tar --ignore-failed-read -cf - -T - \
   | tar -C "$part/files" -xpf -
 
+# What people deleted. An older backup that is restored one day does not know it: see restore.sh.
+docker compose exec -T server python manage.py gone > "$part/gone.list"
+
 # What was deleted meanwhile may be missing, and nothing else.
 list | LC_ALL=C comm -12 "$part/first.list" - > "$part/files.list"
 missing=$(cut -d ' ' -f 3- "$part/files.list" | (cd "$part/files" && xargs -r -d '\n' ls -d 2>&1 > /dev/null) || true)
