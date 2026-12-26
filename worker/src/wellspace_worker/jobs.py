@@ -17,7 +17,7 @@ from jsonschema import ValidationError
 from wellspace_worker import contracts
 from wellspace_worker.problems import Failed, Problem, Refused
 
-__all__ = ["Limits", "run", "taking_turns", "waiting"]
+__all__ = ["Limits", "run", "run_alone", "taking_turns", "waiting"]
 
 MOST_ATTEMPTS = 3
 NO_ID = "00000000-0000-0000-0000-000000000000"
@@ -130,24 +130,25 @@ def _remove_leftovers(folder: Path) -> None:
 
 
 def _in_own_process(folder: Path, limits: Limits) -> dict[str, Any]:
-    command = [
-        sys.executable,
-        "-m",
-        "wellspace_worker.one_job",
-        str(folder),
-        str(limits.memory_mb),
-        str(limits.seconds),
-    ]
-    try:
-        subprocess.run(command, check=False, timeout=limits.seconds)  # noqa: S603 - our own module
-    except subprocess.TimeoutExpired as error:
-        raise _too_much() from error
+    if run_alone("wellspace_worker.one_job", folder, limits=limits) is None:
+        raise _too_much()
     report = folder / "child-result.json"
     if not report.exists():
         raise _too_much()
     result: dict[str, Any] = json.loads(report.read_text())
     report.unlink()
     return result
+
+
+def run_alone(module: str, *arguments: object, limits: Limits) -> int | None:
+    """Runs a module of ours as a process of its own and says how it ended. Nothing if it took too long."""
+    words = [str(word) for word in (*arguments, limits.memory_mb, limits.seconds)]
+    command = [sys.executable, "-m", module, *words]
+    try:
+        done = subprocess.run(command, check=False, timeout=limits.seconds)  # noqa: S603 - our own module
+    except subprocess.TimeoutExpired:
+        return None
+    return done.returncode
 
 
 def _too_much() -> Refused:

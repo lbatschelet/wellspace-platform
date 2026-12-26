@@ -4,19 +4,17 @@ The process gives up memory and time beyond a limit, and for uploads also the in
 """
 
 import json
-import os
-import resource
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
 from wellspace_worker import contracts
+from wellspace_worker.confined import forbid_internet, limit
 from wellspace_worker.model import Imported, import_model
 from wellspace_worker.place_write import write_place
 from wellspace_worker.problems import Failed, Problem, Refused
 
-MEBIBYTE = 2**20
 TOO_BIG = (
     "too_much_memory",
     "The import needs more memory than we allow. Use a simpler model or a smaller area.",
@@ -62,22 +60,6 @@ def _import(task: dict[str, Any], inputs: Path) -> Imported:
     from wellspace_worker.area import contract as area  # noqa: PLC0415 - uploads never load this code
 
     return area.import_area(task)
-
-
-def forbid_internet() -> None:
-    """From here on this process opens no connection. The container's own wall comes on top of this."""
-    sys.addaudithook(refuse_internet)
-
-
-def refuse_internet(event: str, _: tuple[Any, ...]) -> None:
-    if event.startswith("socket."):
-        raise PermissionError("Uploads are opened without internet access")
-
-
-def limit(memory_mb: int, seconds: int) -> None:
-    resource.setrlimit(resource.RLIMIT_AS, (memory_mb * MEBIBYTE, memory_mb * MEBIBYTE))
-    resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds))
-    os.nice(10)
 
 
 def main() -> None:

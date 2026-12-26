@@ -14,7 +14,7 @@ import pytest
 
 from tests.builders import JOB_ID, as_glb, house, job, model_task
 from tests.viewing import document
-from wellspace_worker import command, contracts, jobs, one_job
+from wellspace_worker import command, confined, contracts, jobs, one_job
 from wellspace_worker.area import contract as area
 from wellspace_worker.command import main
 from wellspace_worker.jobs import Limits, run, waiting
@@ -149,7 +149,7 @@ def test_the_upload_stays_as_it_was(tmp_path: Path) -> None:
 
 OFFLINE = """
 import socket
-from wellspace_worker.one_job import forbid_internet
+from wellspace_worker.confined import forbid_internet
 forbid_internet()
 for attempt in (
     lambda: socket.create_connection(("127.0.0.1", {port})),
@@ -232,7 +232,7 @@ def test_a_job_that_only_waits_is_stopped_too(tmp_path: Path) -> None:
 
 @pytest.mark.promise("C8")
 def test_an_import_lets_surveys_go_first() -> None:
-    code = "import os; from wellspace_worker.one_job import limit; limit(1000, 10); print(os.nice(0))"
+    code = "import os; from wellspace_worker.confined import limit; limit(1000, 10); print(os.nice(0))"
     done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603 - our own code
     assert int(done.stdout) == os.nice(0) + 10
 
@@ -291,9 +291,9 @@ def test_every_kind_of_trouble_becomes_a_result(
 
 @pytest.mark.promise("C6")
 def test_only_connections_are_forbidden() -> None:
-    one_job.refuse_internet("open", ())
+    confined.refuse_internet("open", ())
     with pytest.raises(PermissionError):
-        one_job.refuse_internet("socket.connect", ())
+        confined.refuse_internet("socket.connect", ())
 
 
 @pytest.mark.promise("C2")
