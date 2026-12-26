@@ -5,7 +5,7 @@ import { useState } from 'react'
 import type { Address } from './address'
 import type { Services } from './services'
 import type { Outbox } from './outbox'
-import { needsConsent, rememberedVisit, startVisit } from './survey'
+import { needsConsent, rememberedVisit, rememberVisit, startVisit } from './survey'
 import type { Words } from './words'
 
 /** What the person is doing right now. */
@@ -37,7 +37,7 @@ export function useAnswering({ address, services, survey, outbox, language, word
     setStatus(message)
   }
   const answer = (position: Position, visit: Visit) => {
-    session.write('visit', visit)
+    rememberVisit(session, { visit, station: address.station })
     setMode({ kind: 'answering', position, visit })
   }
   const begin = async (position: Position, consent: boolean) => {
@@ -63,7 +63,7 @@ export function useAnswering({ address, services, survey, outbox, language, word
       look()
     },
     choose: (position: Position) => {
-      const visit = rememberedVisit(session, survey)
+      const visit = rememberedVisit(session, survey, address.station)
       setStatus(null)
       if (visit) answer(position, visit)
       else if (needsConsent(survey)) setMode({ kind: 'consent', position })

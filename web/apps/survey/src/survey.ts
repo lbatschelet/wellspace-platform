@@ -59,10 +59,19 @@ export function speaker(survey: Survey, language: string) {
   return (text: Text) => textIn(text, language, survey.default_language)
 }
 
-/** The visit of this browser session, if it saw the version that is current now. */
-export function rememberedVisit(memory: Memory, survey: Survey): Visit | null {
-  const visit = memory.read('visit') as Visit | null
-  return visit?.version === survey.version ? visit : null
+interface Remembered {
+  visit: Visit
+  station: string | null
+}
+
+export function rememberVisit(memory: Memory, remembered: Remembered): void {
+  memory.write('visit', remembered)
+}
+
+/** The visit of this browser tab, if it began at this station and saw the version that is current now. */
+export function rememberedVisit(memory: Memory, survey: Survey, station: string | null): Visit | null {
+  const last = memory.read('visit') as Partial<Remembered> | null
+  return last?.visit?.version === survey.version && last.station === station ? last.visit : null
 }
 
 export async function startVisit(
