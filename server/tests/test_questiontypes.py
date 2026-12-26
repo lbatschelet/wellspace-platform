@@ -17,6 +17,7 @@ OPTIONS = [
     {"key": "smell", "label": {"de": "Geruch"}, "retired": True},
 ]
 LABELS = {"shade": {"de": "Schatten"}, "noise": {"de": "Lärm"}, "smell": {"de": "Geruch"}}
+ORDER = "1=shade|2=noise|3=smell"
 
 
 def make(**settings: object) -> BaseQuestion:
@@ -29,13 +30,15 @@ ONE = make(type="choice", options=OPTIONS)
 MANY = make(type="choice", options=OPTIONS, multiple=True, other={"label": NAMES, "max_length": 10})
 INFLUENCE = make(type="influence", options=OPTIONS, low=NAMES, high=NAMES)
 TEXT = make(type="text", max_length=20)
-ALL = [SLIDER, ONE, MANY, INFLUENCE, TEXT]
+STEPS = make(type="steps", options=OPTIONS)
+UNSURE = make(type="steps", options=OPTIONS, unsure={"de": "Weiss nicht"})
+ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT]
 
 anything = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
     lambda inner: (
         st.lists(inner, max_size=3)
-        | st.dictionaries(st.sampled_from(["shade", "options", "other", "x"]), inner)
+        | st.dictionaries(st.sampled_from(["shade", "step", "options", "other", "x"]), inner)
     ),
     max_leaves=5,
 )
@@ -68,6 +71,11 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
         (SLIDER, 101),
         (SLIDER, "50"),
         (SLIDER, True),
+        (STEPS, {"step": None}),
+        (STEPS, {"step": "smell"}),
+        (STEPS, "shade"),
+        (UNSURE, {}),
+        (UNSURE, {"step": "unsure"}),
         (ONE, {"options": []}),
         (ONE, {"options": ["shade", "noise"]}),
         (ONE, {"options": ["smell"]}),
@@ -93,6 +101,10 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
     [
         (SLIDER, 42.5, [42.5]),
         (SLIDER, 100 / 3, [33.333333]),
+        (STEPS, {"step": "noise"}, ["noise", 2]),
+        (UNSURE, {"step": "shade"}, ["shade", 1]),
+        (make(type="steps", options=OPTIONS[::-1]), {"step": "noise"}, ["noise", 2]),
+        (UNSURE, {"step": None}, ["unsure", None]),
         (ONE, {"options": ["noise"], "other": None}, ["noise"]),
         (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
         (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
@@ -112,6 +124,8 @@ def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells
     [
         ({"type": "slider", "min": 5, "max": 5}, "empty_range"),
         ({"type": "slider", "min": 0, "max": 1, "step": 2}, "step_too_large"),
+        ({"type": "steps", "options": OPTIONS[1:]}, "too_few_options"),
+        ({"type": "steps", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
         ({"type": "choice", "options": OPTIONS[1:]}, "too_few_options"),
         ({"type": "choice", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
         ({"type": "influence", "options": OPTIONS[2:]}, "too_few_options"),
@@ -132,6 +146,8 @@ def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
     ("question", "places"),
     [
         (SLIDER, ["label", "low", "high"]),
+        (STEPS, ["label", "options.shade", "options.noise"]),
+        (UNSURE, ["label", "options.shade", "options.noise", "unsure"]),
         (ONE, ["label", "options.shade", "options.noise"]),
         (MANY, ["label", "options.shade", "options.noise", "other"]),
         (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
@@ -148,6 +164,8 @@ def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion
     ("question", "meaning"),
     [
         (SLIDER, {"min": 0, "max": 100, "step": 1, "low": NAMES, "high": NAMES}),
+        (STEPS, {"options": LABELS, "order": ORDER}),
+        (UNSURE, {"options": LABELS, "order": ORDER, "unsure": {"de": "Weiss nicht"}}),
         (ONE, {"multiple": False, "options": LABELS}),
         (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
         (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
@@ -166,6 +184,10 @@ def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict
     [
         (MANY, "schatt", [Holds({"options": ["shade"]}), Written(("other",))]),
         (ONE, "shade", []),
+        (STEPS, "geruch", [Holds({"step": "smell"})]),
+        (STEPS, "weiss", []),
+        (UNSURE, "weiss", [Holds({"step": None})]),
+        (UNSURE, "schatt", [Holds({"step": "shade"})]),
         (ONE, "geruch", [Holds({"options": ["smell"]})]),
         (TEXT, "schatt", [Written()]),
         (SLIDER, "text", []),
@@ -179,6 +201,6 @@ def test_a_search_knows_the_words_and_not_the_keys(
 
 
 @pytest.mark.promise("Q8")
-def test_only_the_slider_stays_untouched_and_colours_markers() -> None:
+def test_only_the_slider_stays_untouched_and_only_scales_colour_markers() -> None:
     assert [q for q in ALL if q.can_stay_untouched] == [SLIDER]
-    assert [q for q in ALL if q.can_colour_markers] == [SLIDER]
+    assert [q for q in ALL if q.can_colour_markers] == [SLIDER, STEPS, UNSURE]

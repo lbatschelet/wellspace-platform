@@ -1788,6 +1788,81 @@
         "title": "StationOut",
         "type": "object"
       },
+      "StepsQuestion": {
+        "additionalProperties": false,
+        "description": "A scale on which every step has a name. The options are the steps, from one end to the other.",
+        "properties": {
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "steps",
+            "title": "Type",
+            "type": "string"
+          },
+          "unsure": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                    "maxLength": 500,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsure"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "StepsQuestion",
+        "type": "object"
+      },
       "SubmissionOut": {
         "additionalProperties": false,
         "properties": {
@@ -2047,6 +2122,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
+                  "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion"
                 },
                 "propertyName": "type"
@@ -2054,6 +2130,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/StepsQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"
@@ -2174,6 +2253,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
+                  "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion"
                 },
                 "propertyName": "type"
@@ -2181,6 +2261,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/StepsQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"

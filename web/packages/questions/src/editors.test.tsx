@@ -30,11 +30,14 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'choice', 'influence', 'text'] as const)('[W4] a new %s has nothing answered', (type) => {
-  const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
-  expect(question).toMatchObject({ type, key: 'new', label: { de: 'Neu' }, help: {}, retired: false })
-  expect(typeOf(question).finish(typeOf(question).empty, question)).toMatchObject({ value: null })
-})
+it.each(['slider', 'steps', 'choice', 'influence', 'text'] as const)(
+  '[W4] a new %s has nothing answered',
+  (type) => {
+    const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
+    expect(question).toMatchObject({ type, key: 'new', label: { de: 'Neu' }, help: {}, retired: false })
+    expect(typeOf(question).finish(typeOf(question).empty, question)).toMatchObject({ value: null })
+  },
+)
 
 it('[W4] a new slider goes from 0 to 100', () => {
   expect(scaleOf(edit('slider')())?.at(50)).toBe(0.5)
@@ -67,6 +70,26 @@ it('[W4] edits a choice', async () => {
   })
   await userEvent.click(screen.getByRole('switch', { name: 'Offer “Other” with a text field' }))
   expect(question()).toMatchObject({ other: null })
+})
+
+it('[W4] edits a labelled scale', async () => {
+  const question = edit('steps')
+  await addOption('kalt')
+  await addOption('heiss')
+  const unsure = screen.getByRole('switch', { name: 'Offer “Don’t know” below the scale' })
+  expect(unsure).not.toBeChecked()
+  await userEvent.click(unsure)
+  await userEvent.type(field('Label of “Don’t know” (de)'), 'Weiss nicht')
+  expect(question()).toMatchObject({
+    options: [
+      { key: 'kalt', label: { de: 'kalt' } },
+      { key: 'heiss', label: { de: 'heiss' } },
+    ],
+    unsure: { de: 'Weiss nicht' },
+  })
+  await userEvent.click(unsure)
+  expect(question()).toMatchObject({ unsure: null })
+  expect(screen.queryByRole('textbox', { name: 'Label of “Don’t know” (de)' })).not.toBeInTheDocument()
 })
 
 it('[W4] renames, switches off and removes options', async () => {

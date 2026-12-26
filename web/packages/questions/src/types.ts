@@ -27,6 +27,8 @@ export interface AnswerScale {
   high: Text
   /** Where a stored answer stands, from 0 to 1. Null without an answer. */
   at: (value: unknown) => number | null
+  /** Its places have names. Then an answer is read by its name, not as a spot between two ends. */
+  named: boolean
 }
 
 export type Finished = Pick<GivenAnswer, 'state' | 'value'>

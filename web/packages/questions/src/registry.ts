@@ -3,6 +3,7 @@ import type { Question } from '@wellspace/api'
 import { choice } from './choice/view'
 import { influence } from './influence/view'
 import { slider } from './slider/view'
+import { steps } from './steps/view'
 import { text } from './text/view'
 import type { QuestionType } from './types'
 
@@ -16,6 +17,7 @@ function seal<Q extends Question, Draft>(type: QuestionType<Q, Draft>): AnyType 
 /** Every question type the server knows. The compiler complains when one is missing here. */
 const TYPES: Record<Question['type'], AnyType> = {
   slider: seal(slider),
+  steps: seal(steps),
   choice: seal(choice),
   influence: seal(influence),
   text: seal(text),
