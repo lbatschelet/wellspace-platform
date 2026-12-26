@@ -2,6 +2,7 @@
 
 import ast
 import importlib
+import re
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,25 @@ def members(name: str, value: object) -> set[str]:
     return {f"{name}.{member}" for member in names if not member.startswith("_")}
 
 
+def exported(source: str) -> set[str]:
+    """What a TypeScript file passes on: `export { a, type B } from './c'`."""
+    groups = re.findall(r"^export (?:type )?\{([^}]*)\}", source, re.MULTILINE)
+    return {
+        name.strip().removeprefix("type ") for group in groups for name in group.split(",") if name.strip()
+    }
+
+
+def offered_by_package(package: Path) -> set[str]:
+    """`editors.` stands before what `@wellspace/<package>/editors` offers."""
+    folder = package / "src"
+    below = {path.parent.name: exported(path.read_text()) for path in folder.glob("*/index.ts")}
+    names = exported((folder / "index.ts").read_text())
+    return names.union(*({f"{part}.{name}" for name in found} for part, found in below.items()))
+
+
 def offered(module: str) -> set[str]:
+    if module.startswith("web/"):
+        return offered_by_package(REPOSITORY / module)
     if not (SOURCE / module / "contract.py").exists():
         return set()
     contract = importlib.import_module(f"wellspace.{module}.contract")
@@ -48,3 +67,8 @@ def test_a_module_offers_what_its_contract_lists(module: str) -> None:
 def test_members_are_read_from_the_class_itself() -> None:
     assert "P.code" in members("P", Problem)
     assert members("P", int) == set()
+
+
+def test_exports_are_read_from_typescript() -> None:
+    source = "export { a, type B } from './c'\nexport type { D } from './d'\nexport {\n  e,\n} from './e'\n"
+    assert exported(source) == {"a", "B", "D", "e"}
