@@ -44,7 +44,7 @@ function useDrawing({ boundary, onChange }: BoundaryMapProps) {
     return { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale }
   }
   const start = (event: PointerEvent<SVGSVGElement>) => {
-    const corner = event.target instanceof Element ? event.target.getAttribute('data-corner') : null
+    const corner = (event.target as Element).getAttribute('data-corner')
     event.currentTarget.setPointerCapture(event.pointerId)
     setDrag({ ...place(event), corner: corner === null ? null : Number(corner), from: window, moved: false })
   }

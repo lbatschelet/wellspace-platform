@@ -43,3 +43,8 @@ it('starts with the same scheme in the styles as in the code', () => {
     expect(css).toContain(`${name}: ${colour};`)
   }
 })
+
+it('gives grey projects every scale, since no hue is close to grey', () => {
+  expect(scalesFor('#777777')).toHaveLength(7)
+  expect(scalesFor('#ff0000').at(-1)).toMatch(/default|warmCool|redYellowBlue/)
+})

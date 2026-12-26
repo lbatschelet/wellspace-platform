@@ -30,6 +30,7 @@ function pointer(kind: Pointer, x: number, y: number, on: Element = screen.getBy
 }
 const drag = (from: [number, number], to: [number, number], on?: Element) => {
   pointer('pointerDown', ...from, on)
+  pointer('pointerMove', (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)
   pointer('pointerMove', ...to)
   pointer('pointerUp', ...to)
 }

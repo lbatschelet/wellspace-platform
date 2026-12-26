@@ -24,3 +24,9 @@ it('places a value between its ends', () => {
   expect(position(9, 1, 5)).toBe(1)
   expect(position(1, 1, 1)).toBe(0)
 })
+
+it('takes the closest of the ten colours in between', () => {
+  const colours = SCALES.default.split(' ')
+  expect(colours.map((_, index) => scaleColour('default', index / 9))).toEqual(colours)
+  expect(scaleColour('default', 0.49)).toBe(colours[4])
+})

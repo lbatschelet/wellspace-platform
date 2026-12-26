@@ -7,7 +7,7 @@ import type { Marker } from './types'
 const MERGE_PX = 44
 
 export interface Cluster {
-  markers: Marker[]
+  markers: [Marker, ...Marker[]]
   at: Vector3
 }
 
@@ -95,12 +95,10 @@ export class Pins {
       'viewer-pin-waiting',
       markers.every(({ waiting }) => waiting),
     )
-    const [first] = markers
-    if (markers.length > 1) button.textContent = String(markers.length)
-    button.setAttribute(
-      'aria-label',
-      markers.length > 1 ? `${markers.length} × ${first?.label ?? ''}` : (first?.label ?? ''),
-    )
+    const [{ label }] = markers
+    const several = markers.length > 1
+    if (several) button.textContent = String(markers.length)
+    button.setAttribute('aria-label', several ? `${markers.length} × ${label}` : label)
     button.addEventListener('click', () => {
       this.choose(group)
     })

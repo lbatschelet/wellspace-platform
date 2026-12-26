@@ -16,7 +16,7 @@ export function setUpScreen(): void {
   )
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(SCREEN.x)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(SCREEN.y)
-  HTMLElement.prototype.setPointerCapture = vi.fn()
+  Element.prototype.setPointerCapture = vi.fn()
 }
 
 /** Serves the folder testdata as if it were on the web, and answers 404 for everything else. */

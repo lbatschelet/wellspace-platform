@@ -39,6 +39,9 @@ class SceneViewer implements PlaceViewer {
   private readonly pins: Pins
   private readonly resizing: ResizeObserver
   private place: Place | null = null
+  private origin: Position = { e: 0, n: 0, h: 0 }
+  /** What one sees of a place without a model. */
+  private plate: Mesh | null = null
   private look: Look | null = null
   private model: Model | null = null
   private placing = false
@@ -70,6 +73,7 @@ class SceneViewer implements PlaceViewer {
     if (this.gone) return place
     this.clear()
     this.place = place
+    this.origin = place.origin
     this.look = new Look(place)
     const { min, max } = place.extent
     const [low, high] = [this.toScene(min), this.toScene(max)]
@@ -77,7 +81,9 @@ class SceneViewer implements PlaceViewer {
     this.show()
     this.frame.append(credits(place.credits))
     if (place.tileset === null) {
-      this.scene.add(plate(place))
+      this.plate = plate(place)
+      this.scene.add(this.plate)
+      this.draw()
       return place
     }
     const tileset = new URL(place.tileset, new URL(url, window.location.href)).toString()
@@ -105,8 +111,7 @@ class SceneViewer implements PlaceViewer {
 
   setFloor(index: number | null): void {
     const floor = index === null ? undefined : this.place?.floors[index]
-    const base = this.place?.origin.h ?? 0
-    this.look?.setFloor(floor ? { from: floor.from - base, to: floor.to - base } : null)
+    this.look?.setFloor(floor ? { from: floor.from - this.origin.h, to: floor.to - this.origin.h } : null)
     this.draw()
   }
 
@@ -133,20 +138,20 @@ class SceneViewer implements PlaceViewer {
   private clear(): void {
     this.frame.querySelector('.viewer-credits')?.remove()
     if (this.model) this.scene.remove(this.model.group)
+    if (this.plate) this.scene.remove(this.plate)
     this.model?.dispose()
     this.look?.dispose()
     this.model = null
     this.look = null
+    this.plate = null
   }
 
   private toScene({ e, n, h }: Position): Vector3 {
-    const origin = this.place?.origin ?? { e: 0, n: 0, h: 0 }
-    return new Vector3(e - origin.e, n - origin.n, h - origin.h)
+    return new Vector3(e - this.origin.e, n - this.origin.n, h - this.origin.h)
   }
 
   private toSwiss({ x, y, z }: Vector3): Position {
-    const origin = this.place?.origin ?? { e: 0, n: 0, h: 0 }
-    return { e: origin.e + x, n: origin.n + y, h: origin.h + z }
+    return { e: this.origin.e + x, n: this.origin.n + y, h: this.origin.h + z }
   }
 
   private readonly onResize = (): void => {
@@ -174,7 +179,7 @@ class SceneViewer implements PlaceViewer {
 
   private readonly onCluster = ({ markers, at }: Cluster): void => {
     const [first] = markers
-    if (markers.length === 1 && first) this.events.onMarker?.(first.id)
+    if (markers.length === 1) this.events.onMarker?.(first.id)
     else {
       this.rig.look(at, this.rig.distance * CLOSER, this.rig.bearing)
       this.draw()

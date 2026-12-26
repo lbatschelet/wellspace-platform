@@ -1,7 +1,8 @@
 import { Vector3 } from 'three'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
-import { averageColor, cluster } from './pins'
+import { averageColor, cluster, Pins } from './pins'
+import { Rig } from './rig'
 import type { Marker } from './types'
 
 const marker = (id: string, e: number, h = 0): Marker => ({
@@ -28,4 +29,21 @@ it('keeps markers on different floors apart', () => {
 it('gives merged markers the average colour', () => {
   expect(averageColor(['#ffffff', '#ffffff'])).toBe('#ffffff')
   expect(averageColor(['#ff0000', '#00ff00'])).toMatch(/^#([\da-f]{2})\1(?:00)$/)
+})
+
+it('fades a pin only while all of its answers are on their way', () => {
+  const rig = new Rig()
+  rig.resize({ x: 400, y: 700 })
+  rig.look(new Vector3(0, 0, 0), 100, 0)
+  const pins = new Pins(rig, toScene, vi.fn())
+  const waits = () => pins.layer.querySelector('.viewer-pin')?.classList.contains('viewer-pin-waiting')
+  pins.setMarkers([{ ...marker('a', 1), waiting: true }, marker('b', 1)])
+  pins.update()
+  expect(waits()).toBe(false)
+  pins.setMarkers([{ ...marker('a', 1), waiting: true }])
+  pins.setDraft(new Vector3(0, -10_000, 0))
+  pins.update()
+  expect(waits()).toBe(true)
+  // Behind the camera it is not drawn.
+  expect(pins.layer.querySelector<HTMLElement>('.viewer-draft')?.style.visibility).toBe('hidden')
 })

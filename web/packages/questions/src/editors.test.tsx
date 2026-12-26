@@ -1,20 +1,21 @@
-import type { Question } from '@wellspace/api'
+import type { Question, QuestionOf } from '@wellspace/api'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 import { scaleOf, typeOf } from '.'
 import { QUESTION_TYPES } from './editors'
+import { OptionsEditor } from './editors/OptionsEditor'
+import { toKey } from './editors/keys'
 
 /** Opens the editor of a new question and returns the question as it is at this moment. */
-function edit(type: Question['type']) {
+function edit(type: Question['type'], writing = { language: 'de', defaultLanguage: 'de' }) {
   const { create, Editor } = QUESTION_TYPES[type]
   let current = create('new', { de: 'Neu' })
   function Example() {
     const [question, setQuestion] = useState(current)
     current = question
-    const writing = { language: 'de', defaultLanguage: 'de' }
     return <Editor {...{ question, writing }} onChange={setQuestion} />
   }
   render(<Example />)
@@ -99,4 +100,49 @@ it('[W4] edits a text', () => {
   number('Height in lines', 5)
   number('Longest text, in characters', 200)
   expect(question()).toMatchObject({ rows: 5, max_length: 200 })
+})
+
+it('[W4] lets a number be cleared and typed again', async () => {
+  const question = edit('text')
+  const lines = screen.getByRole('spinbutton', { name: 'Height in lines' })
+  const before = question()
+  await userEvent.clear(lines)
+  expect(lines).toHaveValue(null)
+  expect(question()).toEqual(before)
+  await userEvent.type(lines, '7')
+  expect(question()).toMatchObject({ rows: 7 })
+  await userEvent.clear(lines)
+  await userEvent.tab()
+  expect(lines).toHaveValue(7)
+})
+
+it('[W4] sorts options, and names one without a translation by its key', async () => {
+  const question = edit('choice', { language: 'fr', defaultLanguage: 'de' })
+  await addOption('Ombre')
+  await addOption('Vent')
+  await addOption('Vent')
+  await addOption('Vent')
+  await userEvent.type(screen.getByRole('button', { name: 'Move vent, 2 of 4' }), '{ArrowUp}')
+  const { options } = question() as QuestionOf<'choice'>
+  expect(options.map(({ key }) => key)).toEqual(['vent', 'ombre', 'vent-2', 'vent-3'])
+  await userEvent.clear(field('Option 1 (fr)'))
+  expect(question()).toMatchObject({ options: [{ label: { fr: '' } }, {}, {}, {}] })
+})
+
+it('[W4] shows where a translation is missing, and adds no option without a name', () => {
+  const writing = { language: 'fr', defaultLanguage: 'de' }
+  const onChange = vi.fn()
+  const options = [{ key: 'shade', label: { de: 'Schatten' }, retired: false }]
+  render(<OptionsEditor {...{ options, writing, onChange }} />)
+  expect(field('Option 1 (fr)')).toHaveValue('')
+  expect(field('Option 1 (fr)')).toHaveAttribute('placeholder', 'Schatten')
+  fireEvent.submit(field('New option'))
+  expect(onChange).not.toHaveBeenCalled()
+})
+
+it('[W4] makes a key of any name', () => {
+  expect(toKey('Wie geht’s?', [])).toBe('wie-gehts')
+  expect(toKey('Größe & Äste', [])).toBe('groesse-aeste')
+  expect(toKey('日本', [])).toBe('x')
+  expect(toKey(`${'a'.repeat(39)} b`, [])).toBe('a'.repeat(39))
 })

@@ -29,6 +29,9 @@ function standIn() {
     setDraft: vi.fn(),
     setPlacing: vi.fn(),
     setFloor: vi.fn(),
+    show: vi.fn(),
+    view: () => place.start_view,
+    dispose: vi.fn(),
   }
 }
 
@@ -80,4 +83,39 @@ it('starts nothing after it was closed', async () => {
   viewer.dispose()
   await loading
   expect(scene.create).not.toHaveBeenCalled()
+})
+
+it('shows the view that was asked for while it was loading, but only once', async () => {
+  device('tileset.json', true)
+  const viewer = createViewer(element, {})
+  expect(() => viewer.view()).toThrow('Nothing is shown yet')
+  const loading = viewer.load('/place.json')
+  const view = { target: origin, distance: 20, bearing: 0 }
+  viewer.show(view)
+  await loading
+  const inner = scene.create.mock.results[0]?.value as ReturnType<typeof standIn>
+  expect(inner.show).toHaveBeenCalledExactlyOnceWith(view)
+  expect(viewer.view()).toBe(place.start_view)
+  await viewer.load('/other.json')
+  expect(inner.dispose).toHaveBeenCalledOnce()
+  expect(inner.show).toHaveBeenCalledOnce()
+})
+
+it('hands everything on once there is a view', async () => {
+  device('tileset.json', true)
+  const viewer = createViewer(element, {})
+  await viewer.load('/place.json')
+  const inner = scene.create.mock.results[0]?.value as ReturnType<typeof standIn>
+  viewer.setMarkers([])
+  viewer.setDraft(origin)
+  viewer.setPlacing(true)
+  viewer.setFloor(2)
+  viewer.show()
+  viewer.dispose()
+  expect(inner.setMarkers).toHaveBeenLastCalledWith([])
+  expect(inner.setDraft).toHaveBeenLastCalledWith(origin)
+  expect(inner.setPlacing).toHaveBeenLastCalledWith(true)
+  expect(inner.setFloor).toHaveBeenLastCalledWith(2)
+  expect(inner.show).toHaveBeenCalledOnce()
+  expect(inner.dispose).toHaveBeenCalledOnce()
 })

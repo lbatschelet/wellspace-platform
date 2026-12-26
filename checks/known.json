@@ -15,29 +15,5 @@
     "worker/tests/test_place.py": 1
   },
   "unexplained": {},
-  "uncovered": {
-    "web/apps/studio/src/places/BoundaryMap.tsx": 1,
-    "web/packages/design/src/MapControls.tsx": 1,
-    "web/packages/design/src/Slider.tsx": 2,
-    "web/packages/design/src/SortableList.tsx": 17,
-    "web/packages/design/src/Studio.tsx": 2,
-    "web/packages/design/src/scales.ts": 1,
-    "web/packages/design/src/scheme.ts": 3,
-    "web/packages/questions/src/choice/view.tsx": 2,
-    "web/packages/questions/src/editors/NumberField.tsx": 1,
-    "web/packages/questions/src/editors/OptionsEditor.tsx": 6,
-    "web/packages/questions/src/editors/keys.ts": 1,
-    "web/packages/questions/src/influence/view.tsx": 1,
-    "web/packages/viewer/src/credits.ts": 1,
-    "web/packages/viewer/src/gestures.ts": 3,
-    "web/packages/viewer/src/look.ts": 1,
-    "web/packages/viewer/src/model.ts": 2,
-    "web/packages/viewer/src/open.ts": 5,
-    "web/packages/viewer/src/pins.ts": 4,
-    "web/packages/viewer/src/plan.ts": 33,
-    "web/packages/viewer/src/rig.ts": 2,
-    "web/packages/viewer/src/ring.ts": 1,
-    "web/packages/viewer/src/scene.ts": 8,
-    "web/packages/viewer/src/uploads.ts": 1
-  }
+  "uncovered": {}
 }

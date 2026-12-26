@@ -616,8 +616,8 @@ D3:
   to: FINE_ERROR_M = 0.5
 - what: A tap in 3D is 30 cm off
   file: web/packages/viewer/src/scene.ts
-  change: 'e: origin.e + x,'
-  to: 'e: origin.e + x + 0.3,'
+  change: 'e: this.origin.e + x,'
+  to: 'e: this.origin.e + x + 0.3,'
 D4:
 - what: The first view may be 30 MB
   file: worker/src/wellspace_worker/place_write.py
@@ -994,6 +994,16 @@ W4:
   file: web/packages/questions/src/influence/editor.tsx
   change: onChange({ ...question, high })
   to: onChange(question)
+- what: A number cannot be cleared to type another
+  file: web/packages/questions/src/editors/NumberField.tsx
+  change: value={typed ?? value}
+  to: value={value}
+- what: Leaves half a number behind
+  file: web/packages/questions/src/editors/NumberField.tsx
+  change: |2
+              setTyped(null)
+  to: |2
+              setTyped(typed)
 G1:
 - what: Large letters make another account
   file: server/src/wellspace/accounts/services.py

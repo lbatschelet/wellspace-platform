@@ -21,6 +21,11 @@ beforeEach(() => {
   gestures = new Gestures(element, rig, events)
 })
 
+it('does nothing while a mouse only passes over it', () => {
+  finger(element, 'move', 200, 400)
+  expect(events.onChange).not.toHaveBeenCalled()
+})
+
 it('moves the map with one finger, and does not take that for a tap', () => {
   finger(element, 'down', 200, 300)
   finger(element, 'move', 200, 400)
@@ -96,4 +101,10 @@ it('lets go of everything when it is closed', () => {
   element.dispatchEvent(new WheelEvent('wheel', { deltaY: -300 }))
   expect(events.onTap).not.toHaveBeenCalled()
   expect(events.onChange).not.toHaveBeenCalled()
+})
+
+it('keeps the menu of the right mouse button away, since that button turns the map', () => {
+  const menu = new MouseEvent('contextmenu', { cancelable: true })
+  element.dispatchEvent(menu)
+  expect(menu.defaultPrevented).toBe(true)
 })

@@ -22,6 +22,7 @@ class ChoosingViewer implements PlaceViewer {
   private placing = false
   private floor: number | null = null
   private gone = false
+  private wanted: View | undefined
 
   constructor(
     private readonly element: HTMLElement,
@@ -39,6 +40,8 @@ class ChoosingViewer implements PlaceViewer {
     this.viewer.setMarkers(this.markers)
     this.viewer.setDraft(this.draft)
     this.viewer.setFloor(this.floor)
+    if (this.wanted) this.viewer.show(this.wanted)
+    this.wanted = undefined
     return loaded
   }
 
@@ -63,7 +66,8 @@ class ChoosingViewer implements PlaceViewer {
   }
 
   show(view?: View): void {
-    this.viewer?.show(view)
+    if (this.viewer) this.viewer.show(view)
+    else this.wanted = view
   }
 
   view(): View {

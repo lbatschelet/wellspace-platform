@@ -14,12 +14,17 @@ export const SCALES = {
 
 export type ScaleName = keyof typeof SCALES
 
+/** From one colour to the next: seven letters and the space between them. */
+const STRIDE = 8
+
 const clamp = (at: number) => Math.min(1, Math.max(0, at))
 
 /** The colour at a point between 0 (low end) and 1 (high end). */
 export function scaleColour(scale: ScaleName, at: number): string {
-  const colours = SCALES[scale].split(' ')
-  return colours[Math.round(clamp(at) * (colours.length - 1))] ?? ''
+  const colours = SCALES[scale]
+  const last = Math.floor(colours.length / STRIDE)
+  const from = Math.round(clamp(at) * last) * STRIDE
+  return colours.slice(from, from + STRIDE - 1)
 }
 
 export function scaleGradient(scale: ScaleName): string {

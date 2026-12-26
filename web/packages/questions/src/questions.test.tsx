@@ -1,5 +1,5 @@
 import type { Question } from '@wellspace/api'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
@@ -116,4 +116,25 @@ it('[W3] [Q8] only a slider colours the markers, by the place between its ends',
   expect(scaleOf(temperature)).toMatchObject(ends)
   expect(scaleOf(temperature)?.at(15)).toBe(0.25)
   expect(scaleOf(temperature)?.at(null)).toBeNull()
+})
+
+it('[W1] takes back single choices without losing the others', async () => {
+  const sent = show(many)
+  const click = (name: string) => userEvent.click(screen.getByRole('checkbox', { name }))
+  await click('Schatten')
+  await click('Lärm')
+  await click('Anderes')
+  await userEvent.type(screen.getByRole('textbox', { name: 'Bitte angeben' }), 'Wind')
+  await click('Schatten')
+  expect(sent()).toEqual({ state: 'answered', value: { options: ['noise'], other: 'Wind' } })
+  await click('Anderes')
+  expect(sent()).toEqual({ state: 'answered', value: { options: ['noise'], other: null } })
+})
+
+it('[W1] sends the rating of each ticked influence', async () => {
+  const sent = show(influence)
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Schatten' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Lärm' }))
+  fireEvent.change(screen.getByRole('slider', { name: 'Lärm' }), { target: { value: '-0.5' } })
+  expect(sent()).toEqual({ state: 'answered', value: { shade: 0, noise: -0.5 } })
 })
