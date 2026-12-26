@@ -109,6 +109,21 @@ def test_settings_of_tools_are_rules_and_packages_are_not(repository: Write) -> 
     assert pull_request.Change("main").rules() == ["server/pyproject.toml"]
 
 
+def test_an_exception_that_is_no_longer_needed_is_no_change_of_rules(repository: Write) -> None:
+    def settings(*exceptions: str) -> str:
+        listed = json.dumps(list(exceptions))
+        return f'[[tool.importlinter.contracts]]\nid = "tables"\nignored_imports = {listed}\n'
+
+    repository(settings=settings("a -> b", "c -> d"))
+    subprocess.run(["git", "branch", "-f", "main", "work"], cwd=pull_request.ROOT, check=True)
+    repository(settings=settings("a -> b"))
+    assert pull_request.Change("main").rules() == []
+    repository(settings='[[tool.importlinter.contracts]]\nid = "tables"\n')
+    assert pull_request.Change("main").rules() == []
+    repository(settings=settings("a -> b", "e -> f"))
+    assert pull_request.Change("main").rules() == ["server/pyproject.toml"]
+
+
 def test_the_commands_of_the_web_part_are_rules(repository: Write) -> None:
     repository(commands='{"scripts": {"check:lint": "true"}, "dependencies": {"a": "1"}}')
     assert pull_request.Change("main").rules() == ["web/package.json"]

@@ -26,6 +26,7 @@ import tempfile
 import tomllib
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -112,10 +113,12 @@ class Change:
 
     def _settings_changed(self, name: str) -> bool:
         """These files list the packages too, which are no rules."""
+        if name.endswith("/pyproject.toml"):
+            then, now = (tomllib.loads(text).get("tool", {}) for text in (self._then(name), self._now(name)))
+            added = _exceptions(now) - _exceptions(then)
+            return bool(added) or then != now
 
         def read(text: str) -> object:
-            if name.endswith("/pyproject.toml"):
-                return tomllib.loads(text).get("tool")
             return json.loads(text or "{}").get("scripts") if name.endswith("/package.json") else None
 
         return read(self._then(name)) != read(self._now(name))
@@ -167,6 +170,14 @@ class Change:
                 return all_pass(part, changed, old)
             finally:
                 git("worktree", "remove", "--force", str(old))
+
+
+def _exceptions(tools: dict[str, Any]) -> set[tuple[str, str]]:
+    """Takes the exceptions of import-linter out of the settings. That one goes is no change of a rule."""
+    contracts = tools.get("importlinter", {}).get("contracts", [])
+    return {
+        (contract["id"], entry) for contract in contracts for entry in contract.pop("ignored_imports", [])
+    }
 
 
 def all_pass(part: str, tests: list[str], folder: Path) -> bool:
