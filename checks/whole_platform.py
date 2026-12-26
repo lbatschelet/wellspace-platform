@@ -71,14 +71,17 @@ def import_place(owner: Browser, project: str) -> str:
     return str(place)
 
 
-def take_part() -> None:
+def take_part() -> Any:
+    """Answers the survey. Gives back a way to take the answer back."""
     phone = Browser(ADDRESS)
     phone.send("GET", "/s/check")
     seen = phone.send("GET", "/api/survey/check")
     place = phone.send("GET", seen["place"])
     phone.send("GET", seen["place"].replace("place.json", place["tileset"]))
     visit = phone.send("POST", "/api/survey/check/visits", {"language": "en"})["id"]
-    phone.send("PUT", f"/api/survey/check/submissions/{uuid.uuid4()}", answers(visit))
+    submission = f"/api/survey/check/submissions/{uuid.uuid4()}"
+    phone.send("PUT", submission, answers(visit))
+    return lambda: phone.send("DELETE", f"{submission}?visit={visit}")
 
 
 def main() -> None:
@@ -114,8 +117,11 @@ def main() -> None:
     step("Someone takes part")
 
     with tempfile.TemporaryDirectory() as folder:
-        backup = Path(folder, "backup")
+        backup = Path(folder, "monday")
+        withdraw = take_part()
         subprocess.run([REPOSITORY / "scripts/backup.sh", backup], check=True)
+        withdraw()
+        subprocess.run([REPOSITORY / "scripts/backup.sh", Path(folder, "tuesday")], check=True)
         compose("down", "--volumes")
         compose("up", "--detach", "--no-build")
         wait_for("the new start", 90, lambda: Browser(ADDRESS).send("GET", "/health"))
@@ -126,7 +132,7 @@ def main() -> None:
     assert owner.send("GET", answered) == before
     take_part()
     assert owner.send("GET", answered)["total"] == 2
-    step("After losing everything, the backup brings it all back")
+    step("After losing everything, the backup brings it all back, but nothing that was taken back later")
 
 
 if __name__ == "__main__":
