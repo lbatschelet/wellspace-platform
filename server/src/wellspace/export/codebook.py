@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from wellspace.export import table
 
 if TYPE_CHECKING:
-    from wellspace.questiontypes.base import Cell
+    from wellspace.questiontypes.contract import Cell
     from wellspace.surveys.document import SurveyDocument
     from wellspace.surveys.models import SurveyVersion
 

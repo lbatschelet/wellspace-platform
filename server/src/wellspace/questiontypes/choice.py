@@ -4,8 +4,8 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, ValidationError
 
 from wellspace.common.errors import Problem
-from wellspace.common.schema import Strict, Text
-from wellspace.questiontypes.base import Cell, Holds, InvalidAnswerError, OptionQuestion, Written, says
+from wellspace.common.schema import Strict, Text, says
+from wellspace.questiontypes.base import Cell, Holds, InvalidAnswerError, OptionQuestion, Written
 
 
 class Other(Strict):

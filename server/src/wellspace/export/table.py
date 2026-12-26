@@ -4,7 +4,7 @@ import csv
 import io
 from collections.abc import Iterable
 
-from wellspace.questiontypes.base import Cell
+from wellspace.questiontypes.contract import Cell
 
 # Excel runs a cell that starts like this as a formula. A leading apostrophe stops it.
 _RISKY = ("=", "+", "-", "@", "\t", "\r")

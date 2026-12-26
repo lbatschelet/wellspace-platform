@@ -14,7 +14,7 @@ from wellspace.answers import services as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
 from wellspace.projects import services as projects
-from wellspace.questiontypes.registry import Question
+from wellspace.questiontypes.contract import Question
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import Palette, SurveyDocument
 from wellspace.web import guard

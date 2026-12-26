@@ -854,3 +854,105 @@ F10:
                 self.shelf,
   to: |2
                 "all",
+Q1:
+- what: A number is not rounded the same way twice
+  file: server/src/wellspace/questiontypes/base.py
+  change: return round(float(value), 6)
+  to: return round(float(value) / 3, 6)
+- what: Text keeps the spaces around it
+  file: server/src/wellspace/questiontypes/text.py
+  change: value.strip().replace
+  to: value.replace
+Q2:
+- what: A choice may stay empty
+  file: server/src/wellspace/questiontypes/choice.py
+  change: 'chosen == 0 or '
+  to: ''
+- what: An influence may stay empty
+  file: server/src/wellspace/questiontypes/influence.py
+  change: ' or not value:'
+  to: ':'
+- what: A text may be too long
+  file: server/src/wellspace/questiontypes/text.py
+  change: ' or len(text) > self.max_length'
+  to: ''
+- what: Options no longer offered are taken
+  file: server/src/wellspace/questiontypes/base.py
+  change: '{option.key for option in self.offered}'
+  to: '{option.key for option in self.options}'
+Q3:
+- what: The column for the own words is missing
+  file: server/src/wellspace/questiontypes/choice.py
+  change: return ["", *(["other"] if self.other else [])]
+  to: return [""]
+- what: An influence that was not ticked leaves no cell
+  file: server/src/wellspace/questiontypes/influence.py
+  change: |2
+     if option.key in rated else None
+                for option in self.options
+  to: |2
+
+                for option in self.options
+                if option.key in rated
+Q4:
+- what: An empty scale is not noticed
+  file: server/src/wellspace/questiontypes/slider.py
+  change: 'if self.min >= self.max:'
+  to: 'if self.min > self.max:'
+- what: A single option is enough
+  file: server/src/wellspace/questiontypes/choice.py
+  change: ' < 2:'
+  to: ' < 1:'
+- what: Two options with the same key are not noticed
+  file: server/src/wellspace/questiontypes/base.py
+  change: 'if len(keys) != len(set(keys)):'
+  to: 'if False:'
+Q5:
+- what: The names of the ends are not listed
+  file: server/src/wellspace/questiontypes/base.py
+  change: |2
+            yield "low", self.low
+            yield "high", self.high
+  to: |2
+            yield "low", self.low
+- what: Options no longer offered still need a translation
+  file: server/src/wellspace/questiontypes/base.py
+  change: 'for option in self.offered:'
+  to: 'for option in self.options:'
+Q6:
+- what: Options no longer offered are missing from the codebook
+  file: server/src/wellspace/questiontypes/choice.py
+  change: option.label for option in self.options}
+  to: option.label for option in self.offered}
+- what: The step of a slider is not explained
+  file: server/src/wellspace/questiontypes/slider.py
+  change: '"step": self.step, '
+  to: ''
+Q7:
+- what: Keys are found
+  file: server/src/wellspace/questiontypes/choice.py
+  change: if says(option.label, word))
+  to: if says(option.label, word) or word in option.key)
+- what: Own words are not found
+  file: server/src/wellspace/questiontypes/choice.py
+  change: yield Written(("other",))
+  to: yield from ()
+Q8:
+- what: Every type can stay untouched
+  file: server/src/wellspace/questiontypes/base.py
+  change: 'can_stay_untouched: ClassVar[bool] = False'
+  to: 'can_stay_untouched: ClassVar[bool] = True'
+- what: A slider cannot colour markers
+  file: server/src/wellspace/questiontypes/slider.py
+  change: |2
+        can_colour_markers: ClassVar[bool] = True
+  to: ''
+Q9:
+- what: Saving answers knows the slider by name
+  file: server/src/wellspace/answers/services.py
+  change: not question.can_stay_untouched
+  to: question.type != "slider"
+- what: Publishing knows the slider by name
+  file: server/src/wellspace/surveys/checks.py
+  change: question.can_colour_markers
+  to: question.type == "slider"

@@ -19,8 +19,7 @@ from wellspace.surveys import services as surveys
 if TYPE_CHECKING:
     from wellspace.answers.models import Answer, Submission
     from wellspace.projects.services import Access
-    from wellspace.questiontypes.base import Cell
-    from wellspace.questiontypes.registry import Question
+    from wellspace.questiontypes.contract import Cell, Question
     from wellspace.surveys.document import SurveyDocument
     from wellspace.surveys.models import Survey
 

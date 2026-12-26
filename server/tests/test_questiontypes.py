@@ -1,4 +1,4 @@
-"""Each question type for itself, and the rules every type follows."""
+"""Contract Q: what every question type promises the rest of the server. See contracts/modules.yaml."""
 
 import json
 from typing import get_args
@@ -8,8 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import JsonValue, TypeAdapter
 
-from wellspace.questiontypes.base import BaseQuestion, InvalidAnswerError
-from wellspace.questiontypes.registry import Question
+from wellspace.questiontypes.contract import BaseQuestion, Holds, InvalidAnswerError, Question, Written
 
 NAMES = {"de": "Text", "en": "Text"}
 OPTIONS = [
@@ -17,6 +16,7 @@ OPTIONS = [
     {"key": "noise", "label": {"de": "Lärm"}},
     {"key": "smell", "label": {"de": "Geruch"}, "retired": True},
 ]
+LABELS = {"shade": {"de": "Schatten"}, "noise": {"de": "Lärm"}, "smell": {"de": "Geruch"}}
 
 
 def make(**settings: object) -> BaseQuestion:
@@ -46,7 +46,7 @@ def test_the_examples_cover_every_type() -> None:
     assert {type(question) for question in ALL} == set(types)
 
 
-@pytest.mark.promise("A10")
+@pytest.mark.promise("A10", "Q1", "Q3")
 @pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
 @given(value=anything)
 def test_any_input_is_either_refused_or_stored_in_a_stable_form(
@@ -61,7 +61,7 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
     assert len(question.cells(stored)) == len(question.columns())
 
 
-@pytest.mark.promise("A10")
+@pytest.mark.promise("A10", "Q2")
 @pytest.mark.parametrize(
     ("question", "value"),
     [
@@ -87,10 +87,12 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
         question.check(value)
 
 
+@pytest.mark.promise("Q1", "Q3")
 @pytest.mark.parametrize(
     ("question", "value", "cells"),
     [
         (SLIDER, 42.5, [42.5]),
+        (SLIDER, 100 / 3, [33.333333]),
         (ONE, {"options": ["noise"], "other": None}, ["noise"]),
         (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
         (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
@@ -98,9 +100,13 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
     ],
 )
 def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells: list[object]) -> None:
-    assert question.cells(question.check(value)) == cells
+    stored = question.check(value)
+    assert question.check(stored) == stored
+    assert question.cells(stored) == cells
+    assert len(question.columns()) == len(cells)
 
 
+@pytest.mark.promise("Q4")
 @pytest.mark.parametrize(
     ("parts", "code"),
     [
@@ -115,16 +121,64 @@ def test_unfinished_questions_say_what_is_missing(parts: dict[str, object], code
     assert code in {problem.code for problem in make(**parts).problems()}
 
 
+@pytest.mark.promise("Q4")
 @pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
 def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
     assert list(question.problems()) == []
 
 
-def test_retired_options_need_no_translation() -> None:
-    assert "options.smell" not in dict(INFLUENCE.texts())
-    assert dict(MANY.texts()).keys() == {"label", "options.shade", "options.noise", "other"}
+@pytest.mark.promise("Q5")
+@pytest.mark.parametrize(
+    ("question", "places"),
+    [
+        (SLIDER, ["label", "low", "high"]),
+        (ONE, ["label", "options.shade", "options.noise"]),
+        (MANY, ["label", "options.shade", "options.noise", "other"]),
+        (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
+        (TEXT, ["label"]),
+    ],
+)
+def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion, places: list[str]) -> None:
+    assert [place for place, _ in question.texts()] == places
+    assert dict(question.texts())["label"] == NAMES
 
 
-@pytest.mark.parametrize("question", ALL, ids=lambda q: type(q).__name__)
-def test_the_codebook_entry_is_plain_data(question: BaseQuestion) -> None:
-    assert json.dumps(question.meaning())
+@pytest.mark.promise("Q6")
+@pytest.mark.parametrize(
+    ("question", "meaning"),
+    [
+        (SLIDER, {"min": 0, "max": 100, "step": 1, "low": NAMES, "high": NAMES}),
+        (ONE, {"multiple": False, "options": LABELS}),
+        (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
+        (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
+        (TEXT, {"max_length": 20}),
+    ],
+)
+def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict[str, object]) -> None:
+    """Options no longer offered stay in it: old answers name them."""
+    assert question.meaning() == meaning
+    assert json.loads(json.dumps(question.meaning())) == meaning
+
+
+@pytest.mark.promise("Q7")
+@pytest.mark.parametrize(
+    ("question", "word", "places"),
+    [
+        (MANY, "schatt", [Holds({"options": ["shade"]}), Written(("other",))]),
+        (ONE, "shade", []),
+        (ONE, "geruch", [Holds({"options": ["smell"]})]),
+        (TEXT, "schatt", [Written()]),
+        (SLIDER, "text", []),
+        (INFLUENCE, "schatt", []),
+    ],
+)
+def test_a_search_knows_the_words_and_not_the_keys(
+    question: BaseQuestion, word: str, places: list[object]
+) -> None:
+    assert list(question.search(word)) == places
+
+
+@pytest.mark.promise("Q8")
+def test_only_the_slider_stays_untouched_and_colours_markers() -> None:
+    assert [q for q in ALL if q.can_stay_untouched] == [SLIDER]
+    assert [q for q in ALL if q.can_colour_markers] == [SLIDER]

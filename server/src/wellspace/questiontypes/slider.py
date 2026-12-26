@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, JsonValue
 
@@ -11,6 +11,8 @@ class SliderQuestion(NamedEndsQuestion):
     """A line between two ends. Starts in the middle; whether it was touched is recorded."""
 
     type: Literal["slider"]
+    can_stay_untouched: ClassVar[bool] = True
+    can_colour_markers: ClassVar[bool] = True
     min: float = 0
     max: float = 100
     step: Annotated[float, Field(gt=0)] = 1
