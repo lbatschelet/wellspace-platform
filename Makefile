@@ -49,7 +49,7 @@ breaks: ## Break every promise on purpose. Its tests must notice. Needs PostgreS
 	server/.venv/bin/python checks/breaks.py $(ONLY)
 
 faults: ## Put small faults into the changed lines. Tests must notice. Needs PostgreSQL
-	server/.venv/bin/python checks/faults.py $(BASE) $(if $(ONLY),--only $(ONLY))
+	server/.venv/bin/python checks/faults.py $(BASE) $(if $(PART),--part $(PART)) $(if $(ONLY),--only $(ONLY))
 
 speed: ## Let 200 people answer at once. Needs PostgreSQL
 	python3 checks/speed.py --database wellspace_speed

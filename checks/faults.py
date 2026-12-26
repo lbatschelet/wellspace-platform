@@ -2,6 +2,7 @@
 
     make faults BASE=origin/main                      the lines that changed since then
     make faults ONLY="server/src/wellspace/web/*.py"  whole files, to find old gaps
+    make faults PART=web                              only the server, the worker or the web apps
 
 Programs think up the faults, mutmut for Python and Stryker for TypeScript: `<` becomes `<=`, a condition is
 always true, an argument is missing. So a test that only runs a line, without looking at what it does, is not
@@ -26,6 +27,8 @@ from typing import Any
 import yaml
 
 REPOSITORY = Path(__file__).resolve().parents[1]
+PLUGINS = Path(__file__).parent / "plugins"
+PARTS = ("server", "worker", "web")
 CODE = re.compile(r"(server|worker)/src/.+\.py|web/(apps|packages)/[^/]+/src/.+\.tsx?")
 NO_CODE = re.compile(r".*/(migrations|gallery)/.*|.*\.test\.tsx?|web/packages/api/src/schema\.ts")
 HUNK = re.compile(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@")
@@ -42,6 +45,12 @@ number below zero as "whatever is left", and None as its usual kind of number.""
 MESSAGE = re.compile(r"(raise \w+\()?f?['\"]")
 MOST_MEMORY_KB = 3_000_000
 """For each process. Our tests need about a third of it."""
+SHOW = """
+import json, sys
+from mutmut.mutation.diff_apply import get_diff_for_mutant
+print(json.dumps({key: get_diff_for_mutant(key, path=sys.argv[1]) for key in json.load(sys.stdin)}))
+"""
+"""What `mutmut show` does, but for many faults at once: starting it for each of them takes minutes."""
 Lines = dict[str, set[int]]
 """Of each file, the numbers of the lines that count."""
 
@@ -77,6 +86,10 @@ def harmless() -> dict[Fault, str]:
 
 def is_code(name: str) -> bool:
     return bool(CODE.fullmatch(name)) and not NO_CODE.fullmatch(name)
+
+
+def part_of(name: str) -> str:
+    return name.split("/", maxsplit=1)[0]
 
 
 def changed(diff: str) -> Lines:
@@ -133,37 +146,49 @@ def python(part: str, lines: Lines, folder: Path) -> list[Fault]:
     files = [name.removeprefix(f"{part}/") for name in lines]
     settings = {"source_paths": ["src"], "only_mutate": files, "mutants_dir": f"../faults-{part}"}
     if part == "server":
-        settings |= {"also_copy": ["manage.py"], "pytest_add_cli_args": ["--reuse-db"]}
+        settings |= {"also_copy": ["manage.py"], "pytest_add_cli_args": ["--reuse-db", "-p", "own_database"]}
     with (copy / part / "pyproject.toml").open("a") as project:
         project.write("\n[tool.mutmut]\n")
         project.writelines(f"{key} = {json.dumps(value)}\n" for key, value in settings.items())
-    chosen = [
-        f"{module(name)}.{function}__mutmut_*"
+    # First without any: this makes the faults, and finds out which test runs which code.
+    made = mutmut(copy / part, "run", "none")
+    if "nothing matches" not in made.stderr:
+        raise SystemExit(f"The tests of {part} could not run.\n{(made.stdout + made.stderr)[-3000:]}")
+    known = harmless()
+    counting = {
+        key: fault
         for name, numbers in lines.items()
-        for function in functions((REPOSITORY / name).read_text(), numbers)
-    ]
-    if not chosen:
+        for key, fault in inside(copy / part, name, numbers)
+        if touches(fault, numbers) and not fault.in_a_text and fault not in known
+    }
+    if not counting:
         return []
-    done = mutmut(copy / part, "run", *chosen)
-    if "nothing matches" in done.stderr:
-        return []
+    done = mutmut(copy / part, "run", *counting)
     if done.returncode:
         raise SystemExit(f"The tests of {part} could not run.\n{(done.stdout + done.stderr)[-3000:]}")
-    return [
-        fault
-        for name, numbers in lines.items()
-        for fault in unnoticed(copy / part, copy / f"faults-{part}", name)
-        if touches(fault, numbers)
-    ]
-
-
-def unnoticed(project: Path, results: Path, name: str) -> Iterator[Fault]:
-    meta = results / f"{name.split('/', maxsplit=1)[1]}.meta"
-    codes = json.loads(meta.read_text())["exit_code_by_key"] if meta.exists() else {}
+    results = {key: code for name in lines for key, code in codes(copy / part, name).items()}
     survived, no_tests = 0, (5, 33)
-    for key, code in codes.items():
-        if code in (survived, *no_tests):
-            yield Fault(name, *replaced(mutmut(project, "show", key).stdout))
+    return [fault for key, fault in counting.items() if results[key] in (survived, *no_tests)]
+
+
+def codes(project: Path, name: str) -> dict[str, int | None]:
+    """Of each fault in this file, by its key, how the tests ended. None: it was not tried."""
+    meta = project.parent / f"faults-{project.name}" / f"{name.split('/', maxsplit=1)[1]}.meta"
+    found: dict[str, int | None] = json.loads(meta.read_text())["exit_code_by_key"] if meta.exists() else {}
+    return found
+
+
+def inside(project: Path, name: str, numbers: set[int]) -> Iterator[tuple[str, Fault]]:
+    """The faults in the functions around these lines, by their keys."""
+    around = {f"{module(name)}.{each}" for each in functions((REPOSITORY / name).read_text(), numbers)}
+    keys = [key for key in codes(project, name) if key.partition("__mutmut_")[0] in around]
+    python = REPOSITORY / project.name / ".venv" / "bin" / "python"
+    command = [str(python), "-c", SHOW, name.split("/", maxsplit=1)[1]]
+    shown = subprocess.run(
+        command, cwd=project, input=json.dumps(keys), check=True, capture_output=True, text=True
+    )
+    for key, change in json.loads(shown.stdout).items():
+        yield key, Fault(name, *replaced(change))
 
 
 def touches(fault: Fault, numbers: set[int]) -> bool:
@@ -173,7 +198,7 @@ def touches(fault: Fault, numbers: set[int]) -> bool:
 
 def mutmut(project: Path, *words: str) -> subprocess.CompletedProcess[str]:
     program = REPOSITORY / project.name / ".venv" / "bin" / "mutmut"
-    environment = {**os.environ, "WELLSPACE_DEBUG": "1", "WELLSPACE_DB_NAME": "wellspace_faults"}
+    environment = {**os.environ, "WELLSPACE_DEBUG": "1", "PYTHONPATH": str(PLUGINS)}
     # A fault can make code ask for as much memory as there is, which would end the whole machine on GitHub.
     # With a limit only the test with that fault fails, and so notices it. `-S`: tests may set another one.
     limited = ["sh", "-c", f'ulimit -S -v {MOST_MEMORY_KB} 2>/dev/null; exec "$@"', "sh", program, *words]
@@ -237,6 +262,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("base", nargs="?", default="origin/main", help="what the lines are compared with")
     parser.add_argument("--only", nargs="*", help="whole files, such as server/src/wellspace/web/*.py")
+    parser.add_argument("--part", choices=PARTS, help="only this one")
     chosen = parser.parse_args()
     if chosen.only:
         lines = {name: numbers for pattern in chosen.only for name, numbers in whole(pattern).items()}
@@ -245,6 +271,8 @@ def main() -> None:
         lines = changed(
             subprocess.run(command, cwd=REPOSITORY, check=True, capture_output=True, text=True).stdout
         )
+    if chosen.part:
+        lines = {name: numbers for name, numbers in lines.items() if part_of(name) == chosen.part}
     known = harmless()
     faults = [fault for fault in found(lines) if not fault.in_a_text and fault not in known]
     for fault in faults:
@@ -255,8 +283,8 @@ def main() -> None:
 
 def found(lines: Lines) -> Iterator[Fault]:
     with tempfile.TemporaryDirectory(prefix="wellspace-faults-") as folder:
-        for part in ("server", "worker", "web"):
-            mine = {name: numbers for name, numbers in lines.items() if name.startswith(f"{part}/")}
+        for part in PARTS:
+            mine = {name: numbers for name, numbers in lines.items() if part_of(name) == part}
             if not mine:
                 continue
             yield from typescript(mine) if part == "web" else python(part, mine, Path(folder))
