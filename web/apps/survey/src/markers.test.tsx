@@ -98,3 +98,18 @@ it('[W2] reads a labelled scale in words, although it can colour the markers', (
   expect(screen.getByText('heiss')).toBeVisible()
   expect(screen.queryByText('kühl')).toBeNull()
 })
+
+it('[W2] reads a photo by its name in the texts of the survey, and what is on no scale as it is', () => {
+  const view: Question = { ...base, key: 'view', type: 'photo', label: { de: 'Aussicht' }, max_length: 100 }
+  const names = { ...survey.words, photo: { de: 'Bild' } }
+  const answers = { view: { photo: 'n', words: 'Ein Baum', lost: false }, mood: 'viel' }
+  render(
+    <AnswerSummary
+      survey={{ ...survey, words: names, questions: [...questions, view] }}
+      say={(text) => text.de ?? ''}
+      {...{ answers }}
+    />,
+  )
+  expect(screen.getByText('Bild: Ein Baum')).toBeVisible()
+  expect(screen.getByText('viel')).toBeVisible()
+})
