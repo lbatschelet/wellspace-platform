@@ -75,8 +75,8 @@ def list_submissions(
     request: HttpRequest, project: UUID, survey: UUID, page: Query[s.SubmissionsPage]
 ) -> s.SubmissionsOut:
     who = guard.enter(request, project)
-    row = surveys.get(who, survey)
-    found = containing(review.submissions(who, row, page.shelf), row, page.search)
+    found = review.submissions(who, survey, page.shelf)
+    found = containing(found, surveys.get(who, survey), page.search)
     items = [s.SubmissionOut.of(submission) for submission in found[page.cut()]]
     return s.SubmissionsOut(total=found.count(), items=items)
 
@@ -84,28 +84,28 @@ def list_submissions(
 @router.post(SURVEY + "/submissions/approval", response={204: None})
 def decide(request: HttpRequest, project: UUID, survey: UUID, body: s.ApprovalIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.decide(who, surveys.get(who, survey), body.submissions, body.approval)
+    review.decide(who, survey, body.submissions, body.approval)
     return Status(204, None)
 
 
 @router.post(SURVEY + "/submissions/set-aside", response={204: None})
 def set_aside(request: HttpRequest, project: UUID, survey: UUID, body: s.SetAsideIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.set_aside(who, surveys.get(who, survey), body.submissions, body.reason)
+    review.set_aside(who, survey, body.submissions, body.reason)
     return Status(204, None)
 
 
 @router.post(SURVEY + "/submissions/take-back", response={204: None})
 def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.SelectionIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.take_back(who, surveys.get(who, survey), body.submissions)
+    review.take_back(who, survey, body.submissions)
     return Status(204, None)
 
 
 @router.get(SURVEY + "/download")
 def download_answers(request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all") -> HttpResponse:
     who = guard.enter(request, project)
-    name, content = download(who, surveys.get(who, survey), shelf)
+    name, content = download(who, survey, shelf)
     return HttpResponse(
         content,
         content_type="application/zip",

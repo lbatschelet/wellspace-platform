@@ -11,6 +11,7 @@ from django.utils import timezone
 from wellspace.answers.models import SetAside, Submission
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.projects import contract as projects
+from wellspace.surveys import services as surveys
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -27,9 +28,9 @@ Approval = Literal["waiting", "approved", "rejected"]
 ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
 
 
-def submissions(who: Access, survey: Survey, shelf: Shelf = "all") -> QuerySet[Submission]:
+def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> QuerySet[Submission]:
     """Newest first, everything loaded that a list or a download needs."""
-    found = Submission.objects.filter(survey=survey, survey__project_id=who.project.id, withdrawn_at=None)
+    found = Submission.objects.filter(survey_id=surveys.get(who, survey_id).pk, withdrawn_at=None)
     if shelf == "set_aside":
         found = found.filter(set_aside__in=ACTIVE_NOTES)
     elif shelf != "all":
@@ -60,17 +61,16 @@ def counts(who: Access) -> dict[UUID, dict[str, int]]:
 
 def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[Submission]:
     who.require_owner()
-    found = Submission.objects.filter(
-        survey=survey, survey__project_id=who.project.id, withdrawn_at=None, pk__in=ids
-    )
+    found = Submission.objects.filter(survey_id=survey.pk, withdrawn_at=None, pk__in=ids)
     if found.count() != len(set(ids)):
         raise NotFoundError
     return found
 
 
 @transaction.atomic
-def decide(who: Access, survey: Survey, ids: list[UUID], approval: Approval) -> None:
+def decide(who: Access, survey_id: UUID, ids: list[UUID], approval: Approval) -> None:
     """Whether other participants may see these answers. Has no effect on the download."""
+    survey = surveys.get(who, survey_id)
     _selected(who, survey, ids).update(
         approval=approval, approval_by_id=who.person.id, approval_at=timezone.now()
     )
@@ -78,8 +78,8 @@ def decide(who: Access, survey: Survey, ids: list[UUID], approval: Approval) -> 
 
 
 @transaction.atomic
-def set_aside(who: Access, survey: Survey, ids: list[UUID], reason: str) -> None:
-    reason = reason.strip()
+def set_aside(who: Access, survey_id: UUID, ids: list[UUID], reason: str) -> None:
+    survey, reason = surveys.get(who, survey_id), reason.strip()
     if not reason:
         raise refuse("reason_missing", "Say why these answers are set aside.", "reason")
     for submission in _selected(who, survey, ids).exclude(set_aside__in=ACTIVE_NOTES):
@@ -90,8 +90,9 @@ def set_aside(who: Access, survey: Survey, ids: list[UUID], reason: str) -> None
 
 
 @transaction.atomic
-def take_back(who: Access, survey: Survey, ids: list[UUID]) -> None:
+def take_back(who: Access, survey_id: UUID, ids: list[UUID]) -> None:
     """Undoes `set_aside`."""
+    survey = surveys.get(who, survey_id)
     notes = ACTIVE_NOTES.filter(submission__in=_selected(who, survey, ids))
     notes.update(undone_at=timezone.now(), undone_by_id=who.person.id)
     projects.record(who, "answers.taken_back", survey.key, {"answers": [str(p) for p in ids]})

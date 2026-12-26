@@ -109,12 +109,12 @@ def test_others_answers_need_permission_and_approval(world: World, visitor: Clie
         visit.submit()
         url = f"/api/survey/{version.survey.key}/answers"
         assert visitor.get(url).json() == []
-        review.decide(world.access, version.survey, [visit.last], "approved")
+        review.decide(world.access, version.survey_id, [visit.last], "approved")
     assert visitor.get("/api/survey/hidden/answers").json() == []
     [other] = visitor.get("/api/survey/shown/answers").json()
     # The colour question and the chosen one, but not the free text.
     assert other["answers"] == {"mood": 80.0, "why": {"options": ["shade"], "other": None}}
-    review.set_aside(world.access, shown.survey, [Submission.objects.get(survey=shown.survey).pk], "Test")
+    review.set_aside(world.access, shown.survey_id, [Submission.objects.get(survey=shown.survey).pk], "Test")
     assert visitor.get("/api/survey/shown/answers").json() == []
 
 

@@ -310,11 +310,11 @@ B3:
 - what: Owners may not set answers aside
   file: server/src/wellspace/answers/review.py
   change: |2
-        reason = reason.strip()
+        survey, reason = surveys.get(who, survey_id), reason.strip()
   to: |2
+        survey, reason = surveys.get(who, survey_id), reason.strip()
         if who.role == "owner":
             raise refuse("no", "no", "reason")
-        reason = reason.strip()
 B4:
 - what: The last owner can leave
   file: server/src/wellspace/projects/services.py

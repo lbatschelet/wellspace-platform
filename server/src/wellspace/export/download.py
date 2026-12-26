@@ -18,6 +18,8 @@ from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 
 if TYPE_CHECKING:
+    from uuid import UUID
+
     from wellspace.answers.models import Answer, Submission
     from wellspace.projects.contract import Access
     from wellspace.questiontypes.contract import Cell, Question
@@ -80,7 +82,8 @@ class _Export:
         self.versions = [(version, surveys.read(version)) for version in surveys.versions(survey)]
         self.places = places.versions({version.place_version_id for version, _ in self.versions})
         self.documents = {version.pk: document for version, document in self.versions}
-        self.submissions = sorted(review.submissions(who, survey, shelf), key=lambda s: (s.created_at, s.pk))
+        found = review.submissions(who, survey.pk, shelf)
+        self.submissions = sorted(found, key=lambda s: (s.created_at, s.pk))
         self.questions = self._questions()
 
     def _questions(self) -> dict[str, list[str]]:
@@ -178,10 +181,11 @@ def _parts(question: Question | None, answer: Answer | None) -> dict[str, Cell]:
     return dict(zip(question.columns(), question.cells(answer.value), strict=True))
 
 
-def download(who: Access, survey: Survey, shelf: review.Shelf = "all") -> tuple[str, bytes]:
+def download(who: Access, survey_id: UUID, shelf: review.Shelf = "all") -> tuple[str, bytes]:
     """File name and content. A download of only part of the answers says so in both."""
     if not who.may_download:
         raise NotAllowedError
+    survey = surveys.get(who, survey_id)
     export = _Export(who, survey, shelf)
     name = f"wellspace-{survey.key}" + ("" if shelf == "all" else f"-only-{shelf}")
     buffer = io.BytesIO()

@@ -5,6 +5,7 @@ import io
 import zipfile
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 import pytest
 from django.test import Client
@@ -23,7 +24,7 @@ from wellspace.surveys.models import Survey
 Rows = list[dict[str, str]]
 
 
-def unpack(world: World, survey: Survey, shelf: review.Shelf = "all") -> dict[str, Rows]:
+def unpack(world: World, survey: UUID, shelf: review.Shelf = "all") -> dict[str, Rows]:
     _, content = download(world.access, survey, shelf)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         return {
@@ -46,7 +47,7 @@ def survey(world: World, visitor: Client) -> Survey:
 
 @pytest.mark.promise("F1")
 def test_columns_are_stable(world: World, survey: Survey) -> None:
-    files = unpack(world, survey)
+    files = unpack(world, survey.pk)
     base = [
         "format", "selection", "id", "visit_id", "survey_key", "survey_version", "place_version", "language",
         "station_key", "questionnaire_key", "lv95_e", "lv95_n", "ln02_h", "created_at_utc",
@@ -73,7 +74,7 @@ def test_columns_are_stable(world: World, survey: Survey) -> None:
 def test_the_four_states_can_be_told_apart(world: World, visitor: Client) -> None:
     survey = world.published(**fixed("mood", "why", "influence")).survey
     Visit(visitor).submit(mood={"state": "untouched"}, influence={"state": "skipped"})
-    [row] = unpack(world, survey)["submissions"]
+    [row] = unpack(world, survey.pk)["submissions"]
     states = {key: row[f"answer__{key}__state"] for key in ("mood", "why", "influence", "note")}
     assert states == {"mood": "untouched", "why": "answered", "influence": "skipped", "note": "not_shown"}
     assert row["answer__mood"] == row["answer__note"] == ""
@@ -82,7 +83,7 @@ def test_the_four_states_can_be_told_apart(world: World, visitor: Client) -> Non
 
 @pytest.mark.promise("F3", "F4")
 def test_every_row_says_where_it_comes_from(world: World, survey: Survey) -> None:
-    files = unpack(world, survey)
+    files = unpack(world, survey.pk)
     expected = {
         "survey_key": "hitze",
         "survey_version": "1",
@@ -98,7 +99,7 @@ def test_every_row_says_where_it_comes_from(world: World, survey: Survey) -> Non
 
 
 def test_the_long_file_has_one_row_per_part(world: World, survey: Survey) -> None:
-    rows = unpack(world, survey)["answers"]
+    rows = unpack(world, survey.pk)["answers"]
     assert [(r["position"], r["question_key"], r["part"], r["value"]) for r in rows] == [
         ("1", "mood", "", ""),
         ("2", "why", "", "other"),
@@ -112,7 +113,7 @@ def test_the_long_file_has_one_row_per_part(world: World, survey: Survey) -> Non
 def test_times_in_utc_and_swiss_time(world: World, survey: Survey) -> None:
     with erasing():
         Submission.objects.update(created_at=datetime(2027, 7, 1, 22, 30, tzinfo=UTC))
-    [row] = unpack(world, survey)["submissions"]
+    [row] = unpack(world, survey.pk)["submissions"]
     assert row["created_at_utc"] == "2027-07-01T22:30:00+00:00"
     assert row["created_at_swiss"] == "2027-07-02T00:30:00+02:00"
 
@@ -121,8 +122,8 @@ def test_times_in_utc_and_swiss_time(world: World, survey: Survey) -> None:
 def test_answers_set_aside_are_marked(world: World, survey: Survey, visitor: Client) -> None:
     Visit(visitor).submit()
     first = Submission.objects.order_by("created_at")[0]
-    review.set_aside(world.access, survey, [first.pk], "Testlauf")
-    rows = unpack(world, survey)["submissions"]
+    review.set_aside(world.access, survey.pk, [first.pk], "Testlauf")
+    rows = unpack(world, survey.pk)["submissions"]
     assert [(row["set_aside"], row["set_aside_reason"]) for row in rows] == [("1", "Testlauf"), ("0", "")]
 
 
@@ -132,7 +133,7 @@ def test_the_codebook_holds_the_wording_of_every_version(world: World, survey: S
     new["questions"][0]["label"]["de"] = "Wie geht es dir?"
     saved = surveys.save_draft(world.access, survey.pk, 1, SurveyDocument.model_validate(new))
     surveys.publish(world.access, saved.pk, saved.revision)
-    rows = unpack(world, survey)["codebook"]
+    rows = unpack(world, survey.pk)["codebook"]
     wording = {
         row["survey_version"]: row["text"]
         for row in rows
@@ -151,7 +152,7 @@ def test_the_codebook_holds_the_wording_of_every_version(world: World, survey: S
 
 @pytest.mark.promise("F1", "F7")
 def test_the_codebook_explains_every_column(world: World, survey: Survey) -> None:
-    files = unpack(world, survey)
+    files = unpack(world, survey.pk)
     explained = {
         row["item"].removeprefix("column ") for row in files["codebook"] if row["survey_version"] == ""
     }
@@ -162,8 +163,8 @@ def test_the_codebook_explains_every_column(world: World, survey: Survey) -> Non
 def test_the_same_data_gives_the_same_file(world: World, survey: Survey, visitor: Client) -> None:
     for _ in range(10):
         Visit(visitor).submit()
-    name, content = download(world.access, survey)
-    assert download(world.access, survey) == (name, content)
+    name, content = download(world.access, survey.pk)
+    assert download(world.access, survey.pk) == (name, content)
     # The time of the download would show only if a second passed in between.
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         assert {entry.date_time for entry in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
@@ -174,23 +175,23 @@ def test_the_same_data_gives_the_same_file(world: World, survey: Survey, visitor
 def test_no_answer_runs_as_a_formula(world: World, visitor: Client, text: str) -> None:
     survey = world.published(**fixed("note")).survey
     Visit(visitor).submit(note={"state": "answered", "value": text})
-    _, content = download(world.access, survey)
+    _, content = download(world.access, survey.pk)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         raw = archive.read("wellspace-hitze-submissions.csv")
     assert raw.startswith(b"\xef\xbb\xbf")
-    [row] = unpack(world, survey)["submissions"]
+    [row] = unpack(world, survey.pk)["submissions"]
     assert row["answer__note"].removeprefix("'") == text
     assert row["answer__note"][0] not in "=+-@"
 
 
 @pytest.mark.promise("F10")
 def test_a_filtered_download_says_so(world: World, survey: Survey, visitor: Client) -> None:
-    name, _ = download(world.access, survey, "approved")
+    name, _ = download(world.access, survey.pk, "approved")
     assert name == "wellspace-hitze-only-approved.zip"
-    assert unpack(world, survey, "approved")["submissions"] == []
-    review.decide(world.access, survey, [Submission.objects.get().pk], "approved")
+    assert unpack(world, survey.pk, "approved")["submissions"] == []
+    review.decide(world.access, survey.pk, [Submission.objects.get().pk], "approved")
     Visit(visitor).submit()
-    [row] = unpack(world, survey, "approved")["submissions"]
+    [row] = unpack(world, survey.pk, "approved")["submissions"]
     assert row["selection"] == "approved"
 
 
@@ -198,16 +199,16 @@ def test_withdrawn_answers_are_gone(world: World, survey: Survey, visitor: Clien
     visit = Visit(visitor)
     visit.submit()
     visit.withdraw()
-    assert len(unpack(world, survey)["submissions"]) == 1
+    assert len(unpack(world, survey.pk)["submissions"]) == 1
 
 
 @pytest.mark.promise("B3")
 def test_reviewers_download_unless_switched_off(world: World, survey: Survey) -> None:
     rita = world.member("Rita", "reviewer")
-    download(projects.access(rita, world.project.id), survey)
+    download(projects.access(rita, world.project.id), survey.pk)
     projects.change(world.access, name="x", reviewers_may_download=False, look=world.project.look)
     with pytest.raises(NotAllowedError):
-        download(projects.access(rita, world.project.id), survey)
+        download(projects.access(rita, world.project.id), survey.pk)
 
 
 def test_a_download_asks_the_database_a_fixed_number_of_times(
@@ -215,5 +216,5 @@ def test_a_download_asks_the_database_a_fixed_number_of_times(
 ) -> None:
     for _ in range(20):
         Visit(visitor).submit()
-    with django_assert_max_num_queries(8):
-        download(world.access, survey)
+    with django_assert_max_num_queries(9):
+        download(world.access, survey.pk)
