@@ -14,6 +14,7 @@ async function markSpot(page: Page) {
   const place = await page.locator('.place').boundingBox()
   if (!place) throw new Error('no place')
   await page.mouse.click(place.x + place.width / 2, place.y + place.height / 2)
+  await page.getByRole('button', { name: 'Ja, weiter' }).click()
 }
 
 async function answer(page: Page) {
@@ -44,6 +45,8 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
   await answer(page)
   await page.getByRole('button', { name: 'Absenden' }).click()
   await expect(page.getByText(/Deine Antwort ist gespeichert/)).toBeVisible()
+  await accessible(page)
+  await page.getByRole('button', { name: 'Fertig' }).click()
 
   await page.getByRole('button', { name: 'Deine Stelle' }).click()
   await expect(page.getByText('Zmittag ässe')).toBeVisible()
@@ -97,6 +100,7 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en')
   await page.getByRole('button', { name: 'Mark a spot' }).click()
   await page.locator('.place').click()
+  await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
   await expect(page.getByRole('group')).toHaveCount(count)
@@ -133,6 +137,22 @@ test('[A17] a shared tablet remembers nothing', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Los geht’s' })).toBeVisible()
   const stored = await page.evaluate(() => localStorage.length + sessionStorage.length)
   expect(stored).toBe(0)
+})
+
+test('[U8] a shared tablet goes from one person to the next', async ({ page }) => {
+  await open(page, '/kiosk/turbinenplatz/brunnen')
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  // The map has such a button too, already while the answer is being sent.
+  const thanks = page.getByRole('dialog', { name: 'Danke!' })
+  await thanks.getByRole('button', { name: 'Nächste Person' }).click()
+  await page.getByRole('button', { name: 'Los geht’s' }).click()
+  await expect(page.getByRole('heading', { name: 'Schau dich um und markiere eine Stelle.' })).toBeVisible()
+  await markSpot(page)
+  // Everybody is asked for consent anew.
+  await expect(page.getByRole('button', { name: 'Einverstanden, weiter' })).toBeVisible()
 })
 
 test('[D7] the credit for the map data is always shown', async ({ page }) => {

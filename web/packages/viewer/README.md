@@ -21,6 +21,7 @@ await viewer.load('/places/12/place.json')
 | `model.ts`    | Loads the pieces the camera needs, coarse first, and finds the point under a finger. |
 | `uploads.ts`  | Hands images to the graphics chip one at a time, so that phones do not stall.        |
 | `rig.ts`      | The camera. It leans back by a fixed angle and never leaves the place.               |
+| `glide.ts`    | Takes the camera gently to a spot.                                                   |
 | `gestures.ts` | Fingers, mouse and keyboard.                                                         |
 | `look.ts`     | Fades what is outside the boundary, and hides the floors above the chosen one.       |
 | `paint.ts`    | The colours of ground, trees, buildings and sky.                                     |

@@ -55,6 +55,9 @@ export function SettingsSection({ survey, onChange, writing }: SectionProps) {
   )
 }
 
+/** What others may see. What somebody says about themselves is never part of it. */
+const forOthers = ({ questions }: SurveyDocument) => questions.filter((question) => !question.about_person)
+
 interface PartProps {
   survey: SurveyDocument
   set: (changes: Partial<SurveyDocument>) => void
@@ -63,7 +66,7 @@ interface PartProps {
 
 function MarkerCard({ survey, set, writing }: PartProps) {
   const { look } = useProject()
-  const scales = survey.questions.filter(scaleOf)
+  const scales = forOthers(survey).filter(scaleOf)
   const chosen = scales.find((question) => question.key === survey.marker_question)
   const ends = chosen && scaleOf(chosen)
   const say = (text: Record<string, string> | undefined) => text?.[writing.defaultLanguage] ?? ''
@@ -134,7 +137,7 @@ function OthersCard({ survey, set, writing }: PartProps) {
           />
           <Field label={t('Which answers can be read')} help={t('Be careful with open texts.')}>
             <ChoiceList>
-              {survey.questions.map((question) => (
+              {forOthers(survey).map((question) => (
                 <Choice
                   key={question.key}
                   kind="many"

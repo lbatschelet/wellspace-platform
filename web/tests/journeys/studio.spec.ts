@@ -109,6 +109,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await expect(phone.locator('.screen')).toHaveCSS('--field', '#0e4a3b')
   await phone.getByRole('button', { name: 'Ort markieren' }).click()
   await phone.locator('.place').click()
+  await phone.getByRole('button', { name: 'Ja, weiter' }).click()
   await phone.getByRole('slider', { name: 'Wie wohl fühlst du dich?' }).press('End')
   await phone.getByRole('button', { name: 'Absenden' }).click()
   await expect(phone.getByText(/Danke/)).toBeVisible()

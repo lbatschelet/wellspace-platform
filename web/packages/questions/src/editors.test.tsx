@@ -34,7 +34,14 @@ it.each(['slider', 'steps', 'choice', 'influence', 'text'] as const)(
   '[W4] a new %s has nothing answered',
   (type) => {
     const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
-    expect(question).toMatchObject({ type, key: 'new', label: { de: 'Neu' }, help: {}, retired: false })
+    expect(question).toMatchObject({
+      type,
+      key: 'new',
+      label: { de: 'Neu' },
+      help: {},
+      about_person: false,
+      retired: false,
+    })
     expect(typeOf(question).finish(typeOf(question).empty, question)).toMatchObject({ value: null })
   },
 )

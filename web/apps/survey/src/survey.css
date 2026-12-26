@@ -114,3 +114,44 @@ body,
 .plan-draft {
   stroke: var(--accent);
 }
+/* Says what to do now. In the middle on wide screens, over the whole width on phones. */
+.next-step {
+  display: grid;
+  gap: var(--space-4);
+  width: min(440px, 100%);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.next-step p {
+  margin-top: var(--space-2);
+  color: var(--text-soft);
+}
+.next-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.next-step .ws-button {
+  flex: 1;
+}
+.for-fingers {
+  display: none;
+}
+@media (pointer: coarse) {
+  .for-fingers {
+    display: inline;
+  }
+  .for-mouse {
+    display: none;
+  }
+}
+/* Marks where the questions turn from the place to the person. */
+.about-you {
+  margin-bottom: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 2px solid currentcolor;
+}
+.about-you p {
+  margin-top: var(--space-1);
+}

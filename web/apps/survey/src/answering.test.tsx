@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 import { inFront } from '../../../tests/in-front'
+import { later } from '../../../tests/later'
 import { open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
 
 const WAITING = { others_shown: true, others_need_approval: true }
@@ -19,6 +20,7 @@ async function atSpot(setup: Setup = {}) {
   })
   await app.user.click(button(words.add))
   app.tap('onPlace', SPOT)
+  await app.user.click(button(words.confirm))
   return app
 }
 
@@ -37,7 +39,7 @@ it('[U1] leads from a spot on the map to a saved answer, and says so', async () 
   await app.user.type(screen.getByRole('textbox'), 'Viel Schatten')
   await app.user.click(button(words.save))
   expect(await screen.findByText(words.saved)).toBeInTheDocument()
-  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.queryByRole('dialog', { name: words.mySpot })).toBeNull()
   expect(sent(app)).toEqual([
     {
       method: 'PUT',
@@ -56,8 +58,69 @@ it('[U1] leads from a spot on the map to a saved answer, and says so', async () 
   expect(told.setMarkers).toHaveBeenLastCalledWith([
     expect.objectContaining({ position: SPOT, label: words.mySpot, waiting: false }),
   ])
-  await app.user.click(button(words.close))
+  await app.user.click(button(words.done))
   expect(screen.queryByText(words.saved)).toBeNull()
+  expect(screen.getByText(words.finished)).toBeInTheDocument()
+  await app.user.click(button(words.close))
+  expect(screen.queryByText(words.finished)).toBeNull()
+})
+
+it('[U7] lets one move the spot, and asks about it only once it is confirmed', async () => {
+  const app = open()
+  await app.user.click(await screen.findByRole('button', { name: words.start }))
+  await app.user.click(await screen.findByRole('button', { name: words.add }))
+  const { told } = app.viewer
+  expect(told.setPlacing).toHaveBeenLastCalledWith(true)
+  expect(told.focus).not.toHaveBeenCalled()
+  app.tap('onPlace', SPOT)
+  expect(screen.getByRole('heading', { name: words.confirmTitle })).toBeInTheDocument()
+  expect(screen.getByText(words.confirmText)).toHaveProperty('tagName', 'P')
+  expect(told.focus).toHaveBeenLastCalledWith(SPOT, false)
+  expect(told.setPlacing).toHaveBeenLastCalledWith(true)
+  const moved = { ...SPOT, e: SPOT.e + 5 }
+  app.tap('onPlace', moved)
+  expect(told.setDraft).toHaveBeenLastCalledWith(moved)
+  // The view stays still while one looks for the exact spot.
+  expect(told.focus).toHaveBeenCalledOnce()
+  expect(app.asked.some(({ method }) => method === 'POST')).toBe(false)
+  await app.user.click(button(words.confirm))
+  await screen.findByRole('dialog', { name: words.mySpot })
+  expect(screen.queryByText(words.guide)).toBeNull()
+  expect(told.focus).toHaveBeenLastCalledWith(moved, true)
+})
+
+it('[U7] gives up a spot that is not confirmed', async () => {
+  const app = open()
+  await app.user.click(await screen.findByRole('button', { name: words.start }))
+  await app.user.click(await screen.findByRole('button', { name: words.add }))
+  app.tap('onPlace', SPOT)
+  await app.user.click(button(words.cancel))
+  expect(screen.queryByText(words.confirmTitle)).toBeNull()
+  expect(app.viewer.told.focus).toHaveBeenCalledOnce()
+  expect(app.viewer.told.setDraft).toHaveBeenLastCalledWith(null)
+})
+
+it('[U7] leads from a saved answer to the next spot', async () => {
+  const app = await answering()
+  await app.user.type(screen.getByRole('textbox'), 'x')
+  await app.user.click(button(words.save))
+  const dialog = await screen.findByRole('dialog', { name: words.thanks })
+  expect(within(dialog).getByText(words.saved)).toBeInTheDocument()
+  await app.user.click(button(words.another))
+  expect(screen.getByRole('heading', { name: words.chooseSpot })).toBeInTheDocument()
+  expect(screen.queryByText(words.saved)).toBeNull()
+})
+
+it('[U7] does not interrupt whoever is already busy with the next spot', async () => {
+  const saving = later()
+  const app = await answering({ replies: { 'PUT /submissions/.*': () => saving.promise } })
+  await app.user.type(screen.getByRole('textbox'), 'x')
+  await app.user.click(button(words.save))
+  await app.user.click(button(words.add))
+  saving.resolve({ id: 'x', saved_at: '', waits_for_approval: false })
+  expect(await screen.findByText(words.saved)).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('heading', { name: words.chooseSpot })).toBeInTheDocument()
 })
 
 it('[U1] says that an answer is checked first if the study wants that', async () => {
@@ -70,10 +133,13 @@ it('[U1] says that an answer is checked first if the study wants that', async ()
 it('[U1] asks for consent before the first answer, and never without it', async () => {
   const app = await atSpot({ survey: { consent: { de: 'Wir speichern [alles](https://x.ch).' } } })
   const dialog = await screen.findByRole('dialog', { name: words.consentTitle })
+  expect(screen.queryByText(words.guide)).toBeNull()
   expect(within(dialog).queryByRole('link')).toBeNull()
+  expect(app.viewer.told.focus).toHaveBeenLastCalledWith(SPOT, true)
   await app.user.click(button(words.cancel))
   expect(app.asked.some(({ method }) => method === 'POST')).toBe(false)
   app.tap('onPlace', SPOT)
+  await app.user.click(button(words.confirm))
   await app.user.click(button(words.consentButton))
   await screen.findByRole('dialog', { name: words.mySpot })
   expect(app.asked.at(-1)?.body).toEqual({ language: 'de', consent: true, station: null })
@@ -83,6 +149,7 @@ it('[U1] asks for no second visit in the same browser tab', async () => {
   const app = await answering()
   await app.user.click(within(screen.getByRole('dialog')).getByRole('button', { name: words.close }))
   app.tap('onPlace', SPOT)
+  await app.user.click(button(words.confirm))
   await screen.findByRole('dialog', { name: words.mySpot })
   expect(app.asked.filter(({ method }) => method === 'POST')).toHaveLength(1)
 })
@@ -102,6 +169,7 @@ it.each([
   await app.user.type(screen.getByRole('textbox'), 'x')
   await app.user.click(button(words.save))
   expect(await screen.findByText(says)).toBeInTheDocument()
+  expect(screen.queryAllByRole('dialog', { name: words.thanks })).toHaveLength(reply === null ? 1 : 0)
 })
 
 it('[U2] asks before it throws away what is written', async () => {
@@ -155,7 +223,15 @@ it('[U3] asks one question after the other if the visit wants that', async () =>
 it('[U3] wants to know what "something else" is, also where the answer is voluntary', async () => {
   Element.prototype.scrollIntoView = vi.fn()
   const other: Question = {
-    ...{ key: 'why', type: 'choice', multiple: false, label: { de: 'Warum' }, help: {}, retired: false },
+    ...{
+      key: 'why',
+      type: 'choice',
+      multiple: false,
+      label: { de: 'Warum' },
+      help: {},
+      about_person: false,
+      retired: false,
+    },
     options: [{ key: 'sun', label: { de: 'Sonne' }, retired: false }],
     other: { label: { de: 'Anderes' }, max_length: 50 },
   }

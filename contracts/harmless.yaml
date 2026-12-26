@@ -248,6 +248,10 @@
   change: 'return replace(part, normals=None) if (turned > ALMOST_FLAT).mean() > MOSTLY else part'
   to: 'return replace(part, normals=None) if (turned >= ALMOST_FLAT).mean() > MOSTLY else part'
   because: No direction lies exactly at the threshold.
+- file: web/apps/survey/src/usePlace.ts
+  change: 'if (closeUp) viewer.current?.focus(closeUp.spot, closeUp.coveredBelow)'
+  to: 'if (closeUp) viewer.current.focus(closeUp.spot, closeUp.coveredBelow)'
+  because: A spot can only be chosen in a view, so there is one. The compiler cannot know that.
 - file: server/src/wellspace/export/download.py
   change: 'self.places = places.versions({version.place for version in self.versions.values()})'
   to: 'self.places = places.versions(None)'
@@ -256,3 +260,7 @@
   change: 'highest = max(height for height in grids if height != NO_LEAF)'
   to: 'highest = max(height for height in grids if height == NO_LEAF)'
   because: The way towards the sun then ends at the edge of the place. That takes longer and finds nothing more.
+- file: web/apps/survey/src/App.tsx
+  change: 'setPerson({ number: person.number + 1, services })'
+  to: 'setPerson({ number: person.number - 1, services })'
+  because: The number only has to be another one for every person.

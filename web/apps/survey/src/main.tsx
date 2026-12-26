@@ -24,7 +24,7 @@ if (root) {
   }
   createRoot(root).render(
     <StrictMode>
-      <App address={address} services={services} onReady={kiosk ? startKiosk : undefined} />
+      <App address={address} services={services} onReady={kiosk ? startKiosk() : undefined} />
     </StrictMode>,
   )
 }

@@ -85,6 +85,22 @@ export function withoutQuestion(survey: SurveyDocument, key: string): SurveyDocu
       ...entry,
       slots: withoutSlots(entry.slots, key),
     })),
+    ...unseenByOthers(survey, key),
+  }
+}
+
+/** Changes a question. What is about the person is no longer shown to other participants. */
+export function withChanged(survey: SurveyDocument, question: Question): SurveyDocument {
+  return {
+    ...survey,
+    questions: replaced(survey.questions, question),
+    ...(question.about_person && unseenByOthers(survey, question.key)),
+  }
+}
+
+/** Others see the colour of a marker, and the answers that were chosen for them. */
+function unseenByOthers(survey: SurveyDocument, key: string) {
+  return {
     marker_question: survey.marker_question === key ? null : (survey.marker_question ?? null),
     others_answers: {
       ...survey.others_answers,

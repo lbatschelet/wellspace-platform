@@ -235,9 +235,35 @@ A17:
   in_a_browser: true
 - what: The shared tablet never starts over
   file: web/apps/survey/src/main.tsx
-  change: 'onReady={kiosk ? startKiosk : undefined}'
+  change: 'onReady={kiosk ? startKiosk() : undefined}'
   to: onReady={undefined}
   in_a_browser: true
+A18:
+- what: Asks about the person first
+  file: server/src/wellspace/answers/services.py
+  change: 'return sorted(shown, key=lambda entry: entry.question in about_person)'
+  to: 'return sorted(shown, key=lambda entry: entry.question not in about_person)'
+- what: A spot may be left without any question
+  file: server/src/wellspace/surveys/checks.py
+  change: return bool(slot.choices()) and about_person.isdisjoint(slot.choices())
+  to: return not about_person.issuperset(slot.choices())
+- what: Asks about the person at every spot
+  file: web/apps/survey/src/useAnswering.ts
+  change: 'known: rememberedPerson(session, visit)'
+  to: 'known: []'
+- what: Leaves the person out from the second spot on
+  file: web/apps/survey/src/AnswerDialog.tsx
+  change: 'onSend([...answers, ...known])'
+  to: onSend(answers)
+A19:
+- what: Lets a survey show others what is about the person
+  file: server/src/wellspace/surveys/checks.py
+  change: if visible in about_person
+  to: if not visible
+- what: Others still see what was marked as about the person
+  file: web/apps/studio/src/editor/document.ts
+  change: '...(question.about_person && unseenByOthers(survey, question.key)),'
+  to: ''
 B1:
 - what: The studio needs no login check
   file: server/src/wellspace/web/studio_api.py
@@ -1679,6 +1705,32 @@ U6:
   file: web/apps/survey/src/usePlace.ts
   change: spot?.position ?
   to: '!spot ?'
+U7:
+- what: Asks its questions without letting one check the spot
+  file: web/apps/survey/src/useAnswering.ts
+  change: 'setMode({ kind: ''confirming'', position })'
+  to: void begin(position, false)
+- what: The spot cannot be moved any more
+  file: web/apps/survey/src/SurveyScreen.tsx
+  change: mode.kind === 'choosing' || mode.kind === 'confirming'
+  to: mode.kind === 'choosing'
+- what: Leaves people alone after they answered
+  file: web/apps/survey/src/useAnswering.ts
+  change: '{ kind: ''done'' }'
+  to: '{ kind: ''looking'' }'
+U8:
+- what: The next person goes on with the visit of the one before
+  file: web/apps/survey/src/App.tsx
+  change: 'const services = { ...props.services, device: forgetful(), session: forgetful() }'
+  to: const services = props.services
+- what: The tablet has no button for the next person
+  file: web/apps/survey/src/App.tsx
+  change: 'onNextPerson={props.address.kiosk ? next : undefined}'
+  to: onNextPerson={undefined}
+- what: Starts over although an answer of the one before has not been sent
+  file: web/apps/survey/src/kiosk.ts
+  change: '[...outboxes].some(({ unsent }) => unsent)'
+  to: outbox.unsent
 V1:
 - what: What is written while it saves is overwritten
   file: web/apps/studio/src/editor/useDraft.ts

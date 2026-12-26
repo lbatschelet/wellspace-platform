@@ -73,6 +73,11 @@ export interface PlaceViewer {
   setFloor(index: number | null): void
   /** Moves the camera. Without a view: back to the start view. */
   show(view?: View): void
+  /**
+   * Glides close to a spot. With `coveredBelow` the spot ends up near the upper edge of a tall screen, where
+   * a sheet from below does not hide it.
+   */
+  focus(position: Position, coveredBelow: boolean): void
   view(): View
   /** Frees everything, including the element's content. */
   dispose(): void

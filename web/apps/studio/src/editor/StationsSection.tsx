@@ -176,7 +176,7 @@ function Links({ path }: { path: string }) {
           {t('For phones:')} <a href={phone}>{phone}</a>
         </p>
         <p>
-          {t('For a shared tablet:')}{' '}
+          {t('For a tablet that goes from person to person:')}{' '}
           <a href={`/kiosk/${path}`}>{`${window.location.origin}/kiosk/${path}`}</a>
         </p>
         <a href={picture} download={`${path.replace('/', '-')}.svg`}>
