@@ -7,6 +7,7 @@ from wellspace.files import contract as files
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
+from wellspace.wording import contract as wording
 
 
 def erase_expired_projects() -> int:
@@ -17,6 +18,7 @@ def erase_expired_projects() -> int:
             answers.erase(project)
             surveys.erase(project)
             places.erase(project)
+            wording.erase(project)
             files.erase(project)
             projects.erase(project)
     return len(expired)

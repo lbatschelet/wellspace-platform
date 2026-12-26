@@ -65,6 +65,7 @@ function SignedIn() {
 const PAGES = [
   ['', t('Surveys'), 'questionnaire'],
   ['/places', t('Places'), 'place'],
+  ['/texts', t('App texts'), 'translate'],
   ['/people', t('People'), 'people'],
   ['/changes', t('Changes'), 'clock'],
   ['/settings', t('Settings'), 'edit'],

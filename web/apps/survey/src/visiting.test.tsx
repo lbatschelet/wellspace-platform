@@ -6,9 +6,11 @@ import { inFront } from '../../../tests/in-front'
 import { later } from '../../../tests/later'
 import { serve } from '../../../tests/server'
 import { fakeViewer, open, PLACE, type Setup, SPOT, SURVEY, VISIT, words } from '../../../tests/survey-world'
-import { wordsFor } from './words'
+import { wordsAlone, wordsOf } from './words'
 
 const button = (name: string) => screen.getByRole('button', { name })
+/** What the app says while it has no survey. */
+const alone = wordsAlone('de')
 
 const theirs: OthersAnswer = { id: 'other-1', position: SPOT, answers: { mood: 100, note: 'Heiss' } }
 const mine = {
@@ -36,14 +38,17 @@ afterEach(() => {
 
 it('[U2] says that there is no survey at this address', () => {
   open({ address: null })
-  expect(screen.getByText(words.notFound)).toBeInTheDocument()
+  expect(screen.getByText(alone.notFound)).toBeInTheDocument()
 })
 
 it.each([
-  { reply: new Response('{}', { status: 404 }), title: 'Wellspace', says: words.notFound },
+  { reply: new Response('{}', { status: 404 }), title: 'Wellspace', says: alone.notFound },
   {
-    reply: new Response('{"title":{"de":"Hitze"},"default_language":"de"}', { status: 410 }),
-    ...{ title: 'Hitze', says: words.closed },
+    reply: Response.json(
+      { title: { de: 'Hitze' }, message: { en: 'Over', de: 'Vorbei' }, default_language: 'de' },
+      { status: 410 },
+    ),
+    ...{ title: 'Hitze', says: 'Vorbei' },
   },
 ])('[U2] says so if the survey is not there or over: $says', async ({ reply, title, says }) => {
   open({ replies: { 'GET /heat': reply } })
@@ -53,9 +58,9 @@ it.each([
 
 it('[U2] offers to try again if the survey could not be loaded', async () => {
   const app = open({ replies: { 'GET /heat': null } })
-  await screen.findByText(words.failed)
+  await screen.findByText(alone.failed)
   serve({ 'GET /heat': () => SURVEY })
-  await app.user.click(button(words.retry))
+  await app.user.click(button(alone.retry))
   expect(await screen.findByRole('dialog', { name: 'Hitze' })).toBeInTheDocument()
 })
 
@@ -243,7 +248,7 @@ it('[A3] changes the language of everything, and remembers it', async () => {
   await app.user.click(button(words.info))
   await app.user.click(button(words.start))
   await app.user.selectOptions(screen.getByRole('combobox', { name: words.language }), 'en')
-  expect(screen.getByRole('button', { name: wordsFor('en').add })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: wordsOf(SURVEY, 'en').add })).toBeInTheDocument()
   expect(document.title).toBe('Heat')
   expect(app.device.read('language')).toBe('en')
 })

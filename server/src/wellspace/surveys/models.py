@@ -27,6 +27,8 @@ class SurveyVersion(models.Model):
     survey = models.ForeignKey(Survey, models.CASCADE, related_name="versions")
     number = models.PositiveIntegerField()
     document = models.JSONField()
+    # What the survey app itself said at that moment. Empty in versions from before that was kept.
+    words = models.JSONField(default=dict, db_default=models.Value({}, models.JSONField()))
     place_version = models.ForeignKey("places.PlaceVersion", models.PROTECT, related_name="+")
     published_at = models.DateTimeField(auto_now_add=True)
     published_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, null=True, related_name="+")

@@ -42,6 +42,13 @@ export const read = {
           }),
         ),
     }),
+  standardTexts: () =>
+    queryOptions({ queryKey: ['texts'], queryFn: () => unwrap(api.GET('/api/studio/words')) }),
+  projectTexts: (project: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'texts'],
+      queryFn: () => unwrap(api.GET('/api/studio/projects/{project}/words', inProject(project))),
+    }),
   places: (project: string) =>
     queryOptions({
       queryKey: ['project', project, 'places'],

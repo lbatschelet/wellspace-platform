@@ -282,9 +282,9 @@ def test_long_lists_of_answers_ask_the_database_as_often_as_short_ones(
     empty = world.published("empty")
     numbers = [sent() for _ in range(4)]
     answers.set_aside(world.access, survey.survey, numbers[:2], "Test")
-    with django_assert_num_queries(5):
+    with django_assert_num_queries(7):
         assert ids(world.access, survey) == numbers
-    with django_assert_num_queries(6):
+    with django_assert_num_queries(8):
         entries, total = answers.page(world.access, survey.survey, shelf="all", search="", cut=slice(1, 3))
     assert ([entry.id for entry in entries], total) == ([numbers[2], numbers[1]], 4)
     with django_assert_num_queries(2):

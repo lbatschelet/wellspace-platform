@@ -19,6 +19,7 @@ const GERMAN: Partial<Record<string, string>> = {
   'project.created': 'Projekt angelegt',
   'project.deleted': 'Projekt gelöscht',
   'project.restored': 'Projekt zurückgeholt',
+  'words.changed': 'App-Texte geändert',
   'survey.closed': 'Umfrage geschlossen',
   'survey.created': 'Umfrage angelegt',
   'survey.opened': 'Umfrage geöffnet',

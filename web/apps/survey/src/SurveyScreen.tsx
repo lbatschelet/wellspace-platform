@@ -13,7 +13,7 @@ import { speaker, startLanguage } from './survey'
 import { type Answering, useAnswering } from './useAnswering'
 import { useOutbox } from './useOutbox'
 import { usePlace } from './usePlace'
-import { type Words, wordsFor } from './words'
+import { type Words, wordsOf } from './words'
 
 export interface SurveyScreenProps {
   address: Address
@@ -35,7 +35,7 @@ function useLanguage({ services: { device }, survey }: SurveyScreenProps) {
     document.title = title
     device.write('language', language)
   }, [device, language, title])
-  return { language, setLanguage, words: wordsFor(language), say: speaker(survey, language) }
+  return { language, setLanguage, words: wordsOf(survey, language), say: speaker(survey, language) }
 }
 
 function look({ project }: Survey): CSSProperties {

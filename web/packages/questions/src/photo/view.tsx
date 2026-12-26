@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react'
 
 import { type QuestionType, SKIPPED, type ViewProps } from '../types'
 import { shrink } from './shrink'
-import { PHOTO } from './words'
 
 interface Photo {
   number: string
@@ -88,9 +87,9 @@ export const photo: QuestionType<QuestionOf<'photo'>, Draft> = {
     const photo = taken(draft)
     return photo ? [{ ...photo, without: { ...answer(draft), photo: null, lost: true } }] : []
   },
-  describe(_, value, say) {
+  describe(_, value, _say, names) {
     const { photo, words } = value as Answer
-    return [photo && say(PHOTO), words].filter(Boolean).join(': ')
+    return [photo && names.photo, words].filter(Boolean).join(': ')
   },
   reminder: (words) => words.photoHint,
 }

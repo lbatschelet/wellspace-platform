@@ -264,3 +264,11 @@
   change: 'setPerson({ number: person.number + 1, services })'
   to: 'setPerson({ number: person.number - 1, services })'
   because: The number only has to be another one for every person.
+- file: server/src/wellspace/wording/apps.py
+  change: 'post_migrate.connect(put_in_place, sender=self)'
+  to: 'post_migrate.connect(put_in_place, sender=None)'
+  because: The texts are then put in place once for every module instead of once. Doing it again changes nothing.
+- file: server/src/wellspace/wording/apps.py
+  change: 'post_migrate.connect(put_in_place, sender=self)'
+  to: 'post_migrate.connect(put_in_place, )'
+  because: The texts are then put in place once for every module instead of once. Doing it again changes nothing.

@@ -12,11 +12,12 @@ it("[A3] falls back to the survey's default language, not to the browser's", () 
 })
 
 it('[A3] names a closed survey in its default language if there is no translation', async () => {
-  const body = { problems: [], title: { de: 'Hitze', en: 'Heat' }, default_language: 'en' }
+  const texts = { title: { de: 'Hitze', en: 'Heat' }, message: { de: 'Vorbei', en: 'Over' } }
+  const body = { problems: [], ...texts, default_language: 'en' }
   vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify(body), { status: 410 })))
   const open = (language: string) => openSurvey(createApi('http://test'), 'heat', language)
-  await expect(open('fr')).resolves.toEqual({ kind: 'closed', title: 'Heat' })
-  await expect(open('de')).resolves.toEqual({ kind: 'closed', title: 'Hitze' })
+  await expect(open('fr')).resolves.toEqual({ kind: 'closed', title: 'Heat', message: 'Over' })
+  await expect(open('de')).resolves.toEqual({ kind: 'closed', title: 'Hitze', message: 'Vorbei' })
 })
 
 it("[A3] begins in a language of the person, or else in the survey's own", () => {

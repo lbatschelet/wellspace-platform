@@ -91,6 +91,9 @@ const GERMAN: Partial<Record<string, string>> = {
     'Die Datei nutzt etwas, das Wellspace nicht lesen kann. Exportiere das Modell ohne Komprimierung und Zusatzfunktionen.',
   upload_damaged: 'Die Datei hat sich unterwegs verändert. Bitte lade sie noch einmal hoch.',
   email_taken: 'Zu dieser E-Mail gibt es schon ein Konto.',
+  gaps_changed: 'Der Text braucht genau diese Lücken: {0}.',
+  text_unknown: 'Den Text «{0}» gibt es nicht.',
+  words_missing: 'In «{1}» fehlen {0} App-Texte. Ergänze sie auf der Seite «App-Texte».',
   upload_too_large: 'Die Datei darf höchstens {0} MB gross sein.',
   weak_password:
     'Dieses Passwort ist zu kurz, zu einfach oder deinen Angaben zu ähnlich. Nimm mindestens 12 Zeichen.',
