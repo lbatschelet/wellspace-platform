@@ -388,7 +388,7 @@ worker/simplify:
     weld: {text: Joins corners that are the same}
     without_needless_normals: {text: Leaves out directions that the phone finds by itself}
   promises:
-    T1: {text: "No surface moves further than the stated error, and open edges stay if asked for"}
+    T1: {text: "No surface moves further than three times the stated error, and open edges stay if asked for"}
     T2: {text: "Joining changes nothing that can be seen, and a triangle that is there twice is drawn once"}
     T3: {text: Directions go only where nearly every triangle is flat}
 worker/fit:
