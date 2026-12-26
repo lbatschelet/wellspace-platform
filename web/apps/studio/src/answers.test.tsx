@@ -205,6 +205,8 @@ it('[K6] shows the photo beside the words it came with', async () => {
   )
   expect(screen.getAllByRole('img', { name: 'Photo of this answer' })).toHaveLength(1)
   expect(screen.getByText('Foto: Ein Baum')).toBeVisible()
+  expect(screen.getByText('Aussicht').parentElement).toContainElement(photo)
+  expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('link', { name: 'Download with photos' })).toHaveAttribute(
     'href',
     '/api/studio/projects/p1/surveys/s1/download?shelf=all&photos=true',
@@ -225,7 +227,7 @@ it.each([
 
 it('[K8] removes a photo with a reason', async () => {
   let gone = false
-  const { user, changes } = openStudio(PAGE, {
+  const { user, changes, asked } = openStudio(PAGE, {
     ...withPhoto({}),
     'GET /submissions': () => photoAnswer(gone ? { state: 'removed', ...REMOVED } : {}),
     'POST /removal': () => {
@@ -235,12 +237,16 @@ it('[K8] removes a photo with a reason', async () => {
   })
   await user.click(await screen.findByRole('button', { name: 'Remove photo …' }))
   await user.click(button('Close'))
+  expect(screen.queryByRole('button', { name: 'Delete the photo' })).toBeNull()
   await user.click(button('Remove photo …'))
+  await user.type(screen.getByLabelText('Reason'), ' ')
   expect(button('Delete the photo')).toBeDisabled()
   await user.type(screen.getByLabelText('Reason'), ' Gesicht ')
   await user.click(inFront('Delete the photo'))
   expect(await screen.findByText(/· Ada · Gesicht$/)).toBeVisible()
   expect(changes()).toEqual([['POST /projects/p1/files/f1/removal', { reason: 'Gesicht' }]])
+  // Only this project is read again.
+  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
 })
 
 it('[V3] says why a photo could not be removed', async () => {
@@ -249,6 +255,7 @@ it('[V3] says why a photo could not be removed', async () => {
   await user.type(screen.getByLabelText('Reason'), 'x')
   await user.click(inFront('Delete the photo'))
   expect(await screen.findByText('Not now.')).toBeVisible()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 it('[V2] reviewers see a photo, and neither remove nor download it', async () => {

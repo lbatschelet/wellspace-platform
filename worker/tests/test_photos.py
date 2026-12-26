@@ -1,6 +1,7 @@
 """Contract K as far as the helper keeps it: photos of participants are written anew."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Any
 import numpy as np
 import pytest
 from PIL import Image, PngImagePlugin
+from PIL.JpegImagePlugin import JpegImageFile
 
 from wellspace_worker.jobs import Limits
 from wellspace_worker.photos import command, faces, one_photo
@@ -73,6 +75,14 @@ def test_a_photo_taken_sideways_stands_upright(tmp_path: Path) -> None:
         assert np.array(copy)[50, 20].max() < 15
 
 
+@pytest.mark.parametrize("mode", ["L", "CMYK"])
+def test_a_photo_in_other_colours_becomes_an_ordinary_one(tmp_path: Path, mode: str) -> None:
+    Image.new("RGB", (60, 40), (100, 100, 100)).convert(mode).save(tmp_path / "in", "JPEG")
+    one_photo.rewrite(tmp_path / "in", tmp_path / "out.jpg")
+    with Image.open(tmp_path / "out.jpg") as copy:
+        assert (copy.mode, copy.size) == ("RGB", (60, 40))
+
+
 def test_the_copy_looks_like_the_photo(tmp_path: Path) -> None:
     with Image.open(PORTRAIT) as picture:
         scene = np.array(picture)
@@ -80,6 +90,11 @@ def test_the_copy_looks_like_the_photo(tmp_path: Path) -> None:
     one_photo.rewrite(photo(tmp_path / "in", scene), tmp_path / "out.jpg")
     with Image.open(tmp_path / "out.jpg") as copy:
         assert np.abs(np.array(copy).astype(int) - scene).mean() < 3
+        Image.fromarray(scene).save(tmp_path / "good.jpg", quality=one_photo.QUALITY)
+        with Image.open(tmp_path / "good.jpg") as good:
+            assert isinstance(copy, JpegImageFile)
+            assert isinstance(good, JpegImageFile)
+            assert copy.quantization == good.quantization
 
 
 @pytest.mark.parametrize("across", [24, 60, 200, 700])
@@ -113,9 +128,83 @@ def test_even_the_smallest_picture_can_be_searched() -> None:
     assert faces.cover(np.zeros((1, 1, 3), np.uint8)) == 0
 
 
+class Network:
+    """Stands in for the program that finds faces: it sees one at row 5 and column 3 of its squares."""
+
+    def __init__(self) -> None:
+        self.shown: Any = None
+
+    def setInput(self, shown: Any) -> None:  # noqa: N802 - the name comes from OpenCV
+        self.shown = shown
+
+    def forward(self, names: list[str]) -> list[Any]:
+        rows, columns = (side // 4 for side in self.shown.shape[2:])
+        likely, size, shift = (np.zeros((1, depth, rows, columns), np.float32) for depth in (1, 2, 2))
+        if rows > 5:
+            likely[0, 0, 5, 3] = 0.21
+            likely[0, 0, 1, 1] = 0.2
+            size[0, :, 5, 3] = np.log(5), np.log(4)
+            shift[0, :, 5, 3] = 0.25, -0.5
+        assert names == ["537", "538", "539"]
+        return [likely, size, shift]
+
+
+def test_a_face_is_covered_exactly_where_it_was_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    network = Network()
+    monkeypatch.setattr(faces, "_network", lambda: network)
+    # Looked at as 64 by 96 pixels, so everything is a little larger in the picture.
+    [box] = faces._faces(np.zeros((108, 80, 3), np.uint8), 1)
+    assert network.shown.shape == (1, 3, 96, 64)
+    wide, high = 80 / 64, 108 / 96
+    across, down = 4 * 4 * (0.5 + 0.15), 5 * 4 * (0.5 + 0.15)
+    x, y = (3 - 0.5 + 0.5) * 4, (5 + 0.25 + 0.5) * 4
+    expected = ((x - across) * wide, (y - down) * high, (x + across) * wide, (y + down) * high)
+    assert box == pytest.approx(expected)
+    # A tenth more on each side was too little for hair and ears, half a face more would hide the place.
+    assert faces.MARGIN == 0.15
+
+
+@pytest.mark.parametrize(
+    ("size", "shrunk", "seen"),
+    [((1, 1), 1, (32, 32)), ((256, 384), 4, (64, 96)), ((256, 384), 1, (256, 384))],
+)
+def test_it_looks_at_the_whole_picture_and_at_a_smaller_one(
+    monkeypatch: pytest.MonkeyPatch, size: tuple[int, int], shrunk: int, seen: tuple[int, int]
+) -> None:
+    network = Network()
+    monkeypatch.setattr(faces, "_network", lambda: network)
+    picture = np.zeros((*size, 3), np.uint8)
+    # One line in four is white. Whoever leaves out pixels instead of mixing them sees all of it or none.
+    picture[:, ::4] = 200
+    faces._faces(picture, shrunk)
+    assert network.shown.shape[2:] == seen
+    if shrunk == 4:
+        assert (network.shown == 50).all()
+
+
+def test_the_colours_of_a_covered_face_are_mixed_up_to_the_edge() -> None:
+    picture = np.zeros((20, 20, 3), np.uint8)
+    picture[:, ::4] = 200
+    faces._cover(picture, (-3.0, -3.0, 12.4, 11.6))
+    assert (picture[:12, :12] == 50).all()
+    assert (picture[12:, ::4] == 200).all()
+    assert (picture[:, 12::4] == 200).all()
+
+
+def test_the_process_does_what_its_arguments_say(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(one_photo, "limit", lambda *_: None)
+    monkeypatch.setattr(one_photo, "forbid_internet", lambda: None)
+    words = ["one_photo", str(photo(tmp_path / "in")), str(tmp_path / "out.jpg"), "100", "60"]
+    monkeypatch.setattr(sys, "argv", words)
+    one_photo.main()
+    assert (tmp_path / "out.jpg").exists()
+
+
 @pytest.mark.promise("K4", "K7")
 @pytest.mark.parametrize("kind", ["text", "png", "half", "huge"])
-def test_what_is_no_photo_is_refused(tmp_path: Path, kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_what_is_no_photo_is_refused(
+    tmp_path: Path, kind: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     source = photo(tmp_path / "in")
     if kind == "text":
         source.write_text("<svg onload=alert(1)>")
@@ -132,6 +221,8 @@ def test_what_is_no_photo_is_refused(tmp_path: Path, kind: str, monkeypatch: pyt
     with pytest.raises(SystemExit) as ended:
         one_photo.main()
     assert ended.value.code == one_photo.UNREADABLE
+    # For whoever looks into the log. What is in the photo does not stand there.
+    assert re.match(r"in: \w+Error: .+\n$", capsys.readouterr().err)
     assert limits == [(100, 60), "offline"]
     assert not (tmp_path / "out.jpg").exists()
 
