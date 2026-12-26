@@ -1506,14 +1506,14 @@ K12:
   to: 'of_visit["count"] < 0'
 K11:
 - what: Others learn the number of the photo
-  file: server/src/wellspace/questiontypes/photo.py
-  change: 'return {"photo": None, "words": words, "lost": False} if words else None'
+  file: server/src/wellspace/questiontypes/file.py
+  change: 'return self._stored(None, words, lost=False) if words else None'
   to: 'return value'
 K13:
 - what: Without a photo there is no answer
-  file: server/src/wellspace/questiontypes/photo.py
-  change: 'if not (words or answer.photo or answer.lost)'
-  to: 'if not (answer.photo or answer.lost)'
+  file: server/src/wellspace/questiontypes/file.py
+  change: 'if not (words or answer.number or answer.lost)'
+  to: 'if not (answer.number or answer.lost)'
 K14:
 - what: The files of all projects go
   file: server/src/wellspace/files/services.py

@@ -1148,10 +1148,7 @@ export interface components {
       /** Name */
       name: string
     }
-    /**
-     * PhotoQuestion
-     * @description A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.
-     */
+    /** PhotoQuestion */
     PhotoQuestion: {
       /**
        * About Person
@@ -1748,6 +1745,7 @@ export interface components {
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
+        | components['schemas']['VoiceQuestion']
       )[]
       /**
        * Stations
@@ -1799,6 +1797,7 @@ export interface components {
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
+        | components['schemas']['VoiceQuestion']
       )[]
       /** Stations */
       stations: components['schemas']['StationOut'][]
@@ -1937,6 +1936,50 @@ export interface components {
       shown: components['schemas']['Shown'][]
       /** Version */
       version: number
+    }
+    /** VoiceQuestion */
+    VoiceQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 1000
+       */
+      max_length: number
+      /**
+       * Max Seconds
+       * @default 120
+       */
+      max_seconds: number
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'voice'
     }
   }
   responses: never

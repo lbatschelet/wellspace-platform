@@ -4,9 +4,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client
 
 from tests.test_kept_files import CLEAN, everything, helper, see, stored
-from tests.world import World
+from tests.world import Visit, World, codes, document, fixed
 from wellspace.common.errors import RefusedError
 from wellspace.files import contract as files
 from wellspace.files import disk, services
@@ -32,6 +33,18 @@ def test_a_clean_recording_is_heard_and_what_arrived_is_deleted(world: World) ->
     reply = see(world, number)
     assert (reply.status_code, reply["Content-Type"]) == (200, "audio/mp4")
     assert reply["Content-Length"] == str(len(CLEAN))
+
+
+@pytest.mark.promise("K2", "K3")
+def test_a_recording_is_sent_for_a_question_that_asks_for_one(world: World, visitor: Client) -> None:
+    question = {"key": "wish", "type": "voice", "label": {"de": "Was wünschst du dir?", "en": "Your wish?"}}
+    world.published(questions=[*document()["questions"], question], **fixed("mood", "wish"))
+    visit, number = Visit(visitor), uuid4()
+    said = {"state": "answered", "value": {"voice": str(number), "words": "Schatten"}}
+    assert codes(visit.submit(wish=said)) == {"file_missing"}
+    assert visit.file("wish", number).status_code == 204
+    assert visit.submit(wish=said).status_code == 200
+    assert (stored(number).kind, stored(number).state) == ("voice", "arrived")
 
 
 @pytest.mark.promise("K7")

@@ -32,17 +32,20 @@ MANY = make(type="choice", options=OPTIONS, multiple=True, other={"label": NAMES
 INFLUENCE = make(type="influence", options=OPTIONS, low=NAMES, high=NAMES)
 TEXT = make(type="text", max_length=20)
 PHOTO = make(type="photo", max_length=20)
+VOICE = make(type="voice", max_length=20)
+LOST = "the number of the file, or “lost” if it never arrived"
 NUMBER = "0b0f7f0e-8a53-4c55-9d0e-3c5a1f3f0a11"
 STEPS = make(type="steps", options=OPTIONS)
 UNSURE = make(type="steps", options=OPTIONS, unsure={"de": "Weiss nicht"})
-ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT, PHOTO]
+ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT, PHOTO, VOICE]
 
 anything = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
     lambda inner: (
         st.lists(inner, max_size=3)
         | st.dictionaries(
-            st.sampled_from(["shade", "step", "options", "other", "photo", "words", "lost", "x"]), inner
+            st.sampled_from(["shade", "step", "options", "other", "photo", "voice", "words", "lost", "x"]),
+            inner,
         )
     ),
     max_leaves=5,
@@ -96,6 +99,9 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
         (PHOTO, {}),
         (PHOTO, {"photo": None, "words": "  "}),
         (PHOTO, {"photo": "a photo"}),
+        (PHOTO, {"voice": NUMBER}),
+        (VOICE, {"photo": NUMBER}),
+        (VOICE, {}),
         (PHOTO, {"photo": NUMBER, "words": "x" * 21}),
     ],
 )
@@ -122,6 +128,7 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
         (PHOTO, {"photo": NUMBER, "words": " "}, [NUMBER, None]),
         (PHOTO, {"words": "x" * 20}, [None, "x" * 20]),
         (PHOTO, {"lost": True}, ["lost", None]),
+        (VOICE, {"voice": NUMBER.upper(), "words": " schön "}, [NUMBER, "schön"]),
         (PHOTO, {"photo": NUMBER, "lost": True}, [NUMBER, None]),
     ],
 )
@@ -167,6 +174,7 @@ def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
         (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
         (TEXT, ["label"]),
         (PHOTO, ["label"]),
+        (VOICE, ["label"]),
     ],
 )
 def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion, places: list[str]) -> None:
@@ -185,7 +193,8 @@ def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion
         (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
         (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
         (TEXT, {"max_length": 20}),
-        (PHOTO, {"photo": "the number of the photo, or “lost” if it never arrived", "max_length": 20}),
+        (PHOTO, {"photo": LOST, "max_length": 20}),
+        (VOICE, {"voice": LOST, "max_length": 20, "max_seconds": 120}),
     ],
 )
 def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict[str, object]) -> None:
@@ -223,8 +232,9 @@ def test_only_the_slider_stays_untouched_and_only_scales_colour_markers() -> Non
     assert [q for q in ALL if q.can_colour_markers] == [SLIDER, STEPS, UNSURE]
 
 
-def test_only_the_photo_takes_a_file_and_says_which() -> None:
-    assert [(q, q.takes) for q in ALL if q.takes] == [(PHOTO, "photo")]
+def test_photo_and_voice_take_a_file_and_say_which() -> None:
+    assert [(q, q.takes) for q in ALL if q.takes] == [(PHOTO, "photo"), (VOICE, "voice")]
+    assert VOICE.files({"voice": NUMBER}) == [UUID(NUMBER)]
     assert PHOTO.files({"photo": NUMBER, "words": None}) == [UUID(NUMBER)]
     assert PHOTO.files({"photo": None, "words": "schön"}) == []
     assert TEXT.files("schön") == []
@@ -237,7 +247,8 @@ def test_only_the_photo_takes_a_file_and_says_which() -> None:
         (TEXT, "schön", "schön"),
         (PHOTO, {"photo": NUMBER, "words": "schön"}, {"photo": None, "words": "schön", "lost": False}),
         (PHOTO, {"photo": NUMBER, "words": None}, None),
+        (VOICE, {"voice": NUMBER, "words": "schön"}, {"voice": None, "words": "schön", "lost": False}),
     ],
 )
-def test_others_see_the_words_and_no_photo(question: BaseQuestion, value: JsonValue, seen: JsonValue) -> None:
+def test_others_see_the_words_and_no_file(question: BaseQuestion, value: JsonValue, seen: JsonValue) -> None:
     assert question.for_others(value) == seen
