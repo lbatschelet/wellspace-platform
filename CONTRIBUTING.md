@@ -5,32 +5,34 @@ enforces every rule it can; the last column says which check does.
 
 ## Structure
 
-| Rule                                                                                                                                                                                              | Checked by          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter       |
-| A module is used through its `services.py`. Nobody else touches its tables (`models.py`)                                                                                                          | import-linter       |
-| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                      | review              |
-| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                              | test                |
-| The two web apps never import each other. Packages never import apps                                                                                                                              | eslint              |
-| The studio's English texts stand in the code as `t('…')`. German is in `words/`, beside the code, also for every problem the server reports                                                       | compiler, test      |
-| Every table with content of a project is locked in the database, see [decision 5](docs/decisions/0005-two-locks-between-projects.md)                                                              | test                |
-| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json`                                                                                          | test, CI            |
-| The worker cannot reach answers or accounts                                                                                                                                                       | import-linter, test |
+| Rule                                                                                                                                                                                              | Checked by                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter                    |
+| A module is used through its `services.py`. Nobody else touches its tables (`models.py`)                                                                                                          | import-linter                    |
+| What a module offers to others stands in `contracts/modules.yaml`, with its promises                                                                                                              | `tests/test_module_contracts.py` |
+| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                      | review                           |
+| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                              | test                             |
+| The two web apps never import each other. Packages never import apps                                                                                                                              | eslint                           |
+| The studio's English texts stand in the code as `t('…')`. German is in `words/`, beside the code, also for every problem the server reports                                                       | compiler, test                   |
+| Every table with content of a project is locked in the database, see [decision 5](docs/decisions/0005-two-locks-between-projects.md)                                                              | test                             |
+| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json`                                                                                          | test, CI                         |
+| The worker cannot reach answers or accounts                                                                                                                                                       | import-linter, test              |
 
 ## Code
 
-| Rule                                                                                                             | Checked by                       |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Python is fully typed; TypeScript is strict, without `any`                                                       | mypy, tsc, eslint                |
-| One style, applied automatically                                                                                 | ruff, prettier                   |
-| Functions stay small: complexity at most 8, at most 90 lines. Files have at most 300 lines                       | ruff, eslint, `checks/limits.py` |
-| A warning is switched off only with a reason behind it, and their number only falls                              | `checks/limits.py`               |
-| Names say what a thing is. A comment explains why, never what                                                    | review                           |
-| No two files need each other, not even for types                                                                 | import-linter, madge             |
-| No unused files, exports, types or packages in the web part                                                      | knip                             |
-| No copied blocks of six lines or more within a part                                                              | jscpd                            |
-| No commented-out code, no "just in case" options                                                                 | review                           |
-| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review                           |
+| Rule                                                                                       | Checked by                       |
+| ------------------------------------------------------------------------------------------ | -------------------------------- |
+| Python is fully typed; TypeScript is strict, without `any`                                 | mypy, tsc, eslint                |
+| One style, applied automatically                                                           | ruff, prettier                   |
+| Functions stay small: complexity at most 8, at most 90 lines. Files have at most 300 lines | ruff, eslint, `checks/limits.py` |
+| A warning is switched off only with a reason behind it, and their number only falls        | `checks/limits.py`               |
+| Names say what a thing is. A comment explains why, never what                              | review                           |
+| No two files need each other, not even for types                                           | import-linter, madge             |
+| No unused files, exports, types or packages in the web part                                | knip                             |
+| No copied blocks of six lines or more within a part                                        | jscpd                            |
+| No commented-out code, no "just in case" options                                           | review                           |
+| A new dependency needs a reason in the pull request and a maintained project               | review                           |
+| Its licence fits AGPL-3.0                                                                  | `checks/licences.py`             |
 
 ## Tests
 
@@ -38,7 +40,7 @@ enforces every rule it can; the last column says which check does.
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open                                           | `tests/test_promises.py`                                      |
 | Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it                                                  | `make breaks`, CI                                             |
-| A bug fix starts with a test that fails                                                                                                   | review                                                        |
+| Tests come first: where code and tests change together, a changed test fails on the old code                                              | `make pull-request`, CI                                       |
 | Tests use a real PostgreSQL, not a stand-in                                                                                               | CI                                                            |
 | Tests run every line and branch. New files start complete. What old files lack stands in `checks/known.json`, and those numbers only fall | `checks/limits.py`                                            |
 | Tests never use the internet: every connection to another computer is refused                                                             | pytest-socket, `web/tests/offline.ts`, the browser's settings |
@@ -62,6 +64,11 @@ test's name.
 
 ## Pull requests
 
-- One topic per pull request, onto `main`, with all checks green.
+- One topic per pull request, onto `main`, with all checks green. `make pull-request` checks the next
+  three points.
+- At most 400 changed lines, without tests and generated files.
+- Rules, limits and contracts change in a pull request of their own, which carries the notice "This changes
+  the rules".
+- The numbers in `checks/known.json` only fall. `make record` writes down what became better.
 - Say what changes for a person using Wellspace, and how you tested it.
 - A decision that is hard to reverse gets a short record in `docs/decisions/`.

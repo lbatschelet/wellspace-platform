@@ -1,4 +1,4 @@
-.PHONY: help setup check record check-rules check-server check-worker check-web journeys breaks speed platform api
+.PHONY: help setup check pull-request record check-rules check-server check-worker check-web journeys breaks speed platform api
 export WELLSPACE_DEBUG ?= 1
 
 help: ## Show this list
@@ -17,20 +17,27 @@ check-server:
 	cd server && uv run manage.py makemigrations --check --dry-run
 	cd server && uv run pytest -n auto --cov --cov-report=term --cov-report=json
 	python3 checks/limits.py server
+	server/.venv/bin/python checks/licences.py
 
 check-worker:
 	cd worker && uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run lint-imports
 	cd worker && uv run pytest --cov --cov-report=term --cov-report=json
 	python3 checks/limits.py worker
+	worker/.venv/bin/python checks/licences.py
 
 check-web:
 	cd web && pnpm run check
 	python3 checks/limits.py web
+	cd web && pnpm licenses list --json --prod | python3 ../checks/licences.py --web
 
 check-rules: ## Test the checks themselves, and the limits every file keeps
 	cd server && uv run ruff check ../checks && uv run ruff format --check ../checks
 	cd server && uv run pytest -c ../checks/pytest.ini --rootdir ../checks ../checks
 	python3 checks/limits.py code
+
+BASE ?= origin/main
+pull-request: ## Check this branch as a whole against BASE. Needs PostgreSQL and Chromium
+	server/.venv/bin/python checks/pull_request.py $(BASE)
 
 record: ## After `make check`: write down which old files now keep more of the limits
 	for part in code server worker web; do python3 checks/limits.py $$part --record; done

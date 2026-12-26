@@ -1,0 +1,38 @@
+# What the modules inside the server promise each other. The same rules as in promises.yaml: tests name a
+# promise by its ID, breaks.yaml breaks it, and `open` says why it has no test yet.
+#
+# `offers` lists everything a module offers. It stands in the module's contract.py, the only file that others
+# may use. What is not listed here cannot be offered, and what is listed exists or is `open`.
+questiontypes:
+  offers:
+    Question: {text: "A question of any type, as it stands in a survey. `type` names its type", open: comes with contract.py}
+    BaseQuestion: {text: What every type has to provide, open: comes with contract.py}
+    BaseQuestion.key: {text: "Its name in answers and downloads, unique in a survey", open: comes with contract.py}
+    BaseQuestion.label: {text: What is asked, open: comes with contract.py}
+    BaseQuestion.help: {text: An explanation below it, open: comes with contract.py}
+    BaseQuestion.retired: {text: Kept for old answers and no longer asked, open: comes with contract.py}
+    BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does", open: comes with contract.py}
+    BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from, open: comes with contract.py}
+    BaseQuestion.texts: {text: "Every text that participants read, with its place", open: comes with contract.py}
+    BaseQuestion.problems: {text: What has to be fixed before publishing, open: comes with contract.py}
+    BaseQuestion.search: {text: Where a word may be found in its answers, open: comes with contract.py}
+    BaseQuestion.check: {text: The answer as it is stored, open: comes with contract.py}
+    BaseQuestion.columns: {text: Its columns in the download, open: comes with contract.py}
+    BaseQuestion.cells: {text: One cell for each column, open: comes with contract.py}
+    BaseQuestion.meaning: {text: What the codebook says about it, open: comes with contract.py}
+    InvalidAnswerError: {text: The answer does not fit the question, open: comes with contract.py}
+    Cell: {text: What stands in one cell of the download, open: comes with contract.py}
+    Written: {text: "A place to search: the participant's own words", open: comes with contract.py}
+    Written.path: {text: Where in the answer they stand. Empty if the answer is the text, open: comes with contract.py}
+    Holds: {text: "A place to search: answers that contain this part", open: comes with contract.py}
+    Holds.part: {text: The part, open: comes with contract.py}
+  promises:
+    Q1: {text: An answer is either refused or stored in a form that stays the same when checked again, open: gets its test next}
+    Q2: {text: "Answers outside the limits, empty ones, and options that are not offered are refused", open: gets its test next}
+    Q3: {text: Every answer fills exactly the columns its question names, open: gets its test next}
+    Q4: {text: A question that is not ready to be published says everything that is missing, open: gets its test next}
+    Q5: {text: "Every text participants read is listed, and nothing that is no longer offered", open: gets its test next}
+    Q6: {text: "The codebook tells what every stored value means, in plain data", open: gets its test next}
+    Q7: {text: "A search finds what people wrote, and the options of a choice by the words they saw, never by their key", open: gets its test next}
+    Q8: {text: "Only types that can stay untouched accept “not touched”, and only types with a scale colour the markers", open: gets its test next}
+    Q9: {text: "A new type needs no change in any other module: it can be asked, answered, searched and downloaded", open: gets its test next}
