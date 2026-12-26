@@ -22,6 +22,8 @@ if TYPE_CHECKING:
 # Generous, because a whole class may answer from one university network.
 VISITS = Limit("visits", 1000, timedelta(hours=1))
 SUBMISSIONS = Limit("submissions", 2000, timedelta(hours=1))
+# Enough for a class of thirty with ten files each.
+FILES = Limit("files", 300, timedelta(hours=1))
 # Per address and per account, so that neither many accounts nor many addresses help.
 SECRETS = Limit("secrets", 30, timedelta(minutes=15))
 

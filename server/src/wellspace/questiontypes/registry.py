@@ -6,11 +6,12 @@ from pydantic import Field
 
 from wellspace.questiontypes.choice import ChoiceQuestion
 from wellspace.questiontypes.influence import InfluenceQuestion
+from wellspace.questiontypes.photo import PhotoQuestion
 from wellspace.questiontypes.slider import SliderQuestion
 from wellspace.questiontypes.steps import StepsQuestion
 from wellspace.questiontypes.text import TextQuestion
 
 Question = Annotated[
-    SliderQuestion | StepsQuestion | ChoiceQuestion | InfluenceQuestion | TextQuestion,
+    SliderQuestion | StepsQuestion | ChoiceQuestion | InfluenceQuestion | TextQuestion | PhotoQuestion,
     Field(discriminator="type"),
 ]

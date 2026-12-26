@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Annotated, ClassVar
+from uuid import UUID
 
 from pydantic import Field, JsonValue
 
@@ -43,6 +44,8 @@ class BaseQuestion(Strict, ABC):
     can_stay_untouched: ClassVar[bool] = False
     # Its answer is a place on a scale, from which markers can take their colour.
     can_colour_markers: ClassVar[bool] = False
+    # Participants can add a file of this kind. It is sent before the answer, which only names its number.
+    takes: ClassVar[str | None] = None
 
     key: Key
     label: Text = {}
@@ -61,6 +64,14 @@ class BaseQuestion(Strict, ABC):
     def search(self, _word: str) -> Iterator[Written | Holds]:
         """Where a word may be found in the answers to this question. Numbers are not searched."""
         yield from ()
+
+    def files(self, _value: JsonValue) -> list[UUID]:
+        """The numbers of the files that a stored answer names."""
+        return []
+
+    def for_others(self, value: JsonValue) -> JsonValue:
+        """What other participants may see of a stored answer. Nothing hides it."""
+        return value
 
     @abstractmethod
     def check(self, value: JsonValue) -> JsonValue:

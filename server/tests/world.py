@@ -5,6 +5,7 @@ import json
 from typing import Any
 from uuid import UUID, uuid4
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
 from wellspace.accounts import contract as accounts
@@ -179,6 +180,11 @@ class Visit:
         }
         self.last = submission or uuid4()
         return send(self.client, "PUT", f"/api/survey/{self.key}/submissions/{self.last}", body)
+
+    def file(self, question: str, number: UUID, content: bytes = b"photo") -> Any:
+        """Sends a file for a question, before the answer that names it."""
+        url = f"/api/survey/{self.key}/visits/{self.data['id']}/questions/{question}/files/{number}"
+        return self.client.post(url, {"file": SimpleUploadedFile("x", content)})
 
     def withdraw(self) -> Any:
         url = f"/api/survey/{self.key}/submissions/{self.last}?visit={self.data['id']}"

@@ -1352,6 +1352,19 @@ K1:
   file: server/src/wellspace/files/services.py
   change: 'if known.visit != purpose.visit:'
   to: 'if False:'
+K2:
+- what: Questions that were not shown get files too
+  file: server/src/wellspace/answers/services.py
+  change: 'if asked is None or asked.takes is None or question not in {entry["question"] for entry in visit.shown}:'
+  to: 'if asked is None or asked.takes is None:'
+- what: A survey that is over still collects files
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        visit, version = _visit(key, visit_id)
+        if not version.takes_answers:
+  to: |2
+        visit, version = _visit(key, visit_id)
+        if False:
 K3:
 - what: A missing file is not noticed
   file: server/src/wellspace/files/services.py
@@ -1366,6 +1379,10 @@ K9:
   file: server/src/wellspace/files/services.py
   change: '        transaction.on_commit(partial(disk.delete, number))'
   to: '        pass'
+- what: The answer goes and its files stay
+  file: server/src/wellspace/answers/services.py
+  change: '    files.forget(ids)'
+  to: '    pass'
 K10:
 - what: Files with an answer are deleted too
   file: server/src/wellspace/files/services.py
@@ -1384,6 +1401,16 @@ K12:
   file: server/src/wellspace/files/services.py
   change: 'of_visit["count"] >= MOST_PER_VISIT'
   to: 'of_visit["count"] < 0'
+K11:
+- what: Others learn the number of the photo
+  file: server/src/wellspace/questiontypes/photo.py
+  change: 'return {"photo": None, "words": words, "lost": False} if words else None'
+  to: 'return value'
+K13:
+- what: Without a photo there is no answer
+  file: server/src/wellspace/questiontypes/photo.py
+  change: 'if not (words or answer.photo or answer.lost)'
+  to: 'if not (answer.photo or answer.lost)'
 K14:
 - what: The files of all projects go
   file: server/src/wellspace/files/services.py

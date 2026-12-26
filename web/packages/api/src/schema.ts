@@ -601,6 +601,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/survey/{key}/visits/{visit}/questions/{question}/files/{number}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send File
+     * @description Before the answer that names it. The phone chooses the number, so it can send the file again.
+     */
+    post: operations['wellspace_web_survey_api_send_file']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -740,6 +760,23 @@ export interface components {
       document: components['schemas']['SurveyDocument']
       /** Revision */
       revision: number
+    }
+    /** FileAddress */
+    FileAddress: {
+      /** Key */
+      key: string
+      /**
+       * Number
+       * Format: uuid
+       */
+      number: string
+      /** Question */
+      question: string
+      /**
+       * Visit
+       * Format: uuid
+       */
+      visit: string
     }
     /** FixedSlot */
     FixedSlot: {
@@ -1037,6 +1074,43 @@ export interface components {
       is_administrator: boolean
       /** Name */
       name: string
+    }
+    /**
+     * PhotoQuestion
+     * @description A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.
+     */
+    PhotoQuestion: {
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 1000
+       */
+      max_length: number
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'photo'
     }
     /** PlaceChangeIn */
     PlaceChangeIn: {
@@ -1578,6 +1652,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
+        | components['schemas']['PhotoQuestion']
       )[]
       /**
        * Stations
@@ -1628,6 +1703,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
+        | components['schemas']['PhotoQuestion']
       )[]
       /** Stations */
       stations: components['schemas']['StationOut'][]
@@ -2821,6 +2897,39 @@ export interface operations {
         content: {
           'application/json': components['schemas']['VisitOut']
         }
+      }
+    }
+  }
+  wellspace_web_survey_api_send_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+        number: string
+        question: string
+        visit: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * File
+           * Format: binary
+           */
+          file: string
+        }
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

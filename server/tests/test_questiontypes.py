@@ -2,6 +2,7 @@
 
 import json
 from typing import get_args
+from uuid import UUID
 
 import pytest
 from hypothesis import given
@@ -30,15 +31,19 @@ ONE = make(type="choice", options=OPTIONS)
 MANY = make(type="choice", options=OPTIONS, multiple=True, other={"label": NAMES, "max_length": 10})
 INFLUENCE = make(type="influence", options=OPTIONS, low=NAMES, high=NAMES)
 TEXT = make(type="text", max_length=20)
+PHOTO = make(type="photo", max_length=20)
+NUMBER = "0b0f7f0e-8a53-4c55-9d0e-3c5a1f3f0a11"
 STEPS = make(type="steps", options=OPTIONS)
 UNSURE = make(type="steps", options=OPTIONS, unsure={"de": "Weiss nicht"})
-ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT]
+ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT, PHOTO]
 
 anything = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
     lambda inner: (
         st.lists(inner, max_size=3)
-        | st.dictionaries(st.sampled_from(["shade", "step", "options", "other", "x"]), inner)
+        | st.dictionaries(
+            st.sampled_from(["shade", "step", "options", "other", "photo", "words", "lost", "x"]), inner
+        )
     ),
     max_leaves=5,
 )
@@ -88,6 +93,10 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
         (INFLUENCE, {"unknown": 0.5}),
         (TEXT, "   "),
         (TEXT, "x" * 21),
+        (PHOTO, {}),
+        (PHOTO, {"photo": None, "words": "  "}),
+        (PHOTO, {"photo": "a photo"}),
+        (PHOTO, {"photo": NUMBER, "words": "x" * 21}),
     ],
 )
 def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> None:
@@ -109,6 +118,11 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
         (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
         (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
         (TEXT, " schön ", ["schön"]),
+        (PHOTO, {"photo": NUMBER.upper(), "words": " schön\x00 "}, [NUMBER, "schön"]),
+        (PHOTO, {"photo": NUMBER, "words": " "}, [NUMBER, None]),
+        (PHOTO, {"words": "x" * 20}, [None, "x" * 20]),
+        (PHOTO, {"lost": True}, ["lost", None]),
+        (PHOTO, {"photo": NUMBER, "lost": True}, [NUMBER, None]),
     ],
 )
 def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells: list[object]) -> None:
@@ -152,6 +166,7 @@ def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
         (MANY, ["label", "options.shade", "options.noise", "other"]),
         (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
         (TEXT, ["label"]),
+        (PHOTO, ["label"]),
     ],
 )
 def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion, places: list[str]) -> None:
@@ -170,6 +185,7 @@ def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion
         (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
         (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
         (TEXT, {"max_length": 20}),
+        (PHOTO, {"photo": "the number of the photo, or “lost” if it never arrived", "max_length": 20}),
     ],
 )
 def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict[str, object]) -> None:
@@ -190,6 +206,7 @@ def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict
         (UNSURE, "schatt", [Holds({"step": "shade"})]),
         (ONE, "geruch", [Holds({"options": ["smell"]})]),
         (TEXT, "schatt", [Written()]),
+        (PHOTO, "schatt", [Written(("words",))]),
         (SLIDER, "text", []),
         (INFLUENCE, "schatt", []),
     ],
@@ -204,3 +221,23 @@ def test_a_search_knows_the_words_and_not_the_keys(
 def test_only_the_slider_stays_untouched_and_only_scales_colour_markers() -> None:
     assert [q for q in ALL if q.can_stay_untouched] == [SLIDER]
     assert [q for q in ALL if q.can_colour_markers] == [SLIDER, STEPS, UNSURE]
+
+
+def test_only_the_photo_takes_a_file_and_says_which() -> None:
+    assert [(q, q.takes) for q in ALL if q.takes] == [(PHOTO, "photo")]
+    assert PHOTO.files({"photo": NUMBER, "words": None}) == [UUID(NUMBER)]
+    assert PHOTO.files({"photo": None, "words": "schön"}) == []
+    assert TEXT.files("schön") == []
+
+
+@pytest.mark.promise("K11")
+@pytest.mark.parametrize(
+    ("question", "value", "seen"),
+    [
+        (TEXT, "schön", "schön"),
+        (PHOTO, {"photo": NUMBER, "words": "schön"}, {"photo": None, "words": "schön", "lost": False}),
+        (PHOTO, {"photo": NUMBER, "words": None}, None),
+    ],
+)
+def test_others_see_the_words_and_no_photo(question: BaseQuestion, value: JsonValue, seen: JsonValue) -> None:
+    assert question.for_others(value) == seen

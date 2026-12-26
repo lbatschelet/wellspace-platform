@@ -15,8 +15,8 @@ class File(models.Model):
 
     # Chosen by the phone, so that sending twice cannot store twice.
     id = models.UUIDField(primary_key=True, editable=False)
-    # Only the numbers of what the file belongs to, without a link in the database: visits and submissions stand
-    # above this module, and a project has to be erased together with what lies on the disk.
+    # Only the numbers of what the file belongs to, without a link in the database: visits and submissions
+    # stand above this module, and a project has to be erased together with what lies on the disk.
     project_id = models.UUIDField(db_index=True)
     visit = models.UUIDField(db_index=True)
     question = models.CharField(max_length=64)
