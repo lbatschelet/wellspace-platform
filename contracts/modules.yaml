@@ -3,7 +3,7 @@
 # for all of it, or at one entry.
 #
 # `offers` lists everything a module offers. In the server it stands in the module's contract.py, in the web part
-# in the package's index.ts: the only files that others may use. What is not listed here cannot be offered, and what is
+# in the package's index.ts, in the worker in `__all__` or in the folder's contract.py: all that others may use. What is not listed here cannot be offered, and what is
 # listed exists, unless it is `open`.
 questiontypes:
   offers:
