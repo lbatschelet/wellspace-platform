@@ -160,9 +160,13 @@ def test_the_codebook_explains_every_column(world: World, survey: Survey) -> Non
 
 @pytest.mark.promise("F8")
 def test_the_same_data_gives_the_same_file(world: World, survey: Survey, visitor: Client) -> None:
-    for _ in range(3):
+    for _ in range(10):
         Visit(visitor).submit()
-    assert download(world.access, survey) == download(world.access, survey)
+    name, content = download(world.access, survey)
+    assert download(world.access, survey) == (name, content)
+    # The time of the download would show only if a second passed in between.
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        assert {entry.date_time for entry in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
 
 
 @pytest.mark.promise("F9")
@@ -197,6 +201,7 @@ def test_withdrawn_answers_are_gone(world: World, survey: Survey, visitor: Clien
     assert len(unpack(world, survey)["submissions"]) == 1
 
 
+@pytest.mark.promise("B3")
 def test_reviewers_download_unless_switched_off(world: World, survey: Survey) -> None:
     rita = world.member("Rita", "reviewer")
     download(projects.access(rita, world.project.pk), survey)

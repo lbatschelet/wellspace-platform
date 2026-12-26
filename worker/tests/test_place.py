@@ -37,7 +37,7 @@ def test_a_place_has_the_same_form_whatever_it_was_made_from(
         assert named | {"place.json", "tileset.json"} == {path.name for path in folder.iterdir()}
 
 
-@pytest.mark.promise("D4")
+@pytest.mark.promise("D4", "E6")
 def test_a_large_place_starts_with_a_coarse_view(tmp_path: Path) -> None:
     noise = Material(texture=picture(1500))
     wall = Part(

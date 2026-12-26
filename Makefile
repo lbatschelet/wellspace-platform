@@ -1,4 +1,4 @@
-.PHONY: help setup check check-server check-worker check-web journeys speed platform api
+.PHONY: help setup check check-server check-worker check-web journeys breaks speed platform api
 export WELLSPACE_DEBUG ?= 1
 
 help: ## Show this list
@@ -26,6 +26,9 @@ check-web:
 
 journeys: ## Go through whole surveys in a real browser. Needs PostgreSQL and Chromium
 	cd web && pnpm run build && pnpm run size && pnpm exec playwright test
+
+breaks: ## Break every promise on purpose. Its tests must notice. Needs PostgreSQL and Chromium
+	server/.venv/bin/python checks/breaks.py $(ONLY)
 
 speed: ## Let 200 people answer at once. Needs PostgreSQL
 	python3 checks/speed.py --database wellspace_speed

@@ -140,8 +140,7 @@ def test_reviewers_only_look(world: World, filled: dict[str, str], method: str, 
 def test_owners_may_do_everything(world: World, filled: dict[str, str], method: str, path: str) -> None:
     world.member("Otto", "owner")
     reply = ask(world.client(world.owner), method, path, filled)
-    # 422: the test survey is already published, so some requests have nothing sensible to do.
-    assert reply.status_code in {200, 201, 202, 204, 409, 422}, reply.content
+    assert reply.status_code in {200, 201, 202, 204}, (reply.status_code, reply.content)
 
 
 @pytest.mark.promise("B1")
@@ -155,6 +154,7 @@ def test_things_of_another_own_project_cannot_be_reached_through_this_one(
         assert ask(client, "GET", PROJECT_PATH + path, filled | {"project": second}).status_code == 404
 
 
+@pytest.mark.promise("B1")
 def test_requests_from_other_websites_are_refused(world: World) -> None:
     client = Client(enforce_csrf_checks=True)
     client.force_login(world.owner)

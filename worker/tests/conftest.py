@@ -26,3 +26,13 @@ def area(tmp_path: Path, coarse_ground: None) -> tuple[Path, Written]:
     task = {"kind": "area", "source": "swisstopo", "boundary": BOUNDARY}
     imported = import_area(task, Service())
     return tmp_path / "area", write_place(imported.scene, imported.description, tmp_path / "area")
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--promise", help="run only the tests that name this promise, such as A7")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    promise = config.getoption("--promise")
+    if promise:
+        items[:] = [item for item in items if any(promise in m.args for m in item.iter_markers("promise"))]

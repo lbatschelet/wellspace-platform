@@ -204,7 +204,7 @@ def test_the_worker_needs_no_database_and_no_password(
     assert done.stdout.strip() == "[]"
 
 
-@pytest.mark.promise("C8")
+@pytest.mark.promise("C8", "C1")
 @pytest.mark.parametrize("limits", [Limits(memory_mb=150), Limits(seconds=0)], ids=["memory", "time"])
 def test_a_job_that_takes_too_much_is_stopped_and_the_worker_goes_on(tmp_path: Path, limits: Limits) -> None:
     folder = job(tmp_path / "a", as_glb(house()))

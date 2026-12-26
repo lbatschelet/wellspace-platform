@@ -101,7 +101,7 @@ def test_a_job_follows_the_contract_and_names_nobody(client: Client, world: Worl
             assert private not in text
 
 
-@pytest.mark.promise("C1")
+@pytest.mark.promise("C1", "C3")
 @pytest.mark.parametrize("outcome", ["refused", "failed"])
 def test_a_job_that_did_not_work_says_why(client: Client, world: World, place: UUID, outcome: str) -> None:
     version = start_area(client, world, place)
@@ -262,6 +262,7 @@ def test_a_new_version_of_a_place_leaves_answers_where_they_are(world: World, vi
     world.new_place_version(place, bigger)
     # Participants see the new place only once the survey is published again.
     seen = visitor.get("/api/survey/hitze").json()["place"]
+    assert str(first.place_version_id) in seen
     draft = SurveyDocument.model_validate(document(place=place, title={"de": "Neu", "en": "New"}))
     survey = surveys.save_draft(world.access, first.survey_id, 1, draft)
     surveys.publish(world.access, survey.pk, survey.revision)

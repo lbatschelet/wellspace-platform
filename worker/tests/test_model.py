@@ -26,7 +26,7 @@ def written(folder: Path, data: bytes, task: dict[str, Any] | None = None) -> Wr
     return write_place(model.scene, model.description, folder / "place")
 
 
-@pytest.mark.promise("D3")
+@pytest.mark.promise("D3", "D2")
 @pytest.mark.parametrize("angle", [0.0, 0.7, 3.0])
 @pytest.mark.parametrize("scale", [1.0, 0.001], ids=["metres", "millimetres"])
 def test_a_tap_on_a_known_point_gives_its_swiss_coordinate(

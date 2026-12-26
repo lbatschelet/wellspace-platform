@@ -32,7 +32,7 @@ def codes(reply: Any) -> set[str]:
     return {problem["code"] for problem in reply.json()["problems"]}
 
 
-@pytest.mark.promise("A1", "B7")
+@pytest.mark.promise("A1", "B7", "B6")
 def test_a_published_version_never_changes(world: World, visitor: Client) -> None:
     first = world.published()
     before = visitor.get("/api/survey/hitze").json()
@@ -97,9 +97,10 @@ def test_a_closed_survey_names_its_default_language(world: World, visitor: Clien
 
 @pytest.mark.promise("A5")
 def test_participants_learn_nothing_about_the_owner(world: World, visitor: Client) -> None:
-    world.published()
+    unused = {"key": "later", "type": "text", "label": {"de": "Noch in Arbeit"}}
+    world.published(questions=[*document()["questions"], unused])
     text = visitor.get("/api/survey/hitze").content.decode()
-    for private in ("Olga", "olga@", "Zürich", str(world.project.pk), "Interner Name"):
+    for private in ("Noch in Arbeit", "Olga", "olga@", "Zürich", str(world.project.pk), "Interner Name"):
         assert private not in text
 
 
@@ -279,7 +280,7 @@ def test_an_address_cannot_be_guessed_without_the_secret(world: World, settings:
     assert Attempts.objects.count() == 2
 
 
-@pytest.mark.promise("A13")
+@pytest.mark.promise("A13", "B1")
 def test_too_many_attempts_are_stopped(world: World, visitor: Client, settings: Settings) -> None:
     settings.TRUSTED_PROXIES = 1
     body = json.dumps({"email": "olga@example.org", "password": "wrong"})
@@ -322,6 +323,7 @@ def test_a_station_has_its_own_questionnaire(world: World, visitor: Client) -> N
     assert reply.status_code == 404
 
 
+@pytest.mark.promise("A4")
 def test_answers_are_accepted_shortly_after_closing(world: World, visitor: Client) -> None:
     survey = world.published().survey
     visit = Visit(visitor)
