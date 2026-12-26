@@ -99,6 +99,9 @@ test('[A15] a photo waits with its answer until the connection is back', async (
     mimeType: 'image/jpeg',
     buffer: await page.screenshot({ type: 'jpeg' }),
   }
+  await page.getByLabel('Foto machen').setInputFiles({ ...picture, buffer: Buffer.from('no picture') })
+  await expect(page.getByText(/Dieses Bild kann nicht gelesen werden/)).toBeVisible()
+  await accessible(page)
   await page.getByLabel('Foto machen').setInputFiles(picture)
   await expect(page.getByRole('img', { name: 'Foto' })).toBeVisible()
   await accessible(page)
