@@ -46,7 +46,6 @@ class Begun:
 
     id: UUID
     version: int
-    display: str
     shown: list[Shown]
 
 
@@ -95,7 +94,7 @@ def start_visit(key: str, *, language: str, station: str | None, consent: bool) 
         shown=[entry.model_dump() for entry in shown],
         consented_at=timezone.now() if needs_consent else None,
     )
-    return Begun(visit.pk, version.number, questionnaire.display, shown)
+    return Begun(visit.pk, version.number, shown)
 
 
 def _questionnaire(document: SurveyDocument, station_key: str | None) -> Questionnaire:

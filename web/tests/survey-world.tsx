@@ -1,8 +1,8 @@
 import { createApi, type OthersAnswer, type Survey, type Visit } from '../packages/api/src/index.ts'
 import type { CreateViewer, Place, Position, ViewerEvents } from '../packages/viewer/src/index.ts'
-import { act, render } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 
 import { type Reply, serve } from './server'
 
@@ -53,7 +53,6 @@ export const words = wordsOf(SURVEY, 'de')
 export const VISIT: Visit = {
   id: 'visit-1',
   version: 1,
-  display: 'scroll',
   shown: [
     { question: 'mood', required: false },
     { question: 'note', required: true },
@@ -130,11 +129,38 @@ export function open(setup: Setup = {}) {
   const show = (at: Address | null = address, createViewer = viewer.create) =>
     render(<App address={at} services={{ api, createViewer, device, session, files }} />)
   const view = show()
+  const user = userEvent.setup()
   return {
-    ...{ asked, viewer, device, session, files, view, address, show, user: userEvent.setup() },
+    ...{ asked, viewer, device, session, files, view, address, show, user },
+    /** Goes past all questions but the last one, without an answer. */
+    toLastQuestion: async () => {
+      while (screen.queryByRole('button', { name: words.next })) {
+        await user.click(screen.getByRole('button', { name: words.next }))
+      }
+    },
     /** What a person does in the 3D view. */
     tap: (event: keyof ViewerEvents, what?: unknown) => {
       act(() => (viewer.events[event] as ((given: unknown) => void) | undefined)?.(what))
     },
   }
+}
+
+/** Opens the survey, reads the info and taps a spot. */
+export async function atSpot(setup: Setup = {}) {
+  const app = open(setup)
+  await app.user.click(await screen.findByRole('button', { name: words.start }))
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: words.add })).toBeEnabled()
+  })
+  await app.user.click(screen.getByRole('button', { name: words.add }))
+  app.tap('onPlace', SPOT)
+  await app.user.click(screen.getByRole('button', { name: words.confirm }))
+  return app
+}
+
+/** The same, until the questions are there. */
+export async function answering(setup: Setup = {}) {
+  const app = await atSpot(setup)
+  await screen.findByRole('dialog', { name: words.mySpot })
+  return app
 }

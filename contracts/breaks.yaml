@@ -1885,9 +1885,9 @@ U2:
   to: |2
                 setState({ kind: 'loading' })
 U3:
-- what: Step by step shows everything
+- what: All questions stand on one page
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: 'stepwise ? entries.slice(step, step + 1) : entries'
+  change: entries.slice(step, step + 1)
   to: entries
 - what: Sends without a required answer
   file: web/apps/survey/src/AnswerDialog.tsx

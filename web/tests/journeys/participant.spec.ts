@@ -17,12 +17,29 @@ async function markSpot(page: Page) {
   await page.getByRole('button', { name: 'Ja, weiter' }).click()
 }
 
+/** Goes on to the question, past those that nobody has to answer. */
+async function goTo(page: Page, question: string) {
+  const group = page.getByRole('group', { name: question })
+  while (!(await group.isVisible())) await page.getByRole('button', { name: 'Weiter', exact: true }).click()
+}
+
+/** Answers the first four questions and stays at the last of them. */
 async function answer(page: Page) {
   await page.getByRole('slider', { name: 'Wie wohl fühlst du dich hier?' }).press('End')
+  await goTo(page, 'Wie empfindest du die Temperatur gerade?')
   await page.getByRole('radio', { name: 'heiss', exact: true }).check()
+  await goTo(page, 'Was beeinflusst das?')
   await page.getByRole('checkbox', { name: 'Schatten' }).check()
+  await goTo(page, 'Was machst du hier?')
   await page.getByRole('radio', { name: 'Etwas anderes' }).check()
   await page.getByRole('textbox', { name: 'Bitte angeben' }).fill('Zmittag ässe')
+}
+
+/** Goes past the questions that are left and sends the answers. */
+async function send(page: Page) {
+  const button = page.getByRole('button', { name: 'Absenden' })
+  while (!(await button.isVisible())) await page.getByRole('button', { name: 'Weiter', exact: true }).click()
+  await button.click()
 }
 
 async function accessible(page: Page) {
@@ -40,10 +57,10 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await accessible(page)
 
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click()
   await expect(page.getByText('Bitte beantworte diese Frage.')).toBeVisible()
   await answer(page)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   await expect(page.getByText(/Deine Antwort ist gespeichert/)).toBeVisible()
   await accessible(page)
   await page.getByRole('button', { name: 'Fertig' }).click()
@@ -66,7 +83,7 @@ test('[A15] an answer given without internet is sent once the connection is back
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
   const saved = page.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
   await context.setOffline(false)
@@ -79,7 +96,7 @@ test('[A15] an answer survives closing the page before it could be sent', async 
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
   await page.close()
   await context.setOffline(false)
@@ -94,6 +111,7 @@ test('[A15] a photo waits with its answer until the connection is back', async (
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
+  await goTo(page, 'Was prägt diese Stelle?')
   const picture = {
     name: 'IMG_1.jpg',
     mimeType: 'image/jpeg',
@@ -106,7 +124,7 @@ test('[A15] a photo waits with its answer until the connection is back', async (
   await expect(page.getByRole('img', { name: 'Foto' })).toBeVisible()
   await accessible(page)
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
   await page.close()
   await context.setOffline(false)
@@ -129,6 +147,7 @@ test('[A15] a recording can be heard, and waits with its answer until the connec
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
+  await goTo(page, 'Was hörst du hier?')
   await page.getByRole('button', { name: 'Aufnehmen' }).click()
   await expect(page.getByRole('timer')).toHaveText('0:01 / 2:00')
   await accessible(page)
@@ -139,7 +158,7 @@ test('[A15] a recording can be heard, and waits with its answer until the connec
   await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.readyState)).toBeGreaterThan(0)
   await accessible(page)
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
   const sound = page.waitForResponse((reply) => reply.url().includes('/files/') && reply.ok())
   const saved = page.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
@@ -151,13 +170,24 @@ test('[A15] a recording can be heard, and waits with its answer until the connec
   })
 })
 
+/** Goes through all questions and says which ones they are. */
+async function questions(page: Page, next: string) {
+  const found: (string | null)[] = []
+  const question = page.locator('[id^=question-]')
+  const button = page.getByRole('button', { name: next, exact: true })
+  await page.getByRole('slider').press('End')
+  for (;;) {
+    found.push(await question.getAttribute('id'))
+    if (!(await button.isVisible())) return found
+    await button.click()
+  }
+}
+
 test('[A2] the questions stay the same after a reload and in another language', async ({ page }) => {
   await open(page)
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
-  await expect(page.getByRole('slider').first()).toBeVisible()
-  const count = await page.getByRole('group').count()
-  const wish = await page.getByRole('group', { name: 'Was würdest du ändern?' }).isVisible()
+  const first = await questions(page, 'Weiter')
   await page.reload()
   await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en')
   await page.getByRole('button', { name: 'Mark a spot' }).click()
@@ -165,8 +195,8 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
-  await expect(page.getByRole('group')).toHaveCount(count)
-  await expect(page.getByRole('group', { name: 'What would you change?' })).toBeVisible({ visible: wish })
+  expect(first).toHaveLength(7)
+  expect(await questions(page, 'Next')).toEqual(first)
 })
 
 test('unsaved answers are not thrown away without asking', async ({ page }) => {
@@ -206,7 +236,7 @@ test('[U8] a shared tablet goes from one person to the next', async ({ page }) =
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
-  await page.getByRole('button', { name: 'Absenden' }).click()
+  await send(page)
   // The map has such a button too, already while the answer is being sent.
   const thanks = page.getByRole('dialog', { name: 'Danke!' })
   await thanks.getByRole('button', { name: 'Nächste Person' }).click()

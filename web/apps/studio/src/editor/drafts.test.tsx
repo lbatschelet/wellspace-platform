@@ -76,7 +76,10 @@ it('[V1] asks before one leaves a page with changes', async () => {
   await user.click(screen.getByRole('link', { name: 'Changes' }))
   await user.click(button('Leave without saving'))
   expect(await screen.findByRole('heading', { name: 'Changes' })).toBeVisible()
-  expect(window.dispatchEvent(leave())).toBe(true)
+  // React shows the new page first and clears up after the old one a moment later.
+  await waitFor(() => {
+    expect(window.dispatchEvent(leave())).toBe(true)
+  })
 })
 
 it('[V1] overwrites nobody, and leaves the choice', async () => {

@@ -31,7 +31,7 @@ export function newSurvey(title: string): SurveyDocument {
     consent: {},
     place: null,
     questions: [],
-    questionnaires: [{ key: 'main', name: t('Main'), display: 'scroll', slots: [], retired: false }],
+    questionnaires: [{ key: 'main', name: t('Main'), slots: [], retired: false }],
     default_questionnaire: 'main',
     stations: [],
     others_answers: { shown: false, questions: [], approval: true },
@@ -120,7 +120,6 @@ export function newQuestionnaire(survey: SurveyDocument, name: string): Question
   return {
     key: toKey(name, keysOf(survey.questionnaires)),
     name,
-    display: 'scroll',
     slots: [],
     retired: false,
   }

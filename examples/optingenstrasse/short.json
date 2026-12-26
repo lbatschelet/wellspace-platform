@@ -11,7 +11,7 @@
     {"key": "campus-change", "type": "text", "rows": 3, "label": {"de": "Was würdest du hier verändern?", "en": "What would you change here?"}}
   ],
   "questionnaires": [
-    {"key": "feelvonroll", "name": "Wie feelvonRoll: alles auf einer Seite", "display": "scroll", "slots": [{"kind": "fixed", "question": "wellbeing", "required": true}, {"kind": "fixed", "question": "campus-influence", "required": false}, {"kind": "fixed", "question": "campus-group", "required": false}, {"kind": "fixed", "question": "campus-change", "required": false}]}
+    {"key": "feelvonroll", "name": "Wie feelvonRoll", "slots": [{"kind": "fixed", "question": "wellbeing", "required": true}, {"kind": "fixed", "question": "campus-influence", "required": false}, {"kind": "fixed", "question": "campus-group", "required": false}, {"kind": "fixed", "question": "campus-change", "required": false}]}
   ],
   "default_questionnaire": "feelvonroll",
   "stations": [],

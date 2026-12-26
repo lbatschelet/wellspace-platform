@@ -63,7 +63,7 @@ interface QuestionnaireCardProps {
 }
 
 function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault }: QuestionnaireCardProps) {
-  const { slots, display, retired, key } = questionnaire
+  const { slots, retired, key } = questionnaire
   const isDefault = survey.default_questionnaire === key
   const find = (question: string) => survey.questions.find((entry) => entry.key === question)
   const shown = slots
@@ -95,13 +95,6 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
             language={writing.defaultLanguage}
             onChange={(changed) => {
               onChange({ ...questionnaire, slots: changed })
-            }}
-          />
-          <Switch
-            label={t('One question per screen')}
-            checked={display === 'step'}
-            onChange={(on) => {
-              onChange({ ...questionnaire, display: on ? 'step' : 'scroll' })
             }}
           />
           {!isDefault && (

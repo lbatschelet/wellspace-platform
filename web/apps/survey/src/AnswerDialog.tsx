@@ -58,18 +58,17 @@ function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
   })
 }
 
-/** The questions about one spot: all on one page, or one after the other. */
+/** The questions about one spot, one after the other. */
 export function AnswerDialog(props: AnswerDialogProps) {
-  const { survey, visit, known, say, words, textOnly, onCancel, onSend } = props
+  const { survey, known, say, words, textOnly, onCancel, onSend } = props
   const entries = entriesOf(props)
-  const stepwise = visit.display === 'step'
   const [step, setStep] = useState(0)
   const [drafts, setDrafts] = useState<Drafts>({})
   const [checked, setChecked] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const visible = stepwise ? entries.slice(step, step + 1) : entries
-  const firstAboutYou = visible.findIndex((entry) => entry.question.about_person)
-  const last = !stepwise || step === entries.length - 1
+  const visible = entries.slice(step, step + 1)
+  const firstAboutYou = entries.findIndex((entry) => entry.question.about_person)
+  const last = step >= entries.length - 1
 
   const goOn = () => {
     const answers: GivenAnswer[] = []
@@ -97,7 +96,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
       last={last}
       onNext={goOn}
       onBack={
-        stepwise && step > 0
+        step > 0
           ? () => {
               setChecked(false)
               setStep(step - 1)
@@ -117,11 +116,12 @@ export function AnswerDialog(props: AnswerDialogProps) {
         onClose={cancel}
         position="beside"
         footer={footer}
+        page={step}
       >
-        {stepwise && <Progress label={progress} value={step + 1} max={entries.length} />}
-        {visible.map((entry, index) => (
+        {entries.length > 0 && <Progress label={progress} value={step + 1} max={entries.length} />}
+        {visible.map((entry) => (
           <div key={entry.question.key} id={idOf(entry.question.key)}>
-            {index === firstAboutYou && <AboutYou words={words} />}
+            {step === firstAboutYou && <AboutYou words={words} />}
             <QuestionField
               question={entry.question}
               required={entry.required}

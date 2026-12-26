@@ -15,6 +15,7 @@ from wellspace.common.errors import NotAllowedError, NotFoundError, RefusedError
 from wellspace.common.geometry import Position
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
+from wellspace.surveys.models import Survey, SurveyVersion
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -72,7 +73,7 @@ def test_a_visit_begins_with_a_consent_if_the_survey_asks_for_one(world: World) 
     assert not models.Visit.objects.exists()
     agreed = begin(consent=True)
     assert models.Visit.objects.get().consented_at
-    assert (agreed.version, agreed.display) == (1, "scroll")
+    assert agreed.version == 1
     assert [entry.question for entry in agreed.shown][:2] == ["mood", "why"]
 
 
@@ -314,3 +315,20 @@ def test_erasing_removes_one_project_and_no_other(world: World) -> None:
     assert ids(other.access, kept) == [number]
     assert models.Visit.objects.count() == 1
     assert models.SetAside.objects.count() == 0
+
+
+@pytest.mark.promise("A1")
+@pytest.mark.parametrize("display", ["scroll", "step"])
+def test_a_survey_that_still_says_how_to_show_its_questions_opens_and_takes_answers(
+    world: World, display: str
+) -> None:
+    survey = world.draft()
+    draft = Survey.objects.get(pk=survey.id).draft
+    draft["questionnaires"][0]["display"] = display
+    Survey.objects.filter(pk=survey.id).update(draft=draft)
+    surveys.publish(world.access, survey.id, survey.revision)
+    assert SurveyVersion.objects.get().document["questionnaires"][0]["display"] == display
+    assert surveys.for_participants("hitze").document == survey.document
+    answers.submit("hitze", uuid4(), filled(begin()))
+    (found,) = answers.submissions(world.access, survey.id)
+    assert [answer.state for answer in found.answers] == ["answered"] * len(found.shown)

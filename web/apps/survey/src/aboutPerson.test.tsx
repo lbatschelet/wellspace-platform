@@ -36,13 +36,19 @@ async function answering(setup: Setup = {}) {
   return app
 }
 
-const asksAboutPerson = () => screen.queryByRole('textbox', { name: /Alter/ }) !== null
+/** Looks through all questions. */
+async function asksAboutPerson(app: App) {
+  if (screen.queryByRole('button', { name: words.next })) await app.user.click(button(words.next))
+  return screen.queryByRole('textbox', { name: /Alter/ }) !== null
+}
 const sent = (app: App) =>
   app.asked.filter(({ method }) => method === 'PUT').map(({ body }) => (body as NewSubmission).answers)
 
 async function firstSpot(setup: Setup = {}) {
   const app = await answering(setup)
+  await app.user.click(button(words.next))
   await app.user.type(screen.getByRole('textbox', { name: /Alter/ }), '34')
+  await app.user.click(button(words.next))
   await app.user.click(button(words.save))
   return app
 }
@@ -51,7 +57,7 @@ it('[A18] asks about the person once, and sends the answers again with every fur
   const app = await firstSpot()
   await app.user.click(await screen.findByRole('button', { name: words.another }))
   await choose(app)
-  expect(asksAboutPerson()).toBe(false)
+  expect(await asksAboutPerson(app)).toBe(false)
   expect(screen.queryByText(words.aboutYou)).toBeNull()
   await app.user.type(screen.getByRole('textbox', { name: 'Bemerkung' }), 'Heiss')
   await app.user.click(button(words.save))
@@ -67,16 +73,20 @@ it('[A18] asks about the person once, and sends the answers again with every fur
 })
 
 it('says once where the questions about the person begin', async () => {
-  await answering()
-  expect(screen.getAllByRole('heading', { name: words.aboutYou })).toHaveLength(1)
+  const app = await answering()
+  expect(screen.queryByText(words.aboutYou)).toBeNull()
+  await app.user.click(button(words.next))
+  const heading = screen.getByRole('heading', { name: words.aboutYou })
   expect(screen.getByText(words.aboutYouText)).toBeVisible()
-  const [note, heading, age] = [/Bemerkung/, words.aboutYou, /Alter/].map((text) => screen.getByText(text))
-  expect(note?.compareDocumentPosition(heading as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-  expect(heading?.compareDocumentPosition(age as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(heading.compareDocumentPosition(screen.getByText(/Alter/))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  await app.user.type(screen.getByRole('textbox'), '34')
+  await app.user.click(button(words.next))
+  expect(screen.getByRole('textbox', { name: /Wohnort/ })).toBeVisible()
+  expect(screen.queryByText(words.aboutYou)).toBeNull()
 })
 
 it('counts only the questions that are left', async () => {
-  const app = await answering({ visit: { shown, display: 'step' } })
+  const app = await answering()
   expect(screen.getByText('Frage 1 von 3')).toBeInTheDocument()
   await app.user.click(button(words.next))
   await app.user.type(screen.getByRole('textbox'), '34')
@@ -91,7 +101,7 @@ it('[A18] asks about the person again after an answer was refused', async () => 
   const app = await firstSpot({ replies: { 'PUT /submissions/.*': 422 } })
   await screen.findByText(words.refused)
   await choose(app)
-  expect(asksAboutPerson()).toBe(true)
+  expect(await asksAboutPerson(app)).toBe(true)
 })
 
 /** Takes back the own answer that was sent at this place in the order. */
@@ -111,11 +121,11 @@ it('[A18] forgets the person only with the last answer that is taken back', asyn
   await app.user.click(await screen.findByRole('button', { name: words.done }))
   await takeBack(app, 0)
   await choose(app)
-  expect(asksAboutPerson()).toBe(false)
+  expect(await asksAboutPerson(app)).toBe(false)
   await app.user.click(button(words.close))
   await takeBack(app, 1)
   await choose(app)
-  expect(asksAboutPerson()).toBe(true)
+  expect(await asksAboutPerson(app)).toBe(true)
 })
 
 it('[A18] keeps apart what was said in different visits', async () => {
@@ -129,7 +139,7 @@ it('[A18] keeps apart what was said in different visits', async () => {
   await screen.findByRole('button', { name: words.add })
   await takeBack(app, 0)
   await choose(app)
-  expect(asksAboutPerson()).toBe(true)
+  expect(await asksAboutPerson(app)).toBe(true)
 })
 
 it('[A18] asks everybody anew who begins a new visit', async () => {
@@ -141,5 +151,5 @@ it('[A18] asks everybody anew who begins a new visit', async () => {
   app.show({ survey: 'heat', station: 'roof', kiosk: false })
   await app.user.click(await screen.findByRole('button', { name: words.add }))
   await choose(app)
-  expect(asksAboutPerson()).toBe(true)
+  expect(await asksAboutPerson(app)).toBe(true)
 })

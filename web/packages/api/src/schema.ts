@@ -1458,12 +1458,6 @@ export interface components {
     }
     /** Questionnaire */
     Questionnaire: {
-      /**
-       * Display
-       * @default scroll
-       * @enum {string}
-       */
-      display: 'scroll' | 'step'
       /** Key */
       key: string
       /**
@@ -2200,8 +2194,6 @@ export interface components {
     }
     /** VisitOut */
     VisitOut: {
-      /** Display */
-      display: string
       /**
        * Id
        * Format: uuid

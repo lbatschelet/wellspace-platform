@@ -1,10 +1,10 @@
 import type { Question } from '@wellspace/api'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
 import { microphone, noMicrophone } from '../../../tests/recorder'
 import { sendForms } from '../../../tests/server'
-import { open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
+import { answering, SURVEY, words } from '../../../tests/survey-world'
 
 const SAY: Question = {
   ...{ key: 'say', type: 'voice', label: { de: 'Wie ist es hier?' }, help: {}, retired: false },
@@ -15,20 +15,6 @@ const VOICE = {
   visit: { shown: [{ question: 'say', required: true }] },
 }
 const button = (name: string) => screen.getByRole('button', { name })
-
-/** Opens the survey, taps a spot and gets the questions. */
-async function answering(setup: Setup) {
-  const app = open(setup)
-  await app.user.click(await screen.findByRole('button', { name: words.start }))
-  await waitFor(() => {
-    expect(button(words.add)).toBeEnabled()
-  })
-  await app.user.click(button(words.add))
-  app.tap('onPlace', SPOT)
-  await app.user.click(button(words.confirm))
-  await screen.findByRole('dialog', { name: words.mySpot })
-  return app
-}
 
 afterEach(noMicrophone)
 

@@ -16,7 +16,9 @@ async function takePart(app: ReturnType<typeof open>, remark: string) {
   })
   app.tap('onPlace', SPOT)
   await app.user.click(button(words.confirm))
-  await app.user.type(await screen.findByRole('textbox'), remark)
+  await screen.findByRole('dialog', { name: words.mySpot })
+  await app.toLastQuestion()
+  await app.user.type(screen.getByRole('textbox'), remark)
   await app.user.click(button(words.save))
   return within(await screen.findByRole('dialog', { name: words.thanks }))
 }
