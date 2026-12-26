@@ -1,0 +1,26 @@
+"""The examples can be published as they are."""
+
+import json
+import runpy
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+from wellspace.surveys.checks import problems
+from wellspace.surveys.document import SurveyDocument
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+
+
+@pytest.mark.parametrize("file", sorted(EXAMPLES.glob("*/*.json")), ids=lambda file: file.stem)
+def test_an_example_survey_can_be_published(file: Path) -> None:
+    boundary = [tuple(point) for point in runpy.run_path(str(file.parent / "create.py"))["BOUNDARY"]]
+    document = SurveyDocument.model_validate({**json.loads(file.read_text()), "place": str(uuid4())})
+    assert list(problems(document, boundary)) == []
+
+
+def test_every_example_survey_is_created() -> None:
+    [folder] = EXAMPLES.iterdir()
+    created = runpy.run_path(str(folder / "create.py"))["SURVEYS"].values()
+    assert sorted(created) == sorted(file.name for file in folder.glob("*.json"))
