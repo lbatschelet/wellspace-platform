@@ -30,7 +30,6 @@
     "server/src/wellspace/export/download.py": 2,
     "server/src/wellspace/places/files.py": 4,
     "server/src/wellspace/places/models.py": 2,
-    "server/src/wellspace/places/services.py": 2,
     "server/src/wellspace/projects/models.py": 4,
     "server/src/wellspace/surveys/checks.py": 10,
     "server/src/wellspace/surveys/document.py": 2,

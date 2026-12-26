@@ -14,7 +14,7 @@ from wellspace.answers.review import Shelf
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
-from wellspace.places import services as places
+from wellspace.places.tasks import AreaTask, PlainTask
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
@@ -209,7 +209,7 @@ class PlaceChangeIn(PlaceIn):
 
 
 class ImportIn(Strict):
-    task: Annotated[places.AreaTask | places.PlainTask, Field(discriminator="kind")]
+    task: Annotated[AreaTask | PlainTask, Field(discriminator="kind")]
 
 
 class PlaceVersionOut(Strict):

@@ -17,8 +17,10 @@ from pytest_django.fixtures import Settings
 from tests.world import BOUNDARY, INSIDE, Visit, World, document, fetch, send
 from wellspace.answers.models import Submission
 from wellspace.common import contracts
+from wellspace.common.errors import RefusedError
 from wellspace.places import files, services
 from wellspace.places.models import PlaceVersion
+from wellspace.places.tasks import ModelTask
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
@@ -299,3 +301,10 @@ def test_only_files_of_the_place_can_be_read(world: World, own_folder: Path, nam
 def test_places_can_be_renamed_and_retired(client: Client, world: World, place: UUID) -> None:
     reply = send(client, "PUT", world.url(f"/places/{place}"), {"name": "Neu", "retired": True})
     assert (reply.json()["name"], reply.json()["retired"]) == ("Neu", True)
+
+
+@pytest.mark.promise("C3")
+def test_a_model_without_a_file_is_refused(world: World, place: UUID) -> None:
+    task = ModelTask.model_validate(MODEL_TASK)
+    with pytest.raises(RefusedError, match="Choose a model file"):
+        services.import_version(world.access, place, task)

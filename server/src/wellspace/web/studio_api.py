@@ -15,6 +15,7 @@ from wellspace.accounts import contract as accounts
 from wellspace.common.errors import Problem, RefusedError, refuse
 from wellspace.common.limits import count
 from wellspace.places import services as places
+from wellspace.places.tasks import ModelTask
 from wellspace.projects import contract as projects
 from wellspace.web import guard
 from wellspace.web import schemas as s
@@ -205,7 +206,7 @@ def import_model(
     """`task` is a ModelTask as JSON, `file` the GLB model."""
     who = guard.enter(request, project)
     try:
-        parsed = places.ModelTask.model_validate_json(task)
+        parsed = ModelTask.model_validate_json(task)
     except ValidationError as error:
         raise RefusedError(
             [Problem("invalid", e["msg"], ".".join(map(str, e["loc"]))) for e in error.errors()]
