@@ -76,6 +76,26 @@ it('shows the 3D view, with everything asked for while it was loading', async ()
   expect(inner.setFloor).toHaveBeenCalledWith(1)
 })
 
+it('tells how far it is: first the code of the 3D view, then the place', async () => {
+  device('tileset.json', true)
+  const onProgress = vi.fn()
+  await createViewer(element, { onProgress }).load('/place.json')
+  const inner = scene.create.mock.lastCall?.[1] as { onProgress: (part: number) => void }
+  inner.onProgress(0.5)
+  inner.onProgress(1)
+  const parts = onProgress.mock.calls.map(([part]) => (part as number).toFixed(2))
+  expect(parts).toEqual(['0.30', '0.65', '1.00'])
+})
+
+it('needs nobody who wants to know how far it is', async () => {
+  device('tileset.json', true)
+  await createViewer(element, {}).load('/place.json')
+  const inner = scene.create.mock.lastCall?.[1] as { onProgress: (part: number) => void }
+  expect(() => {
+    inner.onProgress(0.5)
+  }).not.toThrow()
+})
+
 it('starts nothing after it was closed', async () => {
   device('tileset.json', true)
   const viewer = createViewer(element, {})

@@ -15,6 +15,8 @@ export interface PlaceState {
   /** Null while loading. */
   place: Place | null
   failed: boolean
+  /** How much of the place has arrived, from 0 to 1. */
+  progress: number
   /** Back to where the visit began. */
   showStart: () => void
 }
@@ -31,13 +33,14 @@ export function usePlace(
   survey: Survey,
   station: string | null,
   shown: Shown,
-  events: Required<ViewerEvents>,
+  events: Required<Omit<ViewerEvents, 'onProgress'>>,
 ): PlaceState {
   const [element, attach] = useState<HTMLDivElement | null>(null)
   const viewer = useRef<PlaceViewer | null>(null)
   const [loaded, setLoaded] = useState<{ place: Place; showStart: () => void } | null>(null)
   const place = loaded?.place ?? null
   const [failed, setFailed] = useState(false)
+  const [progress, setProgress] = useState(0)
   const onPlace = useEffectEvent((position: Position) => {
     events.onPlace(position)
   })
@@ -50,7 +53,7 @@ export function usePlace(
 
   useEffect(() => {
     if (!element) return
-    const current = createViewer(element, { onPlace, onOutside, onMarker })
+    const current = createViewer(element, { onPlace, onOutside, onMarker, onProgress: setProgress })
     viewer.current = current
     let left = false
     current.load(survey.place).then(
@@ -82,6 +85,7 @@ export function usePlace(
     attach,
     place,
     failed,
+    progress,
     showStart: () => loaded?.showStart(),
   }
 }

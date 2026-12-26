@@ -16,7 +16,8 @@ let plugin: { processTileModel: (piece: Object3D) => Promise<void> }
 beforeEach(() => {
   const register = vi.spyOn(TilesRenderer.prototype, 'registerPlugin')
   const look = new Look(place as unknown as Place)
-  model = new Model('/tileset.json', { initTexture } as unknown as WebGLRenderer, new Rig(), look, vi.fn())
+  const told = { onChange: vi.fn(), onBytes: vi.fn() }
+  model = new Model('/tileset.json', { initTexture } as unknown as WebGLRenderer, new Rig(), look, told)
   tiles = register.mock.contexts[0] as TilesRenderer
   plugin = register.mock.lastCall?.[0] as typeof plugin
 })

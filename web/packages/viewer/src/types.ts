@@ -57,6 +57,8 @@ export interface ViewerEvents {
   /** The person chose a spot outside the boundary, or empty space. Nothing was placed. */
   onOutside?: () => void
   onMarker?: (id: string) => void
+  /** How much of what `load` waits for has arrived, from 0 to 1. Never falls during one load. */
+  onProgress?: (part: number) => void
 }
 
 export interface PlaceViewer {
