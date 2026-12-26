@@ -66,7 +66,6 @@ export class Outbox {
 
   /** Tries everything that has not arrived. Called at the start and when the connection returns. */
   async flush(): Promise<void> {
-    clearTimeout(this.timer)
     const waiting = this.items.filter((item) => item.state === 'waiting')
     await Promise.all(waiting.map((item) => this.attempt(item)))
   }

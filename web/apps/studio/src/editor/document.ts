@@ -94,11 +94,10 @@ export function withoutQuestion(survey: SurveyDocument, key: string): SurveyDocu
 }
 
 function withoutSlots(slots: readonly Slot[], key: string): Slot[] {
-  return slots
-    .map((slot) =>
-      slot.kind === 'pool' ? { ...slot, questions: slot.questions.filter((other) => other !== key) } : slot,
-    )
-    .filter((slot) => slot.kind === 'pool' || slot.question !== key)
+  return slots.flatMap((slot) => {
+    if (slot.kind === 'pool') return { ...slot, questions: slot.questions.filter((other) => other !== key) }
+    return slot.question === key ? [] : slot
+  })
 }
 
 export function newQuestionnaire(survey: SurveyDocument, name: string): Questionnaire {
