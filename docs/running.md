@@ -14,7 +14,10 @@ name that points to it. The memory is for the 3D imports: each may use up to 3 G
 
    Keep a copy of this file in a password manager. Nobody else needs it, and it never goes into the repository.
 
-2. Start everything: `docker compose up --build --detach`
+2. Start everything: `docker compose up --build --detach`. Then write down which version runs, for the updates:
+
+       mkdir -p state/public && git rev-parse HEAD > state/public/version
+
 3. Create the first account. It asks for a password:
 
        docker compose exec server python manage.py create_administrator you@example.org "Your name"
@@ -23,11 +26,28 @@ name that points to it. The memory is for the 3D imports: each may use up to 3 G
 
 ## Update
 
-    scripts/backup.sh backups/before-update.tar
-    git pull
-    docker compose up --build --detach
+    scripts/update.sh
 
-Database changes run by themselves before the new version starts.
+It installs the newest version on `main` whose checks are all green: GitHub marks it with the branch `tested`.
+Before that it makes a backup in `backups/`. If the new version does not come up, the one before runs again,
+and the broken one is not tried a second time. After a failed download or an interruption, the next update
+tries again.
+
+Database changes run by themselves and stay, because going back there would lose the answers given since. So
+the version before may fail too, if the new one changed the database. Then a backup is the way back.
+
+`https://<domain>/version` says which version runs.
+
+### A test server can update itself
+
+Not for a running study: there, choose the moment yourself. With the code in `/opt/wellspace`:
+
+    cp deploy/wellspace-update.* /etc/systemd/system/
+    systemctl enable --now wellspace-update.timer
+
+A private repository needs a key that can only read: make one on the server with `ssh-keygen`, and add its
+public half on GitHub under Settings, Deploy keys, without write access. What happened is in
+`journalctl -u wellspace-update`.
 
 ## Backups
 
