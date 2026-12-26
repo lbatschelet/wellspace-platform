@@ -8,7 +8,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
-from tests.world import Visit, World, codes, document
+from tests.world import Visit, World, codes, document, fixed
 from wellspace.answers import contract as answers
 from wellspace.answers.models import Submission
 from wellspace.common.limits import Limit
@@ -118,6 +118,11 @@ def test_words_are_enough_also_where_an_answer_is_required(survey: surveys.Versi
 def test_an_answer_counts_also_if_its_photo_found_no_room(survey: surveys.Version, visitor: Client) -> None:
     lost = {"state": "answered", "value": {"photo": None, "words": None, "lost": True}}
     assert Visit(visitor).submit(view=lost).status_code == 200
+
+
+def test_the_question_can_be_skipped(world: World, visitor: Client) -> None:
+    world.published(questions=[*document()["questions"], VIEW], **fixed("mood", "view"))
+    assert Visit(visitor).submit(view={"state": "skipped"}).status_code == 200
 
 
 @pytest.mark.promise("K9")

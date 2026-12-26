@@ -39,6 +39,16 @@ it('uses the store of the browser', async () => {
   vi.unstubAllGlobals()
 })
 
+it('lets a newer app change the store, in another tab too', async () => {
+  const shared = new IDBFactory()
+  await kept('test', () => shared).put('a', PHOTO)
+  await new Promise((resolve, reject) => {
+    const newer = shared.open('test', 2)
+    newer.onsuccess = resolve
+    newer.onblocked = reject
+  })
+})
+
 it('keeps the files of every survey apart', async () => {
   const shared = new IDBFactory()
   await kept('one', () => shared).put('a', PHOTO)

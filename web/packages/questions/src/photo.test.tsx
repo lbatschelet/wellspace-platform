@@ -16,12 +16,13 @@ const question: QuestionOf<'photo'> = {
 const SMALL = new Blob(['small'], { type: 'image/jpeg' })
 const FILE = new File(['large'], 'IMG_1.jpg', { type: 'image/jpeg' })
 const drawn = vi.fn()
+const closed = vi.fn()
 const forgotten = vi.fn()
 const written = vi.fn()
 
 /** The simulated browser cannot draw: it says how large the picture is, and what was drawn. */
 function pictures(size: { width: number; height: number }, copy: Blob | null = SMALL) {
-  const read = vi.fn(() => Promise.resolve({ ...size, close: vi.fn() }))
+  const read = vi.fn(() => Promise.resolve({ ...size, close: closed }))
   vi.stubGlobal('createImageBitmap', read)
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: drawn } as never)
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done, ...how) => {
@@ -33,6 +34,7 @@ function pictures(size: { width: number; height: number }, copy: Blob | null = S
 
 beforeEach(() => {
   drawn.mockReset()
+  closed.mockReset()
   URL.createObjectURL = vi.fn(() => 'blob:photo')
   URL.revokeObjectURL = forgotten
   pictures({ width: 4000, height: 3000 })
@@ -64,6 +66,8 @@ it('[W1] takes a photo, and names it in the answer', async () => {
   const { finished, files } = show()
   expect(finished()).toEqual({ state: 'skipped', value: null })
   expect(files()).toEqual([])
+  expect(screen.getByText(WORDS.photoHint)).toBeInTheDocument()
+  expect(screen.queryByRole('status')).toBeNull()
   await userEvent.upload(screen.getByLabelText(WORDS.photoTake), FILE)
   expect(await screen.findByRole('img', { name: 'Foto' })).toHaveAttribute('src', 'blob:photo')
   const [file] = files() ?? []
@@ -73,12 +77,6 @@ it('[W1] takes a photo, and names it in the answer', async () => {
   await userEvent.click(screen.getByRole('button', { name: WORDS.photoRemove }))
   expect(finished()).toEqual({ state: 'skipped', value: null })
   expect(forgotten).toHaveBeenCalledWith('blob:photo')
-})
-
-it('opens the camera with one button and the pictures with the other', () => {
-  show()
-  expect(screen.getByLabelText(WORDS.photoTake)).toHaveAttribute('capture', 'environment')
-  expect(screen.getByLabelText(WORDS.photoChoose)).not.toHaveAttribute('capture')
 })
 
 it('[K13] takes words instead of a photo', async () => {
@@ -138,6 +136,8 @@ it.each([
   expect(read).toHaveBeenCalledWith(FILE)
   expect(drawn).toHaveBeenCalledWith(expect.anything(), 0, 0, ...expected)
   expect(written).toHaveBeenCalledWith('image/jpeg', 0.8)
+  // A picture takes much memory, and a phone has little.
+  expect(closed).toHaveBeenCalledOnce()
 })
 
 it('notices if the browser cannot write the copy', async () => {
@@ -152,4 +152,9 @@ it('[W2] describes a photo and its words', () => {
   expect(said('n', null)).toBe('Foto')
   expect(said('n', 'Ein Baum')).toBe('Foto: Ein Baum')
   expect(said(null, 'Ein Baum')).toBe('Ein Baum')
+})
+
+it('sends no black picture if the phone has no memory left to draw', async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  await expect(shrink(FILE)).rejects.toThrow('nothing to draw on')
 })

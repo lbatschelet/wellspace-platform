@@ -33,7 +33,7 @@ function settled<Value>(request: IDBRequest<Value>): Promise<Value> {
       resolve(request.result)
     }
     request.onerror = () => {
-      reject(new Error('The browser refused', { cause: request.error }))
+      reject(new Error('The browser refused'))
     }
   })
 }

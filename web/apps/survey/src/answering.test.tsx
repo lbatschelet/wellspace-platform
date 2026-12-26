@@ -237,3 +237,12 @@ it('[U1] sends no photo if there is none', async () => {
     answers: [{ question: 'view', state: 'skipped', value: null }],
   })
 })
+
+it.each([
+  [false, 1],
+  [true, 0],
+])('[A17] lets people leave for another page only on their own device', async (kiosk, links) => {
+  open({ survey: { info: { de: 'Mehr auf https://x.ch.' } }, address: { kiosk } })
+  await screen.findByRole('button', { name: words.start })
+  expect(screen.queryAllByRole('link', { name: 'https://x.ch' })).toHaveLength(links)
+})
