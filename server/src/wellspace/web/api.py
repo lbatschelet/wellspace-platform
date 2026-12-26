@@ -15,13 +15,14 @@ from wellspace.common.errors import (
 )
 from wellspace.common.limits import TooManyError
 from wellspace.surveys.contract import ClosedError
-from wellspace.web import schemas, studio_api, survey_api, surveys_api
+from wellspace.web import schemas, studio_api, survey_api, surveys_api, words_api
 
 api = NinjaAPI(title="Wellspace", version="1", docs_url=None, openapi_url=None)
 api.add_router("/survey", survey_api.router)
 api.add_router("/studio", studio_api.entrance)
 api.add_router("/studio", studio_api.router)
 api.add_router("/studio", surveys_api.router)
+api.add_router("/studio", words_api.router)
 
 
 def _reply(request: HttpRequest, status: int, problems: list[Problem], **more: object) -> HttpResponse:
@@ -37,7 +38,8 @@ def _not_found(request: HttpRequest, _error: NotFoundError) -> HttpResponse:
 @api.exception_handler(ClosedError)
 def _closed(request: HttpRequest, error: ClosedError) -> HttpResponse:
     problem = Problem("closed", "This survey is closed.")
-    return _reply(request, 410, [problem], title=error.title, default_language=error.default_language)
+    more = {"title": error.title, "message": error.message, "default_language": error.default_language}
+    return _reply(request, 410, [problem], **more)
 
 
 @api.exception_handler(NotAllowedError)

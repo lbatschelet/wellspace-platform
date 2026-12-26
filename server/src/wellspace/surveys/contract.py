@@ -10,6 +10,7 @@ from wellspace.surveys.published import (
     version,
     version_ids,
     versions,
+    words,
 )
 from wellspace.surveys.services import (
     Published,
@@ -50,4 +51,5 @@ __all__ = [
     "version",
     "version_ids",
     "versions",
+    "words",
 ]

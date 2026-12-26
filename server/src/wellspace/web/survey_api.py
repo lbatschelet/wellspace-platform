@@ -17,7 +17,7 @@ from wellspace.questiontypes.contract import Question
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.contract import Palette
 from wellspace.web import guard
-from wellspace.web.schemas import ProjectLook, place_url
+from wellspace.web.schemas import AppWords, ProjectLook, place_url
 
 if TYPE_CHECKING:
     from wellspace.surveys.contract import SurveyDocument, Version
@@ -51,6 +51,8 @@ class SurveyForParticipants(Strict):
     marker_question: str | None
     palette: Palette
     project: ProjectForParticipants
+    # What the app itself says, in the languages of the survey.
+    words: AppWords
 
 
 class VisitIn(Strict):
@@ -113,6 +115,7 @@ def _for_participants(version: Version) -> SurveyForParticipants:
         marker_question=document.marker_question,
         palette=document.palette,
         project=ProjectForParticipants(name=version.project.name, **asdict(version.project.look)),
+        words=surveys.words(version),
     )
 
 

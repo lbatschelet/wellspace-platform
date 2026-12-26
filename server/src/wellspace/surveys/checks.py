@@ -6,13 +6,18 @@ from wellspace.common import geometry
 from wellspace.common.errors import Problem
 from wellspace.common.schema import RichText, Text
 from wellspace.surveys.document import Questionnaire, Slot, SurveyDocument
+from wellspace.wording import contract as wording
 
 
-def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
-    """`boundary` is that of the chosen place, or None if the survey has no finished place."""
+def problems(
+    document: SurveyDocument, boundary: list[geometry.Point] | None, words: wording.Words
+) -> list[Problem]:
+    """`boundary` is that of the chosen place, or None if the survey has no finished place. `words` is what
+    the survey app says in this project."""
     return [
         *_basics(document, boundary),
         *_texts(document),
+        *_words(document, words),
         *_questions(document),
         *_questionnaires(document),
         *_stations(document, boundary),
@@ -45,6 +50,13 @@ def _texts(document: SurveyDocument) -> Iterator[Problem]:
     for station in document.stations:
         if not station.retired:
             yield from _missing(document, station.name, f"stations.{station.key}.name")
+
+
+def _words(document: SurveyDocument, words: wording.Words) -> Iterator[Problem]:
+    for language in document.languages:
+        if missing := wording.untranslated(words, language):
+            message = f"{missing} app texts are missing in “{language}”. Add them on the page “App texts”."
+            yield Problem("words_missing", message, f"words.{language}")
 
 
 def _active(document: SurveyDocument) -> list[Questionnaire]:

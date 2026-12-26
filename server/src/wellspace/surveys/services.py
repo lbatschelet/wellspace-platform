@@ -15,6 +15,7 @@ from wellspace.projects import contract as projects
 from wellspace.surveys import checks, models
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import SurveyVersion
+from wellspace.wording import contract as wording
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -51,14 +52,26 @@ class Summary:
 
 def _survey(row: models.Survey) -> Survey:
     versions = SurveyVersion.objects.filter(survey=row).order_by("number")
+    document = SurveyDocument.model_validate(row.draft)
+    words = _spoken(document, wording.of_project(row.project_id))
     return Survey(
         id=row.pk,
         key=row.key,
-        document=SurveyDocument.model_validate(row.draft),
+        document=document,
         revision=row.revision,
         open=row.open,
-        published=[Published(v.number, v.published_at, v.document != row.draft) for v in versions],
+        published=[Published(v.number, v.published_at, _changed(v, row.draft, words)) for v in versions],
     )
+
+
+def _spoken(document: SurveyDocument, words: wording.Words) -> wording.Words:
+    return wording.spoken(words, document.languages, document.default_language)
+
+
+def _changed(version: SurveyVersion, draft: object, words: wording.Words) -> bool:
+    """Whether publishing again would change something for participants. Texts that this version does not have
+    are said as they are now."""
+    return bool(version.document != draft or words | version.words != words)
 
 
 def of_project(who: Access) -> list[Summary]:
@@ -149,7 +162,8 @@ def missing(who: Access, survey_id: UUID) -> list[Problem]:
     """What keeps the current draft from being published."""
     document = get(who, survey_id).document
     place = _place_version(who, document)
-    return checks.problems(document, places.boundary(place.id) if place else None)
+    words = wording.of_project(who.project.id)
+    return checks.problems(document, places.boundary(place.id) if place else None, words)
 
 
 @transaction.atomic
@@ -161,7 +175,8 @@ def publish(who: Access, survey_id: UUID, revision: int) -> Survey:
         raise ConflictError
     document = SurveyDocument.model_validate(survey.draft)
     place = _place_version(who, document)
-    found = checks.problems(document, places.boundary(place.id) if place else None)
+    words = wording.of_project(who.project.id)
+    found = checks.problems(document, places.boundary(place.id) if place else None, words)
     if found or place is None:
         raise RefusedError(found)
     newest = _newest(survey)
@@ -170,6 +185,7 @@ def publish(who: Access, survey_id: UUID, revision: int) -> Survey:
         survey=survey,
         number=number,
         document=survey.draft,
+        words=_spoken(document, words),
         place_version_id=place.id,
         published_by_id=who.person.id,
     )

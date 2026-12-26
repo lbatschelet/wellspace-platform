@@ -13,6 +13,7 @@ from wellspace.common.lock import open_project_of
 from wellspace.projects import contract as projects
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import SurveyVersion
+from wellspace.wording import contract as wording
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -30,12 +31,14 @@ class ClosedError(NotFoundError):
     """The survey was published, but is over."""
 
     title: Text
+    message: Text
     default_language: str
 
-    def __init__(self, document: SurveyDocument) -> None:
+    def __init__(self, version: Version) -> None:
         super().__init__("closed")
-        self.title = document.title
-        self.default_language = document.default_language
+        self.title = version.document.title
+        self.message = words(version)["closed"]
+        self.default_language = version.document.default_language
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +50,7 @@ class Version:
     number: int
     published_at: datetime
     document: SurveyDocument
+    frozen_words: wording.Words
     place: UUID
     takes_answers: bool
 
@@ -64,9 +68,18 @@ def _version(row: SurveyVersion, project: projects.Project) -> Version:
         number=row.number,
         published_at=row.published_at,
         document=SurveyDocument.model_validate(row.document),
+        frozen_words=row.words,
         place=row.place_version_id,
         takes_answers=_takes_answers(row.survey),
     )
+
+
+def words(version: Version) -> wording.Words:
+    """What the survey app says, as it was when this version was published. Texts that only came with a later
+    update of Wellspace are said as they are now."""
+    document = version.document
+    now = wording.of_project(version.project.id)
+    return wording.spoken(now | version.frozen_words, document.languages, document.default_language)
 
 
 def versions(who: Access, survey_id: UUID) -> list[Version]:
@@ -88,7 +101,7 @@ def for_participants(key: str) -> Version:
         raise NotFoundError
     found = _version(newest, projects.find(newest.survey.project_id))
     if not newest.survey.open:
-        raise ClosedError(found.document)
+        raise ClosedError(found)
     return found
 
 
