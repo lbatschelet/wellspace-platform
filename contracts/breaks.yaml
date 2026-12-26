@@ -253,8 +253,8 @@ A18:
   to: 'known: []'
 - what: Leaves the person out from the second spot on
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: 'onSend([...answers, ...known])'
-  to: onSend(answers)
+  change: 'onSend([...answers, ...known], filesOf(entries, drafts))'
+  to: onSend(answers, filesOf(entries, drafts))
 A19:
 - what: Lets a survey show others what is about the person
   file: server/src/wellspace/surveys/checks.py
