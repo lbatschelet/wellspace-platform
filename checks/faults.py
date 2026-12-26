@@ -195,11 +195,22 @@ def typescript(lines: Lines) -> list[Fault]:
         for name, numbers in lines.items()
         for start, end in ranges(numbers)
     ]
+    beside(REPOSITORY / "web" / "test-results" / "faults")
     command = ["pnpm", "exec", "stryker", "run", "--mutate", ",".join(places)]
     done = subprocess.run(command, cwd=REPOSITORY / "web", capture_output=True, text=True, check=False)
     if done.returncode or not report.exists():
         raise SystemExit(f"The tests of web could not run.\n{(done.stdout + done.stderr)[-3000:]}")
     return list(survivors(json.loads(report.read_text())))
+
+
+def beside(copies: Path) -> None:
+    """Some tests of the web apps read the server and the worker, and look for them beside `web`. Stryker
+    works on copies of `web` in this folder, so the others have to stand there too."""
+    copies.mkdir(parents=True, exist_ok=True)
+    for part in ("contracts", "server", "worker"):
+        link = copies / part
+        link.unlink(missing_ok=True)
+        link.symlink_to(REPOSITORY / part, target_is_directory=True)
 
 
 def survivors(report: dict[str, Any]) -> Iterator[Fault]:
