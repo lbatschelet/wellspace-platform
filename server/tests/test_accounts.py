@@ -94,9 +94,11 @@ def test_a_new_password_needs_the_old_one_and_ends_all_other_sessions() -> None:
     accounts.sign_in(here, olga)
     accounts.sign_in(elsewhere, olga)
     elsewhere.session.save()
-    assert codes(lambda: accounts.change_password(here, "wrong", "another long password")) == {
-        "wrong_password"
-    }
+    with pytest.raises(RefusedError) as refused:
+        accounts.change_password(here, "wrong", "another long password")
+    assert [(problem.code, problem.where) for problem in refused.value.problems] == [
+        ("wrong_password", "old")
+    ]
     assert codes(lambda: accounts.change_password(here, PASSWORD, "short")) == {"weak_password"}
     accounts.change_password(here, PASSWORD, "another long password")
     here.session.save()
@@ -154,6 +156,7 @@ def test_others_learn_who_somebody_is_and_nothing_of_the_password() -> None:
 @pytest.mark.promise("G6")
 def test_people_are_looked_up_together(django_assert_num_queries: DjangoAssertNumQueries) -> None:
     olga, otto, gone = person(), person("otto@example.org"), uuid4()
+    person("not-asked-for@example.org")
     User.objects.filter(pk=otto.id).update(is_active=False)
     with django_assert_num_queries(1):
         found = accounts.people({olga.id, otto.id, gone})
@@ -168,3 +171,5 @@ def test_rights_are_given_one_by_one() -> None:
     first = accounts.make_administrator(olga)
     assert (first.can_create_projects, first.is_administrator) == (True, True)
     assert accounts.find(olga.email) == first
+    otto = accounts.make_administrator(person("otto@example.org"))
+    assert (otto.can_create_projects, otto.is_administrator) == (True, True)
