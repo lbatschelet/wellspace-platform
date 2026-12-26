@@ -19,7 +19,7 @@ from wellspace.common.schema import Strict
 from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import services as surveys
-from wellspace.surveys.document import FixedSlot, Questionnaire, SurveyDocument
+from wellspace.surveys.document import Questionnaire, SurveyDocument
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
@@ -81,8 +81,8 @@ def _questionnaire(document: SurveyDocument, station_key: str | None) -> Questio
 def _draw(questionnaire: Questionnaire) -> list[Shown]:
     shown = []
     for slot in questionnaire.slots:
-        keys = [slot.question] if isinstance(slot, FixedSlot) else _random.sample(slot.questions, slot.draw)
-        shown += [Shown(question=key, required=slot.required) for key in keys]
+        drawn = _random.sample(slot.choices(), slot.drawn())
+        shown += [Shown(question=key, required=slot.required) for key in drawn]
     return shown
 
 

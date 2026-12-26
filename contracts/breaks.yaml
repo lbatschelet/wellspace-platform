@@ -14,12 +14,12 @@ A1:
 A2:
 - what: Every question of a pool is shown, nothing drawn
   file: server/src/wellspace/answers/services.py
-  change: _random.sample(slot.questions, slot.draw)
-  to: list(slot.questions)
+  change: _random.sample(slot.choices(), slot.drawn())
+  to: slot.choices()
 - what: Always the first ones, not random
   file: server/src/wellspace/answers/services.py
-  change: _random.sample(slot.questions, slot.draw)
-  to: slot.questions[:slot.draw]
+  change: _random.sample(slot.choices(), slot.drawn())
+  to: slot.choices()[:slot.drawn()]
 - what: Drawn again when read
   file: server/src/wellspace/answers/services.py
   change: '    return [Shown.model_validate(entry) for entry in visit.shown]'
