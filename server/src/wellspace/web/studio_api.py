@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from wellspace.accounts import contract as accounts
 from wellspace.common.errors import Problem, RefusedError, refuse
 from wellspace.common.limits import count
+from wellspace.places import imports
 from wellspace.places import services as places
 from wellspace.places.tasks import ModelTask
 from wellspace.projects import contract as projects
@@ -196,7 +197,7 @@ def import_area(
     request: HttpRequest, project: UUID, place: UUID, body: s.ImportIn
 ) -> Status[s.PlaceVersionOut]:
     who = guard.enter(request, project)
-    return Status(202, s.PlaceVersionOut.of(places.import_version(who, place, body.task)))
+    return Status(202, s.PlaceVersionOut.of(imports.import_version(who, place, body.task)))
 
 
 @router.post("/projects/{project}/places/{place}/models", response={202: s.PlaceVersionOut})
@@ -211,4 +212,4 @@ def import_model(
         raise RefusedError(
             [Problem("invalid", e["msg"], ".".join(map(str, e["loc"]))) for e in error.errors()]
         ) from error
-    return Status(202, s.PlaceVersionOut.of(places.import_version(who, place, parsed, file)))
+    return Status(202, s.PlaceVersionOut.of(imports.import_version(who, place, parsed, file)))

@@ -281,7 +281,7 @@ B3:
   to: |
     since `revision`."""
 - what: Reviewers may import places
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: |
     exactly the same task."""
         who.require_owner()
@@ -439,7 +439,7 @@ B11:
         services.record(who, "member.uninvited", invitation.email)
   to: ''
 - what: A new place version is not recorded
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: |2
         projects.record(who, "place.import_started", place.name, {"version": version.number})
   to: ''
@@ -469,13 +469,13 @@ B12:
             raise refuse("wrong_password"
 C1:
 - what: The application waits for ever
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: |2
             if version.created_at > timezone.now() - PATIENCE:
   to: |2
             if True:
 - what: A broken result stops everything
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: '    if broken or result["job"] != str(version.pk):'
   to: '    if False:'
 - what: A crash in the import leaves no result
@@ -496,7 +496,7 @@ C1:
   to: '    if False:'
 C2:
 - what: The application starts a second import
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: |2
         if same:
             return same, False
@@ -513,7 +513,7 @@ C2:
   to: ensure_ascii=False).encode() + (b" " * (__import__("time").time_ns() % 97))
 C3:
 - what: The reason is lost in the application
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: state, problems=result["problems"], report
   to: state, report
 - what: 'Reference points: no advice'
@@ -560,7 +560,7 @@ C6:
   to: ''
 C7:
 - what: The job file carries a name
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: '{"format": 1, "id": str(version.pk), "task": version.task}'
   to: '{"format": 1, "id": str(version.pk), "task": version.task, "by": version.created_by.email}'
 C8:
@@ -589,12 +589,12 @@ C9:
   change: None if error is None else round(error, 3)
   to: None if error is None else 0.0
 - what: People never see the report
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: manifest=manifest, report=report)
   to: manifest=manifest)
 D1:
 - what: A place that breaks the form is taken
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: '    if broken or files.has_links(version.pk):'
   to: '    if False:'
 - what: The worker writes another form
@@ -655,7 +655,7 @@ D7:
   change: '"credits": list(description.credits),'
   to: '"credits": [{"text": "map"}],'
 - what: A plain place has no credit
-  file: server/src/wellspace/places/services.py
+  file: server/src/wellspace/places/imports.py
   change: '"credits": [{"text": task.credit}],'
   to: '"credits": [{"text": "map"}],'
 - what: The credit is empty

@@ -9,6 +9,7 @@ from django.test import Client
 
 from wellspace.accounts import contract as accounts
 from wellspace.accounts.models import User
+from wellspace.places import imports
 from wellspace.places import services as places
 from wellspace.places.tasks import PlainTask
 from wellspace.projects import contract as projects
@@ -117,7 +118,7 @@ class World:
 
     def new_place_version(self, place: UUID, boundary: Any = BOUNDARY) -> UUID:
         task = PlainTask(kind="plain", boundary=boundary, height=402, credit="Test")
-        return places.import_version(self.access, place, task).pk
+        return imports.import_version(self.access, place, task).pk
 
     def draft(self, key: str = "hitze", **changes: Any) -> Survey:
         content = document(**changes)

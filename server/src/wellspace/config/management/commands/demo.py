@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from wellspace.accounts import contract as accounts
 from wellspace.config.demo_survey import BOUNDARY, document
+from wellspace.places import imports
 from wellspace.places import services as places
 from wellspace.places.tasks import PlainTask
 from wellspace.projects import contract as projects
@@ -28,7 +29,7 @@ class Command(BaseCommand):
         who = projects.create(user, "Hitze in Zürich")
         place = places.create(who, "Turbinenplatz")
         task = PlainTask(kind="plain", boundary=BOUNDARY, height=403, credit="Umriss von Hand gezeichnet")
-        places.import_version(who, place.pk, task)
+        imports.import_version(who, place.pk, task)
         survey = surveys.create(who, "turbinenplatz", document(place.pk))
         surveys.publish(who, survey.pk, survey.revision)
         self.stdout.write(f"{settings.PUBLIC_URL}/s/turbinenplatz\n{settings.PUBLIC_URL}/studio")
