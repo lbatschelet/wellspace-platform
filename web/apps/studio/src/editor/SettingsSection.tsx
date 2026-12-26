@@ -69,7 +69,10 @@ function MarkerCard({ survey, set, writing }: PartProps) {
   const say = (text: Record<string, string> | undefined) => text?.[writing.defaultLanguage] ?? ''
   return (
     <Card title={t('Colour of the markers')}>
-      <Field label={t('Colour shows the answer to')} help={t('Only slider questions can give a colour.')}>
+      <Field
+        label={t('Colour shows the answer to')}
+        help={t('Only questions with a scale can give a colour.')}
+      >
         <Select
           aria-label={t('Colour shows the answer to')}
           value={survey.marker_question ?? ''}

@@ -30,7 +30,7 @@ const GERMAN: Partial<Record<string, string>> = {
   invalid_answer: 'Diese Antwort passt nicht zur Frage.',
   invalid_job: 'Der Import konnte wegen eines Fehlers bei uns nicht starten.',
   last_owner: 'Ein Projekt braucht mindestens eine Projektleitung. Gib zuerst jemand anderem diese Rolle.',
-  marker_question: 'Die Farbe der Markierungen kommt von einer Schieberegler-Frage.',
+  marker_question: 'Die Farbe der Markierungen kommt von einer Frage mit Skala.',
   model_is_flat: 'Von oben gesehen ist das Modell nur eine Linie. Prüfe, was oben ist.',
   model_missing: 'Wähle eine Modelldatei.',
   model_outside_boundary:

@@ -93,7 +93,7 @@ class SurveyDocument(Strict):
     default_questionnaire: Key | None = None
     stations: Annotated[list[Station], Field(max_length=500)] = []
     others_answers: OthersAnswers = OthersAnswers()
-    # The slider that gives markers their colour.
+    # The question with a scale that gives markers their colour.
     marker_question: Key | None = None
     palette: Palette = "default"
 
