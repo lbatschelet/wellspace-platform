@@ -83,7 +83,7 @@ export interface ReadDialogProps extends Shared {
   own: Sent | undefined
   other: OthersAnswer | undefined
   onClose: () => void
-  onWithdraw: (id: string) => Promise<void>
+  onWithdraw: (own: Sent) => Promise<void>
 }
 
 function answersOf(own: Sent | undefined, other: OthersAnswer | undefined): Record<string, unknown> {
@@ -126,7 +126,7 @@ export function ReadDialog({ survey, words, say, own, other, onClose, onWithdraw
           }}
           onConfirm={() => {
             setAsking(false)
-            onWithdraw(own.id).catch(() => {
+            onWithdraw(own).catch(() => {
               setFailed(true)
             })
           }}

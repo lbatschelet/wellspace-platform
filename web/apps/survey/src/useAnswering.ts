@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { forgetPerson, rememberedPerson, rememberPerson } from './aboutPerson'
 import type { Address } from './address'
 import type { Services } from './services'
-import type { Outbox } from './outbox'
+import type { Outbox, Sent } from './outbox'
 import { needsConsent, rememberedVisit, rememberVisit, startVisit } from './survey'
 import type { Words } from './words'
 
@@ -87,11 +87,10 @@ export function useAnswering({ address, services, survey, outbox, language, word
       // Perhaps because of what was said about the person: then it has to be asked again.
       else forgetPerson(session, visit.id)
     },
-    takeBack: async (id: string) => {
-      const visit = outbox.list().find((item) => item.id === id)?.body.visit
+    takeBack: async ({ id, body: { visit } }: Sent) => {
       await outbox.withdraw(id)
       // With the last answer of a visit goes what was said about the person.
-      if (visit && !outbox.list().some((item) => item.body.visit === visit)) forgetPerson(session, visit)
+      if (!outbox.list().some((item) => item.body.visit === visit)) forgetPerson(session, visit)
       look(words.takenBack)
     },
   }

@@ -68,8 +68,7 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
   const find = (question: string) => survey.questions.find((entry) => entry.key === question)
   const shown = slots
     .flatMap((slot) =>
-      slotQuestions(slot)
-        .slice(0, slot.kind === 'pool' ? slot.draw : 1)
+      (slot.kind === 'pool' ? slot.questions.slice(0, slot.draw) : [slot.question])
         .flatMap((question) => find(question) ?? [])
         .map((question) => ({ question, required: slot.required })),
     )
