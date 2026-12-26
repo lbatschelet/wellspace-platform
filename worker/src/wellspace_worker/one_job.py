@@ -59,19 +59,19 @@ def _import(task: dict[str, Any], inputs: Path) -> Imported:
     if task["kind"] == "model":
         forbid_internet()
         return import_model(task, inputs)
-    from wellspace_worker.area.importer import import_area  # noqa: PLC0415 - uploads never load this code
+    from wellspace_worker.area import contract as area  # noqa: PLC0415 - uploads never load this code
 
-    return import_area(task)
+    return area.import_area(task)
 
 
 def forbid_internet() -> None:
     """From here on this process opens no connection. The container's own wall comes on top of this."""
+    sys.addaudithook(refuse_internet)
 
-    def refuse(event: str, _: tuple[Any, ...]) -> None:
-        if event.startswith("socket."):
-            raise PermissionError("Uploads are opened without internet access")
 
-    sys.addaudithook(refuse)
+def refuse_internet(event: str, _: tuple[Any, ...]) -> None:
+    if event.startswith("socket."):
+        raise PermissionError("Uploads are opened without internet access")
 
 
 def limit(memory_mb: int, seconds: int) -> None:

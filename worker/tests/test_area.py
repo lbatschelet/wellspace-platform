@@ -3,7 +3,7 @@
 import re
 import struct
 import tomllib
-from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -11,9 +11,9 @@ import httpx
 import numpy as np
 import pytest
 
-from tests.services import BOUNDARY, Service, photo, recorded
+from tests.services import BOUNDARY, Service, answer, photo, recorded
 from tests.viewing import document, pieces, tap
-from wellspace_worker.area import check, sheets
+from wellspace_worker.area import check, contract, sheets
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.importer import READERS, import_area
 from wellspace_worker.area.swiss import to_globe
@@ -22,12 +22,11 @@ from wellspace_worker.area.tiles3d import Box, trees_in
 from wellspace_worker.area.window import Window
 from wellspace_worker.command import main
 from wellspace_worker.place_write import Written
-from wellspace_worker.problems import Failed, Problem, Refused
+from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import Part
 
 SHEET_FILES = sorted(sheets.FOLDER.glob("*.toml"))
 TASK = {"kind": "area", "source": "swisstopo", "boundary": BOUNDARY}
-type Answer = Callable[[], httpx.Response]
 
 
 def example() -> dict[str, Any]:
@@ -138,50 +137,6 @@ def test_credit_and_date_are_passed_on(area: tuple[Path, Written]) -> None:
     }
 
 
-def unreachable() -> httpx.Response:
-    raise httpx.ConnectError("no answer")
-
-
-def answer(status: int, content: bytes = b"") -> Answer:
-    return lambda: httpx.Response(status, content=content)
-
-
-TROUBLE: dict[str, tuple[str, Answer, str]] = {
-    "no connection": ("tileset", unreachable, "source_unreachable"),
-    "server fault": ("tileset", answer(500), "source_unreachable"),
-    "list gone": ("tileset", answer(404), "source_changed"),
-    "list not readable": ("tileset", answer(200, b"<html>"), "source_changed"),
-    "list looks different": ("tileset", answer(200, b'{"tiles": []}'), "source_changed"),
-    "list is a list": ("tileset", answer(200, b"[]"), "source_changed"),
-    "buildings in another format": ("b3dm", answer(200, b"glTF" + b"\0" * 40), "source_changed"),
-    "buildings cut short": ("b3dm", answer(200, b"b3dm"), "source_changed"),
-    "trees in another format": ("i3dm", answer(200, recorded("buildings.b3dm")), "source_changed"),
-    "ground in another format": ("terrain", answer(200, b"\0" * 20), "source_changed"),
-    "ground gone": ("terrain", answer(404), "source_changed"),
-    "images gone": ("jpeg", answer(404), "source_changed"),
-    "images not readable": ("jpeg", answer(200, b"no image"), "source_changed"),
-}
-
-
-@pytest.mark.promise("E5")
-@pytest.mark.parametrize("name", TROUBLE)
-def test_trouble_at_the_source_stops_the_import_with_a_clear_message(coarse_ground: None, name: str) -> None:
-    del coarse_ground
-    pattern, reply, code = TROUBLE[name]
-    with pytest.raises(Problem) as problem:
-        import_area(TASK, Service({pattern: reply}))
-    assert isinstance(problem.value, Failed)
-    assert problem.value.code == code
-    assert "already imported keep working" in problem.value.message
-
-
-def test_a_short_hiccup_does_not_matter() -> None:
-    replies = iter([httpx.Response(503), httpx.Response(200, content=b"fine")])
-    service = Service({".": lambda: next(replies)})
-    with Fetcher({"official.ch"}, service) as fetcher:
-        assert fetcher.get("https://official.ch/a") == b"fine"
-
-
 @pytest.mark.promise("E6")
 def test_a_finished_place_needs_nothing_from_its_source(area: tuple[Path, Written]) -> None:
     """Every file it names lies beside it, and no file contains the address of a service."""
@@ -273,6 +228,37 @@ def test_the_command_checks_a_source(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ask = check.check_known_points
-    monkeypatch.setattr(check, "check_known_points", lambda sheet: ask(sheet, Service()))
+    monkeypatch.setattr(contract, "check_known_points", lambda sheet: ask(sheet, Service()))
     assert main(["--check-source", "swisstopo"]) == 0
     assert "fits" in capsys.readouterr().out
+    monkeypatch.setattr(
+        contract, "check_known_points", lambda sheet: ask(sheet, Service({".": answer(200, b"{}")}))
+    )
+    monkeypatch.setattr(check, "_distance", lambda *_: 5.0)
+    assert main(["--check-source", "swisstopo"]) == 1
+    assert "5.00 m away, DOES NOT FIT" in capsys.readouterr().out
+
+
+@pytest.mark.promise("E1")
+def test_a_sheet_needs_the_ground_and_may_go_without_the_rest(
+    coarse_ground: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del coarse_ground
+    sheet = sheets.find("swisstopo")
+
+    def with_only(name: str) -> Any:
+        layers = tuple(layer for layer in sheet.layers if layer.name == name)
+        monkeypatch.setattr(sheets, "find", lambda _: replace(sheet, layers=layers))
+        return import_area(TASK, Service()).scene
+
+    bare = with_only("terrain")
+    assert (len(bare.parts), len(bare.copies)) == (2, 0)
+    with pytest.raises(Failed, match="no ground"):
+        with_only("trees")
+
+
+def test_an_address_that_is_not_encrypted_is_not_accepted() -> None:
+    document = tomllib.loads((sheets.FOLDER / "swisstopo.toml").read_text())
+    document["layers"][0]["address"] = "http://3d.geo.admin.ch/tileset.json"
+    with pytest.raises(ValueError, match="https"):
+        sheets.parse(document)

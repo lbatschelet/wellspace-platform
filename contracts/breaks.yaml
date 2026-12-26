@@ -479,6 +479,10 @@ C1:
   file: worker/src/wellspace_worker/jobs.py
   change: '    if attempts >= MOST_ATTEMPTS:'
   to: '    if False:'
+- what: Too little memory is a fault of ours
+  file: worker/src/wellspace_worker/one_job.py
+  change: '    except MemoryError:'
+  to: '    except ZeroDivisionError:'
 C2:
 - what: The application starts a second import
   file: server/src/wellspace/places/imports.py
@@ -708,6 +712,14 @@ E5:
             return None
             raise Failed(
                 "source_unreachable"
+- what: A damaged model of the source tells people to export theirs again
+  file: worker/src/wellspace_worker/area/tiles3d.py
+  change: '    except Refused as error:'
+  to: '    except ZeroDivisionError as error:'
+- what: A source without end is read for ever
+  file: worker/src/wellspace_worker/area/terrain.py
+  change: '    if len(tiles) > MOST_TILES:'
+  to: '    if False:'
 E6:
 - what: A finished place points to the source
   file: worker/src/wellspace_worker/place_write.py

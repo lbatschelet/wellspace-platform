@@ -6,7 +6,7 @@
     "server/src/wellspace/questiontypes/choice.py": 1,
     "server/tests/test_a_participants.py": 1,
     "worker/src/wellspace_worker/area/terrain.py": 1,
-    "worker/src/wellspace_worker/command.py": 2,
+    "worker/src/wellspace_worker/command.py": 1,
     "worker/src/wellspace_worker/jobs.py": 1,
     "worker/src/wellspace_worker/model.py": 1,
     "worker/src/wellspace_worker/one_job.py": 2,
@@ -110,16 +110,6 @@
     "web/packages/viewer/src/rig.ts": 2,
     "web/packages/viewer/src/ring.ts": 1,
     "web/packages/viewer/src/scene.ts": 8,
-    "web/packages/viewer/src/uploads.ts": 1,
-    "worker/src/wellspace_worker/area/importer.py": 3,
-    "worker/src/wellspace_worker/area/sheets.py": 2,
-    "worker/src/wellspace_worker/area/terrain.py": 4,
-    "worker/src/wellspace_worker/area/tiles3d.py": 8,
-    "worker/src/wellspace_worker/command.py": 3,
-    "worker/src/wellspace_worker/jobs.py": 2,
-    "worker/src/wellspace_worker/model.py": 4,
-    "worker/src/wellspace_worker/one_job.py": 9,
-    "worker/src/wellspace_worker/place_write.py": 1,
-    "worker/src/wellspace_worker/scene.py": 1
+    "web/packages/viewer/src/uploads.ts": 1
   }
 }

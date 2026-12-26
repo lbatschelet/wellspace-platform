@@ -13,6 +13,8 @@ from wellspace_worker.place_write import Description
 from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import Floats, Scene
 
+__all__ = ["Imported", "import_model"]
+
 MOST_BYTES = 300_000_000
 MOST_OUTLINE_POINTS = 500
 

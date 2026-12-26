@@ -399,7 +399,6 @@ worker/fit:
     T4: {text: "A model keeps its exact size if it was drawn in a common unit, and up stays up"}
     T5: {text: Spots that say nothing or contradict each other are refused with advice}
 worker/place_write:
-  open: comes next
   offers:
     write_place: {text: Writes a scene as a finished place}
     Description: {text: All about a place that is no geometry}
@@ -414,7 +413,6 @@ worker/place_write:
     Written.warnings: {text: What the person should know}
   promises: {}
 worker/model:
-  open: comes next
   offers:
     import_model: {text: An uploaded model becomes a scene in Swiss coordinates}
     Imported: {text: What every import hands on to be written}
@@ -424,7 +422,6 @@ worker/model:
     Imported.reference_error: {text: "How far the worst reference point is off, in metres"}
   promises: {}
 worker/area:
-  open: comes next
   offers:
     import_area: {text: An area of an official map becomes a scene in Swiss coordinates}
     check_known_points: {text: Compares a map source with points measured in the official survey map}
@@ -435,7 +432,6 @@ worker/area:
     find: {text: The sheet of a map source}
   promises: {}
 worker/jobs:
-  open: comes next
   offers:
     waiting: {text: "Jobs without a result, the oldest first"}
     run: {text: "Does a job, unless it is done or another worker has it"}

@@ -17,6 +17,8 @@ from jsonschema import ValidationError
 from wellspace_worker import contracts
 from wellspace_worker.problems import Failed, Problem, Refused
 
+__all__ = ["Limits", "run", "waiting"]
+
 MOST_ATTEMPTS = 3
 NO_ID = "00000000-0000-0000-0000-000000000000"
 

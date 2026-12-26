@@ -123,3 +123,12 @@ def test_the_same_scene_gives_the_same_files(tmp_path: Path) -> None:
     for path in (tmp_path / "a").iterdir():
         assert path.read_bytes() == (tmp_path / "b" / path.name).read_bytes()
     assert json.loads((tmp_path / "a" / "place.json").read_text())["start_view"]["distance"] > 0
+
+
+def test_where_nothing_stands_there_is_no_file(tmp_path: Path) -> None:
+    """Two detailed corners of a large area, and a part without triangles."""
+    far = bumpy(180)
+    far = Part(far.positions + np.array([900, 900, 0]), far.faces)
+    nothing = Part(np.zeros((0, 3)), np.zeros((0, 3), int))
+    write_place(Scene([bumpy(180), far, nothing]), DESCRIPTION, tmp_path)
+    assert {path.name for path in tmp_path.glob("piece-*")} == {"piece-0-0.glb", "piece-1-1.glb"}

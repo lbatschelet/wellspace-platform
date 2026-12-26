@@ -16,6 +16,8 @@ from wellspace_worker.problems import Refused
 from wellspace_worker.scene import Copies, Floats, Part, Scene, merge
 from wellspace_worker.simplify import simplify, weld, without_needless_normals
 
+__all__ = ["Description", "Written", "write_place"]
+
 FIRST_VIEW_LIMIT = 3_000_000
 WARN_TOTAL = 10_000_000
 REFUSE_TOTAL = 30_000_000
