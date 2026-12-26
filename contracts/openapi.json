@@ -51,6 +51,61 @@
         "title": "AnswerOut",
         "type": "object"
       },
+      "AppTextOut": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "own": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Own",
+            "type": "object"
+          },
+          "usual": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Usual",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "usual",
+          "own"
+        ],
+        "title": "AppTextOut",
+        "type": "object"
+      },
+      "AppTextsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/NewText"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "AppTextsIn",
+        "type": "object"
+      },
       "ApprovalIn": {
         "additionalProperties": false,
         "properties": {
@@ -832,6 +887,39 @@
           "answers"
         ],
         "title": "NewSubmission",
+        "type": "object"
+      },
+      "NewText": {
+        "additionalProperties": false,
+        "description": "An empty text brings the usual one back. `before` is what stood there when somebody began to write.",
+        "properties": {
+          "before": {
+            "maxLength": 500,
+            "title": "Before",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "language": {
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Language",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "language",
+          "before",
+          "text"
+        ],
+        "title": "NewText",
         "type": "object"
       },
       "OpenIn": {
@@ -2527,6 +2615,490 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "words": {
+            "properties": {
+              "aboutYou": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "aboutYouText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "add": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "another": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "back": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "cancel": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "chooseSpot": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "close": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "closed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "confirm": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "confirmText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "confirmTitle": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "consentButton": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "consentTitle": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "discard": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "discardText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "discardTitle": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "done": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "failed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "finished": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "floors": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "gesturesMouse": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "gesturesTouch": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "guide": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "info": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "keep": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "language": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "loading": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "mySpot": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "next": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "nextPerson": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "noNames": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "otherSpot": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "otherText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "outside": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photo": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoChoose": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoFailed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoHint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoReading": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoRemove": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoTake": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "photoWords": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "placeFailed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "questionOf": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "refused": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "required": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "requiredMissing": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "save": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "saved": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "savedWaiting": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "saving": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "start": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "takeBack": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "takeBackText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "takenBack": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "thanks": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "toStart": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "unsent": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voice": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceDenied": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceFailed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceHint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRecord": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRemove": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRunning": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceStop": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceWords": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "aboutYou",
+              "aboutYouText",
+              "add",
+              "another",
+              "back",
+              "cancel",
+              "chooseSpot",
+              "close",
+              "closed",
+              "confirm",
+              "confirmText",
+              "confirmTitle",
+              "consentButton",
+              "consentTitle",
+              "discard",
+              "discardText",
+              "discardTitle",
+              "done",
+              "failed",
+              "finished",
+              "floors",
+              "gesturesMouse",
+              "gesturesTouch",
+              "guide",
+              "info",
+              "keep",
+              "language",
+              "loading",
+              "mySpot",
+              "next",
+              "nextPerson",
+              "noNames",
+              "otherSpot",
+              "otherText",
+              "outside",
+              "photo",
+              "photoChoose",
+              "photoFailed",
+              "photoHint",
+              "photoReading",
+              "photoRemove",
+              "photoTake",
+              "photoWords",
+              "placeFailed",
+              "questionOf",
+              "refused",
+              "required",
+              "requiredMissing",
+              "save",
+              "saved",
+              "savedWaiting",
+              "saving",
+              "start",
+              "takeBack",
+              "takeBackText",
+              "takenBack",
+              "thanks",
+              "toStart",
+              "unsent",
+              "voice",
+              "voiceDenied",
+              "voiceFailed",
+              "voiceHint",
+              "voiceRecord",
+              "voiceRemove",
+              "voiceRunning",
+              "voiceStop",
+              "voiceWords"
+            ],
+            "title": "Words",
+            "type": "object"
           }
         },
         "required": [
@@ -2543,7 +3115,8 @@
           "others_need_approval",
           "marker_question",
           "palette",
-          "project"
+          "project",
+          "words"
         ],
         "title": "SurveyForParticipants",
         "type": "object"
@@ -4564,6 +5137,77 @@
         ]
       }
     },
+    "/api/studio/projects/{project}/words": {
+      "get": {
+        "operationId": "wellspace_web_words_api_list_project_words",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppTextOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Project Words",
+        "tags": [
+          "words"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_words_api_change_project_words",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppTextsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Change Project Words",
+        "tags": [
+          "words"
+        ]
+      }
+    },
     "/api/studio/session": {
       "get": {
         "description": "Who is signed in. Also sets the cookie that protects later requests.",
@@ -4584,6 +5228,55 @@
         "summary": "Session",
         "tags": [
           "entrance"
+        ]
+      }
+    },
+    "/api/studio/words": {
+      "get": {
+        "operationId": "wellspace_web_words_api_list_words",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppTextOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Words",
+        "tags": [
+          "words"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_words_api_change_words",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppTextsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Change Words",
+        "tags": [
+          "words"
         ]
       }
     },

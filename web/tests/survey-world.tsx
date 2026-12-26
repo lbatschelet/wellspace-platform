@@ -10,11 +10,11 @@ import type { Address } from '../apps/survey/src/address'
 import { App } from '../apps/survey/src/App'
 import { passing } from '../apps/survey/src/files'
 import { forgetful } from '../apps/survey/src/memory'
-import { wordsFor } from '../apps/survey/src/words'
+import { wordsOf } from '../apps/survey/src/words'
+import start from '../../server/src/wellspace/wording/start.json'
 
 /** A survey with a server and a 3D view that only write down what they are asked for. */
 
-export const words = wordsFor('de')
 export const SPOT: Position = { e: 2_681_250, n: 1_249_250, h: 402 }
 
 const base = { help: {}, about_person: false, retired: false }
@@ -45,7 +45,10 @@ export const SURVEY: Survey = {
     },
     { ...base, key: 'note', type: 'text', rows: 3, max_length: 100, label: { de: 'Bemerkung' } },
   ],
+  words: start,
 }
+
+export const words = wordsOf(SURVEY, 'de')
 
 export const VISIT: Visit = {
   id: 'visit-1',

@@ -73,11 +73,8 @@ LOOK = {"slanted": "", "field": "#2166ac", "on_field": "#ffffff"}
 def bodies(values: dict[str, str]) -> dict[str, Any]:
     """A valid request for every operation that changes something, by the end of its path."""
     chosen = [values["submission"]]
-    task = {
-        "kind": "area",
-        "source": "x",
-        "boundary": [[2.6e6, 1.2e6], [2.60001e6, 1.2e6], [2.6e6, 1.20001e6]],
-    }
+    corners = [[2.6e6, 1.2e6], [2.60001e6, 1.2e6], [2.6e6, 1.20001e6]]
+    task = {"kind": "area", "source": "x", "boundary": corners}
     return {
         "{project}": {"name": "x", "reviewers_may_download": True, "look": LOOK},
         "{member}": {"role": "reviewer"},
@@ -93,6 +90,7 @@ def bodies(values: dict[str, str]) -> dict[str, Any]:
         "set-aside": {"submissions": chosen, "reason": "x"},
         "removal": {"reason": "x"},
         "take-back": {"submissions": chosen},
+        "words": {"changes": [{"key": "save", "language": "de", "before": "", "text": "Los"}]},
     }
 
 

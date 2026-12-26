@@ -26,6 +26,7 @@ export const N_TO_Z = {
   North: 'Nord',
   'Not answered': 'Nicht beantwortet',
   'Not touched': 'Nicht berührt',
+  'Not translated yet.': 'Noch nicht übersetzt.',
   'Nothing found.': 'Nichts gefunden.',
   'Nothing found': 'Nichts gefunden',
   'Official 3D map': 'Amtliche 3D-Karte',
@@ -123,6 +124,7 @@ export const N_TO_Z = {
   'Set the position': 'Position setzen',
   'Set them aside': 'Ausnehmen',
   Settings: 'Einstellungen',
+  'Show only missing texts ({count})': 'Nur fehlende Texte zeigen ({count})',
   'Sign in': 'Anmelden',
   'Sign out': 'Abmelden',
   'Something went wrong.': 'Etwas ist schiefgegangen.',
@@ -132,10 +134,18 @@ export const N_TO_Z = {
   'Stay here': 'Hier bleiben',
   'Stop recording': 'Aufnahme beenden',
   Sun: 'Sonne',
+  'Surveys that are already published change when they are published again.':
+    'Schon veröffentlichte Umfragen ändern sich erst, wenn du sie neu veröffentlichst.',
   Surveys: 'Umfragen',
   'Take a photo': 'Foto machen',
   'Take out {name}': '{name} herausnehmen',
   Texts: 'Texte',
+  'The buttons, hints and messages of the survey app. What you leave empty stays as it is in all projects.':
+    'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt wie in allen Projekten.',
+  'The buttons, hints and messages of the survey app. What you leave empty stays as Wellspace brings it along.':
+    'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt, wie Wellspace es mitbringt.',
+  'The buttons, hints and messages that every survey begins with.':
+    'Die Knöpfe, Hinweise und Meldungen, mit denen jede Umfrage beginnt.',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',
   'The answer stays, and says who removed the recording and why. You cannot undo this.':
@@ -203,7 +213,7 @@ export const N_TO_Z = {
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',
-  'Your changes to this survey will be lost.': 'Deine Änderungen an dieser Umfrage gehen verloren.',
+  'Your changes will be lost.': 'Deine Änderungen gehen verloren.',
   'Your later changes are not visible to them yet.': 'Deine späteren Änderungen sehen sie noch nicht.',
   'Your name': 'Dein Name',
   'Your projects': 'Deine Projekte',

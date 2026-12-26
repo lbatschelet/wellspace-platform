@@ -7,7 +7,6 @@ import { type FileDraft, fileType, held } from '../file/type'
 import { useFile } from '../file/useFile'
 import type { ViewProps } from '../types'
 import { record, type Recording, soundFormat } from './record'
-import { VOICE } from './words'
 
 type State = 'asking' | 'recording' | 'denied' | 'failed'
 
@@ -90,7 +89,6 @@ function View(props: Props) {
 
 export const voice = fileType<'voice', State>({
   kind: 'voice',
-  name: VOICE,
   busy: ['asking', 'recording'],
   unfinished: 'voice_running',
   View,

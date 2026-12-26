@@ -147,9 +147,8 @@ it('notices if the browser cannot write the copy', async () => {
 })
 
 it('[W2] describes a photo and its words', () => {
-  const german = (texts: Record<string, string>) => texts.de ?? ''
   const said = (photo: string | null, words: string | null) =>
-    describe(question, { photo, words, lost: false }, german)
+    describe(question, { photo, words, lost: false }, String, { photo: 'Foto', voice: 'Sprachmemo' })
   expect(said('n', null)).toBe('Foto')
   expect(said('n', 'Ein Baum')).toBe('Foto: Ein Baum')
   expect(said(null, 'Ein Baum')).toBe('Ein Baum')

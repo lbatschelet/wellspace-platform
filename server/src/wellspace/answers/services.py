@@ -136,7 +136,7 @@ def receive(key: str, visit_id: UUID, question: str, number: UUID, upload: Uploa
     """Stores a file for a question of this visit. The answer that names it comes after it."""
     visit, version = _visit(key, visit_id)
     if not version.takes_answers:
-        raise surveys.ClosedError(version.document)
+        raise surveys.ClosedError(version)
     asked = version.document.question(question)
     if asked is None or asked.takes is None or question not in {entry["question"] for entry in visit.shown}:
         raise refuse("takes_no_file", "This question takes no file.", "question")
@@ -152,7 +152,7 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Saved:
     if saved:
         return _confirmed(saved)
     if not version.takes_answers:
-        raise surveys.ClosedError(version.document)
+        raise surveys.ClosedError(version)
     rows = _checked(visit, version, new)
     try:
         return _confirmed(_save(visit, version, submission_id, new.position, rows))

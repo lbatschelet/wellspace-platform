@@ -546,6 +546,24 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/projects/{project}/words': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Project Words */
+    get: operations['wellspace_web_words_api_list_project_words']
+    /** Change Project Words */
+    put: operations['wellspace_web_words_api_change_project_words']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/session': {
     parameters: {
       query?: never
@@ -559,6 +577,24 @@ export interface paths {
      */
     get: operations['wellspace_web_studio_api_session']
     put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/words': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Words */
+    get: operations['wellspace_web_words_api_list_words']
+    /** Change Words */
+    put: operations['wellspace_web_words_api_change_words']
     post?: never
     delete?: never
     options?: never
@@ -690,6 +726,24 @@ export interface components {
       approval: 'waiting' | 'approved' | 'rejected'
       /** Submissions */
       submissions: string[]
+    }
+    /** AppTextOut */
+    AppTextOut: {
+      /** Key */
+      key: string
+      /** Own */
+      own: {
+        [key: string]: string
+      }
+      /** Usual */
+      usual: {
+        [key: string]: string
+      }
+    }
+    /** AppTextsIn */
+    AppTextsIn: {
+      /** Changes */
+      changes: components['schemas']['NewText'][]
     }
     /**
      * AreaTask
@@ -1037,6 +1091,20 @@ export interface components {
        * Format: uuid
        */
       visit: string
+    }
+    /**
+     * NewText
+     * @description An empty text brings the usual one back. `before` is what stood there when somebody began to write.
+     */
+    NewText: {
+      /** Before */
+      before: string
+      /** Key */
+      key: string
+      /** Language */
+      language: string
+      /** Text */
+      text: string
     }
     /** OpenIn */
     OpenIn: {
@@ -1807,6 +1875,213 @@ export interface components {
       }
       /** Version */
       version: number
+      /** Words */
+      words: {
+        aboutYou: {
+          [key: string]: string
+        }
+        aboutYouText: {
+          [key: string]: string
+        }
+        add: {
+          [key: string]: string
+        }
+        another: {
+          [key: string]: string
+        }
+        back: {
+          [key: string]: string
+        }
+        cancel: {
+          [key: string]: string
+        }
+        chooseSpot: {
+          [key: string]: string
+        }
+        close: {
+          [key: string]: string
+        }
+        closed: {
+          [key: string]: string
+        }
+        confirm: {
+          [key: string]: string
+        }
+        confirmText: {
+          [key: string]: string
+        }
+        confirmTitle: {
+          [key: string]: string
+        }
+        consentButton: {
+          [key: string]: string
+        }
+        consentTitle: {
+          [key: string]: string
+        }
+        discard: {
+          [key: string]: string
+        }
+        discardText: {
+          [key: string]: string
+        }
+        discardTitle: {
+          [key: string]: string
+        }
+        done: {
+          [key: string]: string
+        }
+        failed: {
+          [key: string]: string
+        }
+        finished: {
+          [key: string]: string
+        }
+        floors: {
+          [key: string]: string
+        }
+        gesturesMouse: {
+          [key: string]: string
+        }
+        gesturesTouch: {
+          [key: string]: string
+        }
+        guide: {
+          [key: string]: string
+        }
+        info: {
+          [key: string]: string
+        }
+        keep: {
+          [key: string]: string
+        }
+        language: {
+          [key: string]: string
+        }
+        loading: {
+          [key: string]: string
+        }
+        mySpot: {
+          [key: string]: string
+        }
+        next: {
+          [key: string]: string
+        }
+        nextPerson: {
+          [key: string]: string
+        }
+        noNames: {
+          [key: string]: string
+        }
+        otherSpot: {
+          [key: string]: string
+        }
+        otherText: {
+          [key: string]: string
+        }
+        outside: {
+          [key: string]: string
+        }
+        photo: {
+          [key: string]: string
+        }
+        photoChoose: {
+          [key: string]: string
+        }
+        photoFailed: {
+          [key: string]: string
+        }
+        photoHint: {
+          [key: string]: string
+        }
+        photoReading: {
+          [key: string]: string
+        }
+        photoRemove: {
+          [key: string]: string
+        }
+        photoTake: {
+          [key: string]: string
+        }
+        photoWords: {
+          [key: string]: string
+        }
+        placeFailed: {
+          [key: string]: string
+        }
+        questionOf: {
+          [key: string]: string
+        }
+        refused: {
+          [key: string]: string
+        }
+        required: {
+          [key: string]: string
+        }
+        requiredMissing: {
+          [key: string]: string
+        }
+        save: {
+          [key: string]: string
+        }
+        saved: {
+          [key: string]: string
+        }
+        savedWaiting: {
+          [key: string]: string
+        }
+        saving: {
+          [key: string]: string
+        }
+        start: {
+          [key: string]: string
+        }
+        takeBack: {
+          [key: string]: string
+        }
+        takeBackText: {
+          [key: string]: string
+        }
+        takenBack: {
+          [key: string]: string
+        }
+        thanks: {
+          [key: string]: string
+        }
+        toStart: {
+          [key: string]: string
+        }
+        unsent: {
+          [key: string]: string
+        }
+        voice: {
+          [key: string]: string
+        }
+        voiceDenied: {
+          [key: string]: string
+        }
+        voiceFailed: {
+          [key: string]: string
+        }
+        voiceHint: {
+          [key: string]: string
+        }
+        voiceRecord: {
+          [key: string]: string
+        }
+        voiceRemove: {
+          [key: string]: string
+        }
+        voiceRunning: {
+          [key: string]: string
+        }
+        voiceStop: {
+          [key: string]: string
+        }
+        voiceWords: {
+          [key: string]: string
+        }
+      }
     }
     /** SurveyIn */
     SurveyIn: {
@@ -2950,6 +3225,52 @@ export interface operations {
       }
     }
   }
+  wellspace_web_words_api_list_project_words: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AppTextOut'][]
+        }
+      }
+    }
+  }
+  wellspace_web_words_api_change_project_words: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AppTextsIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   wellspace_web_studio_api_session: {
     parameters: {
       query?: never
@@ -2967,6 +3288,48 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SessionOut']
         }
+      }
+    }
+  }
+  wellspace_web_words_api_list_words: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AppTextOut'][]
+        }
+      }
+    }
+  }
+  wellspace_web_words_api_change_words: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AppTextsIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

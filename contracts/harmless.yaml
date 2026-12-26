@@ -272,3 +272,11 @@
   change: 'with source.open("rb") as file, av.open(file, "r", format=_reader(file)) as recording:'
   to: 'with source.open("rb") as file, av.open(file, format=_reader(file)) as recording:'
   because: Reading is what happens by default. It stands there so that the type check knows it.
+- file: server/src/wellspace/wording/apps.py
+  change: 'post_migrate.connect(put_in_place, sender=self)'
+  to: 'post_migrate.connect(put_in_place, sender=None)'
+  because: The texts are then put in place once for every module instead of once. Doing it again changes nothing.
+- file: server/src/wellspace/wording/apps.py
+  change: 'post_migrate.connect(put_in_place, sender=self)'
+  to: 'post_migrate.connect(put_in_place, )'
+  because: The texts are then put in place once for every module instead of once. Doing it again changes nothing.

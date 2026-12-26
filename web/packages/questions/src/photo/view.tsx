@@ -6,7 +6,6 @@ import { type FileDraft, fileType, held } from '../file/type'
 import { useFile } from '../file/useFile'
 import type { ViewProps } from '../types'
 import { shrink } from './shrink'
-import { PHOTO } from './words'
 
 type State = 'reading' | 'failed'
 
@@ -59,7 +58,6 @@ function View({
 
 export const photo = fileType<'photo', State>({
   kind: 'photo',
-  name: PHOTO,
   busy: ['reading'],
   unfinished: 'photo_reading',
   View,

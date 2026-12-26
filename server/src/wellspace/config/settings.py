@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "wellspace.common",
     "wellspace.accounts",
     "wellspace.projects",
+    "wellspace.wording",
     "wellspace.files",
     "wellspace.places",
     "wellspace.surveys",

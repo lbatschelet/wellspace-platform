@@ -204,7 +204,7 @@ it('[K6] shows the photo beside the words it came with', async () => {
     '/api/studio/projects/p1/files/f1',
   )
   expect(screen.getAllByRole('img', { name: 'Photo of this answer' })).toHaveLength(1)
-  expect(screen.getByText('Foto: Ein Baum')).toBeVisible()
+  expect(screen.getByText('Photo: Ein Baum')).toBeVisible()
   expect(screen.getByText('Aussicht').parentElement).toContainElement(photo)
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('link', { name: 'Download with photos and recordings' })).toHaveAttribute(

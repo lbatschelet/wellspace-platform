@@ -185,7 +185,13 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
         return (
           <div key={answer.question}>
             <dt>{question ? say(question.label) : answer.question}</dt>
-            <dd>{given ? describe(question, answer.value, say) : <i>{STATES[answer.state]}</i>}</dd>
+            <dd>
+              {given ? (
+                describe(question, answer.value, say, { photo: t('Photo'), voice: t('Voice memo') })
+              ) : (
+                <i>{STATES[answer.state]}</i>
+              )}
+            </dd>
             {item.files
               .filter((file) => file.question === answer.question)
               .map((file) => (

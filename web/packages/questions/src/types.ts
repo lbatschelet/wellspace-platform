@@ -63,6 +63,8 @@ export interface Attachment {
   without: unknown
 }
 
+export type AnswerNames = Pick<QuestionWords, 'photo' | 'voice'>
+
 /** What a question type brings along for participants. */
 export interface QuestionType<Q extends Question, Draft> {
   empty: Draft
@@ -71,8 +73,8 @@ export interface QuestionType<Q extends Question, Draft> {
   finish: (value: Draft, question: Q) => Finished | Unfinished
   /** Only types that take files have this. */
   files?: (value: Draft) => Attachment[]
-  /** A stored answer in words. */
-  describe: (question: Q, value: unknown, say: Say) => string
+  /** A stored answer in words. `names` says what stands for what words cannot show. */
+  describe: (question: Q, value: unknown, say: Say, names: AnswerNames) => string
   /** Only types with a scale have this. Markers can take their colour from it. */
   scale?: (question: Q) => AnswerScale
   /** Help that every question of this type gets, below its own. */

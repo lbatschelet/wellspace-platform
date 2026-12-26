@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, JsonValue, StringConstraints
+from pydantic import Field, JsonValue, StringConstraints, WithJsonSchema
 
 from wellspace.answers.contract import Approval, Shelf
 from wellspace.common.errors import Problem
@@ -15,6 +15,7 @@ from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
 from wellspace.places import contract as places
 from wellspace.surveys.contract import SurveyDocument
+from wellspace.wording import contract as wording
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -29,6 +30,20 @@ Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whit
 Password = Annotated[str, StringConstraints(min_length=1, max_length=500)]
 Email = Annotated[str, StringConstraints(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 Role = Literal["owner", "reviewer"]
+
+
+_A_TEXT = {"type": "object", "additionalProperties": {"type": "string"}}
+# Names every text, so that the compiler of the web apps notices one that does not exist.
+AppWords = Annotated[
+    wording.Words,
+    WithJsonSchema(
+        {
+            "type": "object",
+            "properties": dict.fromkeys(wording.START, _A_TEXT),
+            "required": list(wording.START),
+        }
+    ),
+]
 
 
 class ImportProblemOut(Strict):

@@ -1,4 +1,4 @@
-import type { QuestionOf, Text } from '@wellspace/api'
+import type { QuestionOf } from '@wellspace/api'
 
 import { type QuestionType, SKIPPED, type Unfinished } from '../types'
 
@@ -27,8 +27,6 @@ interface About<K extends Kind, State extends string> extends Pick<
   'View' | 'reminder'
 > {
   kind: K
-  /** Stands for the file wherever an answer is told in words. */
-  name: Text
   /** While one of these lasts, the answer cannot be sent. */
   busy: readonly State[]
   unfinished: Unfinished
@@ -38,7 +36,7 @@ interface About<K extends Kind, State extends string> extends Pick<
 export function fileType<K extends Kind, State extends string>(
   about: About<K, State>,
 ): QuestionType<QuestionOf<K>, FileDraft<State>> {
-  const { kind, name, busy, unfinished, ...rest } = about
+  const { kind, busy, unfinished, ...rest } = about
   const answer = (draft: FileDraft<State>): Answer => ({
     [kind]: held(draft)?.number ?? null,
     words: draft.words.trim() || null,
@@ -56,9 +54,9 @@ export function fileType<K extends Kind, State extends string>(
       const file = held(draft)
       return file ? [{ ...file, without: { ...answer(draft), [kind]: null, lost: true } }] : []
     },
-    describe(_, value, say) {
+    describe(_, value, _say, names) {
       const given = value as Answer
-      return [given[kind] && say(name), given.words].filter(Boolean).join(': ')
+      return [given[kind] && names[kind], given.words].filter(Boolean).join(': ')
     },
   }
 }

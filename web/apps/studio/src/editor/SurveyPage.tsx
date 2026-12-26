@@ -1,12 +1,13 @@
 import type { StudioSurvey } from '@wellspace/api'
-import { Button, ConfirmDialog, LanguagePicker, Notice, Segments } from '@wellspace/design'
+import { LanguagePicker, Segments } from '@wellspace/design'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { type ComponentType, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { read } from '../data'
 import { StateBadge } from '../projects/SurveysPage'
-import { ErrorNotice, Page, useProject } from '../ui/parts'
+import { Page, useProject } from '../ui/parts'
+import { LeaveGuard, SaveBar } from '../ui/saving'
 import { LANGUAGES, nameOf } from './document'
 import { PublishCard } from './PublishCard'
 import { QuestionnairesSection } from './QuestionnairesSection'
@@ -15,7 +16,7 @@ import type { SectionProps } from './section'
 import { SettingsSection } from './SettingsSection'
 import { StationsSection } from './StationsSection'
 import { TextsSection } from './TextsSection'
-import { type Draft, useDraft } from './useDraft'
+import { useDraft } from './useDraft'
 import { t } from '../words'
 
 const SECTIONS = {
@@ -58,7 +59,12 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
           </a>
         )}
       </div>
-      <SaveBar draft={draft} isOwner={isOwner} />
+      <SaveBar
+        {...draft}
+        mayWrite={isOwner}
+        onSave={() => void draft.save()}
+        onReload={() => void draft.reload()}
+      />
       <div className="editor-bar">
         <Segments label={t('Parts of the survey')} options={TABS} value={tab} onChange={setTab} />
         <LanguagePicker
@@ -77,42 +83,7 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
         />
       </fieldset>
       <PublishCard {...{ project, draft, isOwner }} />
-      {draft.blocker.state === 'blocked' && (
-        <ConfirmDialog
-          title={t('Leave without saving?')}
-          confirmLabel={t('Leave without saving')}
-          cancelLabel={t('Stay here')}
-          onConfirm={() => {
-            draft.blocker.proceed?.()
-          }}
-          onCancel={() => {
-            draft.blocker.reset?.()
-          }}
-        >
-          {t('Your changes to this survey will be lost.')}
-        </ConfirmDialog>
-      )}
+      <LeaveGuard changed={draft.changed} />
     </Page>
-  )
-}
-
-function SaveBar({ draft, isOwner }: { draft: Draft; isOwner: boolean }) {
-  if (!isOwner)
-    return <Notice>{t('You are a reviewer. You can look at everything but not change it.')}</Notice>
-  return (
-    <>
-      <ErrorNotice error={draft.error} />
-      {draft.conflict && (
-        <Button onClick={() => void draft.reload()}>
-          {t('Discard my changes and load the other version')}
-        </Button>
-      )}
-      <div className="save-bar">
-        <span>{draft.changed ? t('You have unsaved changes.') : t('Everything is saved.')}</span>
-        <Button kind="primary" disabled={!draft.changed || draft.busy} onClick={() => void draft.save()}>
-          {t('Save')}
-        </Button>
-      </div>
-    </>
   )
 }

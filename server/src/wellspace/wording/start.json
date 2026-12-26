@@ -1,0 +1,410 @@
+{
+  "aboutYou": {
+    "de": "Zu dir",
+    "en": "About you",
+    "fr": "À propos de toi",
+    "it": "Su di te"
+  },
+  "aboutYouText": {
+    "de": "Das fragen wir nur einmal, auch wenn du weitere Stellen markierst.",
+    "en": "We ask this only once, even if you mark more spots.",
+    "fr": "Nous ne le demandons qu’une fois, même si tu marques d’autres endroits.",
+    "it": "Lo chiediamo una volta sola, anche se segni altri punti."
+  },
+  "add": {
+    "de": "Ort markieren",
+    "en": "Mark a spot",
+    "fr": "Marquer un lieu",
+    "it": "Segna un luogo"
+  },
+  "another": {
+    "de": "Weitere Stelle markieren",
+    "en": "Mark another spot",
+    "fr": "Marquer un autre endroit",
+    "it": "Segna un altro punto"
+  },
+  "back": {
+    "de": "Zurück",
+    "en": "Back",
+    "fr": "Retour",
+    "it": "Indietro"
+  },
+  "cancel": {
+    "de": "Abbrechen",
+    "en": "Cancel",
+    "fr": "Annuler",
+    "it": "Annulla"
+  },
+  "chooseSpot": {
+    "de": "Tippe auf die Stelle, um die es geht.",
+    "en": "Tap the spot you want to talk about.",
+    "fr": "Touche l’endroit dont tu veux parler.",
+    "it": "Tocca il punto di cui vuoi parlare."
+  },
+  "close": {
+    "de": "Schliessen",
+    "en": "Close",
+    "fr": "Fermer",
+    "it": "Chiudi"
+  },
+  "closed": {
+    "de": "Diese Umfrage ist beendet. Danke für dein Interesse.",
+    "en": "This survey has ended. Thank you for your interest.",
+    "fr": "Ce sondage est terminé. Merci de ton intérêt.",
+    "it": "Questo sondaggio è terminato. Grazie per l’interesse."
+  },
+  "confirm": {
+    "de": "Ja, weiter",
+    "en": "Yes, continue",
+    "fr": "Oui, continuer",
+    "it": "Sì, continua"
+  },
+  "confirmText": {
+    "de": "Tippe daneben, um die Markierung zu verschieben.",
+    "en": "Tap somewhere else to move the marker.",
+    "fr": "Touche un autre point pour déplacer le repère.",
+    "it": "Tocca altrove per spostare il segno."
+  },
+  "confirmTitle": {
+    "de": "Ist das die richtige Stelle?",
+    "en": "Is this the right spot?",
+    "fr": "Est-ce le bon endroit ?",
+    "it": "È il punto giusto?"
+  },
+  "consentButton": {
+    "de": "Einverstanden, weiter",
+    "en": "I agree, continue",
+    "fr": "D’accord, continuer",
+    "it": "D’accordo, continua"
+  },
+  "consentTitle": {
+    "de": "Bevor es losgeht",
+    "en": "Before you start",
+    "fr": "Avant de commencer",
+    "it": "Prima di iniziare"
+  },
+  "discard": {
+    "de": "Verwerfen",
+    "en": "Discard",
+    "fr": "Abandonner",
+    "it": "Scarta"
+  },
+  "discardText": {
+    "de": "Deine Antworten zu dieser Stelle gehen verloren.",
+    "en": "Your answers about this spot will be lost.",
+    "fr": "Tes réponses sur cet endroit seront perdues.",
+    "it": "Le tue risposte su questo punto andranno perse."
+  },
+  "discardTitle": {
+    "de": "Antworten verwerfen?",
+    "en": "Discard your answers?",
+    "fr": "Abandonner tes réponses ?",
+    "it": "Scartare le risposte?"
+  },
+  "done": {
+    "de": "Fertig",
+    "en": "Done",
+    "fr": "Terminer",
+    "it": "Fine"
+  },
+  "failed": {
+    "de": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "en": "That did not work. Please try again.",
+    "fr": "Cela n’a pas marché. Essaie encore une fois.",
+    "it": "Non ha funzionato. Riprova."
+  },
+  "finished": {
+    "de": "Du kannst die Seite jetzt schliessen.",
+    "en": "You can close this page now.",
+    "fr": "Tu peux maintenant fermer la page.",
+    "it": "Ora puoi chiudere la pagina."
+  },
+  "floors": {
+    "de": "Stockwerk",
+    "en": "Floor",
+    "fr": "Étage",
+    "it": "Piano"
+  },
+  "gesturesMouse": {
+    "de": "Ziehen verschiebt den Ort, das Mausrad zoomt, die rechte Maustaste dreht.",
+    "en": "Drag to move the place, use the wheel to zoom and the right button to turn.",
+    "fr": "Glisse pour déplacer le lieu, zoome avec la molette, tourne avec le bouton droit.",
+    "it": "Trascina per spostare il luogo, usa la rotella per lo zoom e il tasto destro per girare."
+  },
+  "gesturesTouch": {
+    "de": "Ein Finger verschiebt den Ort, zwei Finger zoomen und drehen.",
+    "en": "One finger moves the place, two fingers zoom and turn it.",
+    "fr": "Un doigt déplace le lieu, deux doigts zooment et le tournent.",
+    "it": "Un dito sposta il luogo, due dita lo ingrandiscono e lo girano."
+  },
+  "guide": {
+    "de": "Schau dich um und markiere eine Stelle.",
+    "en": "Look around and mark a spot.",
+    "fr": "Regarde autour de toi et marque un endroit.",
+    "it": "Guardati intorno e segna un punto."
+  },
+  "info": {
+    "de": "Info",
+    "en": "Info",
+    "fr": "Info",
+    "it": "Info"
+  },
+  "keep": {
+    "de": "Weiter ausfüllen",
+    "en": "Keep editing",
+    "fr": "Continuer",
+    "it": "Continua"
+  },
+  "language": {
+    "de": "Sprache",
+    "en": "Language",
+    "fr": "Langue",
+    "it": "Lingua"
+  },
+  "loading": {
+    "de": "Der Ort wird geladen",
+    "en": "Loading the place",
+    "fr": "Chargement du lieu",
+    "it": "Caricamento del luogo"
+  },
+  "mySpot": {
+    "de": "Deine Stelle",
+    "en": "Your spot",
+    "fr": "Ton endroit",
+    "it": "Il tuo punto"
+  },
+  "next": {
+    "de": "Weiter",
+    "en": "Next",
+    "fr": "Suivant",
+    "it": "Avanti"
+  },
+  "nextPerson": {
+    "de": "Nächste Person",
+    "en": "Next person",
+    "fr": "Personne suivante",
+    "it": "Prossima persona"
+  },
+  "noNames": {
+    "de": "Bitte schreibe keine Namen.",
+    "en": "Please do not write any names.",
+    "fr": "N’écris pas de noms, s’il te plaît.",
+    "it": "Per favore non scrivere nomi."
+  },
+  "otherSpot": {
+    "de": "Antwort einer anderen Person",
+    "en": "Answer from another person",
+    "fr": "Réponse d’une autre personne",
+    "it": "Risposta di un’altra persona"
+  },
+  "otherText": {
+    "de": "Bitte angeben",
+    "en": "Please specify",
+    "fr": "À préciser",
+    "it": "Specifica"
+  },
+  "outside": {
+    "de": "Diese Stelle liegt ausserhalb des Gebiets.",
+    "en": "This spot is outside the area.",
+    "fr": "Cet endroit est en dehors de la zone.",
+    "it": "Questo punto è fuori dall’area."
+  },
+  "photo": {
+    "de": "Foto",
+    "en": "Photo",
+    "fr": "Photo",
+    "it": "Foto"
+  },
+  "photoChoose": {
+    "de": "Bild wählen",
+    "en": "Choose a picture",
+    "fr": "Choisir une image",
+    "it": "Scegli un’immagine"
+  },
+  "photoFailed": {
+    "de": "Dieses Bild kann nicht gelesen werden. Versuche es mit einem anderen.",
+    "en": "This picture cannot be read. Please try another one.",
+    "fr": "Cette image ne peut pas être lue. Essaie avec une autre.",
+    "it": "Questa immagine non può essere letta. Prova con un’altra."
+  },
+  "photoHint": {
+    "de": "Bitte zeige keine Gesichter und schreibe keine Namen.",
+    "en": "Please show no faces and write no names.",
+    "fr": "Ne montre pas de visages et n’écris pas de noms, s’il te plaît.",
+    "it": "Per favore non mostrare volti e non scrivere nomi."
+  },
+  "photoReading": {
+    "de": "Das Foto wird vorbereitet …",
+    "en": "Preparing the photo …",
+    "fr": "Préparation de la photo …",
+    "it": "Preparazione della foto …"
+  },
+  "photoRemove": {
+    "de": "Foto entfernen",
+    "en": "Remove photo",
+    "fr": "Enlever la photo",
+    "it": "Togli la foto"
+  },
+  "photoTake": {
+    "de": "Foto machen",
+    "en": "Take a photo",
+    "fr": "Prendre une photo",
+    "it": "Scatta una foto"
+  },
+  "photoWords": {
+    "de": "Etwas dazu schreiben, auch ohne Foto",
+    "en": "Write something, also without a photo",
+    "fr": "Écrire quelque chose, même sans photo",
+    "it": "Scrivi qualcosa, anche senza foto"
+  },
+  "placeFailed": {
+    "de": "Der Ort konnte nicht geladen werden.",
+    "en": "The place could not be loaded.",
+    "fr": "Le lieu n’a pas pu être chargé.",
+    "it": "Non è stato possibile caricare il luogo."
+  },
+  "questionOf": {
+    "de": "Frage {n} von {total}",
+    "en": "Question {n} of {total}",
+    "fr": "Question {n} sur {total}",
+    "it": "Domanda {n} di {total}"
+  },
+  "refused": {
+    "de": "Eine Antwort konnte nicht gespeichert werden.",
+    "en": "One answer could not be saved.",
+    "fr": "Une réponse n’a pas pu être enregistrée.",
+    "it": "Non è stato possibile salvare una risposta."
+  },
+  "required": {
+    "de": "nötig",
+    "en": "required",
+    "fr": "obligatoire",
+    "it": "obbligatorio"
+  },
+  "requiredMissing": {
+    "de": "Bitte beantworte diese Frage.",
+    "en": "Please answer this question.",
+    "fr": "Réponds à cette question, s’il te plaît.",
+    "it": "Per favore rispondi a questa domanda."
+  },
+  "save": {
+    "de": "Absenden",
+    "en": "Send",
+    "fr": "Envoyer",
+    "it": "Invia"
+  },
+  "saved": {
+    "de": "Deine Antwort ist gespeichert.",
+    "en": "Your answer is saved.",
+    "fr": "Ta réponse est enregistrée.",
+    "it": "La tua risposta è salvata."
+  },
+  "savedWaiting": {
+    "de": "Deine Antwort ist gespeichert. Andere sehen sie, sobald sie freigegeben ist.",
+    "en": "Your answer is saved. Others will see it once it is approved.",
+    "fr": "Ta réponse est enregistrée. Les autres la verront une fois validée.",
+    "it": "La tua risposta è salvata. Gli altri la vedranno dopo l’approvazione."
+  },
+  "saving": {
+    "de": "Wird gesendet …",
+    "en": "Sending …",
+    "fr": "Envoi …",
+    "it": "Invio …"
+  },
+  "start": {
+    "de": "Los geht’s",
+    "en": "Let’s go",
+    "fr": "C’est parti",
+    "it": "Iniziamo"
+  },
+  "takeBack": {
+    "de": "Antwort zurückziehen",
+    "en": "Withdraw answer",
+    "fr": "Retirer la réponse",
+    "it": "Ritira la risposta"
+  },
+  "takeBackText": {
+    "de": "Der Inhalt wird gelöscht und kann nicht wiederhergestellt werden.",
+    "en": "Its content will be deleted and cannot be recovered.",
+    "fr": "Son contenu sera supprimé définitivement.",
+    "it": "Il contenuto sarà eliminato definitivamente."
+  },
+  "takenBack": {
+    "de": "Deine Antwort ist gelöscht.",
+    "en": "Your answer is deleted.",
+    "fr": "Ta réponse est supprimée.",
+    "it": "La tua risposta è eliminata."
+  },
+  "thanks": {
+    "de": "Danke!",
+    "en": "Thank you!",
+    "fr": "Merci !",
+    "it": "Grazie!"
+  },
+  "toStart": {
+    "de": "Zur Startansicht",
+    "en": "Back to the start view",
+    "fr": "Revenir à la vue de départ",
+    "it": "Torna alla vista iniziale"
+  },
+  "unsent": {
+    "de": "Keine Verbindung. Deine Antwort ist auf diesem Gerät gesichert und wird gesendet, sobald es geht.",
+    "en": "No connection. Your answer is safe on this device and will be sent as soon as possible.",
+    "fr": "Pas de connexion. Ta réponse est gardée sur cet appareil et sera envoyée dès que possible.",
+    "it": "Nessuna connessione. La tua risposta è al sicuro su questo dispositivo e sarà inviata appena possibile."
+  },
+  "voice": {
+    "de": "Sprachmemo",
+    "en": "Voice memo",
+    "fr": "Message vocal",
+    "it": "Messaggio vocale"
+  },
+  "voiceDenied": {
+    "de": "Das Mikrofon ist gesperrt. Erlaube es im Browser, oder schreibe deine Antwort.",
+    "en": "The microphone is blocked. Allow it in the browser, or write your answer.",
+    "fr": "Le micro est bloqué. Autorise-le dans le navigateur, ou écris ta réponse.",
+    "it": "Il microfono è bloccato. Permettilo nel browser, o scrivi la tua risposta."
+  },
+  "voiceFailed": {
+    "de": "Die Aufnahme hat nicht geklappt. Versuche es noch einmal, oder schreibe deine Antwort.",
+    "en": "The recording did not work. Please try again, or write your answer.",
+    "fr": "L’enregistrement n’a pas fonctionné. Réessaie, ou écris ta réponse.",
+    "it": "La registrazione non è riuscita. Riprova, o scrivi la tua risposta."
+  },
+  "voiceHint": {
+    "de": "Bitte nenne keine Namen, und nimm keine Gespräche anderer auf.",
+    "en": "Please say no names, and do not record other people talking.",
+    "fr": "Ne dis pas de noms et n’enregistre pas les conversations des autres, s’il te plaît.",
+    "it": "Per favore non dire nomi e non registrare le conversazioni degli altri."
+  },
+  "voiceRecord": {
+    "de": "Aufnehmen",
+    "en": "Record",
+    "fr": "Enregistrer",
+    "it": "Registra"
+  },
+  "voiceRemove": {
+    "de": "Aufnahme löschen",
+    "en": "Delete recording",
+    "fr": "Supprimer l’enregistrement",
+    "it": "Elimina la registrazione"
+  },
+  "voiceRunning": {
+    "de": "Beende zuerst die Aufnahme.",
+    "en": "Finish the recording first.",
+    "fr": "Termine d’abord l’enregistrement.",
+    "it": "Termina prima la registrazione."
+  },
+  "voiceStop": {
+    "de": "Aufnahme beenden",
+    "en": "Stop recording",
+    "fr": "Arrêter l’enregistrement",
+    "it": "Ferma la registrazione"
+  },
+  "voiceWords": {
+    "de": "Etwas dazu schreiben, auch ohne Aufnahme",
+    "en": "Write something, also without a recording",
+    "fr": "Écrire quelque chose, même sans enregistrement",
+    "it": "Scrivi qualcosa, anche senza registrazione"
+  }
+}

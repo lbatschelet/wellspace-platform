@@ -51,6 +51,7 @@ const start = async () => {
   await userEvent.click(button(WORDS.voiceRecord))
   await screen.findByRole('button', { name: WORDS.voiceStop })
 }
+const NAMES = { photo: 'Foto', voice: 'Sprachmemo' }
 const SKIPPED = { state: 'skipped', value: null }
 
 it('[W1] records a voice memo, plays it, and names it in the answer', async () => {
@@ -204,9 +205,8 @@ it.each([
 })
 
 it('[W2] describes a recording and its words', () => {
-  const german = (texts: Record<string, string>) => texts.de ?? ''
   const said = (voice: string | null, words: string | null) =>
-    describe(question, { voice, words, lost: false }, german)
+    describe(question, { voice, words, lost: false }, String, NAMES)
   expect(said('n', null)).toBe('Sprachmemo')
   expect(said('n', 'Warm')).toBe('Sprachmemo: Warm')
 })

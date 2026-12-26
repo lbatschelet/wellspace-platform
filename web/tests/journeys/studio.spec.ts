@@ -87,6 +87,16 @@ async function writeSurvey(page: Page) {
   await accessible(page)
 }
 
+/** In German, although the studio is in English: only this project says it differently. */
+async function changeButton(page: Page) {
+  await page.getByRole('link', { name: 'App texts' }).click()
+  await page.getByRole('combobox', { name: 'Language you are writing in' }).selectOption('de')
+  await page.getByLabel('Mark a spot', { exact: true }).fill('Stelle wählen')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Everything is saved.')).toBeVisible()
+}
+
 test('an owner makes a place and a survey, someone answers, the owner reviews and downloads', async ({
   page,
   browser,
@@ -96,6 +106,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await page.getByLabel('Name', { exact: true }).fill('Limmatplatz study')
   await page.getByRole('button', { name: 'Create project' }).click()
   await chooseLook(page)
+  await changeButton(page)
   await drawPlace(page)
   await writeSurvey(page)
   await page.getByRole('button', { name: 'Publish' }).click()
@@ -107,7 +118,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await phone.goto(station ?? '')
   await phone.getByRole('button', { name: 'Los geht’s' }).click()
   await expect(phone.locator('.screen')).toHaveCSS('--field', '#0e4a3b')
-  await phone.getByRole('button', { name: 'Ort markieren' }).click()
+  await phone.getByRole('button', { name: 'Stelle wählen' }).click()
   await phone.locator('.place').click()
   await phone.getByRole('button', { name: 'Ja, weiter' }).click()
   await phone.getByRole('slider', { name: 'Wie wohl fühlst du dich?' }).press('End')

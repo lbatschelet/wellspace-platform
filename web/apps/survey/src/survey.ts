@@ -15,16 +15,19 @@ import { withoutRegion } from './words'
 
 export type Opened =
   | { kind: 'open'; survey: Survey; others: OthersAnswer[] }
-  | { kind: 'closed'; title: string }
+  | { kind: 'closed'; title: string; message: string }
   | { kind: 'missing' }
 
 interface Closed {
   title: Text
+  message: Text
   default_language: string
 }
 
-const closedTitle = (closed: Closed, language: string) =>
-  textIn(closed.title, language, closed.default_language)
+function over({ title, message, default_language }: Closed, language: string): Opened {
+  const say = (text: Text) => textIn(text, language, default_language)
+  return { kind: 'closed', title: say(title), message: say(message) }
+}
 
 /** Opens the survey. Throws only if trying again could help. */
 export async function openSurvey(api: Api, key: string, language: string): Promise<Opened> {
@@ -38,7 +41,7 @@ export async function openSurvey(api: Api, key: string, language: string): Promi
     return { kind: 'open', survey, others }
   } catch (error) {
     if (!(error instanceof ApiError) || error.temporary) throw error
-    if (error.status === 410) return { kind: 'closed', title: closedTitle(error.body as Closed, language) }
+    if (error.status === 410) return over(error.body as Closed, language)
     return { kind: 'missing' }
   }
 }

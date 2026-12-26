@@ -44,7 +44,7 @@ const open = (replies: Record<string, Reply> = {}) =>
 it('[K6] plays a recording beside the words it came with, and fetches it only then', async () => {
   const { user, asked } = open()
   const listen = await screen.findByRole('button', { name: LISTEN })
-  expect(screen.getByText('Sprachmemo: Warm')).toBeVisible()
+  expect(screen.getByText('Voice memo: Warm')).toBeVisible()
   expect(asked.some(({ path }) => path.includes('/files/'))).toBe(false)
   await user.click(listen)
   expect(await screen.findByLabelText('Recording of this answer')).toHaveAttribute('src', 'blob:1')
