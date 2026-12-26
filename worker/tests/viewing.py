@@ -42,3 +42,14 @@ def tap(parts: list[Part], e: float, n: float) -> Floats:
 def document(folder: Path, name: str) -> dict[str, Any]:
     found: dict[str, Any] = json.loads((folder / name).read_text())
     return found
+
+
+def directions(part: Part) -> dict[tuple[int, ...], float]:
+    """How many square metres face each way. Only for shapes with straight sides."""
+    a, b, c = np.moveaxis(part.positions[part.faces], 1, 0)
+    across = np.cross(b - a, c - a) / 2
+    areas = np.linalg.norm(across, axis=1)
+    found: dict[tuple[int, ...], float] = {}
+    for way, area in zip(np.rint(across / areas[:, None]).astype(int).tolist(), areas.tolist(), strict=True):
+        found[tuple(way)] = found.get(tuple(way), 0) + area
+    return found

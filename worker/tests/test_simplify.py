@@ -97,3 +97,47 @@ def test_directions_go_only_if_nearly_all_is_flat() -> None:
     rounded = replace(loose, normals=unit(loose.positions - 0.5))
     assert without_needless_normals(rounded) is rounded
     assert without_needless_normals(loose) is loose
+
+
+@pytest.mark.promise("T2")
+def test_a_tenth_of_a_millimetre_makes_no_difference_but_a_whole_one_does() -> None:
+    corners = np.array(
+        [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0.00001, 0, 0], [1, 1, 0], [0, 1, 0.001], [-0.0, 0, 0]]
+    )
+    faces = np.array([[0, 1, 2], [3, 4, 5], [6, 4, 1], [1, 6, 2]])
+    joined = weld(Part(corners, faces))
+    assert joined.positions.tolist() == corners[[0, 1, 2, 4, 5]].tolist()
+    assert joined.faces.tolist() == [[0, 1, 2], [0, 3, 4], [0, 3, 1]]
+    colors = np.zeros((6, 4))
+    colors[3:] = 0.00001
+    twice = Part(np.tile(np.eye(3), (2, 1)), np.array([[0, 1, 2], [3, 4, 2]]), colors=colors)
+    assert len(weld(twice).positions) == 3
+
+
+@pytest.mark.promise("T2")
+def test_the_same_triangle_is_found_in_any_order_of_its_corners() -> None:
+    square = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0.0]])
+    turns = [[0, 1, 2], [1, 3, 2], [1, 2, 0], [2, 0, 1], [3, 2, 1]]
+    assert weld(Part(square, np.array(turns))).faces.tolist() == [[0, 1, 2], [1, 3, 2]]
+
+
+@pytest.mark.promise("T3")
+def test_one_round_corner_among_many_flat_ones_does_not_count() -> None:
+    flat = bumpy(4)
+    flat = replace(flat, positions=flat.positions * [1, 1, 0])
+    normals = np.tile([0, 0, 1.0], (25, 1))
+    normals[0] = [1, 0, 0]
+    # Of 32 triangles two use this corner. That is 6 %, and 5 % are allowed.
+    assert without_needless_normals(replace(flat, normals=normals)).normals is not None
+    normals[[0, 4]] = [[0, 0, 1], [1, 0, 0]]
+    # Only one uses this one.
+    assert without_needless_normals(replace(flat, normals=normals)).normals is None
+
+
+@pytest.mark.promise("T3")
+def test_exactly_nineteen_of_twenty_flat_triangles_are_too_few() -> None:
+    faces = np.arange(60).reshape(20, 3)
+    normals = np.tile(unit(np.ones((1, 3))), (60, 1))
+    normals[0] = [1, 0, 0]
+    part = Part(np.tile(np.eye(3), (20, 1)), faces, normals=normals)
+    assert without_needless_normals(part) is part

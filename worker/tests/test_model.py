@@ -145,6 +145,22 @@ def test_without_a_boundary_the_outline_of_the_model_counts(tmp_path: Path) -> N
     assert ring == pytest.approx(expected, abs=0.02)
 
 
+def test_an_outline_is_given_in_whole_centimetres() -> None:
+    corners = np.array([[0.123, 0], [5.0049, 0.001], [0, 5.0051]])
+    assert outline(corners) == [(0, 5.01), (0.12, 0), (5, 0)]
+
+
+def test_a_boundary_may_just_touch_the_model() -> None:
+    parts, origin = house().parts, np.array([100.0, 200, 0])
+    for corner, away in (([120.0, 210], 1), ([100.0, 200], -1)):
+        e, n = corner
+        ring = [[e, n], [e + 5 * away, n], [e, n + 5 * away]]
+        assert model._boundary(ring, parts, origin) == [tuple(each) for each in ring]
+        gap = [[east + 0.01 * away, north] for east, north in ring]
+        with pytest.raises(Refused, match="outside the boundary"):
+            model._boundary(gap, parts, origin)
+
+
 def test_an_outline_of_a_line_is_refused() -> None:
     with pytest.raises(Refused, match="only a line"):
         outline(np.array([[0.0, 0], [1, 1], [2, 2]]))
