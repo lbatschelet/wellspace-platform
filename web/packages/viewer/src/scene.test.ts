@@ -30,7 +30,7 @@ const from = (e: number, n: number, h: number): Position => ({
   n: house.n + n,
   h: house.h + h,
 })
-const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn() }
+const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn(), onProgress: vi.fn() }
 let element: HTMLElement
 let viewer: PlaceViewer
 
@@ -99,6 +99,22 @@ it('[D4] fetches the coarse view of the whole place before any detail', async ()
   await vi.waitFor(() => {
     expect(asked).toContain('piece-1-1.glb')
   })
+})
+
+it('tells how much of the coarse view has arrived, and stays at all of it while details follow', async () => {
+  await vi.waitFor(() => {
+    expect(meshes().length).toBeGreaterThan(3)
+  })
+  const parts = events.onProgress.mock.calls.map(([part]) => part as number)
+  expect(parts.length).toBeGreaterThan(1)
+  expect(parts[0]).toBeLessThan(0.5)
+  expect(parts).toEqual([...parts].sort((a, b) => a - b))
+  expect(parts.at(-1)).toBe(1)
+})
+
+it('shows the place also where nobody listens', async () => {
+  viewer = createSceneViewer(element, {})
+  await expect(viewer.load('/house/place.json')).resolves.toMatchObject({ format: 1 })
 })
 
 it('[D3] gives the Swiss coordinates of the point one taps, within 10 cm', async () => {

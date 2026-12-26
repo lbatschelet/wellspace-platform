@@ -87,7 +87,10 @@ class SceneViewer implements PlaceViewer {
       return place
     }
     const tileset = new URL(place.tileset, new URL(url, window.location.href)).toString()
-    this.model = new Model(tileset, this.renderer, this.rig, this.look, this.draw)
+    this.model = new Model(tileset, this.renderer, this.rig, this.look, {
+      onChange: this.draw,
+      onBytes: this.counted(place.size.first_view_bytes),
+    })
     this.scene.add(this.model.group)
     this.draw()
     await this.model.recognisable
@@ -133,6 +136,15 @@ class SceneViewer implements PlaceViewer {
     this.clear()
     this.renderer.dispose()
     this.element.replaceChildren()
+  }
+
+  /** Turns bytes into the part of the first view that has arrived. It stays whole while details follow. */
+  private counted(all: number): (bytes: number) => void {
+    let arrived = 0
+    return (bytes) => {
+      arrived += bytes
+      this.events.onProgress?.(Math.min(arrived / all, 1))
+    }
   }
 
   private clear(): void {
