@@ -8,10 +8,12 @@ import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 # `exec` and `run` do what they are told in $STAGE/data. The database is one file.
+# The real docker sometimes does not pass on that its input has ended. This one never does for that of tar.
 DOCKER = """#!/bin/bash
 cd "$STAGE/data"
 until [ "$1" = db ] || [ "$1" = server ] || [ "$1" = migrate ] || [ $# = 0 ]; do shift; done
 shift
+[ ! -e ../hangs ] || exec sleep 5
 case "$*" in
   pg_dump*) cat ../database ;;
   psql*) echo 0 ;;
@@ -20,7 +22,9 @@ case "$*" in
   "python manage.py gone --delete-again") cat > ../deleted-again ;;
   find*) "$@"; [ ! -e ../vanishes ] || rm -f "$(cat ../vanishes)" ;;
   "tar -C /data -xf -") tar -xf - ;;
-  tar*) [ ! -e ../offline ] || exit 1; tee ../asked | grep -v "^$(cat ../unreadable)$" | "$@" ;;
+  sh*)
+    [ ! -e ../offline ] || exit 1
+    "$@" < <(tee ../asked | sed "s|^$(cat ../unreadable)$|unreadable|"; exec sleep 5 2> /dev/null) ;;
 esac
 """
 
@@ -46,10 +50,16 @@ class Stage:
         file.write_text(name)
 
     def run(self, script: str, where: Path) -> int:
+        return self.start(script, where).returncode
+
+    def start(self, script: str, where: Path) -> subprocess.CompletedProcess[str]:
         environment = {
             **os.environ, "PATH": f"{self.folder / 'tools'}:{os.environ['PATH']}", "STAGE": str(self.folder),
+            "WELLSPACE_BACKUP_LIMIT": "1s",
         }  # fmt: skip
-        return subprocess.run([SCRIPTS / script, where], env=environment, check=False).returncode
+        return subprocess.run(
+            [SCRIPTS / script, where], env=environment, check=False, stderr=subprocess.PIPE, text=True
+        )
 
     def backup(self, name: str) -> Path:
         assert self.run("backup.sh", self.backups / name) == 0
@@ -83,6 +93,21 @@ def test_a_file_is_copied_and_stored_only_once(stage: Stage) -> None:
     assert (stage.folder / "asked").read_text() == "places/2/place.json\n"
     assert files(tuesday / "files") == files(stage.data)
     assert (monday / "files/places/1/place.json").samefile(tuesday / "files/places/1/place.json")
+
+
+def test_nothing_is_asked_for_if_there_is_nothing_new(stage: Stage) -> None:
+    stage.backup("monday")
+    (stage.folder / "asked").unlink()
+    assert files(stage.backup("tuesday") / "files") == files(stage.data)
+    assert not (stage.folder / "asked").exists()
+
+
+def test_a_backup_that_hangs_ends_and_says_so(stage: Stage) -> None:
+    (stage.folder / "hangs").touch()
+    ended = stage.start("backup.sh", stage.backups / "monday")
+    assert ended.returncode != 0
+    assert f"The backup failed. Nothing was saved to {stage.backups}/monday." in ended.stderr
+    assert list(stage.backups.iterdir()) == []
 
 
 def test_every_backup_stands_alone(stage: Stage) -> None:
@@ -158,6 +183,11 @@ def test_what_was_deleted_after_a_backup_is_deleted_again(stage: Stage) -> None:
     assert stage.run("restore.sh", stage.backups / "monday") == 0
     again = (stage.folder / "deleted-again").read_text()
     assert again == "file 1\nsubmission 1\nsubmission 2\nproject c then\n"
+
+
+def test_nothing_is_deleted_again_if_nothing_was_deleted(stage: Stage) -> None:
+    assert stage.run("restore.sh", stage.backup("monday")) == 0
+    assert not (stage.folder / "deleted-again").exists()
 
 
 def test_a_backup_without_a_list_can_be_restored(stage: Stage) -> None:
