@@ -154,3 +154,9 @@ name = "Only answers touches the tables of answers"
 type = "protected"
 protected_modules = ["wellspace.answers.models"]
 allowed_importers = ["wellspace.answers"]
+
+[[tool.importlinter.contracts]]
+id = "circles"
+name = "No two files need each other"
+type = "acyclic_siblings"
+ancestors = ["wellspace", "wellspace.**"]

@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { NameForm } from '../ui/parts'
 import { keysOf, replaced, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
-import type { SectionProps } from './SurveyPage'
+import type { SectionProps } from './section'
 import { t } from '../words'
 
 type Type = Question['type']

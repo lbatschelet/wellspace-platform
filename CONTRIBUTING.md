@@ -19,14 +19,17 @@ enforces every rule it can; the last column says which check does.
 
 ## Code
 
-| Rule                                                                                                             | Checked by        |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Python is fully typed; TypeScript is strict, without `any`                                                       | mypy, tsc, eslint |
-| One style, applied automatically                                                                                 | ruff, prettier    |
-| Functions stay small: complexity at most 8                                                                       | ruff, eslint      |
-| Names say what a thing is. A comment explains why, never what                                                    | review            |
-| No commented-out code, no "just in case" options                                                                 | review            |
-| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review            |
+| Rule                                                                                                             | Checked by           |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Python is fully typed; TypeScript is strict, without `any`                                                       | mypy, tsc, eslint    |
+| One style, applied automatically                                                                                 | ruff, prettier       |
+| Functions stay small: complexity at most 8                                                                       | ruff, eslint         |
+| Names say what a thing is. A comment explains why, never what                                                    | review               |
+| No two files need each other, not even for types                                                                 | import-linter, madge |
+| No unused files, exports, types or packages in the web part                                                      | knip                 |
+| No copied blocks of six lines or more within a part                                                              | jscpd                |
+| No commented-out code, no "just in case" options                                                                 | review               |
+| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review               |
 
 ## Tests
 

@@ -3,7 +3,7 @@ import type { ScaleName } from '@wellspace/design'
 import type { ComponentType } from 'react'
 
 /** Words the question types need from the app, in the participant's language. */
-export interface QuestionWords {
+interface QuestionWords {
   noNames: string
   otherText: string
 }

@@ -4,21 +4,13 @@ from typing import Literal
 from pydantic import JsonValue
 
 from wellspace.common.errors import Problem
-from wellspace.common.schema import Text
-from wellspace.questiontypes.base import Cell, InvalidAnswerError, OptionQuestion, number
+from wellspace.questiontypes.base import Cell, InvalidAnswerError, NamedEndsQuestion, OptionQuestion, number
 
 
-class InfluenceQuestion(OptionQuestion):
+class InfluenceQuestion(NamedEndsQuestion, OptionQuestion):
     """Tick what matters, then rate each ticked option from negative (-1) to positive (1)."""
 
     type: Literal["influence"]
-    low: Text = {}
-    high: Text = {}
-
-    def texts(self) -> Iterator[tuple[str, Text]]:
-        yield from super().texts()
-        yield "low", self.low
-        yield "high", self.high
 
     def problems(self) -> Iterator[Problem]:
         yield from super().problems()

@@ -96,3 +96,9 @@ name = "Code that opens uploads cannot reach the internet"
 type = "forbidden"
 source_modules = ["wellspace_worker.model"]
 forbidden_modules = ["httpx", "wellspace_worker.area"]
+
+[[tool.importlinter.contracts]]
+id = "circles"
+name = "No two files need each other"
+type = "acyclic_siblings"
+ancestors = ["wellspace_worker", "wellspace_worker.**"]

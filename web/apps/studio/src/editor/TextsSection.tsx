@@ -2,7 +2,7 @@ import { Card, Field, Select, Switch } from '@wellspace/design'
 import { LocalText } from '@wellspace/questions/editors'
 
 import { LANGUAGES, withLanguage } from './document'
-import type { SectionProps } from './SurveyPage'
+import type { SectionProps } from './section'
 import { t } from '../words'
 
 export function TextsSection({ survey, onChange, writing }: SectionProps) {

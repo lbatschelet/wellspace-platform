@@ -1,19 +1,11 @@
 """People who work in the studio. Participants of surveys have no account."""
 
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-from uuid import UUID
-
 from django.contrib.auth import password_validation
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 
 from wellspace.accounts.models import User
 from wellspace.common.errors import Problem, RefusedError
-
-if TYPE_CHECKING:
-    from collections.abc import Collection
 
 
 def normal_email(email: str) -> str:
@@ -22,10 +14,6 @@ def normal_email(email: str) -> str:
 
 def find(email: str) -> User | None:
     return User.objects.filter(email=normal_email(email), is_active=True).first()
-
-
-def by_id(user_ids: Collection[UUID]) -> dict[UUID, User]:
-    return User.objects.in_bulk(user_ids)
 
 
 def check_login(email: str, password: str) -> User | None:

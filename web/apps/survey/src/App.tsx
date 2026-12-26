@@ -1,30 +1,10 @@
-import type { Api } from '@wellspace/api'
 import { Button, Notice } from '@wellspace/design'
-import type { CreateViewer } from '@wellspace/viewer'
 import { useCallback, useEffect, useState } from 'react'
 
-import type { Address } from './address'
-import type { Memory } from './memory'
-import type { Outbox } from './outbox'
+import type { AppProps } from './services'
 import { type Opened, openSurvey } from './survey'
 import { SurveyScreen } from './SurveyScreen'
 import { wordsFor } from './words'
-
-export interface Services {
-  api: Api
-  createViewer: CreateViewer
-  /** Kept on this device. */
-  device: Memory
-  /** Kept until the browser tab closes. */
-  session: Memory
-}
-
-export interface AppProps {
-  address: Address | null
-  services: Services
-  /** Called once the survey is shown. Returns what to do when it is left. */
-  onReady?: ((outbox: Outbox) => () => void) | undefined
-}
 
 type State = Opened | { kind: 'loading' } | { kind: 'failed' }
 

@@ -37,7 +37,7 @@ interface SecretFieldProps {
   autoComplete: 'current-password' | 'new-password'
 }
 
-export function SecretField({ label, value, onChange, autoComplete }: SecretFieldProps) {
+function SecretField({ label, value, onChange, autoComplete }: SecretFieldProps) {
   return (
     <Field label={label}>
       <TextInput

@@ -4,7 +4,7 @@ import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 
 import type { Address } from './address'
 import { AnswerDialog } from './AnswerDialog'
-import type { AppProps, Services } from './App'
+import type { AppProps, Services } from './services'
 import { ConsentDialog, InfoDialog, ReadDialog } from './dialogs'
 import { MapControls, Status } from './MapControls'
 import { markers } from './markers'

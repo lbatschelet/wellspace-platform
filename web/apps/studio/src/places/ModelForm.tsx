@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { api } from '../data'
 import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
-import type { ImportFormProps } from './ImportForm'
+import type { ImportFormProps } from './importing'
 import { complete, EMPTY_POINT, FIELDS, type PointTexts } from './points'
 import { t } from '../words'
 

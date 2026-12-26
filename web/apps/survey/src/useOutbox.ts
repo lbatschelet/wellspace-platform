@@ -1,7 +1,7 @@
 import { type Api, unwrap } from '@wellspace/api'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
-import type { AppProps } from './App'
+import type { AppProps } from './services'
 import type { Memory } from './memory'
 import { Outbox } from './outbox'
 

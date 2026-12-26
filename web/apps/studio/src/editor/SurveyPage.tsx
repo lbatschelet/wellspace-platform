@@ -1,6 +1,5 @@
-import type { StudioSurvey, SurveyDocument } from '@wellspace/api'
+import type { StudioSurvey } from '@wellspace/api'
 import { Button, ConfirmDialog, LanguagePicker, Notice, Segments } from '@wellspace/design'
-import type { Writing } from '@wellspace/questions/editors'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { type ComponentType, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -12,19 +11,12 @@ import { LANGUAGES } from './document'
 import { PublishCard } from './PublishCard'
 import { QuestionnairesSection } from './QuestionnairesSection'
 import { QuestionsSection } from './QuestionsSection'
+import type { SectionProps } from './section'
 import { SettingsSection } from './SettingsSection'
 import { StationsSection } from './StationsSection'
 import { TextsSection } from './TextsSection'
 import { type Draft, useDraft } from './useDraft'
 import { t } from '../words'
-
-export interface SectionProps {
-  survey: SurveyDocument
-  onChange: (survey: SurveyDocument) => void
-  writing: Writing
-  /** The part of the web address that belongs to this survey. */
-  address: string
-}
 
 const SECTIONS = {
   texts: { label: t('Texts'), Section: TextsSection },
