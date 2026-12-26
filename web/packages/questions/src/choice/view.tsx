@@ -2,6 +2,7 @@ import type { QuestionOf } from '@wellspace/api'
 import { Choice, ChoiceList, TextInput } from '@wellspace/design'
 import { useId } from 'react'
 
+import { labelOf } from '../labelOf'
 import { type QuestionType, SKIPPED, type ViewProps } from '../types'
 
 interface Draft {
@@ -72,5 +73,10 @@ export const choice: QuestionType<QuestionOf<'choice'>, Draft> = {
     if (value.other?.trim() === '') return 'other_missing'
     if (value.options.length === 0 && value.other === null) return SKIPPED
     return { state: 'answered', value: { options: value.options, other: value.other } }
+  },
+  describe(question, value, say) {
+    const { options, other } = value as Draft
+    const chosen = options.map((key) => labelOf(question.options, key, say))
+    return [...chosen, ...(other === null ? [] : [other])].join(', ')
   },
 }

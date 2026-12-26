@@ -1,8 +1,10 @@
 # What modules promise each other, where both are in the same part. The same rules as in promises.yaml: tests name a
-# promise by its ID, breaks.yaml breaks it, and `open` says why it has no test yet.
+# promise by its ID, breaks.yaml breaks it, and `open` says why something is not there yet: at a module
+# for all of it, or at one entry.
 #
 # `offers` lists everything a module offers. In the server it stands in the module's contract.py, in the web part
-# in the package's index.ts: the only files that others may use. What is not listed here cannot be offered, and what is listed exists or is `open`.
+# in the package's index.ts, in the worker in `__all__` or in the folder's contract.py: all that others may use. What is not listed here cannot be offered, and what is
+# listed exists, unless it is `open`.
 questiontypes:
   offers:
     Question: {text: "A question of any type, as it stands in a survey. `type` names its type"}
@@ -36,20 +38,422 @@ questiontypes:
     Q7: {text: "A search finds what people wrote, and the options of a choice by the words they saw, never by their key"}
     Q8: {text: "Only types that can stay untouched accept “not touched”, and only types with a scale colour the markers"}
     Q9: {text: "A new type needs no change in any other module: it can be asked, answered, searched and downloaded"}
+accounts:
+  offers:
+    Person: {text: Somebody who works in the studio}
+    Person.id: {text: A random number that never changes}
+    Person.email: {text: "In small letters, without spaces around it"}
+    Person.name: {text: As others see it}
+    Person.is_administrator: {text: Whether they may invite people to the platform}
+    Person.can_create_projects: {text: Whether they may start projects of their own}
+    find: {text: "The person with this email, or nobody"}
+    people: {text: "Several people by their number, in one question to the database"}
+    normal_email: {text: The one way to write an email}
+    check_login: {text: "The person with this email and password, or nobody"}
+    create: {text: A new account}
+    allow_projects: {text: Lets somebody start projects}
+    make_administrator: {text: Lets somebody invite people to the platform}
+    sign_in: {text: Remembers in this browser who somebody is}
+    sign_out: {text: Forgets it again}
+    signed_in: {text: "Who is signed in in this browser, or nobody"}
+    change_password: {text: A new password for the person signed in here}
+  promises:
+    G1: {text: "An email belongs to at most one account, however it is written"}
+    G2: {text: "Only the right password opens an account, and nothing tells whether an email has one, not even the time it takes"}
+    G3: {text: A weak password is refused with every reason at once}
+    G4: {text: A new password needs the old one and signs the person out everywhere else}
+    G5: {text: An account that is switched off and a browser that signed out are shut at once}
+    G6: {text: "Others learn who somebody is, never anything about the password"}
+    G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
+projects:
+  offers:
+    Project: {text: What people work on together}
+    Project.id: {text: A random number that never changes}
+    Project.name: {text: As participants read it}
+    Project.reviewers_may_download: {text: Whether reviewers may download the answers}
+    Project.look: {text: How participants see it}
+    Look: {text: "The colours of a project, and how its name is written"}
+    Look.slanted: {text: The beginning of the name that is written slanted. Empty if none is}
+    Look.field: {text: The colour of the sheet with the questions}
+    Look.on_field: {text: The colour of what stands on it}
+    Role: {text: "What a member is: an owner or a reviewer"}
+    Access: {text: Proof that somebody belongs to a project. Everything that is done in a project asks for it}
+    Access.project: {text: The project}
+    Access.person: {text: Who it is}
+    Access.role: {text: Their role in it}
+    Access.require_owner: {text: Refuses everybody but owners}
+    Access.may_download: {text: Whether they may download the answers}
+    access: {text: The proof for one project}
+    of: {text: "All projects of a person, the newest first"}
+    find: {text: "A project without proof, for participants, unless it is deleted"}
+    create: {text: "A new project, with this person as its owner"}
+    change: {text: "Another name, look or rule for reviewers"}
+    delete: {text: Hides a project from everybody}
+    Deleted: {text: A project that can still be brought back}
+    Deleted.id: {text: Its number}
+    Deleted.name: {text: Its name}
+    Deleted.at: {text: When it was deleted}
+    deleted: {text: The deleted projects that a person can bring back}
+    restore: {text: Brings one back}
+    expired: {text: Projects deleted too long ago to be brought back}
+    erase: {text: "Removes a deleted project for good, once the other modules removed what is theirs"}
+    Member: {text: Somebody in a project}
+    Member.person: {text: Who it is}
+    Member.role: {text: Their role}
+    members: {text: "Everybody in a project, by name"}
+    set_role: {text: "Another role for a member, or none: then they leave"}
+    Invited: {text: What somebody sees who follows an invitation}
+    Invited.email: {text: Whom it was made for}
+    Invited.project: {text: The name of the project. Nothing if it is to the platform}
+    Invited.invited_by: {text: The name of who made it}
+    Invitation: {text: An invitation to a project that nobody has used yet}
+    Invitation.id: {text: Its number}
+    Invitation.email: {text: Whom it was made for}
+    Invitation.role: {text: The role it gives}
+    Invitation.expires_at: {text: Until when it works}
+    Issued: {text: A new invitation}
+    Issued.secret: {text: What makes the link work. It cannot be looked up again}
+    Issued.expires_at: {text: Until when it works}
+    invite: {text: An invitation to a project}
+    invite_to_platform: {text: An invitation to start projects of their own}
+    invitations: {text: The invitations to a project that still work}
+    withdraw: {text: Makes an invitation stop working}
+    invited: {text: What the invitation with this secret says}
+    accept: {text: "Uses an invitation, with a new account or the one that exists"}
+    record: {text: Writes down who did what}
+    Change: {text: One entry of the record}
+    Change.at: {text: When}
+    Change.person: {text: The name of who did it}
+    Change.action: {text: "What was done, as a fixed word"}
+    Change.subject: {text: What it was done to}
+    Change.details: {text: More about it}
+    changes: {text: "One page of the record, the newest first, and how many entries there are"}
+  promises:
+    H1: {text: Only members get into a project. To everybody else it does not exist}
+    H2: {text: "Only owners change a project, its members and its invitations. Everybody may leave"}
+    H3: {text: "A project always has an owner, even if two people leave at the same moment"}
+    H4: {text: "A deleted project is gone for everybody at once. For 30 days its owners can bring it back, then it is due to be erased"}
+    H5: {text: "Colours that make text hard to read are refused, with everything that is wrong at once"}
+    H6: {text: Whatever is changed is recorded with who did it and what stood there before}
+    H7: {text: "An invitation works once, for seven days, and only with its secret, which is stored nowhere"}
+    H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
+    H9: {text: "Lists take the same number of questions to the database, however long they are"}
+places:
+  offers:
+    Place: {text: A place that surveys can use}
+    Place.id: {text: A random number that never changes}
+    Place.name: {text: As the studio shows it}
+    Place.retired: {text: Whether new surveys should no longer use it}
+    Place.versions: {text: "Every import of it, the oldest first"}
+    Version: {text: One import of a place}
+    Version.id: {text: A random number that never changes}
+    Version.number: {text: "Which import of this place it is, starting at 1"}
+    Version.state: {text: "Whether it is still being worked on, ready, refused or failed"}
+    Version.kind: {text: What it was made from}
+    Version.problems: {text: Why it was refused or failed}
+    Version.report: {text: "Size, dimensions and how well the reference points fit"}
+    Version.created_at: {text: When the import started}
+    State: {text: The states of an import}
+    ModelTask: {text: Turn an uploaded model into a place}
+    ModelTask.kind: {text: "Always “model”"}
+    ModelTask.up_axis: {text: Which axis of the model points up}
+    ModelTask.reference_points: {text: At least three spots that are known in the model and in Switzerland}
+    ModelTask.boundary: {text: "Where answers may be given. Without it, the outline of the model"}
+    ModelTask.credit: {text: Whom to name for the model}
+    AreaTask: {text: Cut an area out of an official map}
+    AreaTask.kind: {text: "Always “area”"}
+    AreaTask.source: {text: Which map}
+    AreaTask.boundary: {text: What to cut out}
+    PlainTask: {text: "Only a boundary, without a 3D model"}
+    PlainTask.kind: {text: "Always “plain”"}
+    PlainTask.boundary: {text: Where answers may be given}
+    PlainTask.height: {text: How high the ground is}
+    PlainTask.credit: {text: Whom to name for it}
+    of_project: {text: "All places of a project, the oldest first"}
+    get: {text: One place}
+    create: {text: "A new place, still without a version"}
+    change: {text: "Another name, or retired"}
+    start_import: {text: Starts to make a new version from a task}
+    collect_results: {text: Takes over what the 3D worker has finished}
+    newest_ready: {text: The version that new surveys use. Nothing if none is ready}
+    versions: {text: "Several versions by their number, in one question to the database"}
+    boundary: {text: The corners of the area of a version}
+    unlock: {text: "Opens the project that a version belongs to, and names it"}
+    locate: {text: Where a file of a finished version lies on the disk}
+    erase: {text: Removes the places of a deleted project with their files}
+  promises:
+    L1: {text: "Members see the places of their project, and only owners change them"}
+    L2: {text: "What cannot become a place is refused before any work starts, with what to do about it"}
+    L3: {text: "The same task is worked on once, even if it is sent twice at the same moment. One that failed can be tried again"}
+    L4: {text: "Every import ends, after half an hour at the latest, and a result that breaks the contract is never shown"}
+    L5: {text: "Surveys get the newest version that is ready, and only from their own project"}
+    L6: {text: "Only files of finished versions can be read, whatever name is asked for"}
+    L7: {text: Whoever asks for a file opens the project it belongs to and no other}
+    L8: {text: "Erased places leave no files behind, and places that stay lose none"}
+    L9: {text: "Lists take the same number of questions to the database, however long they are"}
+surveys:
+  offers:
+    SurveyDocument: {text: A whole survey as its owner writes it}
+    SurveyDocument.format: {text: Which form of the document this is}
+    SurveyDocument.title: {text: "Its title, by language"}
+    SurveyDocument.languages: {text: The languages it is offered in}
+    SurveyDocument.default_language: {text: The one for everybody whose own is missing}
+    SurveyDocument.info: {text: What participants read first}
+    SurveyDocument.consent: {text: What they agree to. Empty if they are not asked}
+    SurveyDocument.place: {text: The place it is about}
+    SurveyDocument.questions: {text: "All its questions, also those no questionnaire shows"}
+    SurveyDocument.questionnaires: {text: Which questions are shown together}
+    SurveyDocument.default_questionnaire: {text: The one for everybody who comes without a station}
+    SurveyDocument.stations: {text: Spots with a link of their own}
+    SurveyDocument.others_answers: {text: What participants see of each other}
+    SurveyDocument.marker_question: {text: The question whose answer colours the markers}
+    SurveyDocument.palette: {text: The colours of the markers}
+    SurveyDocument.question: {text: The question with this key}
+    SurveyDocument.questionnaire: {text: The questionnaire with this key}
+    SurveyDocument.station: {text: "The station with this key, unless it is retired"}
+    Questionnaire: {text: Questions that are shown together}
+    Questionnaire.key: {text: Its name in the download}
+    Questionnaire.name: {text: Its name for the owner. Participants never see it}
+    Questionnaire.display: {text: "All on one page, or one after the other"}
+    Questionnaire.slots: {text: Its steps. Each says which questions it may show and how many are drawn}
+    Questionnaire.retired: {text: Kept for old answers and no longer shown}
+    Questionnaire.questions: {text: Every question it may show}
+    Station: {text: A spot with a link of its own}
+    Station.key: {text: Its name in the link and in the download}
+    Station.name: {text: "Its name for participants, by language"}
+    Station.position: {text: Where it is}
+    Station.view: {text: How the place is seen from there}
+    Station.questionnaire: {text: What is asked there. Nothing means the default}
+    Station.retired: {text: "Kept for old answers, its link no longer works"}
+    OthersAnswers: {text: What participants see of each other}
+    OthersAnswers.shown: {text: Whether they see anything at all}
+    OthersAnswers.questions: {text: The questions whose answers they see}
+    OthersAnswers.approval: {text: Whether an owner looks at an answer first}
+    Palette: {text: The names of the colour scales}
+    Survey: {text: A survey as its owners see it}
+    Survey.id: {text: A random number that never changes}
+    Survey.key: {text: The part of the web address that participants see}
+    Survey.document: {text: The draft}
+    Survey.revision: {text: Goes up with every draft that is saved}
+    Survey.open: {text: Whether participants can take part}
+    Survey.published: {text: "What was published, the oldest first"}
+    Published: {text: One publication}
+    Published.number: {text: "Which one it is, starting at 1"}
+    Published.at: {text: When}
+    Published.changed: {text: Whether the draft differs from it now}
+    Summary: {text: A survey in a list}
+    Summary.id: {text: Its number}
+    Summary.key: {text: Its web address}
+    Summary.title: {text: "Its title, by language"}
+    Summary.open: {text: Whether participants can take part}
+    Summary.published: {text: How often it was published}
+    Version: {text: What participants see from one publication to the next. It never changes}
+    Version.id: {text: A random number that never changes}
+    Version.survey: {text: The number of the survey}
+    Version.key: {text: Its web address}
+    Version.project: {text: The project it belongs to}
+    Version.number: {text: "Which publication it is, starting at 1"}
+    Version.published_at: {text: When it was published}
+    Version.document: {text: What was published}
+    Version.place: {text: The version of the place it shows}
+    Version.takes_answers: {text: Whether answers are still accepted}
+    ClosedError: {text: "The survey was published, but is over"}
+    ClosedError.title: {text: "Its title, to tell participants"}
+    ClosedError.default_language: {text: The language to fall back on}
+    of_project: {text: "All surveys of a project, the oldest first"}
+    get: {text: One survey}
+    create: {text: "A new survey, still a draft"}
+    save_draft: {text: "Saves a draft, if nobody else saved since it was opened"}
+    missing: {text: Everything that keeps the draft from being published}
+    publish: {text: Freezes the draft as a new version and opens the survey}
+    set_open: {text: Opens or closes a survey}
+    versions: {text: "Every version of a survey, the oldest first"}
+    for_participants: {text: The version that a new visitor gets}
+    unlock: {text: Opens the project a survey belongs to}
+    version: {text: "The version that a visit began with, also if it is not the newest any more"}
+    is_public: {text: Whether participants may see this version of a place}
+    erase: {text: Removes the surveys of a deleted project}
+    version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them"}
+  promises:
+    S1: {text: "Members see the surveys of their project, and only owners change them"}
+    S2: {text: A web address belongs to one survey on the whole platform}
+    S3: {text: "Whoever saves or publishes something older than the last draft is told so, and nothing is overwritten"}
+    S4: {text: "Publishing freezes exactly the draft, and only if nothing is missing. What is missing is listed completely"}
+    S5: {text: "What was published can be retired, but neither deleted nor turned into something else"}
+    S6: {text: "A new visitor gets the newest version of an open survey, a visit keeps the one it began with"}
+    S7: {text: "A survey that is over says so. One that is unknown, deleted or never published does not exist"}
+    S8: {text: "After closing, answers are taken for one more hour"}
+    S9: {text: A place is public exactly as long as participants can take part in a survey that shows it}
+    S10: {text: "Lists take the same number of questions to the database, however long they are"}
+answers:
+  offers:
+    Shown: {text: A question that a visit was shown}
+    Shown.question: {text: Its key}
+    Shown.required: {text: Whether it has to be answered}
+    Begun: {text: A visit that just began}
+    Begun.id: {text: "A random number, nothing about the person"}
+    Begun.version: {text: Which publication of the survey it shows}
+    Begun.display: {text: "All questions on one page, or one after the other"}
+    Begun.shown: {text: The questions that were drawn for it}
+    NewSubmission: {text: "A marker with its answers, as a phone sends it"}
+    NewSubmission.visit: {text: The visit it belongs to}
+    NewSubmission.position: {text: Where the marker stands}
+    NewSubmission.answers: {text: The answers}
+    Saved: {text: What a phone gets back}
+    Saved.id: {text: The number the phone chose}
+    Saved.at: {text: When it was saved}
+    Saved.waits_for_approval: {text: Whether an owner looks at it before others see it}
+    Other: {text: "Somebody else's marker, as participants see it"}
+    Other.id: {text: Its number}
+    Other.position: {text: Where it stands}
+    Other.answers: {text: "What may be seen of it, by question"}
+    Submission: {text: "A marker with its answers, as members see it"}
+    Submission.id: {text: Its number}
+    Submission.visit: {text: The visit it belongs to}
+    Submission.version: {text: The version of the survey that was shown}
+    Submission.language: {text: The language of the visit}
+    Submission.station: {text: "The station the visit began at, or empty"}
+    Submission.questionnaire: {text: The questionnaire that was shown}
+    Submission.shown: {text: "What was shown, in this order"}
+    Submission.position: {text: Where the marker stands}
+    Submission.created_at: {text: When it was saved}
+    Submission.approval: {text: Whether other participants may see it}
+    Submission.set_aside: {text: Why it is left out of the analysis. Nothing if it is not}
+    Submission.answers: {text: The answers}
+    Answer: {text: One answer}
+    Answer.question: {text: The key of the question}
+    Answer.state: {text: "Answered, skipped or untouched"}
+    Answer.value: {text: What was answered}
+    Counts: {text: How many submissions a survey has}
+    Counts.total: {text: All of them}
+    Counts.waiting: {text: Those that wait for approval}
+    Approval: {text: "Waiting, approved or rejected"}
+    Shelf: {text: "What to look at: all, one kind of approval, or what was set aside"}
+    start_visit: {text: Somebody opens a survey}
+    submit: {text: Saves a marker with its answers}
+    withdraw: {text: A participant takes a marker back}
+    others: {text: What participants see of each other}
+    counts: {text: How many submissions every survey of a project has}
+    submissions: {text: "All submissions on a shelf, the oldest first"}
+    page: {text: "Part of a shelf, the newest first, and how many there are"}
+    decide: {text: Whether other participants may see these submissions}
+    set_aside: {text: Leaves submissions out of the analysis}
+    take_back: {text: Undoes that}
+    erase: {text: Removes the answers of a deleted project}
+  promises:
+    N1: {text: "A visit begins only with a consent, if the survey asks for one, and at a station that exists"}
+    N2: {text: "A submission is saved whole, or refused with everything that is wrong with it"}
+    N3: {text: "The same submission is saved once and confirmed the same way, but never to somebody else"}
+    N4: {text: "Of a submission that was taken back only the fact remains, and no list shows it"}
+    N5: {text: "Participants see of others only what the survey shows, and only what is approved and not set aside"}
+    N6: {text: "Members see the answers of their project, and only owners decide about them"}
+    N7: {text: "A choice of submissions counts as a whole: if one of them does not belong there, nothing changes"}
+    N8: {text: "What is set aside keeps its first reason until it is taken back, and can be set aside again"}
+    N9: {text: "A search finds the submissions in which every word appears: in the answers, the station or the reason"}
+    N10: {text: "Lists take the same number of questions to the database, however long they are"}
+    N11: {text: Erasing removes all answers of one project and none of any other}
+export:
+  offers:
+    File: {text: A file for the browser}
+    File.name: {text: "Names the survey, and the selection if there is one"}
+    File.content: {text: The bytes of a ZIP file}
+    download: {text: "All answers of a survey, or those on one shelf, with a codebook"}
+  promises:
+    X1: {text: "Only who may download gets a file, and every download is recorded"}
+    X2: {text: "A file is whole, also if somebody publishes or answers while it is made"}
+    X3: {text: "A download takes the same number of questions to the database, however many answers there are"}
+worker/glb_read:
+  offers:
+    read_glb: {text: "All triangles of a GLB file, where the file puts them"}
+    Mesh: {text: What belongs to one drawing step of the file}
+    Mesh.part: {text: Its triangles and their look}
+    Mesh.batch: {text: "Which building each corner belongs to, if the file says so"}
+    FROM_Y_UP: {text: "Turns the axes of such files, where y is up, into ours, where z is up"}
+  promises:
+    R1: {text: Triangles come out the same in whichever way the file describes them}
+    R2: {text: A file cannot make us open anything outside itself}
+    R3: {text: "A file that cannot be read is refused with advice, whatever is wrong with it"}
+    R4: {text: Too many triangles or objects and pictures that are too large are refused with advice}
+worker/glb_write:
+  offers:
+    write_glb: {text: A scene as one small GLB file}
+  promises:
+    R5: {text: "What is written reads back the same: places to a hundred-thousandth of the size, colours, directions and pictures"}
+    R6: {text: The same scene gives the same bytes}
+worker/simplify:
+  offers:
+    simplify: {text: Leaves out triangles that nobody would miss}
+    weld: {text: Joins corners that are the same}
+    without_needless_normals: {text: Leaves out directions that the phone finds by itself}
+  promises:
+    T1: {text: "No surface moves further than three times the stated error, and open edges stay if asked for"}
+    T2: {text: "Joining changes nothing that can be seen, and a triangle that is there twice is drawn once"}
+    T3: {text: Directions go only where nearly every triangle is flat}
+worker/fit:
+  offers:
+    fit: {text: "Finds where a model stands, from spots known in both"}
+    Fit: {text: The answer}
+    Fit.matrix: {text: From the model to metres in Switzerland}
+    Fit.error: {text: "How far the worst spot is off, in metres"}
+  promises:
+    T4: {text: "A model keeps its exact size if it was drawn in a common unit, and up stays up"}
+    T5: {text: Spots that say nothing or contradict each other are refused with advice}
+worker/place_write:
+  offers:
+    write_place: {text: Writes a scene as a finished place}
+    Description: {text: All about a place that is no geometry}
+    Description.origin: {text: "Where the scene's zero lies"}
+    Description.boundary: {text: Where markers can be set}
+    Description.credits: {text: Whom the data belongs to}
+    Description.floors: {text: The floors of a building}
+    Written: {text: What was written}
+    Written.place: {text: The description of the finished place}
+    Written.triangles: {text: How many triangles it has}
+    Written.dimensions: {text: "Width, depth and height in metres"}
+    Written.warnings: {text: What the person should know}
+  promises: {}
+worker/model:
+  offers:
+    import_model: {text: An uploaded model becomes a scene in Swiss coordinates}
+    Imported: {text: What every import hands on to be written}
+    Imported.scene: {text: The triangles}
+    Imported.description: {text: All that is no geometry}
+    Imported.input_bytes: {text: Size of the upload}
+    Imported.reference_error: {text: "How far the worst reference point is off, in metres"}
+  promises: {}
+worker/area:
+  offers:
+    import_area: {text: An area of an official map becomes a scene in Swiss coordinates}
+    check_known_points: {text: Compares a map source with points measured in the official survey map}
+    Checked: {text: One of these points}
+    Checked.point: {text: The point on the sheet}
+    Checked.distance_m: {text: How far off the import is}
+    Checked.fits: {text: Whether that is close enough}
+    find: {text: The sheet of a map source}
+  promises: {}
+worker/jobs:
+  offers:
+    waiting: {text: "Jobs without a result, the oldest first"}
+    run: {text: "Does a job, unless it is done or another worker has it"}
+    taking_turns: {text: "Waits until no other worker is busy, and keeps the others waiting"}
+    Limits: {text: How much one job may take}
+    Limits.memory_mb: {text: Memory}
+    Limits.seconds: {text: Time}
+  promises: {}
 web/packages/questions:
   offers:
     QuestionField: {text: One question as participants see it}
     typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
     Finished: {text: An answer as it is sent}
     describe: {text: A stored answer in words}
-    scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none", open: comes next}
+    scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none"}
     editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}
     editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}
     editors.Writing: {text: "For the studio: the language being written, and the one to translate from"}
     editors.toKey: {text: "For the studio: a key made from a name, different from those taken"}
     editors.moved: {text: "For the studio: a list with one entry at another place"}
   promises:
-    W1: {text: "An answer is sent in the form the server stores, or it says what is missing", open: gets its test next}
-    W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered", open: gets its test next}
-    W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends", open: gets its test next}
-    W4: {text: A new question of any type can be edited and answered at once, open: gets its test next}
+    W1: {text: "An answer is sent in the form the server stores, or it says what is missing"}
+    W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered"}
+    W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends"}
+    W4: {text: A new question of any type can be edited and answered at once}

@@ -20,6 +20,12 @@ class FixedSlot(Strict):
     question: Key
     required: bool = False
 
+    def choices(self) -> list[str]:
+        return [self.question]
+
+    def drawn(self) -> int:
+        return 1
+
 
 class PoolSlot(Strict):
     """Some of these questions, drawn at random for each visit."""
@@ -29,7 +35,14 @@ class PoolSlot(Strict):
     draw: Annotated[int, Field(ge=1, le=100)] = 1
     required: bool = False
 
+    def choices(self) -> list[str]:
+        return self.questions
 
+    def drawn(self) -> int:
+        return self.draw
+
+
+# Each kind says which questions it may show, and how many of them a visit gets.
 Slot = Annotated[FixedSlot | PoolSlot, Field(discriminator="kind")]
 
 
@@ -42,11 +55,7 @@ class Questionnaire(Strict):
     retired: bool = False
 
     def questions(self) -> list[str]:
-        return [key for slot in self.slots for key in slot_questions(slot)]
-
-
-def slot_questions(slot: Slot) -> list[str]:
-    return [slot.question] if isinstance(slot, FixedSlot) else list(slot.questions)
+        return [key for slot in self.slots for key in slot.choices()]
 
 
 class Station(Strict):
@@ -89,7 +98,7 @@ class SurveyDocument(Strict):
     palette: Palette = "default"
 
     @model_validator(mode="after")
-    def keys_are_unique(self) -> Self:
+    def _keys_are_unique(self) -> Self:
         for name, entries in (
             ("questions", self.questions),
             ("questionnaires", self.questionnaires),

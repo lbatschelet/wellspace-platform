@@ -17,6 +17,8 @@ from jsonschema import ValidationError
 from wellspace_worker import contracts
 from wellspace_worker.problems import Failed, Problem, Refused
 
+__all__ = ["Limits", "run", "taking_turns", "waiting"]
+
 MOST_ATTEMPTS = 3
 NO_ID = "00000000-0000-0000-0000-000000000000"
 
@@ -66,6 +68,14 @@ def _claimed(folder: Path) -> Iterator[bool]:
             yield False
             return
         yield True
+
+
+@contextmanager
+def taking_turns(jobs: Path) -> Iterator[None]:
+    """For a small server: while one worker is in here, the others wait at the door."""
+    with (jobs / ".turn").open("w") as door:
+        fcntl.flock(door, fcntl.LOCK_EX)
+        yield
 
 
 def _attempt(folder: Path, limits: Limits) -> dict[str, Any]:

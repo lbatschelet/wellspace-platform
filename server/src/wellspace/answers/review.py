@@ -2,94 +2,158 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, cast
 
 from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 
-from wellspace.answers.models import SetAside, Submission
+from wellspace.answers import models
+from wellspace.answers.models import ACTIVE_NOTES, SetAside, position_of
+from wellspace.answers.search import containing
+from wellspace.answers.services import Shown
 from wellspace.common.errors import NotFoundError, refuse
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
+from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from uuid import UUID
 
     from django.db.models import QuerySet
+    from pydantic import JsonValue
 
-    from wellspace.projects.services import Access
-    from wellspace.surveys.models import Survey
+    from wellspace.common.geometry import Position
+    from wellspace.projects.contract import Access
+    from wellspace.surveys.contract import Survey
 
+State = Literal["answered", "skipped", "untouched"]
+Approval = Literal["waiting", "approved", "rejected"]
 Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
 
-Approval = Literal["waiting", "approved", "rejected"]
 
-ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
+@dataclass(frozen=True, slots=True)
+class Answer:
+    question: str
+    state: State
+    value: JsonValue
 
 
-def submissions(who: Access, survey: Survey, shelf: Shelf = "all") -> QuerySet[Submission]:
-    """Newest first, everything loaded that a list or a download needs."""
-    found = Submission.objects.filter(survey=survey, survey__project=who.project, withdrawn_at=None)
+@dataclass(frozen=True, slots=True)
+class Submission:
+    id: UUID
+    visit: UUID
+    version: UUID
+    language: str
+    station: str
+    questionnaire: str
+    shown: list[Shown]
+    position: Position
+    created_at: datetime
+    approval: Approval
+    set_aside: str | None
+    answers: list[Answer]
+
+
+@dataclass(frozen=True, slots=True)
+class Counts:
+    total: int = 0
+    waiting: int = 0
+
+
+def _on(shelf: Shelf, survey: Survey) -> QuerySet[models.Submission]:
+    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
     if shelf == "set_aside":
-        found = found.filter(set_aside__in=ACTIVE_NOTES)
-    elif shelf != "all":
-        found = found.filter(approval=shelf).exclude(set_aside__in=ACTIVE_NOTES)
-    notes = Prefetch("set_aside", ACTIVE_NOTES.select_related("by"), to_attr="active_notes")
-    return (
-        found.select_related("visit__survey_version__place_version", "approval_by")
-        .prefetch_related("answers", notes)
-        .order_by("-created_at", "pk")
+        return found.filter(set_aside__in=ACTIVE_NOTES)
+    if shelf != "all":
+        return found.filter(approval=shelf).exclude(set_aside__in=ACTIVE_NOTES)
+    return found
+
+
+def _read(rows: QuerySet[models.Submission]) -> list[Submission]:
+    notes = Prefetch("set_aside", ACTIVE_NOTES, to_attr="active_notes")
+    return [_submission(row) for row in rows.select_related("visit").prefetch_related("answers", notes)]
+
+
+def _submission(row: models.Submission) -> Submission:
+    notes: list[SetAside] = vars(row)["active_notes"]
+    return Submission(
+        id=row.pk,
+        visit=row.visit_id,
+        version=row.visit.survey_version_id,
+        language=row.visit.language,
+        station=row.visit.station,
+        questionnaire=row.visit.questionnaire,
+        shown=[Shown.model_validate(entry) for entry in row.visit.shown],
+        position=position_of(row),
+        created_at=row.created_at,
+        approval=cast("Approval", row.approval),
+        set_aside=notes[0].reason if notes else None,
+        answers=[Answer(a.question, cast("State", a.state), a.value) for a in row.answers.all()],
     )
 
 
-def note(submission: Submission) -> SetAside | None:
-    """Why the submission is set aside, if it is. Only for rows from `submissions`."""
-    notes: list[SetAside] = getattr(submission, "active_notes", [])
-    return notes[0] if notes else None
+def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> list[Submission]:
+    return _read(_on(shelf, surveys.get(who, survey_id)).order_by("created_at", "pk"))
 
 
-def counts(who: Access) -> dict[UUID, dict[str, int]]:
-    """Per survey: how many answers there are, and how many wait for approval."""
+def page(
+    who: Access, survey_id: UUID, *, shelf: Shelf, search: str, cut: slice
+) -> tuple[list[Submission], int]:
+    survey = surveys.get(who, survey_id)
+    found = containing(_on(shelf, survey), survey.document, search)
+    return _read(found.order_by("-created_at", "pk")[cut]), found.count()
+
+
+def counts(who: Access) -> dict[UUID, Counts]:
+    """For every survey of the project, also for those without answers."""
+    ids = [survey.id for survey in surveys.of_project(who)]
     rows = (
-        Submission.objects.filter(survey__project=who.project, withdrawn_at=None)
-        .values("survey")
+        models.Submission.objects.filter(survey_id__in=ids, withdrawn_at=None)
+        .values_list("survey_id")
         .annotate(total=Count("pk"), waiting=Count("pk", filter=Q(approval="waiting")))
     )
-    return {row["survey"]: {"total": row["total"], "waiting": row["waiting"]} for row in rows}
+    return dict.fromkeys(ids, Counts()) | {survey: Counts(*numbers) for survey, *numbers in rows}
 
 
-def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[Submission]:
+def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[models.Submission]:
     who.require_owner()
-    found = Submission.objects.filter(
-        survey=survey, survey__project=who.project, withdrawn_at=None, pk__in=ids
-    )
+    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None, pk__in=ids)
     if found.count() != len(set(ids)):
         raise NotFoundError
     return found
 
 
 @transaction.atomic
-def decide(who: Access, survey: Survey, ids: list[UUID], approval: Approval) -> None:
+def decide(who: Access, survey_id: UUID, ids: list[UUID], approval: Approval) -> None:
     """Whether other participants may see these answers. Has no effect on the download."""
-    _selected(who, survey, ids).update(approval=approval, approval_by=who.user, approval_at=timezone.now())
+    survey = surveys.get(who, survey_id)
+    _selected(who, survey, ids).update(
+        approval=approval, approval_by_id=who.person.id, approval_at=timezone.now()
+    )
     projects.record(who, f"answers.{approval}", survey.key, {"answers": [str(pk) for pk in ids]})
 
 
 @transaction.atomic
-def set_aside(who: Access, survey: Survey, ids: list[UUID], reason: str) -> None:
-    reason = reason.strip()
+def set_aside(who: Access, survey_id: UUID, ids: list[UUID], reason: str) -> None:
+    survey, reason = surveys.get(who, survey_id), reason.strip()
     if not reason:
         raise refuse("reason_missing", "Say why these answers are set aside.", "reason")
-    for submission in _selected(who, survey, ids).exclude(set_aside__in=ACTIVE_NOTES):
-        SetAside.objects.create(submission=submission, reason=reason, by=who.user)
+    notes = [
+        SetAside(submission=row, reason=reason, by_id=who.person.id) for row in _selected(who, survey, ids)
+    ]
+    # The database keeps one reason at a time: the first one, also if two people do this at the same moment.
+    SetAside.objects.bulk_create(notes, ignore_conflicts=True)
     projects.record(
         who, "answers.set_aside", survey.key, {"answers": [str(p) for p in ids], "reason": reason}
     )
 
 
 @transaction.atomic
-def take_back(who: Access, survey: Survey, ids: list[UUID]) -> None:
+def take_back(who: Access, survey_id: UUID, ids: list[UUID]) -> None:
     """Undoes `set_aside`."""
+    survey = surveys.get(who, survey_id)
     notes = ACTIVE_NOTES.filter(submission__in=_selected(who, survey, ids))
-    notes.update(undone_at=timezone.now(), undone_by=who.user)
+    notes.update(undone_at=timezone.now(), undone_by_id=who.person.id)
     projects.record(who, "answers.taken_back", survey.key, {"answers": [str(p) for p in ids]})

@@ -11,17 +11,18 @@ from typing import TYPE_CHECKING
 from django.db import transaction
 from django.utils import timezone
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotAllowedError, NotFoundError, refuse
-from wellspace.projects import services
-from wellspace.projects.models import Invitation, Role
+from wellspace.projects import models, services
+from wellspace.projects.models import Role
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from uuid import UUID
 
     from django.db.models import QuerySet
 
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
     from wellspace.projects.services import Access
 
 VALID = timedelta(days=7)
@@ -29,93 +30,112 @@ VALID = timedelta(days=7)
 
 @dataclass(frozen=True, slots=True)
 class Issued:
-    invitation: Invitation
     # Shown once, never stored.
     secret: str
+    expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Invitation:
+    id: UUID
+    email: str
+    role: Role
+    expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Invited:
+    email: str
+    project: str | None
+    invited_by: str | None
 
 
 def _hash(secret: str) -> str:
     return hashlib.sha256(secret.encode()).hexdigest()
 
 
-def _issue(email: str, invited_by: User | None, **scope: object) -> Issued:
+def _issue(email: str, invited_by: Person, **scope: object) -> Issued:
     secret = secrets.token_urlsafe(32)
-    invitation = Invitation(
-        email=accounts.normal_email(email),
-        invited_by=invited_by,
+    invitation = models.Invitation.objects.create(
+        email=email,
+        invited_by_id=invited_by.id,
         secret_hash=_hash(secret),
         expires_at=timezone.now() + VALID,
         **scope,
     )
-    invitation.save()
-    return Issued(invitation, secret)
+    return Issued(secret, invitation.expires_at)
 
 
 @transaction.atomic
-def to_project(who: Access, email: str, role: Role) -> Issued:
+def invite(who: Access, email: str, role: Role) -> Issued:
     who.require_owner()
-    issued = _issue(email, who.user, project=who.project, role=role)
-    services.record(who, "member.invited", issued.invitation.email, {"role": role})
-    return issued
+    email = accounts.normal_email(email)
+    services.record(who, "member.invited", email, {"role": role})
+    return _issue(email, who.person, project_id=who.project.id, role=role)
 
 
-def to_platform(user: User, email: str) -> Issued:
-    if not user.is_administrator:
+def invite_to_platform(person: Person, email: str) -> Issued:
+    if not person.is_administrator:
         raise NotAllowedError
-    return _issue(email, user)
+    return _issue(accounts.normal_email(email), person)
 
 
-def of_project(who: Access) -> QuerySet[Invitation]:
+def invitations(who: Access) -> list[Invitation]:
     who.require_owner()
-    return Invitation.objects.filter(
-        project=who.project, used_at=None, expires_at__gt=timezone.now()
-    ).order_by("created_at")
+    waiting = _valid().filter(project_id=who.project.id).order_by("created_at")
+    return [Invitation(row.pk, row.email, Role(row.role), row.expires_at) for row in waiting]
 
 
 @transaction.atomic
 def withdraw(who: Access, invitation_id: UUID) -> None:
-    invitation = of_project(who).filter(pk=invitation_id).first()
+    who.require_owner()
+    invitation = _valid().filter(project_id=who.project.id, pk=invitation_id).first()
     if invitation is None:
         raise NotFoundError
     services.record(who, "member.uninvited", invitation.email)
     invitation.delete()
 
 
-def _valid() -> QuerySet[Invitation]:
-    return Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
+def _valid() -> QuerySet[models.Invitation]:
+    return models.Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
         project__deleted_at__isnull=False
     )
 
 
-def find(secret: str) -> Invitation:
-    invitation = _valid().select_related("project", "invited_by").filter(secret_hash=_hash(secret)).first()
+def invited(secret: str) -> Invited:
+    invitation = _valid().select_related("project").filter(secret_hash=_hash(secret)).first()
     if invitation is None:
         raise NotFoundError
-    return invitation
+    project, by = invitation.project, invitation.invited_by_id
+    return Invited(
+        email=invitation.email,
+        project=project.name if project else None,
+        invited_by=accounts.people({by})[by].name if by else None,
+    )
 
 
 @transaction.atomic
-def accept(secret: str, *, name: str, password: str) -> User:
+def accept(secret: str, *, name: str, password: str) -> Person:
     """Creates the account, or, if the email already has one, checks its password."""
     # Locked, so that the same link used twice at the same moment still works only once.
     invitation = _valid().select_for_update(of=("self",)).filter(secret_hash=_hash(secret)).first()
     if invitation is None:
         raise NotFoundError
-    user = _person(invitation, name, password)
+    person = _person(invitation, name, password)
     if invitation.project:
-        services.join(invitation.project, user, Role(invitation.role))
+        services.join(invitation.project, person, Role(invitation.role))
     invitation.used_at = timezone.now()
     invitation.save(update_fields=["used_at"])
-    return user
+    return person
 
 
-def _person(invitation: Invitation, name: str, password: str) -> User:
+def _person(invitation: models.Invitation, name: str, password: str) -> Person:
     to_the_platform = invitation.project_id is None
     if accounts.find(invitation.email) is None:
         return accounts.create(invitation.email, name, password, can_create_projects=to_the_platform)
-    user = accounts.check_login(invitation.email, password)
-    if user is None:
+    person = accounts.check_login(invitation.email, password)
+    if person is None:
         raise refuse("wrong_password", "This email already has an account. Enter its password.", "password")
     if to_the_platform:
-        accounts.allow_projects(user)
-    return user
+        return accounts.allow_projects(person)
+    return person

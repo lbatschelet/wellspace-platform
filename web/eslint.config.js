@@ -11,6 +11,10 @@ const forbid = (...group) => ({
   ],
 })
 
+const QUESTION_TYPE = 'Literal[value=/^(slider|choice|influence|text)$/]'
+const COMPARED = `BinaryExpression:has(> MemberExpression[property.name='type']) > ${QUESTION_TYPE}`
+const SWITCHED = `SwitchStatement[discriminant.property.name='type'] > SwitchCase > ${QUESTION_TYPE}`
+
 export default defineConfig(
   { ignores: ['**/dist', '**/coverage', 'packages/api/src/schema.ts', '**/*.js', '**/*.mjs'] },
   js.configs.recommended,
@@ -33,5 +37,18 @@ export default defineConfig(
   { files: ['packages/{design,viewer,api}/**'], rules: forbid('@wellspace/*', '**/apps/**') },
   { files: ['apps/survey/**'], rules: forbid('@wellspace/studio*', '**/studio/**', '@wellspace/*/src/*') },
   { files: ['apps/studio/**'], rules: forbid('@wellspace/survey*', '**/survey/**', '@wellspace/*/src/*') },
+  {
+    files: ['apps/**'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `${COMPARED}, ${SWITCHED}`,
+          message: 'Ask @wellspace/questions what a type can do. A new type changes no app.',
+        },
+      ],
+    },
+  },
   { files: ['**/*.test.{ts,tsx}', 'tests/**'], rules: { 'max-lines-per-function': 'off' } },
 )

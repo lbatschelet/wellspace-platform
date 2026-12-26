@@ -7,13 +7,12 @@ from uuid import UUID, uuid4
 
 from django.test import Client
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.accounts.models import User
-from wellspace.places import services as places
-from wellspace.projects import services as projects
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
-from wellspace.surveys.models import Survey, SurveyVersion
+from wellspace.places import contract as places
+from wellspace.projects import contract as projects
+from wellspace.projects.models import Membership
+from wellspace.surveys import contract as surveys
 
 PASSWORD = "a long enough password"
 CORNER = (2_681_200.0, 1_249_200.0)
@@ -89,41 +88,46 @@ class World:
         self.project = self.access.project
 
     @staticmethod
-    def person(name: str) -> User:
+    def person(name: str) -> accounts.Person:
         email = f"{name.lower()}@example.org"
         return accounts.create(email, name, PASSWORD, can_create_projects=True)
 
-    def member(self, name: str, role: str) -> User:
+    def member(self, name: str, role: str) -> accounts.Person:
         user = self.person(name)
-        projects.join(self.project, user, projects.Role(role))
+        Membership.objects.create(project_id=self.project.id, user_id=user.id, role=role)
         return user
 
     @staticmethod
-    def client(user: User) -> Client:
+    def client(person: accounts.Person) -> Client:
         client = Client()
-        client.force_login(user)
+        World.sign_in(client, person)
         return client
+
+    @staticmethod
+    def sign_in(client: Client, person: accounts.Person) -> None:
+        client.force_login(User.objects.get(pk=person.id))
 
     def place(self, name: str = "Turbinenplatz", boundary: Any = BOUNDARY) -> UUID:
         place = places.create(self.access, name)
-        self.new_place_version(place.pk, boundary)
-        return place.pk
+        self.new_place_version(place.id, boundary)
+        return place.id
 
     def new_place_version(self, place: UUID, boundary: Any = BOUNDARY) -> UUID:
         task = places.PlainTask(kind="plain", boundary=boundary, height=402, credit="Test")
-        return places.import_version(self.access, place, task).pk
+        return places.start_import(self.access, place, task).id
 
-    def draft(self, key: str = "hitze", **changes: Any) -> Survey:
+    def draft(self, key: str = "hitze", **changes: Any) -> surveys.Survey:
         content = document(**changes)
         content.setdefault("place", str(self.place()))
-        return surveys.create(self.access, key, SurveyDocument.model_validate(content))
+        return surveys.create(self.access, key, surveys.SurveyDocument.model_validate(content))
 
-    def published(self, key: str = "hitze", **changes: Any) -> SurveyVersion:
+    def published(self, key: str = "hitze", **changes: Any) -> surveys.Version:
         survey = self.draft(key, **changes)
-        return surveys.publish(self.access, survey.pk, survey.revision)
+        surveys.publish(self.access, survey.id, survey.revision)
+        return surveys.for_participants(key)
 
     def url(self, path: str = "") -> str:
-        return f"/api/studio/projects/{self.project.pk}{path}"
+        return f"/api/studio/projects/{self.project.id}{path}"
 
 
 def send(client: Client, method: str, url: str, body: Any = None) -> Any:

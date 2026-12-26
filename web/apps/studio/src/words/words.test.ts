@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { setStudioLanguage } from '@wellspace/words'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { messageOf } from '../ui/useAction'
 import { A_TO_M } from './german-a-m'
 import { N_TO_Z } from './german-n-z'
 import { actionName, explain, t } from '.'
@@ -77,4 +78,10 @@ describe('what the server says', () => {
     const english = (action: string) => action.charAt(0).toUpperCase() + action.slice(1).replace(/[._]/, ' ')
     expect(actions.filter((action) => actionName(action) === english(action))).toEqual([])
   })
+})
+
+it('says something also about what it does not know', () => {
+  expect(actionName('made.up')).toBe('Made up')
+  expect(messageOf('nothing an error looks like')).toBe('Etwas ist schiefgegangen.')
+  expect(messageOf(new Error('Broken'))).toBe('Broken')
 })

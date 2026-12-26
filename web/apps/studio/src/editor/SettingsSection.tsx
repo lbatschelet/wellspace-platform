@@ -1,8 +1,10 @@
 import type { SurveyDocument } from '@wellspace/api'
 import { Card, Choice, ChoiceList, Field, Notice, Scale, scalesFor, Select, Switch } from '@wellspace/design'
+import { scaleOf } from '@wellspace/questions'
 import { Link } from 'react-router'
 
 import { useProject } from '../ui/parts'
+import { nameOf } from './document'
 import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
 import { t } from '../words'
@@ -61,8 +63,9 @@ interface PartProps {
 
 function MarkerCard({ survey, set, writing }: PartProps) {
   const { look } = useProject()
-  const sliders = survey.questions.filter((question) => question.type === 'slider')
-  const chosen = sliders.find((question) => question.key === survey.marker_question)
+  const scales = survey.questions.filter(scaleOf)
+  const chosen = scales.find((question) => question.key === survey.marker_question)
+  const ends = chosen && scaleOf(chosen)
   const say = (text: Record<string, string> | undefined) => text?.[writing.defaultLanguage] ?? ''
   return (
     <Card title={t('Colour of the markers')}>
@@ -75,9 +78,9 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           }}
         >
           <option value="">{t('No question, all markers are grey')}</option>
-          {sliders.map((question) => (
+          {scales.map((question) => (
             <option key={question.key} value={question.key}>
-              {say(question.label) || question.key}
+              {nameOf(question.label, writing.defaultLanguage, question.key)}
             </option>
           ))}
         </Select>
@@ -100,7 +103,7 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           ))}
         </Select>
       </Field>
-      <Scale label={t('Colours')} scale={survey.palette} low={say(chosen?.low)} high={say(chosen?.high)} />
+      <Scale label={t('Colours')} scale={survey.palette} low={say(ends?.low)} high={say(ends?.high)} />
     </Card>
   )
 }
@@ -139,7 +142,7 @@ function OthersCard({ survey, set, writing }: PartProps) {
                     set({ others_answers: { ...others, questions: on ? [...rest, question.key] : rest } })
                   }}
                 >
-                  {question.label[writing.defaultLanguage] ?? question.key}
+                  {nameOf(question.label, writing.defaultLanguage, question.key)}
                 </Choice>
               ))}
             </ChoiceList>

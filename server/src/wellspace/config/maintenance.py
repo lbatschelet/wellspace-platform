@@ -1,11 +1,11 @@
 """Work that nobody clicks for."""
 
-from wellspace.answers import services as answers
+from wellspace.answers import contract as answers
 from wellspace.common import limits
 from wellspace.common.database import erasing
-from wellspace.places import services as places
-from wellspace.projects import services as projects
-from wellspace.surveys import services as surveys
+from wellspace.places import contract as places
+from wellspace.projects import contract as projects
+from wellspace.surveys import contract as surveys
 
 
 def erase_expired_projects() -> int:

@@ -15,6 +15,15 @@ interface Window {
   width: number
 }
 
+interface Drag {
+  x: number
+  y: number
+  from: Window
+  moved: boolean
+  /** What the finger went down on. When it lifts, the browser names the whole plan instead. */
+  marker: string | null
+}
+
 function shape(name: string, attributes: Record<string, string | number>): SVGElement {
   const element = document.createElementNS(SVG, name)
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value))
@@ -28,11 +37,12 @@ function shape(name: string, attributes: Record<string, string | number>): SVGEl
 class PlanViewer {
   private readonly svg = shape('svg', { class: 'plan', width: '100%', height: '100%' })
   private place: Place | null = null
+  private height = 0
   private window: Window = { e: 0, n: 0, width: 100 }
   private markers: readonly Marker[] = []
   private draft: Position | null = null
   private placing = false
-  private drag: { x: number; y: number; from: Window; moved: boolean } | null = null
+  private drag: Drag | null = null
 
   constructor(
     private readonly element: HTMLElement,
@@ -42,6 +52,7 @@ class PlanViewer {
     this.svg.addEventListener('pointerdown', this.onDown)
     this.svg.addEventListener('pointermove', this.onMove)
     this.svg.addEventListener('pointerup', this.onUp)
+    this.svg.addEventListener('pointercancel', this.onCancel)
     this.svg.addEventListener('dblclick', this.onDouble)
     this.svg.addEventListener('wheel', this.onWheel, { passive: false })
     element.replaceChildren(this.svg)
@@ -49,6 +60,7 @@ class PlanViewer {
 
   async load(url: string): Promise<Place> {
     this.place = await fetchPlace(url)
+    this.height = this.place.origin.h
     this.element.querySelector('.viewer-credits')?.remove()
     this.element.append(credits(this.place.credits))
     this.show()
@@ -81,7 +93,7 @@ class PlanViewer {
 
   view(): View {
     const { e, n, width } = this.window
-    return { target: { e, n, h: this.place?.origin.h ?? 0 }, distance: width, bearing: 0 }
+    return { target: { e, n, h: this.height }, distance: width, bearing: 0 }
   }
 
   dispose(): void {
@@ -100,7 +112,7 @@ class PlanViewer {
     return {
       e: this.window.e + (event.clientX - box.left - width / 2) * metres,
       n: this.window.n - (event.clientY - box.top - height / 2) * metres,
-      h: this.place?.origin.h ?? 0,
+      h: this.height,
     }
   }
 
@@ -112,7 +124,10 @@ class PlanViewer {
   }
 
   private readonly onDown = (event: PointerEvent): void => {
-    this.drag = { x: event.clientX, y: event.clientY, from: this.window, moved: false }
+    // So that letting go outside the plan is noticed too.
+    this.svg.setPointerCapture(event.pointerId)
+    const marker = (event.target as Element).getAttribute('data-marker')
+    this.drag = { x: event.clientX, y: event.clientY, from: this.window, moved: false, marker }
   }
 
   private readonly onMove = (event: PointerEvent): void => {
@@ -126,13 +141,16 @@ class PlanViewer {
     this.draw()
   }
 
-  private readonly onUp = (event: PointerEvent): void => {
-    const moved = this.drag?.moved
+  private readonly onCancel = (): void => {
     this.drag = null
-    if (moved) return
-    const id = event.target instanceof Element ? event.target.getAttribute('data-marker') : null
+  }
+
+  private readonly onUp = (event: PointerEvent): void => {
+    const { drag } = this
+    this.drag = null
+    if (!drag || drag.moved) return
     if (this.placing) this.choose(event)
-    else if (id) this.events.onMarker?.(id)
+    else if (drag.marker) this.events.onMarker?.(drag.marker)
   }
 
   private readonly onDouble = (event: MouseEvent): void => {
@@ -150,14 +168,14 @@ class PlanViewer {
     if (!this.place) return
     const { width, height, metres } = this.size()
     const { e, n } = this.window
-    const at = (p: { e: number; n: number }) => [
+    const at = (p: { e: number; n: number }): [number, number] => [
       width / 2 + (p.e - e) / metres,
       height / 2 - (p.n - n) / metres,
     ]
     const outline = this.place.boundary.map(([be, bn]) => at({ e: be, n: bn }).join(',')).join(' ')
     const dots = this.markers.map((marker) => {
-      const [cx = 0, cy = 0] = at(marker.position)
-      const dot = shape('circle', {
+      const [cx, cy] = at(marker.position)
+      return shape('circle', {
         cx,
         cy,
         r: 9,
@@ -169,19 +187,12 @@ class PlanViewer {
         role: 'button',
         'aria-label': marker.label,
       })
-      return dot
-    })
-    const [dx = 0, dy = 0] = this.draft ? at(this.draft) : []
-    const draft = shape('circle', {
-      cx: dx,
-      cy: dy,
-      r: 12,
-      class: 'plan-draft',
-      fill: 'none',
-      'stroke-width': 4,
     })
     const area = shape('polygon', { points: outline, class: 'plan-area' })
-    this.svg.replaceChildren(area, ...dots, ...(this.draft ? [draft] : []))
+    this.svg.replaceChildren(area, ...dots)
+    if (!this.draft) return
+    const [cx, cy] = at(this.draft)
+    this.svg.append(shape('circle', { cx, cy, r: 12, class: 'plan-draft', fill: 'none', 'stroke-width': 4 }))
   }
 }
 

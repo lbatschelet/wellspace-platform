@@ -13,7 +13,7 @@ export function LanguageChoice() {
       onChange={(code) => {
         setStudioLanguage(code as StudioLanguage)
         // Every text is read once. With unsaved changes the browser asks before it leaves.
-        window.location.reload()
+        window.history.go(0)
       }}
     />
   )

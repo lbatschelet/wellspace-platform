@@ -9,6 +9,8 @@ from pathlib import Path
 import httpx
 from PIL import Image
 
+type Answer = Callable[[], httpx.Response]
+
 RECORDED = Path(__file__).parent / "recorded"
 BUILDINGS, TREES = "ch.swisstopo.swissbuildings3d.3d", "ch.swisstopo.vegetation.3d"
 SWITZERLAND = [0.1, 0.79, 0.19, 0.84, 100, 5000]
@@ -30,6 +32,10 @@ def photo(color: str) -> bytes:
 
 def recorded(name: str) -> bytes:
     return (RECORDED / name).read_bytes()
+
+
+def answer(status: int, content: bytes = b"") -> Answer:
+    return lambda: httpx.Response(status, content=content)
 
 
 class Service(httpx.BaseTransport):

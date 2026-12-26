@@ -42,6 +42,7 @@ C: # Application and 3D worker
   C7: {text: The worker has no access to answers or accounts}
   C8: {text: "A job that takes too much is stopped, and surveys do not notice"}
   C9: {text: "The result reports size, dimensions and how well the reference points fit"}
+  C10: {text: "On a small server imports take turns, so that only one needs its memory at a time"}
 D: # Finished place
   D1: {text: "A finished place has the same form, whatever it was made from"}
   D2: {text: "Units are metres, and up is up"}
@@ -70,3 +71,19 @@ F: # Download
   F8: {text: The same data gives the same file}
   F9: {text: "Umlauts are right in Excel, and no answer can run as a formula"}
   F10: {text: A filtered download says so}
+U: # Survey app
+  U1: {text: "From a spot on the map a person gets to a saved answer, and is told so"}
+  U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking"}
+  U3: {text: "Questions can be answered on one page or one by one, and a missing answer is pointed out"}
+  U4: {text: "Own answers can be read and taken back, those of others only read"}
+  U5: {text: "A visit belongs to one station: the same browser at another station begins a new one"}
+  U6: {text: "The place opens where the visit began, and one can always return there"}
+V: # Studio
+  V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
+  V2: {text: "Who may only look sees everything, and nothing that would change it"}
+  V3: {text: "What goes wrong is said in words, where it happened"}
+  V4: {text: "After a change every page shows the new state"}
+  V5: {text: "What is taken out of a survey disappears everywhere it was used"}
+  V6: {text: "A place comes from the official map, an own model or an outline, and is sent as it was drawn"}
+  V7: {text: "A station keeps the spot and the view that were chosen for it"}
+  V8: {text: "Answers can be searched, sorted out and put back, and only those that are chosen and shown"}

@@ -2,6 +2,7 @@ import type { QuestionOf } from '@wellspace/api'
 import { ChoiceList, RatedChoice } from '@wellspace/design'
 import { useId } from 'react'
 
+import { labelOf } from '../labelOf'
 import { type QuestionType, SKIPPED, type ViewProps } from '../types'
 
 /** Null: ticked, but the slider was not moved yet. */
@@ -38,6 +39,10 @@ function View({ question, value, onChange, say }: ViewProps<QuestionOf<'influenc
   )
 }
 
+function signed(value: number): string {
+  return value > 0 ? `+${value}` : String(value)
+}
+
 export const influence: QuestionType<QuestionOf<'influence'>, Draft> = {
   empty: {},
   View,
@@ -49,5 +54,10 @@ export const influence: QuestionType<QuestionOf<'influence'>, Draft> = {
       state: 'answered',
       value: Object.fromEntries(ratings.map(([key, rating]) => [key, rating ?? 0])),
     }
+  },
+  describe(question, value, say) {
+    return Object.entries(value as Record<string, number>)
+      .map(([key, rating]) => `${labelOf(question.options, key, say)} ${signed(rating)}`)
+      .join(', ')
   },
 }

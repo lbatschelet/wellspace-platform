@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshLambertMaterial, Texture } from 'three'
+import { Group, Mesh, MeshLambertMaterial, ShaderMaterial, Texture } from 'three'
 import { expect, it, vi } from 'vitest'
 
 import { Uploads } from './uploads'
@@ -38,4 +38,15 @@ it('hands over one image with each picture, however many pieces arrive at once',
 
 it('does not hold up a piece without images', async () => {
   await expect(new Uploads(vi.fn()).prepare(piece(null))).resolves.toBeUndefined()
+})
+
+it('finds the images of a piece with several materials', async () => {
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callback(0)
+  })
+  const upload = vi.fn()
+  const map = new Texture()
+  const materials = [new MeshLambertMaterial({ map }), new MeshLambertMaterial(), new ShaderMaterial()]
+  await new Uploads(upload).prepare(new Group().add(new Mesh(undefined, materials)))
+  expect(upload.mock.calls).toEqual([[map]])
 })

@@ -2,53 +2,77 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max
+from django.db.models import Count
 from django.utils import timezone
 
 from wellspace.common.errors import ConflictError, NotFoundError, Problem, RefusedError, refuse
-from wellspace.common.lock import open_project_of
-from wellspace.places import services as places
-from wellspace.projects import services as projects
-from wellspace.surveys import checks
+from wellspace.places import contract as places
+from wellspace.projects import contract as projects
+from wellspace.surveys import checks, models
 from wellspace.surveys.document import SurveyDocument
-from wellspace.surveys.models import Survey, SurveyVersion
+from wellspace.surveys.models import SurveyVersion
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from uuid import UUID
 
-    from django.db.models import QuerySet
-
-    from wellspace.places.models import PlaceVersion
-    from wellspace.projects.services import Access
-
-# Someone may be in the middle of answering when the survey closes.
-GRACE = timedelta(hours=1)
-# For lists: how many versions were published.
-PUBLISHED = Count("versions")
+    from wellspace.projects.contract import Access
 
 
-class ClosedError(NotFoundError):
-    """The survey was published, but is over."""
-
-    def __init__(self, document: SurveyDocument) -> None:
-        super().__init__("closed")
-        self.title = document.title
-        self.default_language = document.default_language
+@dataclass(frozen=True, slots=True)
+class Published:
+    number: int
+    at: datetime
+    changed: bool
 
 
-def of_project(who: Access) -> QuerySet[Survey]:
-    return Survey.objects.filter(project=who.project).order_by("created_at")
+@dataclass(frozen=True, slots=True)
+class Survey:
+    id: UUID
+    key: str
+    document: SurveyDocument
+    revision: int
+    open: bool
+    published: list[Published]
+
+
+@dataclass(frozen=True, slots=True)
+class Summary:
+    id: UUID
+    key: str
+    title: dict[str, str]
+    open: bool
+    published: int
+
+
+def _survey(row: models.Survey) -> Survey:
+    versions = SurveyVersion.objects.filter(survey=row).order_by("number")
+    return Survey(
+        id=row.pk,
+        key=row.key,
+        document=SurveyDocument.model_validate(row.draft),
+        revision=row.revision,
+        open=row.open,
+        published=[Published(v.number, v.published_at, v.document != row.draft) for v in versions],
+    )
+
+
+def of_project(who: Access) -> list[Summary]:
+    """Without the drafts, which can be large and which no list shows."""
+    rows = models.Survey.objects.filter(project_id=who.project.id).order_by("created_at")
+    fields = ("pk", "key", "draft__title", "open", "published")
+    return [Summary(*row) for row in rows.annotate(published=Count("versions")).values_list(*fields)]
 
 
 def get(who: Access, survey_id: UUID) -> Survey:
-    survey = of_project(who).filter(pk=survey_id).first()
+    survey = models.Survey.objects.filter(pk=survey_id, project_id=who.project.id).first()
     if survey is None:
         raise NotFoundError
-    return survey
+    return _survey(survey)
 
 
 @transaction.atomic
@@ -56,13 +80,13 @@ def create(who: Access, key: str, document: SurveyDocument) -> Survey:
     who.require_owner()
     try:
         with transaction.atomic():
-            survey = Survey.objects.create(
-                project=who.project, key=key, draft=document.model_dump(mode="json")
+            survey = models.Survey.objects.create(
+                project_id=who.project.id, key=key, draft=document.model_dump(mode="json")
             )
     except IntegrityError as error:
         raise refuse("address_taken", "This web address is already in use.", "key") from error
     projects.record(who, "survey.created", key)
-    return survey
+    return _survey(survey)
 
 
 @transaction.atomic
@@ -79,22 +103,26 @@ def save_draft(who: Access, survey_id: UUID, revision: int, document: SurveyDocu
     survey.revision += 1
     survey.save(update_fields=["draft", "revision"])
     projects.record(who, "survey.saved", survey.key, {"revision": survey.revision})
-    return survey
+    return _survey(survey)
 
 
-def _locked(who: Access, survey_id: UUID) -> Survey:
-    survey = Survey.objects.select_for_update().filter(pk=survey_id, project=who.project).first()
+def _newest(survey: models.Survey) -> SurveyVersion | None:
+    return SurveyVersion.objects.filter(survey=survey).order_by("number").last()
+
+
+def _locked(who: Access, survey_id: UUID) -> models.Survey:
+    survey = models.Survey.objects.select_for_update().filter(pk=survey_id, project_id=who.project.id).first()
     if survey is None:
         raise NotFoundError
     return survey
 
 
-def _lost(survey: Survey, new: SurveyDocument) -> list[Problem]:
+def _lost(survey: models.Survey, new: SurveyDocument) -> list[Problem]:
     """What was published before and would disappear or become something else. Answers may depend on it."""
-    old = latest(survey)
+    old = _newest(survey)
     if old is None:
         return []
-    before = read(old)
+    before = SurveyDocument.model_validate(old.document)
     found = []
     for name, entries, kept in (
         ("questions", before.questions, {q.key for q in new.questions}),
@@ -113,19 +141,19 @@ def _lost(survey: Survey, new: SurveyDocument) -> list[Problem]:
     return found
 
 
-def _place_version(who: Access, document: SurveyDocument) -> PlaceVersion | None:
-    return places.newest_ready(document.place, who.project.pk) if document.place else None
+def _place_version(who: Access, document: SurveyDocument) -> places.Version | None:
+    return places.newest_ready(document.place, who.project.id) if document.place else None
 
 
 def missing(who: Access, survey_id: UUID) -> list[Problem]:
     """What keeps the current draft from being published."""
-    document = SurveyDocument.model_validate(get(who, survey_id).draft)
+    document = get(who, survey_id).document
     place = _place_version(who, document)
-    return checks.problems(document, places.boundary(place) if place else None)
+    return checks.problems(document, places.boundary(place.id) if place else None)
 
 
 @transaction.atomic
-def publish(who: Access, survey_id: UUID, revision: int) -> SurveyVersion:
+def publish(who: Access, survey_id: UUID, revision: int) -> Survey:
     """Freezes the draft as a new version and opens the survey."""
     who.require_owner()
     survey = _locked(who, survey_id)
@@ -133,77 +161,37 @@ def publish(who: Access, survey_id: UUID, revision: int) -> SurveyVersion:
         raise ConflictError
     document = SurveyDocument.model_validate(survey.draft)
     place = _place_version(who, document)
-    found = checks.problems(document, places.boundary(place) if place else None)
+    found = checks.problems(document, places.boundary(place.id) if place else None)
     if found or place is None:
         raise RefusedError(found)
-    number = (survey.versions.aggregate(last=Max("number"))["last"] or 0) + 1
-    version = SurveyVersion.objects.create(
-        survey=survey, number=number, document=survey.draft, place_version=place, published_by=who.user
+    newest = _newest(survey)
+    number = newest.number + 1 if newest else 1
+    SurveyVersion.objects.create(
+        survey=survey,
+        number=number,
+        document=survey.draft,
+        place_version_id=place.id,
+        published_by_id=who.person.id,
     )
     survey.open, survey.closed_at = True, None
     survey.save(update_fields=["open", "closed_at"])
     projects.record(who, "survey.published", survey.key, {"version": number})
-    return version
+    return _survey(survey)
 
 
 @transaction.atomic
 def set_open(who: Access, survey_id: UUID, *, is_open: bool) -> Survey:
     who.require_owner()
     survey = _locked(who, survey_id)
-    if latest(survey) is None:
+    if _newest(survey) is None:
         raise refuse("not_published", "Publish the survey first.")
     if survey.open != is_open:
         survey.open, survey.closed_at = is_open, None if is_open else timezone.now()
         survey.save(update_fields=["open", "closed_at"])
         projects.record(who, "survey.opened" if is_open else "survey.closed", survey.key)
-    return survey
-
-
-def versions(survey: Survey) -> QuerySet[SurveyVersion]:
-    return SurveyVersion.objects.filter(survey=survey).select_related("place_version").order_by("number")
-
-
-def latest(survey: Survey) -> SurveyVersion | None:
-    return versions(survey).last()
-
-
-def read(version: SurveyVersion) -> SurveyDocument:
-    return SurveyDocument.model_validate(version.document)
-
-
-def unlock(key: str) -> None:
-    """Participants belong to no project. The address of a survey lets them into this one."""
-    open_project_of("project_of_survey", key)
-
-
-def for_participants(key: str) -> SurveyVersion:
-    """The version a new visitor gets. Unpublished and unknown surveys cannot be told apart."""
-    unlock(key)
-    version = (
-        SurveyVersion.objects.select_related("survey__project", "place_version")
-        .filter(survey__key=key, survey__project__deleted_at=None)
-        .order_by("-number")
-        .first()
-    )
-    if version is None:
-        raise NotFoundError
-    if not version.survey.open:
-        raise ClosedError(read(version))
-    return version
-
-
-def accepts_answers(survey: Survey) -> bool:
-    return survey.open or (survey.closed_at is not None and survey.closed_at > timezone.now() - GRACE)
-
-
-def is_public(place_version_id: UUID) -> bool:
-    """Whether a survey that participants can open, or could until a moment ago, shows this place."""
-    shown = SurveyVersion.objects.select_related("survey").filter(
-        place_version_id=place_version_id, survey__project__deleted_at=None
-    )
-    return any(accepts_answers(version.survey) for version in shown)
+    return _survey(survey)
 
 
 def erase(project_id: UUID) -> None:
     """Removes a deleted project's surveys. Call inside `erasing()`."""
-    Survey.objects.filter(project_id=project_id).delete()
+    models.Survey.objects.filter(project_id=project_id).delete()

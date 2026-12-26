@@ -1,14 +1,16 @@
 import {
   BoxGeometry,
   Color,
+  Group,
   InstancedMesh,
   type Material,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   Texture,
 } from 'three'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 import place from '../testdata/house/place.json'
 import { boundaryMask, Look } from './look'
@@ -66,4 +68,23 @@ it('hides what is above the chosen floor', () => {
   look.setFloor(null)
   expect(look.hides(3.1)).toBe(false)
   look.dispose()
+})
+
+it('replaces only the heavy materials, and lets go of those', () => {
+  const look = new Look(place as unknown as Place)
+  const heavy = new MeshStandardMaterial({ color: '#123456' })
+  const light = new MeshLambertMaterial()
+  const gone = [heavy, light].map((material) => vi.spyOn(material, 'dispose'))
+  const [a, b, c] = [
+    new Mesh(undefined, heavy),
+    new Mesh(undefined, light),
+    new Mesh(undefined, [heavy, light]),
+  ]
+  look.dress(new Group().add(a, b, c))
+  expect(a.material).toBeInstanceOf(MeshLambertMaterial)
+  expect((a.material as unknown as MeshLambertMaterial).color).toEqual(heavy.color)
+  expect(b.material).toBe(light)
+  expect(c.material).toEqual([heavy, light])
+  expect(gone.map((dispose) => dispose.mock.calls.length)).toEqual([1, 0])
+  expect(light.customProgramCacheKey()).toBe('place thing')
 })

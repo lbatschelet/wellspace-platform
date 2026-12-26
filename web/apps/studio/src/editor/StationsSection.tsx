@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { renderSVG } from 'uqr'
 
 import { NameForm } from '../ui/parts'
-import { newStation, replaced } from './document'
+import { nameOf, newStation, replaced } from './document'
 import { SpotDialog } from './SpotDialog'
 import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
@@ -61,7 +61,7 @@ function StationCard({ survey, station, writing, address, onChange, onDelete }: 
   const position = station.position ?? null
   return (
     <Card
-      title={station.name[writing.defaultLanguage] ?? station.key}
+      title={nameOf(station.name, writing.defaultLanguage, station.key)}
       actions={
         <Button size="small" kind="danger" onClick={onDelete}>
           {t('Delete')}
@@ -101,7 +101,7 @@ function StationCard({ survey, station, writing, address, onChange, onDelete }: 
       {locating && place && (
         <SpotDialog
           place={place.url}
-          start={position}
+          start={station}
           onClose={() => {
             setLocating(false)
           }}

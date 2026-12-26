@@ -56,7 +56,7 @@ function NewProject() {
   return (
     <Card title={t('New project')}>
       <ErrorNotice error={create.error} />
-      <NameForm label={t('Name')} button={t('Create project')} busy={create.busy} onSubmit={create.run} />
+      <NameForm label={t('Name')} button={t('Create project')} busy={create.busy} onSubmit={create.attempt} />
     </Card>
   )
 }

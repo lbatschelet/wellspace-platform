@@ -1,4 +1,4 @@
-.PHONY: help setup check pull-request record check-rules check-server check-worker check-web journeys breaks speed platform api
+.PHONY: help setup check pull-request record check-rules check-server check-worker check-web journeys breaks speed faults platform api
 export WELLSPACE_DEBUG ?= 1
 
 help: ## Show this list
@@ -47,6 +47,9 @@ journeys: ## Go through whole surveys in a real browser. Needs PostgreSQL and Ch
 
 breaks: ## Break every promise on purpose. Its tests must notice. Needs PostgreSQL and Chromium
 	server/.venv/bin/python checks/breaks.py $(ONLY)
+
+faults: ## Put small faults into the changed lines. Tests must notice. Needs PostgreSQL
+	server/.venv/bin/python checks/faults.py $(BASE) $(if $(ONLY),--only $(ONLY))
 
 speed: ## Let 200 people answer at once. Needs PostgreSQL
 	python3 checks/speed.py --database wellspace_speed

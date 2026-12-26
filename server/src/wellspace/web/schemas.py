@@ -9,23 +9,20 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, StringConstraints
 
-from wellspace.answers import review
-from wellspace.answers.review import Shelf
+from wellspace.answers.contract import Approval, Shelf
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
-from wellspace.places import services as places
-from wellspace.projects import services as projects
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
+from wellspace.places import contract as places
+from wellspace.surveys.contract import SurveyDocument
 
 if TYPE_CHECKING:
-    from wellspace.accounts.models import User
-    from wellspace.answers.models import Submission
-    from wellspace.places.models import Place, PlaceVersion
-    from wellspace.projects.models import Change, Invitation, Membership
-    from wellspace.projects.services import Access
-    from wellspace.surveys.models import Survey
+    from collections.abc import Mapping
+
+    from wellspace.accounts.contract import Person
+    from wellspace.answers.contract import Submission
+    from wellspace.projects.contract import Access, Change, Invitation, Member
+    from wellspace.surveys.contract import Survey
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
 Password = Annotated[str, StringConstraints(min_length=1, max_length=500)]
@@ -58,14 +55,8 @@ class PersonOut(Strict):
     can_create_projects: bool
 
     @classmethod
-    def of(cls, user: User) -> Self:
-        return cls(
-            id=user.pk,
-            name=user.name,
-            email=user.email,
-            is_administrator=user.is_administrator,
-            can_create_projects=user.can_create_projects,
-        )
+    def of(cls, person: Person) -> Self:
+        return cls(**asdict(person))
 
 
 class SessionOut(Strict):
@@ -129,12 +120,12 @@ class ProjectOut(Strict):
     @classmethod
     def of(cls, who: Access) -> Self:
         return cls(
-            id=who.project.pk,
+            id=who.project.id,
             name=who.project.name,
             role=who.role.value,
             reviewers_may_download=who.project.reviewers_may_download,
             may_download=who.may_download,
-            look=ProjectLook(**asdict(projects.look_of(who.project))),
+            look=ProjectLook(**asdict(who.project.look)),
         )
 
 
@@ -151,8 +142,9 @@ class MemberOut(Strict):
     role: Role
 
     @classmethod
-    def of(cls, member: Membership) -> Self:
-        return cls(id=member.user.pk, name=member.user.name, email=member.user.email, role=member.role)
+    def of(cls, member: Member) -> Self:
+        person = member.person
+        return cls(id=person.id, name=person.name, email=person.email, role=member.role.value)
 
 
 class RoleIn(Strict):
@@ -176,7 +168,10 @@ class InvitationOut(Strict):
     @classmethod
     def of(cls, invitation: Invitation) -> Self:
         return cls(
-            id=invitation.pk, email=invitation.email, role=invitation.role, expires_at=invitation.expires_at
+            id=invitation.id,
+            email=invitation.email,
+            role=invitation.role.value,
+            expires_at=invitation.expires_at,
         )
 
 
@@ -196,13 +191,7 @@ class ChangeOut(Strict):
 
     @classmethod
     def of(cls, change: Change) -> Self:
-        return cls(
-            at=change.at,
-            person=change.user.name if change.user else "",
-            action=change.action,
-            subject=change.subject,
-            details=change.details,
-        )
+        return cls(**asdict(change))
 
 
 class ChangesOut(Strict):
@@ -233,14 +222,14 @@ class PlaceVersionOut(Strict):
     created_at: datetime
 
     @classmethod
-    def of(cls, version: PlaceVersion) -> Self:
+    def of(cls, version: places.Version) -> Self:
         return cls(
-            id=version.pk,
+            id=version.id,
             number=version.number,
-            state=version.state,
-            kind=version.task["kind"],
-            url=place_url(version.pk) if version.manifest else None,
-            problems=version.problems,
+            state=version.state.value,
+            kind=version.kind,
+            url=place_url(version.id) if version.state is places.State.READY else None,
+            problems=[ImportProblemOut(code=p.code, message=p.message) for p in version.problems],
             report=version.report,
             created_at=version.created_at,
         )
@@ -253,13 +242,12 @@ class PlaceOut(Strict):
     versions: list[PlaceVersionOut]
 
     @classmethod
-    def of(cls, place: Place) -> Self:
-        versions = sorted(place.versions.all(), key=lambda version: version.number)
+    def of(cls, place: places.Place) -> Self:
         return cls(
-            id=place.pk,
+            id=place.id,
             name=place.name,
             retired=place.retired,
-            versions=[PlaceVersionOut.of(version) for version in versions],
+            versions=[PlaceVersionOut.of(version) for version in place.versions],
         )
 
 
@@ -302,15 +290,12 @@ class SurveyOut(Strict):
     @classmethod
     def of(cls, survey: Survey) -> Self:
         return cls(
-            id=survey.pk,
+            id=survey.id,
             key=survey.key,
             open=survey.open,
             revision=survey.revision,
-            document=SurveyDocument.model_validate(survey.draft),
-            published=[
-                PublishedOut(number=v.number, at=v.published_at, changed=v.document != survey.draft)
-                for v in surveys.versions(survey)
-            ],
+            document=survey.document,
+            published=[PublishedOut(number=p.number, at=p.at, changed=p.changed) for p in survey.published],
         )
 
 
@@ -334,25 +319,23 @@ class SubmissionOut(Strict):
     survey_version: int
     language: str
     station: str
-    approval: Literal["waiting", "approved", "rejected"]
+    approval: Approval
     set_aside: str | None
     answers: list[AnswerOut]
 
     @classmethod
-    def of(cls, submission: Submission) -> Self:
-        note = review.note(submission)
+    def of(cls, submission: Submission, numbers: Mapping[UUID, int]) -> Self:
+        """`numbers` says which publication each version is."""
         return cls(
-            id=submission.pk,
+            id=submission.id,
             created_at=submission.created_at,
-            position=position_of(submission),
-            survey_version=submission.visit.survey_version.number,
-            language=submission.visit.language,
-            station=submission.visit.station,
+            position=submission.position,
+            survey_version=numbers[submission.version],
+            language=submission.language,
+            station=submission.station,
             approval=submission.approval,
-            set_aside=note.reason if note else None,
-            answers=[
-                AnswerOut(question=a.question, state=a.state, value=a.value) for a in submission.answers.all()
-            ],
+            set_aside=submission.set_aside,
+            answers=[AnswerOut(**asdict(answer)) for answer in submission.answers],
         )
 
 
@@ -366,7 +349,7 @@ class SelectionIn(Strict):
 
 
 class ApprovalIn(SelectionIn):
-    approval: Literal["waiting", "approved", "rejected"]
+    approval: Approval
 
 
 class SetAsideIn(SelectionIn):
@@ -375,10 +358,6 @@ class SetAsideIn(SelectionIn):
 
 def place_url(version: UUID) -> str:
     return f"/places/{version}/place.json"
-
-
-def position_of(submission: Submission) -> Position:
-    return Position.model_validate({"e": submission.e, "n": submission.n, "h": submission.h})
 
 
 class Page(Strict):

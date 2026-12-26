@@ -12,11 +12,10 @@ import numpy as np
 from wellspace_worker.area import swiss
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.window import Window
-from wellspace_worker.glb_read import read_glb
-from wellspace_worker.problems import Failed
+from wellspace_worker.glb_read import FROM_Y_UP, read_glb
+from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import WHITE, Floats, Material, Part
 
-Y_UP_TO_Z_UP = np.array([[1.0, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
 HEADER = "<4sIIIIII"
 HEADER_BYTES = 28
 COMPOSITE_HEADER_BYTES = 16
@@ -120,6 +119,8 @@ def _inner_tiles(data: bytes) -> list[bytes]:
         found, start = [], COMPOSITE_HEADER_BYTES
         for _ in range(count):
             (length,) = struct.unpack_from("<I", data, start + 8)
+            if length < COMPOSITE_HEADER_BYTES:
+                raise changed("a file has a different format")
             found += _inner_tiles(data[start : start + length])
             start += length
     except (struct.error, RecursionError) as error:
@@ -151,10 +152,15 @@ def buildings_in(data: bytes, colors: dict[str, str]) -> list[list[Part]]:
     tile = _open(data, b"b3dm")
     centre = np.array(tile.features.get("RTC_CENTER", (0, 0, 0)))
     buildings: dict[int, list[Part]] = {}
-    for mesh in read_glb(tile.model):
+    try:
+        meshes = read_glb(tile.model)
+    except Refused as error:
+        # That advice is for people who upload a model of their own.
+        raise changed("the buildings have a different format") from error
+    for mesh in meshes:
         # Corners first go to their place on the globe and only then to Swiss coordinates. Directions are
         # left out: walls and roofs are flat, and the globe's axes mean nothing here.
-        part = replace(mesh.part.moved(Y_UP_TO_Z_UP), normals=None)
+        part = replace(mesh.part.moved(FROM_Y_UP), normals=None)
         part = replace(
             part,
             positions=swiss.from_globe(part.positions + centre),

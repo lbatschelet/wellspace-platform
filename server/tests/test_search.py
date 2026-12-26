@@ -6,6 +6,7 @@ import pytest
 from django.test import Client
 
 from tests.world import Visit, World, fixed
+from wellspace.surveys.models import Survey
 
 ALL = fixed("mood", "why", "influence", "note")
 
@@ -60,7 +61,7 @@ def answers(world: World, visitor: Client) -> dict[str, str]:
 def test_answers_are_found_by_their_words(
     world: World, answers: dict[str, str], words: str, found: set[str]
 ) -> None:
-    survey = world.access.project.surveys.get()
+    survey = Survey.objects.get()
     url = world.url(f"/surveys/{survey.pk}/submissions")
     reply = world.client(world.owner).get(url, {"search": words}).json()
     assert {answers[item["id"]] for item in reply["items"]} == found
@@ -68,7 +69,7 @@ def test_answers_are_found_by_their_words(
 
 
 def test_the_reason_for_setting_aside_is_found_on_its_shelf(world: World, answers: dict[str, str]) -> None:
-    survey = world.access.project.surveys.get()
+    survey = Survey.objects.get()
     url = world.url(f"/surveys/{survey.pk}/submissions")
     client = world.client(world.owner)
     first = next(iter(answers))

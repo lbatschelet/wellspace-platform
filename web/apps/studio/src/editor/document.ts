@@ -1,4 +1,13 @@
-import type { Question, Questionnaire, Slot, Station, SurveyDocument } from '@wellspace/api'
+import {
+  type Question,
+  type Questionnaire,
+  type Slot,
+  type Station,
+  type SurveyDocument,
+  type Text,
+  textIn,
+} from '@wellspace/api'
+import { scaleOf } from '@wellspace/questions'
 import { toKey } from '@wellspace/questions/editors'
 import { studioLanguage } from '@wellspace/words'
 
@@ -9,7 +18,7 @@ const NAMES = new Intl.DisplayNames([studioLanguage()], { type: 'language' })
 /** Languages a survey can have, named in the person's own. */
 export const LANGUAGES = ['de', 'fr', 'it', 'rm', 'en', 'es', 'pt', 'sq', 'tr', 'uk'].map((code) => ({
   code,
-  name: NAMES.of(code) ?? code,
+  name: String(NAMES.of(code)),
 }))
 
 export function newSurvey(title: string): SurveyDocument {
@@ -29,6 +38,11 @@ export function newSurvey(title: string): SurveyDocument {
     marker_question: null,
     palette: 'default',
   }
+}
+
+/** What to call something that has a name in several languages. Its key, as long as it has none. */
+export function nameOf(text: Text, language: string, key: string): string {
+  return textIn(text, language, language) || key
 }
 
 interface Keyed {
@@ -57,8 +71,8 @@ export function withQuestion(survey: SurveyDocument, question: Question): Survey
         ? { ...entry, slots: [...entry.slots, { kind: 'fixed', question: question.key, required: false }] }
         : entry,
     ),
-    // Markers need a colour from somewhere: the first slider is a good start.
-    marker_question: survey.marker_question ?? (question.type === 'slider' ? question.key : null),
+    // Markers need a colour from somewhere: the first question with a scale is a good start.
+    marker_question: survey.marker_question ?? (scaleOf(question) ? question.key : null),
   }
 }
 
@@ -80,11 +94,10 @@ export function withoutQuestion(survey: SurveyDocument, key: string): SurveyDocu
 }
 
 function withoutSlots(slots: readonly Slot[], key: string): Slot[] {
-  return slots
-    .map((slot) =>
-      slot.kind === 'pool' ? { ...slot, questions: slot.questions.filter((other) => other !== key) } : slot,
-    )
-    .filter((slot) => slot.kind === 'pool' || slot.question !== key)
+  return slots.flatMap((slot) => {
+    if (slot.kind === 'pool') return { ...slot, questions: slot.questions.filter((other) => other !== key) }
+    return slot.question === key ? [] : slot
+  })
 }
 
 export function newQuestionnaire(survey: SurveyDocument, name: string): Questionnaire {

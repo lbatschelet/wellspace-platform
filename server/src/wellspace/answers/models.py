@@ -3,6 +3,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from wellspace.common.geometry import Position
+
 User = settings.AUTH_USER_MODEL
 
 
@@ -105,3 +107,12 @@ class SetAside(models.Model):
 
     def __str__(self) -> str:
         return self.reason
+
+
+# What is set aside now, without what was taken back.
+ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
+
+
+def position_of(submission: Submission) -> Position:
+    """Only for submissions that were not withdrawn: the others have none."""
+    return Position.model_validate({"e": submission.e, "n": submission.n, "h": submission.h})

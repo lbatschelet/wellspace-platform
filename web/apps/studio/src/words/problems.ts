@@ -82,6 +82,7 @@ const GERMAN: Partial<Record<string, string>> = {
   unsupported_feature:
     'Die Datei nutzt etwas, das Wellspace nicht lesen kann. Exportiere das Modell ohne Komprimierung und Zusatzfunktionen.',
   upload_damaged: 'Die Datei hat sich unterwegs verändert. Bitte lade sie noch einmal hoch.',
+  email_taken: 'Zu dieser E-Mail gibt es schon ein Konto.',
   weak_password:
     'Dieses Passwort ist zu kurz, zu einfach oder deinen Angaben zu ähnlich. Nimm mindestens 12 Zeichen.',
   wrong_login: 'E-Mail oder Passwort stimmt nicht.',

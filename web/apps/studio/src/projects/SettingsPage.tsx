@@ -74,7 +74,7 @@ function DeleteProject({ id, name }: { id: string; name: string }) {
       await unwrap(api.DELETE(PROJECT, { params: { path: { project: id } } }))
       await navigate('/studio')
     },
-    { refresh: ['projects'] },
+    { refresh: [] },
   )
   return (
     <Card title={t('Delete project')}>
@@ -99,6 +99,7 @@ function DeleteProject({ id, name }: { id: string; name: string }) {
             setAsking(false)
           }}
           onConfirm={() => {
+            setAsking(false)
             remove.run(undefined)
           }}
         >

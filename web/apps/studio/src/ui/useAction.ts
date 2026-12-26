@@ -26,6 +26,12 @@ export function useAction<Input, Output>(
     run: (input: Input) => {
       mutation.mutate(input)
     },
+    /** The same, and says whether it worked. What went wrong is in `error`. */
+    attempt: (input: Input): Promise<boolean> =>
+      mutation.mutateAsync(input).then(
+        () => true,
+        () => false,
+      ),
     busy: mutation.isPending,
     done: mutation.isSuccess,
     error: mutation.error ? messageOf(mutation.error) : null,

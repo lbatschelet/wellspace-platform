@@ -19,6 +19,7 @@ dev = [
   "django-stubs[compatible-mypy]>=5.2",
   "hypothesis>=6.179",
   "import-linter>=2.18",
+  "mutmut>=3.10.0",
   "mypy>=1.18",
   "pip-audit>=2.10",
   "pytest>=9",
@@ -146,13 +147,6 @@ name = "Only accounts touches the tables of accounts"
 type = "protected"
 protected_modules = ["wellspace.accounts.models"]
 allowed_importers = ["wellspace.accounts"]
-ignored_imports = [
-  "wellspace.places.services -> wellspace.accounts.models",
-  "wellspace.projects.invitations -> wellspace.accounts.models",
-  "wellspace.projects.services -> wellspace.accounts.models",
-  "wellspace.web.guard -> wellspace.accounts.models",
-  "wellspace.web.schemas -> wellspace.accounts.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-projects"
@@ -160,9 +154,6 @@ name = "Only projects touches the tables of projects"
 type = "protected"
 protected_modules = ["wellspace.projects.models"]
 allowed_importers = ["wellspace.projects"]
-ignored_imports = [
-  "wellspace.web.schemas -> wellspace.projects.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-places"
@@ -170,10 +161,6 @@ name = "Only places touches the tables of places"
 type = "protected"
 protected_modules = ["wellspace.places.models"]
 allowed_importers = ["wellspace.places"]
-ignored_imports = [
-  "wellspace.surveys.services -> wellspace.places.models",
-  "wellspace.web.schemas -> wellspace.places.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-surveys"
@@ -181,15 +168,6 @@ name = "Only surveys touches the tables of surveys"
 type = "protected"
 protected_modules = ["wellspace.surveys.models"]
 allowed_importers = ["wellspace.surveys"]
-ignored_imports = [
-  "wellspace.answers.review -> wellspace.surveys.models",
-  "wellspace.answers.search -> wellspace.surveys.models",
-  "wellspace.answers.services -> wellspace.surveys.models",
-  "wellspace.export.codebook -> wellspace.surveys.models",
-  "wellspace.export.download -> wellspace.surveys.models",
-  "wellspace.web.schemas -> wellspace.surveys.models",
-  "wellspace.web.survey_api -> wellspace.surveys.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-answers"
@@ -197,10 +175,6 @@ name = "Only answers touches the tables of answers"
 type = "protected"
 protected_modules = ["wellspace.answers.models"]
 allowed_importers = ["wellspace.answers"]
-ignored_imports = [
-  "wellspace.export.download -> wellspace.answers.models",
-  "wellspace.web.schemas -> wellspace.answers.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "circles"

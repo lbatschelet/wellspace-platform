@@ -11,6 +11,7 @@ import {
 
 import type { Address } from './address'
 import type { Memory } from './memory'
+import { withoutRegion } from './words'
 
 export type Opened =
   | { kind: 'open'; survey: Survey; others: OthersAnswer[] }
@@ -47,8 +48,7 @@ export function needsConsent(survey: Survey): boolean {
 }
 
 export function startLanguage(survey: Survey, remembered: unknown, wanted: readonly string[]): string {
-  const short = wanted.map((language) => language.split('-')[0] ?? '')
-  const candidates = [remembered, ...wanted, ...short]
+  const candidates = [remembered, ...wanted, ...wanted.map(withoutRegion)]
   return (
     candidates.find((entry): entry is string => survey.languages.includes(entry as string)) ??
     survey.default_language

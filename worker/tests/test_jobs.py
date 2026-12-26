@@ -14,9 +14,11 @@ import pytest
 
 from tests.builders import JOB_ID, as_glb, house, job, model_task
 from tests.viewing import document
-from wellspace_worker import contracts, jobs
+from wellspace_worker import command, contracts, jobs, one_job
+from wellspace_worker.area import contract as area
 from wellspace_worker.command import main
 from wellspace_worker.jobs import Limits, run, waiting
+from wellspace_worker.problems import Failed, Refused
 
 LIMITS = Limits()
 
@@ -254,3 +256,59 @@ def test_the_command_does_what_is_waiting(tmp_path: Path, capsys: pytest.Capture
     assert capsys.readouterr().out == f"{JOB_ID}: finished\n"
     shutil.rmtree(tmp_path / JOB_ID)
     assert main([str(tmp_path), "--once"]) == 0
+
+
+@pytest.mark.promise("C1")
+def test_a_job_with_an_odd_name_still_ends(tmp_path: Path) -> None:
+    folder = tmp_path / "not-a-number"
+    folder.mkdir()
+    (folder / "job.json").write_text("{}")
+    assert result_of(folder)["job"] == jobs.NO_ID
+
+
+@pytest.mark.promise("C1")
+@pytest.mark.parametrize(
+    ("trouble", "outcome", "code"),
+    [
+        (Refused("a", "b"), "refused", "a"),
+        (Failed("c", "d"), "failed", "c"),
+        (MemoryError(), "refused", "too_much_memory"),
+        (ZeroDivisionError(), "failed", "internal_error"),
+    ],
+)
+def test_every_kind_of_trouble_becomes_a_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, trouble: Exception, outcome: str, code: str
+) -> None:
+    def stumble(_: Any) -> Any:
+        raise trouble
+
+    monkeypatch.setattr(area, "import_area", stumble)
+    task = {"kind": "area", "source": "swisstopo", "boundary": [[0, 0], [1, 0], [0, 1]]}
+    result = one_job.do({"id": JOB_ID, "task": task}, tmp_path)
+    contracts.check("job-result", result)
+    assert (result["outcome"], result["problems"][0]["code"]) == (outcome, code)
+
+
+@pytest.mark.promise("C6")
+def test_only_connections_are_forbidden() -> None:
+    one_job.refuse_internet("open", ())
+    with pytest.raises(PermissionError):
+        one_job.refuse_internet("socket.connect", ())
+
+
+@pytest.mark.promise("C2")
+def test_the_command_leaves_a_job_that_another_worker_has(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class WaitedError(Exception):
+        pass
+
+    def stop(seconds: float) -> None:
+        assert seconds == command.PAUSE_S
+        raise WaitedError
+
+    monkeypatch.setattr("time.sleep", stop)
+    folder = job(tmp_path, as_glb(house()))
+    with jobs._claimed(folder), pytest.raises(WaitedError):
+        main([str(tmp_path)])
+    assert capsys.readouterr().out == ""

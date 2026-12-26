@@ -7,11 +7,10 @@ from uuid import UUID
 from django.http import HttpRequest, HttpResponse
 from ninja import Query, Router, Status
 
-from wellspace.answers import review
-from wellspace.answers.review import Shelf
-from wellspace.answers.search import containing
-from wellspace.export.download import download
-from wellspace.surveys import services as surveys
+from wellspace.answers import contract as answers
+from wellspace.answers.contract import Shelf
+from wellspace.export import contract as export
+from wellspace.surveys import contract as surveys
 from wellspace.web import guard
 from wellspace.web import schemas as s
 
@@ -23,18 +22,18 @@ SURVEY = SURVEYS + "/{survey}"
 @router.get(SURVEYS, response=list[s.SurveySummaryOut])
 def list_surveys(request: HttpRequest, project: UUID) -> list[s.SurveySummaryOut]:
     who = guard.enter(request, project)
-    counts, nothing = review.counts(who), {"total": 0, "waiting": 0}
+    counts = answers.counts(who)
     return [
         s.SurveySummaryOut(
-            id=survey.pk,
+            id=survey.id,
             key=survey.key,
-            title=survey.draft["title"],
+            title=survey.title,
             open=survey.open,
             published=survey.published,
-            answers=counts.get(survey.pk, nothing)["total"],
-            waiting=counts.get(survey.pk, nothing)["waiting"],
+            answers=counts[survey.id].total,
+            waiting=counts[survey.id].waiting,
         )
-        for survey in surveys.of_project(who).annotate(published=surveys.PUBLISHED)
+        for survey in surveys.of_project(who)
     ]
 
 
@@ -62,7 +61,7 @@ def list_problems(request: HttpRequest, project: UUID, survey: UUID) -> s.Proble
 @router.post(SURVEY + "/publish", response=s.SurveyOut)
 def publish_survey(request: HttpRequest, project: UUID, survey: UUID, body: s.PublishIn) -> s.SurveyOut:
     who = guard.enter(request, project)
-    return s.SurveyOut.of(surveys.publish(who, survey, body.revision).survey)
+    return s.SurveyOut.of(surveys.publish(who, survey, body.revision))
 
 
 @router.put(SURVEY + "/open", response=s.SurveyOut)
@@ -75,39 +74,38 @@ def list_submissions(
     request: HttpRequest, project: UUID, survey: UUID, page: Query[s.SubmissionsPage]
 ) -> s.SubmissionsOut:
     who = guard.enter(request, project)
-    row = surveys.get(who, survey)
-    found = containing(review.submissions(who, row, page.shelf), row, page.search)
-    items = [s.SubmissionOut.of(submission) for submission in found[page.cut()]]
-    return s.SubmissionsOut(total=found.count(), items=items)
+    found, total = answers.page(who, survey, shelf=page.shelf, search=page.search, cut=page.cut())
+    numbers = {version.id: version.number for version in surveys.versions(who, survey)}
+    return s.SubmissionsOut(total=total, items=[s.SubmissionOut.of(entry, numbers) for entry in found])
 
 
 @router.post(SURVEY + "/submissions/approval", response={204: None})
 def decide(request: HttpRequest, project: UUID, survey: UUID, body: s.ApprovalIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.decide(who, surveys.get(who, survey), body.submissions, body.approval)
+    answers.decide(who, survey, body.submissions, body.approval)
     return Status(204, None)
 
 
 @router.post(SURVEY + "/submissions/set-aside", response={204: None})
 def set_aside(request: HttpRequest, project: UUID, survey: UUID, body: s.SetAsideIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.set_aside(who, surveys.get(who, survey), body.submissions, body.reason)
+    answers.set_aside(who, survey, body.submissions, body.reason)
     return Status(204, None)
 
 
 @router.post(SURVEY + "/submissions/take-back", response={204: None})
 def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.SelectionIn) -> Status[None]:
     who = guard.enter(request, project)
-    review.take_back(who, surveys.get(who, survey), body.submissions)
+    answers.take_back(who, survey, body.submissions)
     return Status(204, None)
 
 
 @router.get(SURVEY + "/download")
 def download_answers(request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all") -> HttpResponse:
     who = guard.enter(request, project)
-    name, content = download(who, surveys.get(who, survey), shelf)
+    file = export.download(who, survey, shelf)
     return HttpResponse(
-        content,
+        file.content,
         content_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"},
+        headers={"Content-Disposition": f'attachment; filename="{file.name}"', "Cache-Control": "no-store"},
     )

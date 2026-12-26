@@ -25,7 +25,7 @@ def test_a_question_of_a_new_type_works_everywhere(world: World, visitor: Client
     assert Visit(visitor).submit(stars={"state": "untouched"}).status_code == 200
 
     studio = world.client(world.owner)
-    answers = world.url(f"/surveys/{survey.pk}/submissions")
+    answers = world.url(f"/surveys/{survey}/submissions")
     assert len(studio.get(answers, {"search": "kühl"}).json()["items"]) == 1
     assert studio.get(answers, {"search": "heiss"}).json()["items"] == []
 

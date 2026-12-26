@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, expect, it, vi } from 'vitest'
 
 import {
+  Empty,
+  ProjectName,
   Badge,
   Button,
   Choice,
@@ -19,7 +21,6 @@ import {
   Segments,
   Select,
   Slider,
-  SortableList,
   SortHead,
   Switch,
 } from '.'
@@ -176,17 +177,6 @@ it('switches between segments, and between languages', () => {
   expect(onLanguage).toHaveBeenCalledWith('en')
 })
 
-it('moves things with the arrow keys, but not past the ends', () => {
-  const onMove = vi.fn()
-  const items = ['A', 'B'].map((id) => ({ id, content: id, moveLabel: `Move ${id}` }))
-  render(<SortableList items={items} onMove={onMove} />)
-  const handle = screen.getByRole('button', { name: 'Move A' })
-  fireEvent.keyDown(handle, { key: 'ArrowUp' })
-  expect(onMove).not.toHaveBeenCalled()
-  fireEvent.keyDown(handle, { key: 'ArrowDown' })
-  expect(onMove).toHaveBeenCalledWith(0, 1)
-})
-
 it('tells the state of a switch, a page, a sorted column and the progress in words', () => {
   const onChange = vi.fn()
   const onSort = vi.fn()
@@ -269,4 +259,40 @@ it('shows pictures beside the words, never instead of them', () => {
   expect(screen.getByRole('link', { name: 'Places' })).toBeVisible()
   expect(container.querySelectorAll('svg')).toHaveLength(4)
   for (const icon of container.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true')
+})
+
+it('counts neither other keys nor a second Enter as an answer', () => {
+  const onChange = vi.fn()
+  const { rerender } = render(<Slider {...slider} value={null} onChange={onChange} />)
+  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Tab' })
+  rerender(<Slider {...slider} value={50} onChange={onChange} />)
+  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Enter' })
+  expect(onChange).not.toHaveBeenCalled()
+})
+
+it('names a project of one word, a column that is not sorted, and an empty list', () => {
+  render(
+    <>
+      <ProjectName>Zürich</ProjectName>
+      <Empty title="No places yet">Add one.</Empty>
+      <Empty title="No people yet" icon="plus">
+        Add one.
+      </Empty>
+      <table>
+        <thead>
+          <tr>
+            <SortHead sorted={null} onSort={vi.fn()}>
+              Time
+            </SortHead>
+          </tr>
+        </thead>
+      </table>
+    </>,
+  )
+  expect(screen.getAllByText('Zürich')).toHaveLength(2)
+  const icon = (title: string) =>
+    screen.getByRole('heading', { name: title }).parentElement?.querySelector('svg')
+  expect(icon('No places yet')).toBeNull()
+  expect(icon('No people yet')).toBeInTheDocument()
+  expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'none')
 })

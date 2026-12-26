@@ -8,6 +8,7 @@ import pytest
 
 from tests.builders import SPOT, as_glb, block, house, job, model_task, picture, position, turned
 from tests.viewing import document, pieces, tap
+from wellspace_worker import model
 from wellspace_worker.jobs import Limits, run
 from wellspace_worker.model import Imported, import_model, outline
 from wellspace_worker.place_write import Written, write_place
@@ -22,8 +23,8 @@ def imported(folder: Path, data: bytes, task: dict[str, Any] | None = None) -> I
 
 
 def written(folder: Path, data: bytes, task: dict[str, Any] | None = None) -> Written:
-    model = imported(folder / "input", data, task)
-    return write_place(model.scene, model.description, folder / "place")
+    read = imported(folder / "input", data, task)
+    return write_place(read.scene, read.description, folder / "place")
 
 
 @pytest.mark.promise("D3", "D2")
@@ -165,3 +166,19 @@ def test_pictures_and_glass_survive(tmp_path: Path) -> None:
 
 def test_positions_are_written_in_the_shared_form() -> None:
     assert position(SPOT) == {"e": SPOT[0], "n": SPOT[1], "h": SPOT[2]}
+
+
+@pytest.mark.promise("C3")
+def test_a_file_that_is_too_large_is_refused_unread(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    data = as_glb(house())
+    monkeypatch.setattr(model, "MOST_BYTES", len(data) - 1)
+    with pytest.raises(Refused, match="Reduce the model") as refusal:
+        imported(tmp_path, data)
+    assert refusal.value.code == "file_too_large"
+
+
+def test_a_boundary_that_was_drawn_stays_as_it_is(tmp_path: Path) -> None:
+    ring = [(SPOT[0], SPOT[1]), (SPOT[0] + 9, SPOT[1]), (SPOT[0], SPOT[1] + 9)]
+    data = as_glb(house())
+    task = model_task(data) | {"boundary": ring}
+    assert imported(tmp_path, data, task).description.boundary == ring

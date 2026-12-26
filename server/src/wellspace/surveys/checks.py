@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from wellspace.common import geometry
 from wellspace.common.errors import Problem
 from wellspace.common.schema import RichText, Text
-from wellspace.surveys.document import PoolSlot, Questionnaire, Slot, SurveyDocument, slot_questions
+from wellspace.surveys.document import Questionnaire, Slot, SurveyDocument
 
 
 def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
@@ -77,11 +77,11 @@ def _questionnaires(document: SurveyDocument) -> Iterator[Problem]:
 
 
 def _slot(document: SurveyDocument, slot: Slot, where: str) -> Iterator[Problem]:
-    for key in slot_questions(slot):
+    for key in slot.choices():
         question = document.question(key)
         if question is None or question.retired:
             yield Problem("question_gone", f"The question “{key}” no longer exists or is retired.", where)
-    if isinstance(slot, PoolSlot) and slot.draw > len(slot.questions):
+    if slot.drawn() > len(slot.choices()):
         yield Problem("pool_too_small", "More questions are drawn than the pool holds.", where)
 
 

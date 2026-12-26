@@ -68,3 +68,17 @@ it('never loses the place, however far one drags or zooms out', () => {
 it('does not draw what is behind the camera', () => {
   expect(rig.project(rig.camera.position.clone().add(new Vector3(0, -50, 20)))).toBeNull()
 })
+
+it('stays where it is when one drags the sky', () => {
+  // Level with the ground: seen from there, the upper half of the screen is sky.
+  rig.resize({ x: 400, y: 0 })
+  rig.resize({ x: 400, y: 700 })
+  rig.camera.fov = 120
+  rig.look(new Vector3(10, 20, 0), 80, 0)
+  const sky = { x: 200, y: 0 }
+  rig.drag(sky, middle)
+  expect(rig.target).toMatchObject({ x: 10, y: 20 })
+  rig.zoom(0.5, sky)
+  expect(rig.target).toMatchObject({ x: 10, y: 20 })
+  expect(rig.distance).toBe(40)
+})

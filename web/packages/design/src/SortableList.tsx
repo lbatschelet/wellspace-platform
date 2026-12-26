@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useEffect, useState } from 'react'
 
 import { Icon } from './Icon'
 
@@ -25,17 +25,16 @@ function rowAt(list: HTMLElement, y: number): number {
 
 /** Puts things in order: drag the handle, or focus it and press the arrow keys. */
 export function SortableList({ items, onMove }: SortableListProps) {
-  const list = useRef<HTMLUListElement>(null)
+  const [list, setList] = useState<HTMLUListElement | null>(null)
   const [dragged, setDragged] = useState<string | null>(null)
 
   useEffect(() => {
-    if (dragged === null) return
+    if (dragged === null || list === null) return
     // On the window, because the row itself moves in the page while it is dragged.
     const drag = (event: PointerEvent) => {
-      if (!list.current) return
       const from = items.findIndex((item) => item.id === dragged)
-      const to = rowAt(list.current, event.clientY)
-      if (from >= 0 && to >= 0 && from !== to) onMove(from, to)
+      const to = rowAt(list, event.clientY)
+      if (from >= 0 && from !== to) onMove(from, to)
     }
     const drop = () => {
       setDragged(null)
@@ -48,7 +47,7 @@ export function SortableList({ items, onMove }: SortableListProps) {
       window.removeEventListener('pointerup', drop)
       window.removeEventListener('pointercancel', drop)
     }
-  }, [dragged, items, onMove])
+  }, [dragged, items, list, onMove])
 
   const moveWithKeys = (event: KeyboardEvent<HTMLButtonElement>, from: number) => {
     const to = from + ({ ArrowUp: -1, ArrowDown: 1 }[event.key] ?? 0)
@@ -64,7 +63,7 @@ export function SortableList({ items, onMove }: SortableListProps) {
   }
 
   return (
-    <ul ref={list} className="ws-sortable">
+    <ul ref={setList} className="ws-sortable">
       {items.map((item, index) => (
         <li key={item.id} data-dragging={item.id === dragged}>
           <button

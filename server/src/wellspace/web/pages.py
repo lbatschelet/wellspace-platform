@@ -13,11 +13,11 @@ from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
 from django.views.decorators.http import require_safe
 
+from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotFoundError
-from wellspace.places import files
-from wellspace.places import services as places
-from wellspace.surveys import services as surveys
-from wellspace.web import guard
+from wellspace.places import contract as places
+from wellspace.projects import contract as projects
+from wellspace.surveys import contract as surveys
 
 TYPES = {".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp"}
 YEAR = 60 * 60 * 24 * 365
@@ -35,13 +35,12 @@ def home(_request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBase:
-    places.unlock(version)
-    public = surveys.is_public(version)
-    member = request.user.is_authenticated and places.belongs_to(version, guard.person(request))
-    if not (public or member):
-        return HttpResponse(status=404)
     try:
-        path = files.locate(version, name)
+        project = places.unlock(version)
+        public = surveys.is_public(version)
+        if not public:
+            _only_members(request, project)
+        path = places.locate(version, name)
     except NotFoundError:
         return HttpResponse(status=404)
     kind = TYPES.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
@@ -49,6 +48,13 @@ def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBa
     who = "public" if public else "private"
     headers = {"Cache-Control": f"{who}, max-age={YEAR}, immutable"}
     return FileResponse(path.open("rb"), content_type=kind, headers=headers)
+
+
+def _only_members(request: HttpRequest, project: UUID) -> None:
+    person = accounts.signed_in(request)
+    if person is None:
+        raise NotFoundError
+    projects.access(person, project)
 
 
 @cache

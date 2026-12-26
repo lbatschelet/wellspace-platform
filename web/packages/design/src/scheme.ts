@@ -1,4 +1,4 @@
-import { SCALES, type ScaleName } from './scales'
+import { scaleColour, SCALES, type ScaleName } from './scales'
 
 /** A project's colour, and what goes on it. Colours are written as #rrggbb. */
 export interface Scheme {
@@ -20,27 +20,33 @@ export const SCHEMES = {
 
 export type SchemeName = keyof typeof SCHEMES
 
-const parts = (colour: string) => [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16))
+/** Red, green and blue, each from 0 to 255. */
+type Parts = [number, number, number]
+
+const part = (colour: string, at: number) => parseInt(colour.slice(at, at + 2), 16)
+const parts = (colour: string): Parts => [part(colour, 1), part(colour, 3), part(colour, 5)]
 
 /** `share` of the second colour in the first. */
 function mix(colour: string, other: string, share: number): string {
-  const others = parts(other)
-  const mixed = parts(colour).map((part, i) => Math.round(part + ((others[i] ?? part) - part) * share))
-  return `#${mixed.map((part) => part.toString(16).padStart(2, '0')).join('')}`
+  const mixed = [1, 3, 5].map((at) => part(colour, at) * (1 - share) + part(other, at) * share)
+  return `#${mixed.map((each) => Math.round(each).toString(16).padStart(2, '0')).join('')}`
+}
+
+/** How much light one part gives off, from 0 to 1. */
+function light(part: number): number {
+  const share = part / 255
+  return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
 }
 
 function brightness(colour: string): number {
-  const [red = 0, green = 0, blue = 0] = parts(colour).map((part) => {
-    const share = part / 255
-    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+  const [red, green, blue] = parts(colour)
+  return 0.2126 * light(red) + 0.7152 * light(green) + 0.0722 * light(blue)
 }
 
 /** How well one colour can be read on another, from 1 to 21. Text needs 4.5. */
 export function contrast(one: string, other: string): number {
-  const [dark = 0, light = 0] = [brightness(one), brightness(other)].sort((a, b) => a - b)
-  return (light + 0.05) / (dark + 0.05)
+  const [a, b] = [brightness(one), brightness(other)]
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
 /** A readable scheme from any colour: black or white on it, whichever can be read better. */
@@ -58,7 +64,7 @@ export function schemeStyle({ field, onField }: Scheme) {
 
 /** The hue as an arrow: its length says how colourful the colour is. */
 function hue(colour: string): [number, number] {
-  const [red = 0, green = 0, blue = 0] = parts(colour)
+  const [red, green, blue] = parts(colour)
   return [red - (green + blue) / 2, ((green - blue) * Math.sqrt(3)) / 2]
 }
 
@@ -74,9 +80,8 @@ function likeness(one: string, other: string): number {
  * good" looked like the project itself, the survey would seem to have an opinion.
  */
 export function scalesFor(field: string): ScaleName[] {
-  const closest = (scale: ScaleName) => {
-    const colours = SCALES[scale].split(' ')
-    return Math.max(...[1, 2, 7, 8].map((at) => likeness(field, colours[at] ?? field)))
-  }
+  // The four strong colours of the ten, without the very dark and the pale ones.
+  const closest = (scale: ScaleName) =>
+    Math.max(...[1, 2, 7, 8].map((at) => likeness(field, scaleColour(scale, at / 9))))
   return (Object.keys(SCALES) as ScaleName[]).sort((a, b) => closest(a) - closest(b))
 }
