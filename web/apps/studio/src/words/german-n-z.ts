@@ -64,6 +64,8 @@ export const N_TO_Z = {
   'Place and display': 'Ort und Darstellung',
   Places: 'Orte',
   'Please do not write any names.': 'Bitte schreibe keine Namen.',
+  'Please say no names, and do not record other people talking.':
+    'Bitte nenne keine Namen, und nimm keine Gespräche anderer auf.',
   'Please show no faces and write no names.': 'Bitte zeige keine Gesichter und schreibe keine Namen.',
   'Please specify': 'Bitte angeben',
   Plum: 'Pflaume',
@@ -82,7 +84,11 @@ export const N_TO_Z = {
   Ready: 'Bereit',
   Reason: 'Grund',
   'Reason, for example: a face can be seen': 'Grund, zum Beispiel: Ein Gesicht ist zu sehen',
+  'Reason, for example: a name is mentioned': 'Grund, zum Beispiel: Ein Name wird genannt',
   'Reason, for example: test by the team': 'Grund, zum Beispiel: Test durch das Team',
+  Record: 'Aufnehmen',
+  'Recording of this answer': 'Aufnahme zu dieser Antwort',
+  'Recording removed: {time}': 'Aufnahme entfernt: {time}',
   'Red to blue': 'Rot bis Blau',
   'Red, yellow, blue': 'Rot, Gelb, Blau',
   Reject: 'Ablehnen',
@@ -90,6 +96,8 @@ export const N_TO_Z = {
   'Remove photo': 'Foto entfernen',
   'Remove photo …': 'Foto entfernen …',
   Remove: 'Entfernen',
+  'Remove recording': 'Aufnahme löschen',
+  'Remove recording …': 'Aufnahme entfernen …',
   'Remove the last corner': 'Letzte Ecke entfernen',
   Rename: 'Umbenennen',
   Required: 'Pflicht',
@@ -122,6 +130,7 @@ export const N_TO_Z = {
   State: 'Zustand',
   Stations: 'Stationen',
   'Stay here': 'Hier bleiben',
+  'Stop recording': 'Aufnahme beenden',
   Sun: 'Sonne',
   Surveys: 'Umfragen',
   'Take a photo': 'Foto machen',
@@ -129,12 +138,20 @@ export const N_TO_Z = {
   Texts: 'Texte',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',
+  'The answer stays, and says who removed the recording and why. You cannot undo this.':
+    'Die Antwort bleibt und sagt, wer die Aufnahme warum entfernt hat. Das lässt sich nicht rückgängig machen.',
   'The first is the hardest to mistake for the colour of your project.':
     'Die erste ist am wenigsten mit der Farbe deines Projekts zu verwechseln.',
+  'The microphone is blocked. Allow it in the browser, or write instead.':
+    'Das Mikrofon ist gesperrt. Erlaube es im Browser, oder schreibe stattdessen.',
   'The owners have not created one yet.': 'Die Projektleitung hat noch keine angelegt.',
   'The photo could not be read.': 'Das Foto liess sich nicht lesen.',
   'The photo is being prepared.': 'Das Foto wird vorbereitet.',
   'The place could not be loaded.': 'Der Ort konnte nicht geladen werden.',
+  'The recording could not be read.': 'Die Aufnahme liess sich nicht lesen.',
+  'The recording did not work. Please try again, or write instead.':
+    'Die Aufnahme hat nicht geklappt. Versuche es noch einmal, oder schreibe stattdessen.',
+  'The recording is being prepared.': 'Die Aufnahme wird vorbereitet.',
   'The same three spots in the model and in Switzerland':
     'Dieselben drei Stellen im Modell und in der Schweiz',
   'The search does not answer. Move the map by hand.':
@@ -164,6 +181,7 @@ export const N_TO_Z = {
   'Use this spot and view': 'Stelle und Ansicht übernehmen',
   'Used where a translation is missing.': 'Gilt, wo eine Übersetzung fehlt.',
   'Version {n}, {time}': 'Version {n}, {time}',
+  'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
@@ -181,6 +199,7 @@ export const N_TO_Z = {
     'Wer hat das Modell gemacht? Teilnehmende sehen es am Rand der 3D-Ansicht.',
   Withdraw: 'Zurückziehen',
   'Write something, also without a photo': 'Etwas dazu schreiben, auch ohne Foto',
+  'Write something, also without a recording': 'Etwas dazu schreiben, auch ohne Aufnahme',
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',

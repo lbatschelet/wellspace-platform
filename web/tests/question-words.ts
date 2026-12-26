@@ -10,4 +10,13 @@ export const WORDS = {
   photoRemove: 'Foto entfernen',
   photoTake: 'Foto machen',
   photoWords: 'In Worten',
+  voice: 'Sprachmemo',
+  voiceDenied: 'Mikrofon gesperrt',
+  voiceFailed: 'Nicht geklappt',
+  voiceHint: 'Keine fremden Gespräche',
+  voiceRecord: 'Aufnehmen',
+  voiceRemove: 'Aufnahme löschen',
+  voiceRunning: 'Erst beenden',
+  voiceStop: 'Beenden',
+  voiceWords: 'In Worten, ohne Ton',
 }

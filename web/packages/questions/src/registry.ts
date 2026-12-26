@@ -7,6 +7,7 @@ import { slider } from './slider/view'
 import { steps } from './steps/view'
 import { text } from './text/view'
 import type { QuestionType } from './types'
+import { voice } from './voice/view'
 
 type AnyType = QuestionType<Question, unknown>
 
@@ -23,6 +24,7 @@ const TYPES: Record<Question['type'], AnyType> = {
   influence: seal(influence),
   text: seal(text),
   photo: seal(photo),
+  voice: seal(voice),
 }
 
 export function typeOf(question: Question): AnyType {

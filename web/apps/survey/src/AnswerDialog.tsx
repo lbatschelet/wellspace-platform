@@ -46,6 +46,7 @@ function check({ question, required }: Entry, drafts: Drafts): Finished | Unfini
 function errorOf(result: ReturnType<typeof check>, words: Words): string | undefined {
   if (result === 'required') return words.requiredMissing
   if (result === 'photo_reading') return words.photoReading
+  if (result === 'voice_running') return words.voiceRunning
   return result === 'other_missing' ? words.otherText : undefined
 }
 
