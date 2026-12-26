@@ -2921,6 +2921,12 @@
                 },
                 "type": "object"
               },
+              "sliderHint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
               "start": {
                 "additionalProperties": {
                   "type": "string"
@@ -3071,6 +3077,7 @@
               "saved",
               "savedWaiting",
               "saving",
+              "sliderHint",
               "start",
               "takeBack",
               "takeBackText",

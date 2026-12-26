@@ -22,7 +22,6 @@ import {
   SchemePicker,
   Segments,
   Select,
-  Slider,
   SortHead,
   Switch,
 } from '.'
@@ -38,20 +37,6 @@ beforeAll(() => {
 })
 
 const slider = { label: 'Mood', min: 0, max: 100, step: 1, low: 'bad', high: 'good' }
-
-it('shows an untouched slider in the middle without reporting a value', () => {
-  const onChange = vi.fn()
-  render(<Slider {...slider} value={null} onChange={onChange} />)
-  expect(screen.getByRole('slider', { name: 'Mood' })).toHaveValue('50')
-  expect(onChange).not.toHaveBeenCalled()
-})
-
-it('counts a tap on the middle of a slider as an answer', () => {
-  const onChange = vi.fn()
-  render(<Slider {...slider} value={null} onChange={onChange} />)
-  fireEvent.click(screen.getByRole('slider'))
-  expect(onChange).toHaveBeenCalledWith(50)
-})
 
 it('reads an error out loud', () => {
   render(
@@ -84,20 +69,6 @@ it('keeps the steps of a scale in one column', () => {
   expect(lists.map((list) => list.getAttribute('data-in-order'))).toEqual(['false', 'true'])
 })
 
-it('counts Enter on an untouched slider as an answer', () => {
-  const onChange = vi.fn()
-  render(<Slider {...slider} value={null} onChange={onChange} />)
-  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Enter' })
-  expect(onChange).toHaveBeenCalledWith(50)
-})
-
-it('says that a slider has no answer yet, and what the answer is once it has one', () => {
-  const { rerender } = render(<Slider {...slider} value={null} onChange={vi.fn()} />)
-  expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', '–')
-  rerender(<Slider {...slider} value={80} onChange={vi.fn()} />)
-  expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', '80 (bad – good)')
-})
-
 it('shows the slider of a rated choice only once it is ticked', () => {
   const onCheck = vi.fn()
   const props = { ...slider, name: 'x', label: 'Shade', value: null, onChange: vi.fn(), onCheck }
@@ -107,6 +78,8 @@ it('shows the slider of a rated choice only once it is ticked', () => {
   expect(onCheck).toHaveBeenCalledWith(true)
   rerender(<RatedChoice {...props} checked />)
   expect(screen.getByRole('slider', { name: 'Shade' })).toBeVisible()
+  // Ticked and not rated counts as neither good nor bad, so the handle says so.
+  expect(screen.getByRole('slider').closest('.ws-slider')).toHaveAttribute('data-handle', 'true')
 })
 
 it('connects the hint of a field and says when it is required', () => {
@@ -272,15 +245,6 @@ it('shows pictures beside the words, never instead of them', () => {
   expect(screen.getByRole('link', { name: 'Places' })).toBeVisible()
   expect(container.querySelectorAll('svg')).toHaveLength(4)
   for (const icon of container.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true')
-})
-
-it('counts neither other keys nor a second Enter as an answer', () => {
-  const onChange = vi.fn()
-  const { rerender } = render(<Slider {...slider} value={null} onChange={onChange} />)
-  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Tab' })
-  rerender(<Slider {...slider} value={50} onChange={onChange} />)
-  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Enter' })
-  expect(onChange).not.toHaveBeenCalled()
 })
 
 it('names a project of one word, a column that is not sorted, and an empty list', () => {

@@ -57,7 +57,7 @@ export function RatedChoice({ name, label, checked, onCheck, ...slider }: RatedC
       <Choice kind="many" name={name} checked={checked} onChange={onCheck}>
         {label}
       </Choice>
-      {checked && <Slider label={label} {...slider} />}
+      {checked && <Slider label={label} {...slider} resting />}
     </div>
   )
 }

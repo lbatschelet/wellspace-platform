@@ -23,6 +23,7 @@ const WORDS = {
   photoRemove: t('Remove photo'),
   photoTake: t('Take a photo'),
   photoWords: t('Write something, also without a photo'),
+  sliderHint: t('Tap the scale where it fits for you.'),
   voice: t('Voice memo'),
   voiceDenied: t('The microphone is blocked. Allow it in the browser, or write instead.'),
   voiceFailed: t('The recording did not work. Please try again, or write instead.'),

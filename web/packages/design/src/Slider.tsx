@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 
 import { position, scaleColour, scaleGradient, type ScaleName } from './scales'
 
@@ -14,6 +14,8 @@ export interface SliderProps {
   high: string
   /** Shows the colours the answer will have on the map. */
   scale?: ScaleName | undefined
+  /** Shows a handle in the middle from the start. Only where the middle is what counts without a touch. */
+  resting?: boolean
 }
 
 function colours(at: number, scale: ScaleName | undefined): CSSProperties {
@@ -27,10 +29,23 @@ function colours(at: number, scale: ScaleName | undefined): CSSProperties {
 }
 
 /**
- * Starts in the middle and fills outwards. Tapping the middle counts as an answer, as does Enter or Space;
- * not touching it does not.
+ * The value under the finger. The browser alone would take the middle for a tap beside it: its handle is
+ * there already, though nobody sees it. It still rounds to the steps.
  */
-export function Slider({ label, min, max, step, value, onChange, low, high, scale }: SliderProps) {
+function tapped({ currentTarget: input, clientX }: MouseEvent<HTMLInputElement>, min: number, max: number) {
+  const { left, width } = input.getBoundingClientRect()
+  const thumb = parseFloat(getComputedStyle(input).getPropertyValue('--thumb'))
+  const at = (clientX - left - thumb / 2) / (width - thumb)
+  input.value = String(min + at * (max - min))
+  return Number(input.value)
+}
+
+/**
+ * Shows no handle before the first tap, because people tend to leave their answer near one. Fills from the
+ * middle outwards. Tapping the middle counts as an answer, as does Enter or Space; not touching it does not.
+ */
+export function Slider(props: SliderProps) {
+  const { label, min, max, step, value, onChange, low, high, scale, resting = false } = props
   const shown = value ?? (min + max) / 2
   const touch = (input: HTMLInputElement) => {
     onChange(Number(input.value))
@@ -39,6 +54,7 @@ export function Slider({ label, min, max, step, value, onChange, low, high, scal
     <div
       className="ws-slider"
       data-touched={value !== null}
+      data-handle={resting || value !== null}
       data-scale={Boolean(scale)}
       style={colours(position(shown, min, max), scale)}
     >
@@ -56,7 +72,9 @@ export function Slider({ label, min, max, step, value, onChange, low, high, scal
             touch(event.target)
           }}
           onClick={(event) => {
-            touch(event.currentTarget)
+            // Without a pointer there is no spot: a screen reader clicks too.
+            if (value !== null || resting || event.detail === 0) touch(event.currentTarget)
+            else onChange(tapped(event, min, max))
           }}
           onKeyDown={(event) => {
             if (value !== null || (event.key !== 'Enter' && event.key !== ' ')) return

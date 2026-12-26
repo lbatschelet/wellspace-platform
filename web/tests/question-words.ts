@@ -10,6 +10,7 @@ export const WORDS = {
   photoRemove: 'Foto entfernen',
   photoTake: 'Foto machen',
   photoWords: 'In Worten',
+  sliderHint: 'Skala antippen',
   voice: 'Sprachmemo',
   voiceDenied: 'Mikrofon gesperrt',
   voiceFailed: 'Nicht geklappt',

@@ -14,6 +14,7 @@ interface QuestionWords {
   photoRemove: string
   photoTake: string
   photoWords: string
+  sliderHint: string
   voice: string
   voiceDenied: string
   voiceFailed: string
