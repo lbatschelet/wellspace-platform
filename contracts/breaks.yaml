@@ -765,6 +765,19 @@ E8:
   file: worker/src/wellspace_worker/area/scans.py
   change: 'newest[tile] = max(newest.get(tile, ("", "")), (year, files[0]))'
   to: 'newest[tile] = (year, files[0])'
+E9:
+- what: Houses around the place are missing
+  file: worker/src/wellspace_worker/area/skyline.py
+  change: 'REACH_M = 100.0'
+  to: 'REACH_M = 0.0'
+- what: Crowns reach down to the ground
+  file: worker/src/wellspace_worker/area/skyline.py
+  change: 'lowest_leaf=lowest(cells[leaves], heights[leaves], size).T'
+  to: 'lowest_leaf=ground.T'
+- what: The file is not written
+  file: worker/src/wellspace_worker/place_write.py
+  change: '        (folder / FILE).write_bytes(description.shade_map.packed())'
+  to: '        pass'
 F1:
 - what: A column gets another name
   file: server/src/wellspace/export/download.py
