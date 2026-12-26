@@ -48,7 +48,7 @@ def test_questions_are_drawn_once_per_visit(world: World, visitor: Client) -> No
     world.published()
     visits = [Visit(visitor) for _ in range(40)]
     assert {visit.shown[2] for visit in visits} == {"influence", "note"}
-    for visit in visits[:3]:
+    for visit in visits[:20]:
         assert VisitRow.objects.get(pk=visit.data["id"]).shown == visit.data["shown"]
         # What was shown is what gets saved, not a new draw.
         assert visit.submit().status_code == 200
