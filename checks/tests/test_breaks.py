@@ -56,3 +56,22 @@ def test_a_pull_request_makes_the_breaks_it_touches(
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text)
     assert breaks.touched([SERVER, WEB, BROWSER], changed, before, tmp_path) == expected
+
+
+VITEST = " Test Files  1 failed (1)\n      Tests  {}\n"
+
+
+@pytest.mark.parametrize(
+    ("part", "code", "output", "noticed"),
+    [
+        ("server", 1, "1 failed in 0.4s", True),
+        ("server", 2, "no such option", False),
+        ("web", 1, VITEST.format("1 failed | 3 passed (4)"), True),
+        ("web", 1, VITEST.format("no tests"), False),
+        ("web", 1, "  1 failed\n    [phone] > participant.spec.ts\n", True),
+        ("web", 1, "Error: http://localhost:4200/health is already used", False),
+        ("web", 0, "  2 passed", False),
+    ],
+)
+def test_only_a_failed_test_has_noticed_a_break(part: str, code: int, output: str, noticed: bool) -> None:
+    assert (breaks.seen(part, code, output) is None) == noticed
