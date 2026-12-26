@@ -118,6 +118,7 @@ layers = [
   "answers",
   "surveys",
   "places",
+  "files",
   "projects",
   "accounts",
   "questiontypes",
