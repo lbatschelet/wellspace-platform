@@ -65,15 +65,27 @@ def _questions(document: SurveyDocument) -> Iterator[Problem]:
 
 
 def _questionnaires(document: SurveyDocument) -> Iterator[Problem]:
+    about_person = _about_person(document)
     for questionnaire in _active(document):
         where = f"questionnaires.{questionnaire.key}"
         if not questionnaire.slots:
             yield Problem("no_questions", "Add at least one question.", where)
         listed = questionnaire.questions()
+        # From the second spot on, only questions about the place are left. A draw could leave none.
+        if listed and not any(_about_the_place(slot, about_person) for slot in questionnaire.slots):
+            yield Problem("only_about_person", "Add a question about the place.", where)
         for key in sorted({key for key in listed if listed.count(key) > 1}):
             yield Problem("question_twice", f"The question “{key}” appears more than once.", where)
         for index, slot in enumerate(questionnaire.slots):
             yield from _slot(document, slot, f"{where}.slots.{index}")
+
+
+def _about_the_place(slot: Slot, about_person: set[str]) -> bool:
+    return bool(slot.choices()) and about_person.isdisjoint(slot.choices())
+
+
+def _about_person(document: SurveyDocument) -> set[str]:
+    return {question.key for question in document.questions if question.about_person}
 
 
 def _slot(document: SurveyDocument, slot: Slot, where: str) -> Iterator[Problem]:
@@ -112,3 +124,11 @@ def _markers(document: SurveyDocument) -> Iterator[Problem]:
     for key in document.others_answers.questions:
         if document.question(key) is None:
             yield Problem("question_gone", f"The question “{key}” no longer exists.", "others_answers")
+    about_person = _about_person(document)
+    seen = [("marker_question", document.marker_question)]
+    seen += [("others_answers", key) for key in document.others_answers.questions]
+    for where, visible in seen:
+        if visible in about_person:
+            yield Problem(
+                "about_person_shown", f"“{visible}” is about the person, so others must not see it.", where
+            )

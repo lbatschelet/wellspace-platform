@@ -18,6 +18,7 @@ import {
 import { credits } from './credits'
 import { fetchPlace } from './fetchPlace'
 import { Gestures } from './gestures'
+import { Glide } from './glide'
 import { Look } from './look'
 import { Model } from './model'
 import { SKY } from './paint'
@@ -36,6 +37,9 @@ class SceneViewer implements PlaceViewer {
   private readonly scene = new Scene()
   private readonly rig = new Rig()
   private readonly gestures: Gestures
+  private readonly glide = new Glide(this.rig, () => {
+    this.draw()
+  })
   private readonly pins: Pins
   private readonly resizing: ResizeObserver
   private place: Place | null = null
@@ -59,7 +63,7 @@ class SceneViewer implements PlaceViewer {
     this.scene.background = new Color(SKY)
     this.scene.add(new HemisphereLight('#ffffff', '#d9d4ca', 2.3), sun())
     this.pins = new Pins(this.rig, (marker) => this.toScene(marker.position), this.onCluster)
-    this.gestures = new Gestures(canvas, this.rig, { onChange: this.draw, onTap: this.onTap })
+    this.gestures = new Gestures(canvas, this.rig, { onChange: this.onGesture, onTap: this.onTap })
     this.frame.className = 'viewer'
     this.frame.append(canvas, this.pins.layer)
     element.replaceChildren(this.frame)
@@ -118,7 +122,12 @@ class SceneViewer implements PlaceViewer {
     this.draw()
   }
 
+  focus(position: Position, coveredBelow: boolean): void {
+    this.glide.closeTo(this.toScene(position), coveredBelow)
+  }
+
   show(view = this.place?.start_view): void {
+    this.glide.stop()
     if (view) this.rig.look(this.toScene(view.target), view.distance, MathUtils.degToRad(view.bearing))
     this.draw()
   }
@@ -130,6 +139,7 @@ class SceneViewer implements PlaceViewer {
 
   dispose(): void {
     this.gone = true
+    this.glide.stop()
     cancelAnimationFrame(this.waiting)
     this.resizing.disconnect()
     this.gestures.dispose()
@@ -170,6 +180,11 @@ class SceneViewer implements PlaceViewer {
     const { clientWidth: x, clientHeight: y } = this.frame
     this.renderer.setSize(x, y)
     this.rig.resize({ x, y })
+    this.draw()
+  }
+
+  private readonly onGesture = (): void => {
+    this.glide.stop()
     this.draw()
   }
 

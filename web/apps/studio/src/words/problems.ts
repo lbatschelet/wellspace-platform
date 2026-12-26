@@ -40,6 +40,8 @@ const GERMAN: Partial<Record<string, string>> = {
   model_too_detailed:
     'Das Modell hat mehr als {0} Millionen Dreiecke. Vereinfache es in deinem 3D-Programm (oft «decimate» genannt) und lade es neu hoch.',
   model_too_large: 'Das Modell ist grösser als {0} MB. Exportiere es mit weniger Details.',
+  about_person_shown: 'Die Frage «{0}» ist zur Person. Andere dürfen die Antworten nicht sehen.',
+  only_about_person: 'Füge eine Frage zum Ort hinzu. Ab der zweiten Stelle bleiben sonst keine Fragen übrig.',
   no_questions: 'Füge mindestens eine Frage hinzu.',
   no_scale:
     'Die drei Stellen liegen aufeinander, darum sind Grösse und Richtung unbekannt. Nimm Stellen, die weit auseinanderliegen, etwa Gebäudeecken.',

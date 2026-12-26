@@ -2,18 +2,21 @@ import type { GivenAnswer, Survey, Visit } from '@wellspace/api'
 import type { Position } from '@wellspace/viewer'
 import { useState } from 'react'
 
+import { forgetPerson, rememberedPerson, rememberPerson } from './aboutPerson'
 import type { Address } from './address'
 import type { Attached } from './files'
 import type { Services } from './services'
-import type { Outbox } from './outbox'
+import type { Outbox, Sent } from './outbox'
 import { needsConsent, rememberedVisit, rememberVisit, startVisit } from './survey'
 import type { Words } from './words'
 
 /** What the person is doing right now. */
 export type Mode =
-  | { kind: 'looking' | 'choosing' | 'info' }
+  | { kind: 'looking' | 'choosing' | 'info' | 'done' }
+  /** The spot can still be moved. */
+  | { kind: 'confirming'; position: Position }
   | { kind: 'consent'; position: Position }
-  | { kind: 'answering'; position: Position; visit: Visit }
+  | { kind: 'answering'; position: Position; visit: Visit; known: GivenAnswer[] }
   | { kind: 'reading'; id: string }
 
 export interface AnsweringOptions {
@@ -39,7 +42,7 @@ export function useAnswering({ address, services, survey, outbox, language, word
   }
   const answer = (position: Position, visit: Visit) => {
     rememberVisit(session, { visit, station: address.station })
-    setMode({ kind: 'answering', position, visit })
+    setMode({ kind: 'answering', position, visit, known: rememberedPerson(session, visit) })
   }
   const begin = async (position: Position, consent: boolean) => {
     try {
@@ -64,18 +67,32 @@ export function useAnswering({ address, services, survey, outbox, language, word
       look()
     },
     choose: (position: Position) => {
-      const visit = rememberedVisit(session, survey, address.station)
       setStatus(null)
+      setMode({ kind: 'confirming', position })
+    },
+    confirm: (position: Position) => {
+      const visit = rememberedVisit(session, survey, address.station)
       if (visit) answer(position, visit)
       else if (needsConsent(survey)) setMode({ kind: 'consent', position })
       else void begin(position, false)
     },
     send: async (position: Position, visit: Visit, answers: GivenAnswer[], files: Attached[]) => {
       look(words.saving)
+      rememberPerson(session, survey, visit.id, answers)
       const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, position, answers }, files)
       const waits = survey.others_shown && survey.others_need_approval
       const saved = waits ? words.savedWaiting : words.saved
       setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])
+      // Whoever is already busy with the next spot is not interrupted.
+      if (state !== 'refused') setMode((current) => (current.kind === 'looking' ? { kind: 'done' } : current))
+      // Perhaps because of what was said about the person: then it has to be asked again.
+      else forgetPerson(session, visit.id)
+    },
+    takeBack: async ({ id, body: { visit } }: Sent) => {
+      await outbox.withdraw(id)
+      // With the last answer of a visit goes what was said about the person.
+      if (!outbox.list().some((item) => item.body.visit === visit)) forgetPerson(session, visit)
+      look(words.takenBack)
     },
   }
 }

@@ -737,6 +737,11 @@ export interface components {
      */
     ChoiceQuestion: {
       /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
        * Help
        * @default {}
        */
@@ -879,6 +884,11 @@ export interface components {
      * @description Tick what matters, then rate each ticked option from negative (-1) to positive (1).
      */
     InfluenceQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
       /**
        * Help
        * @default {}
@@ -1138,6 +1148,11 @@ export interface components {
      * @description A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.
      */
     PhotoQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
       /**
        * Help
        * @default {}
@@ -1454,6 +1469,11 @@ export interface components {
      */
     SliderQuestion: {
       /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
        * Help
        * @default {}
        */
@@ -1549,6 +1569,11 @@ export interface components {
      * @description A scale on which every step has a name. The options are the steps, from one end to the other.
      */
     StepsQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
       /**
        * Help
        * @default {}
@@ -1829,6 +1854,11 @@ export interface components {
      * @description Free text. The app reminds people not to write names.
      */
     TextQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
       /**
        * Help
        * @default {}

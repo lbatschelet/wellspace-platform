@@ -34,7 +34,7 @@ async function answerAt(station: string | null) {
     }),
   )
   await act(async () => {
-    result.current.choose(spot)
+    result.current.confirm(spot)
     await new Promise((resolve) => setTimeout(resolve, 20))
   })
   return result.current.mode

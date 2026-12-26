@@ -10,6 +10,8 @@ import type { Words } from './words'
 export interface AnswerDialogProps {
   survey: Survey
   visit: Visit
+  /** What the person said about themselves at an earlier spot. It is not asked again. */
+  known: GivenAnswer[]
   say: (text: Text) => string
   words: Words
   onCancel: () => void
@@ -23,8 +25,9 @@ interface Entry {
   required: boolean
 }
 
-function entriesOf(survey: Survey, visit: Visit): Entry[] {
+function entriesOf({ survey, visit, known }: AnswerDialogProps): Entry[] {
   return visit.shown.flatMap(({ question: key, required }) => {
+    if (known.some((answer) => answer.question === key)) return []
     const question = survey.questions.find((entry) => entry.key === key)
     return question ? [{ question, required }] : []
   })
@@ -55,14 +58,16 @@ function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
 }
 
 /** The questions about one spot: all on one page, or one after the other. */
-export function AnswerDialog({ survey, visit, say, words, textOnly, onCancel, onSend }: AnswerDialogProps) {
-  const entries = entriesOf(survey, visit)
+export function AnswerDialog(props: AnswerDialogProps) {
+  const { survey, visit, known, say, words, textOnly, onCancel, onSend } = props
+  const entries = entriesOf(props)
   const stepwise = visit.display === 'step'
   const [step, setStep] = useState(0)
   const [drafts, setDrafts] = useState<Drafts>({})
   const [checked, setChecked] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const visible = stepwise ? entries.slice(step, step + 1) : entries
+  const firstAboutYou = visible.findIndex((entry) => entry.question.about_person)
   const last = !stepwise || step === entries.length - 1
 
   const goOn = () => {
@@ -78,7 +83,7 @@ export function AnswerDialog({ survey, visit, say, words, textOnly, onCancel, on
       answers.push({ question: key, ...answer })
     }
     setChecked(false)
-    if (last) onSend(answers, filesOf(entries, drafts))
+    if (last) onSend([...answers, ...known], filesOf(entries, drafts))
     else setStep(step + 1)
   }
   const cancel = () => {
@@ -113,8 +118,9 @@ export function AnswerDialog({ survey, visit, say, words, textOnly, onCancel, on
         footer={footer}
       >
         {stepwise && <Progress label={progress} value={step + 1} max={entries.length} />}
-        {visible.map((entry) => (
+        {visible.map((entry, index) => (
           <div key={entry.question.key} id={idOf(entry.question.key)}>
+            {index === firstAboutYou && <AboutYou words={words} />}
             <QuestionField
               question={entry.question}
               required={entry.required}
@@ -125,9 +131,7 @@ export function AnswerDialog({ survey, visit, say, words, textOnly, onCancel, on
                 // Photos arrive later than the click, when other answers may have changed.
                 setDrafts((now) => ({ ...now, [entry.question.key]: value }))
               }}
-              say={say}
-              words={words}
-              textOnly={textOnly}
+              {...{ say, words, textOnly }}
               scale={entry.question.key === markerScale(survey)?.question.key ? survey.palette : undefined}
             />
           </div>
@@ -143,6 +147,15 @@ export function AnswerDialog({ survey, visit, say, words, textOnly, onCancel, on
         />
       )}
     </>
+  )
+}
+
+function AboutYou({ words }: { words: Words }) {
+  return (
+    <div className="about-you">
+      <h3>{words.aboutYou}</h3>
+      <p>{words.aboutYouText}</p>
+    </div>
   )
 }
 

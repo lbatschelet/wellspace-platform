@@ -8,7 +8,7 @@ import { markers } from './markers'
 import type { Sent } from './outbox'
 import { wordsFor } from './words'
 
-const base = { help: {}, retired: false }
+const base = { help: {}, about_person: false, retired: false }
 const questions: Question[] = [
   {
     ...base,

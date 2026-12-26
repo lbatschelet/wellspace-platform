@@ -7,6 +7,7 @@ import type { CreateViewer, Marker, Place, Position, View, ViewerEvents } from '
 
 const SVG = 'http://www.w3.org/2000/svg'
 const DRAG_THRESHOLD_PX = 6
+const CLOSE_M = 120
 
 /** Straight down, a view covers about as many metres as the camera is away. */
 interface Window {
@@ -88,6 +89,14 @@ class PlanViewer {
 
   show(view = this.place?.start_view): void {
     if (view) this.window = { e: view.target.e, n: view.target.n, width: view.distance }
+    this.draw()
+  }
+
+  focus({ e, n }: Position, coveredBelow: boolean): void {
+    this.window = { ...this.window, width: Math.min(this.window.width, CLOSE_M) }
+    const { width, height, metres } = this.size()
+    const lower = coveredBelow && height > width ? (height / 3) * metres : 0
+    this.window = { ...this.window, e, n: n - lower }
     this.draw()
   }
 

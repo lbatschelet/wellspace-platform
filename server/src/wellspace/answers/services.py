@@ -86,7 +86,7 @@ def start_visit(key: str, *, language: str, station: str | None, consent: bool) 
     if needs_consent and not consent:
         raise refuse("consent_missing", "Taking part needs your consent.", "consent")
     questionnaire = _questionnaire(document, station)
-    shown = _draw(questionnaire)
+    shown = _place_first(document, _draw(questionnaire))
     visit = Visit.objects.create(
         survey_version_id=version.id,
         language=language if language in document.languages else document.default_language,
@@ -116,6 +116,12 @@ def _draw(questionnaire: Questionnaire) -> list[Shown]:
         drawn = _random.sample(slot.choices(), slot.drawn())
         shown += [Shown(question=key, required=slot.required) for key in drawn]
     return shown
+
+
+def _place_first(document: SurveyDocument, shown: list[Shown]) -> list[Shown]:
+    """What is about the person comes last. Otherwise the order stays."""
+    about_person = {question.key for question in document.questions if question.about_person}
+    return sorted(shown, key=lambda entry: entry.question in about_person)
 
 
 def _visit(key: str, visit_id: UUID) -> tuple[Visit, Version]:

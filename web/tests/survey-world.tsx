@@ -17,7 +17,7 @@ import { wordsFor } from '../apps/survey/src/words'
 export const words = wordsFor('de')
 export const SPOT: Position = { e: 2_681_250, n: 1_249_250, h: 402 }
 
-const base = { help: {}, retired: false }
+const base = { help: {}, about_person: false, retired: false }
 
 export const SURVEY: Survey = {
   version: 1,
@@ -86,7 +86,7 @@ export interface Setup {
 export function fakeViewer(place: Setup['place']) {
   const told = {
     ...{ load: vi.fn(), setMarkers: vi.fn(), setDraft: vi.fn(), setPlacing: vi.fn() },
-    ...{ setFloor: vi.fn(), show: vi.fn(), view: vi.fn(), dispose: vi.fn() },
+    ...{ setFloor: vi.fn(), show: vi.fn(), focus: vi.fn(), view: vi.fn(), dispose: vi.fn() },
   }
   const events: ViewerEvents = {}
   told.load.mockImplementation(() =>

@@ -11,6 +11,7 @@ import { LONGEST_SIDE, shrink } from './photo/shrink'
 
 const question: QuestionOf<'photo'> = {
   ...{ key: 'view', type: 'photo', label: { de: 'Was siehst du?' }, help: {}, retired: false },
+  about_person: false,
   max_length: 100,
 }
 const SMALL = new Blob(['small'], { type: 'image/jpeg' })

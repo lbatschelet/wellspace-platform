@@ -1,9 +1,10 @@
 import { Button, Notice } from '@wellspace/design'
 import { useCallback, useEffect, useState } from 'react'
 
+import { forgetful } from './memory'
 import type { AppProps } from './services'
 import { type Opened, openSurvey } from './survey'
-import { SurveyScreen } from './SurveyScreen'
+import { SurveyScreen, type SurveyScreenProps } from './SurveyScreen'
 import { wordsFor } from './words'
 
 type State = Opened | { kind: 'loading' } | { kind: 'failed' }
@@ -22,7 +23,7 @@ export function App({ address, services, onReady }: AppProps) {
   useEffect(load, [load])
 
   if (state.kind === 'open' && address)
-    return <SurveyScreen {...{ address, services, onReady }} survey={state.survey} others={state.others} />
+    return <People {...{ address, services, onReady }} survey={state.survey} others={state.others} />
   if (state.kind === 'closed') return <Message title={state.title}>{words.closed}</Message>
   if (state.kind === 'missing') return <Message>{words.notFound}</Message>
   if (state.kind === 'failed')
@@ -41,6 +42,26 @@ export function App({ address, services, onReady }: AppProps) {
       </Message>
     )
   return null
+}
+
+/**
+ * On a shared tablet everybody begins anew, with nothing of the one before. Unlike loading the page again, this
+ * needs no internet, and what could not be sent yet is still sent.
+ */
+function People(props: Omit<SurveyScreenProps, 'onNextPerson'>) {
+  const [person, setPerson] = useState({ number: 0, services: props.services })
+  const next = () => {
+    const services = { ...props.services, device: forgetful(), session: forgetful() }
+    setPerson({ number: person.number + 1, services })
+  }
+  return (
+    <SurveyScreen
+      {...props}
+      key={person.number}
+      services={person.services}
+      onNextPerson={props.address.kiosk ? next : undefined}
+    />
+  )
 }
 
 function Message({

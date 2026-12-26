@@ -21,14 +21,21 @@ function info<Type extends Question['type']>(
   name: string,
   about: string,
   Editor: ComponentType<EditorProps<QuestionOf<Type>>>,
-  settings: Omit<QuestionOf<Type>, 'key' | 'label' | 'help' | 'retired'>,
+  settings: Omit<QuestionOf<Type>, 'key' | 'label' | 'help' | 'about_person' | 'retired'>,
 ): TypeInfo {
   return {
     name,
     about,
     Editor: Editor as unknown as TypeInfo['Editor'],
     create: (key, label) =>
-      ({ key, label, help: {}, retired: false, ...settings }) as unknown as QuestionOf<Type>,
+      ({
+        key,
+        label,
+        help: {},
+        about_person: false,
+        retired: false,
+        ...settings,
+      }) as unknown as QuestionOf<Type>,
   }
 }
 

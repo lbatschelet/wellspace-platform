@@ -1,6 +1,6 @@
 import type { OthersAnswer, Survey, Text } from '@wellspace/api'
 import { Button, ConfirmDialog, Dialog, Notice } from '@wellspace/design'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { AnswerSummary } from './AnswerSummary'
 import type { Sent } from './outbox'
@@ -53,11 +53,37 @@ export function ConsentDialog({ survey, words, say, onAgree, onCancel }: Consent
   )
 }
 
+export interface DoneDialogProps {
+  words: Words
+  /** What became of the answer. */
+  children: ReactNode
+  onAnother: () => void
+  onDone: () => void
+  /** Only where a device goes from person to person. */
+  onNextPerson: (() => void) | undefined
+}
+
+export function DoneDialog({ words, children, onAnother, onDone, onNextPerson }: DoneDialogProps) {
+  const footer = (
+    <>
+      <Button onClick={onNextPerson ?? onDone}>{onNextPerson ? words.nextPerson : words.done}</Button>
+      <Button kind="primary" onClick={onAnother}>
+        {words.another}
+      </Button>
+    </>
+  )
+  return (
+    <Dialog title={words.thanks} closeLabel={words.close} onClose={onDone} footer={footer}>
+      <p>{children}</p>
+    </Dialog>
+  )
+}
+
 export interface ReadDialogProps extends Shared {
   own: Sent | undefined
   other: OthersAnswer | undefined
   onClose: () => void
-  onWithdraw: (id: string) => Promise<void>
+  onWithdraw: (own: Sent) => Promise<void>
 }
 
 function answersOf(own: Sent | undefined, other: OthersAnswer | undefined): Record<string, unknown> {
@@ -100,7 +126,7 @@ export function ReadDialog({ survey, words, say, own, other, onClose, onWithdraw
           }}
           onConfirm={() => {
             setAsking(false)
-            onWithdraw(own.id).catch(() => {
+            onWithdraw(own).catch(() => {
               setFailed(true)
             })
           }}

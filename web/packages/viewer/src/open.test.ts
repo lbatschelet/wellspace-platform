@@ -30,6 +30,7 @@ function standIn() {
     setPlacing: vi.fn(),
     setFloor: vi.fn(),
     show: vi.fn(),
+    focus: vi.fn(),
     view: () => place.start_view,
     dispose: vi.fn(),
   }
@@ -109,6 +110,7 @@ it('shows the view that was asked for while it was loading, but only once', asyn
   device('tileset.json', true)
   const viewer = createViewer(element, {})
   expect(() => viewer.view()).toThrow('Nothing is shown yet')
+  viewer.focus(origin, true)
   const loading = viewer.load('/place.json')
   const view = { target: origin, distance: 20, bearing: 0 }
   viewer.show(view)
@@ -131,11 +133,13 @@ it('hands everything on once there is a view', async () => {
   viewer.setPlacing(true)
   viewer.setFloor(2)
   viewer.show()
+  viewer.focus(origin, true)
   viewer.dispose()
   expect(inner.setMarkers).toHaveBeenLastCalledWith([])
   expect(inner.setDraft).toHaveBeenLastCalledWith(origin)
   expect(inner.setPlacing).toHaveBeenLastCalledWith(true)
   expect(inner.setFloor).toHaveBeenLastCalledWith(2)
   expect(inner.show).toHaveBeenCalledOnce()
+  expect(inner.focus).toHaveBeenCalledExactlyOnceWith(origin, true)
   expect(inner.dispose).toHaveBeenCalledOnce()
 })

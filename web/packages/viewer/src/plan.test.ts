@@ -53,6 +53,24 @@ it('reports the Swiss coordinate of a tap while placing', async () => {
   expect(events.onPlace).toHaveBeenCalledWith({ e: 2_600_010, n: 1_200_010, h: 400 })
 })
 
+it('comes close to a spot, and keeps it above a sheet only on a tall screen', async () => {
+  const viewer = await open()
+  const spot = { ...origin, e: origin.e + 10 }
+  const outline = () => element.querySelector('polygon')?.getAttribute('points')
+  const before = outline()
+  viewer.focus(spot, true)
+  expect(outline()).not.toBe(before)
+  expect(viewer.view()).toMatchObject({ target: { e: spot.e, n: spot.n }, distance: 120 })
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 800))
+  viewer.focus(spot, true)
+  expect(viewer.view().target.n).toBeCloseTo(spot.n - 80)
+  viewer.focus(spot, false)
+  expect(viewer.view().target.n).toBe(spot.n)
+  viewer.show({ target: origin, distance: 50, bearing: 0 })
+  viewer.focus(spot, false)
+  expect(viewer.view().distance).toBe(50)
+})
+
 it('[A14] refuses a tap outside the boundary at once', async () => {
   const viewer = await open()
   viewer.setPlacing(true)

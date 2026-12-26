@@ -1,6 +1,5 @@
 import type { Survey, Text } from '@wellspace/api'
 import {
-  Button,
   IconButton,
   LoadingBar,
   LanguagePicker,
@@ -12,6 +11,8 @@ import {
 } from '@wellspace/design'
 
 import { markerScale } from './markers'
+import { NextStep } from './NextStep'
+import type { Answering } from './useAnswering'
 import type { PlaceState } from './usePlace'
 import { languageName, type Words } from './words'
 
@@ -24,14 +25,19 @@ export interface MapControlsProps {
   onLanguage: (language: string) => void
   floor: number | null
   onFloor: (floor: number | null) => void
-  choosing: boolean
-  onChoosing: (on: boolean) => void
+  answering: Answering
+  /** Has not answered anything yet. */
+  newHere: boolean
+  /** Whether there is anything on the map that a legend explains. */
+  legend: boolean
   onInfo: () => void
+  /** Only where a device goes from person to person. */
+  onNextPerson: (() => void) | undefined
 }
 
 /** Everything that floats above the 3D place. */
 export function MapControls(props: MapControlsProps) {
-  const { words, place, choosing, onChoosing } = props
+  const { words, place, answering, newHere, legend, onNextPerson } = props
   if (!place.place && !place.failed)
     return (
       <>
@@ -46,18 +52,8 @@ export function MapControls(props: MapControlsProps) {
       <Header {...props} />
       <Floors {...props} />
       <footer className="controls-bottom">
-        <Button
-          kind={choosing ? 'normal' : 'primary'}
-          size="large"
-          icon={choosing ? 'close' : 'pinAdd'}
-          disabled={!place.place}
-          onClick={() => {
-            onChoosing(!choosing)
-          }}
-        >
-          {choosing ? words.cancel : words.add}
-        </Button>
-        <Legend {...props} />
+        <NextStep {...{ words, answering, newHere, onNextPerson }} ready={place.place !== null} />
+        {legend && answering.mode.kind !== 'confirming' && <Legend {...props} />}
       </footer>
       {place.failed && (
         <div className="problem">
