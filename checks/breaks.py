@@ -11,6 +11,7 @@ in copies, never in the repository itself.
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,8 @@ LIST = "contracts/breaks.yaml"
 LONGEST_S = 300
 NOTICED, UNNOTICED = 1, 0
 """What pytest, vitest and playwright return when a test failed, and when none did."""
+A_TEST_FAILED = re.compile(r"^ *(Tests +)?\d+ failed", re.MULTILINE)
+"""The last two return the same if they could not even start a test, so they also have to say this."""
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,15 @@ def tests_of(broken: Break, repository: Path) -> list[str]:
     return sorted(str(file.relative_to(folder)) for file in files if name in file.read_text())
 
 
+def seen(part: str, code: int, output: str) -> str | None:
+    """What is wrong with a run of the tests, or None if one of them failed as it should."""
+    if code == NOTICED and (part != "web" or A_TEST_FAILED.search(output)):
+        return None
+    if code == UNNOTICED:
+        return "NOT NOTICED"
+    return f"the tests could not run\n{output[-1500:]}"
+
+
 class Copy:
     """A copy of the repository in which the code may be broken."""
 
@@ -119,11 +131,7 @@ class Copy:
                 )
             except subprocess.TimeoutExpired:
                 return "the tests never ended"
-        if done.returncode == NOTICED:
-            return None
-        if done.returncode == UNNOTICED:
-            return "NOT NOTICED"
-        return f"the tests could not run\n{(done.stdout + done.stderr)[-1500:]}"
+        return seen(broken.part, done.returncode, done.stdout + done.stderr)
 
     def _commands(self, broken: Break) -> list[list[str]]:
         files = tests_of(broken, self.folder)
@@ -133,12 +141,15 @@ class Copy:
             return [[python, "-m", "pytest", *options, *files]]
         name = rf"\[{broken.promise}\]"
         if broken.in_a_browser:
-            return [["pnpm", "run", "build"], ["pnpm", "exec", "playwright", "test", "--grep", name, *files]]
+            # One journey that fails is enough. The others would wait half a minute each for what never comes.
+            journeys = ["playwright", "test", "--max-failures", "1", "--grep", name, *files]
+            return [["pnpm", "run", "build"], ["pnpm", "exec", *journeys]]
         return [["pnpm", "exec", "vitest", "run", "--testNamePattern", name, *files]]
 
     def _environment(self, part: str) -> dict[str, str]:
         return {
             **os.environ,
+            "NO_COLOR": "1",
             "WELLSPACE_DEBUG": "1",
             "WELLSPACE_DB_NAME": f"wellspace_breaks_{self.number}",
             "PYTHONPATH": str(self.folder / part / "src"),

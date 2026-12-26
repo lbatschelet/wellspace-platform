@@ -81,14 +81,15 @@ it('[D4] fetches the coarse view of the whole place before any detail', async ()
   const serve = fetch
   const asked: string[] = []
   const connection = { slow: true }
+  // An address of its own: the first load of the house may still ask for details.
   vi.stubGlobal('fetch', async (input: string | URL) => {
-    asked.push(String(input).replace(/.*\//, ''))
-    const coarse = asked.at(-1) === 'first.glb'
-    while (coarse && connection.slow) await frame()
-    return serve(input)
+    const [, name] = String(input).split('/slow/')
+    if (name) asked.push(name)
+    while (name === 'first.glb' && connection.slow) await frame()
+    return serve(String(input).replace('/slow/', '/house/'))
   })
   let ready = false
-  const loading = viewer.load('/house/place.json').then(() => (ready = true))
+  const loading = viewer.load('/slow/place.json').then(() => (ready = true))
   await vi.waitUntil(() => asked.includes('first.glb'))
   for (let pictures = 0; pictures < 20; pictures++) await frame()
   expect(asked).toEqual(['place.json', 'tileset.json', 'first.glb'])

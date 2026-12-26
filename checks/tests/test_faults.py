@@ -136,6 +136,60 @@ def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:
         assert len(because) > 10
 
 
+SMALL = """\
+def cheap(price):
+    print("looking")
+    return price < 10
+
+
+def dear(price):
+    return price > 90
+
+
+def far(way):
+    return way > 5
+"""
+
+
+def test_only_faults_that_count_are_tried(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    worker = tmp_path / "worker"
+    for name, text in {
+        "src/small/__init__.py": SMALL,
+        "tests/test_small.py": "import small\n\ndef test_cheap():\n    assert small.cheap(5)\n",
+        "pyproject.toml": "[project]\nname = 'small'\nversion = '1'\n",
+    }.items():
+        (worker / name).parent.mkdir(parents=True, exist_ok=True)
+        (worker / name).write_text(text)
+    (tmp_path / "contracts").mkdir()
+    (tmp_path / "contracts" / "harmless.yaml").write_text("[]")
+    (worker / ".venv").symlink_to(faults.REPOSITORY / "server" / ".venv")
+    monkeypatch.setattr(faults, "REPOSITORY", tmp_path)
+    tried: list[str] = []
+    start = faults.mutmut
+    monkeypatch.setattr(
+        faults, "mutmut", lambda project, *words: tried.extend(words) or start(project, *words)
+    )
+
+    # Nobody changed the last function, and other words in the second line do not count.
+    found = faults.python("worker", {"worker/src/small/__init__.py": {2, 3, 7}}, tmp_path / "copy")
+
+    # The one test looks at neither the exact limit nor the other function.
+    assert {(fault.change, fault.to) for fault in found} == {
+        ('print("looking")', "print(None)"),
+        ("return price < 10", "return price <= 10"),
+        ("return price < 10", "return price < 11"),
+        ("return price > 90", "return price >= 90"),
+        ("return price > 90", "return price > 91"),
+    }
+    assert {name.partition("__mutmut_")[0] for name in tried} == {
+        "run",
+        "none",
+        "small.x_cheap",
+        "small.x_dear",
+    }
+    assert len(tried) == len(["run", "none", "run", *found])
+
+
 def test_the_name_of_a_type_in_a_cast_is_no_fault_but_its_value_is() -> None:
     assert faults.Fault("a.py", 'x = cast("State", a.state)', "x = cast(None, a.state)").in_a_text
     assert not faults.Fault("a.py", 'x = cast("State", a.state)', 'x = cast("State", None)').in_a_text
