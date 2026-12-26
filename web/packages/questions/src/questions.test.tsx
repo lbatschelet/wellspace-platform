@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
 
+import { WORDS } from '../../../tests/question-words'
 import { describe, QuestionField, scaleOf, typeOf } from '.'
 
 const base = { key: 'q', label: { de: 'Frage' }, help: {}, retired: false }
@@ -32,7 +33,7 @@ function show(question: Question) {
         {...{ question, value }}
         onChange={setValue}
         say={(texts) => texts.de ?? ''}
-        words={{ noNames: 'Keine Namen', otherText: 'Bitte angeben' }}
+        words={WORDS}
         required
         requiredLabel="nötig"
       />

@@ -6,6 +6,7 @@ const GERMAN: Partial<Record<string, string>> = {
   address_taken: 'Diese Webadresse ist schon vergeben.',
   address_not_official: 'Die Quelle verweist auf eine Adresse, die nicht auf ihrem Datenblatt steht.',
   already_published: '«{0}» wurde schon veröffentlicht. Lege es still, statt es zu löschen.',
+  another_file: 'Diese Nummer gehört schon zu einer anderen Datei.',
   area_size: 'Das Gebiet muss zwischen 1 m² und 4 km² gross sein.',
   area_too_large:
     'Das Gebiet ist {0} m lang. Möglich sind höchstens {1} m, damit Handys es zeigen können. Zeichne ein kleineres.',
@@ -21,6 +22,7 @@ const GERMAN: Partial<Record<string, string>> = {
   duplicate_option: 'Zwei Antwortmöglichkeiten haben denselben Schlüssel.',
   empty_model: 'Die Datei enthält keine Flächen. Prüfe, was du für den Export ausgewählt hast.',
   empty_range: 'Der tiefste Wert muss unter dem höchsten liegen.',
+  file_missing: 'Die Datei fehlt. Sende sie noch einmal.',
   file_too_large: 'Die Datei ist grösser als {0} MB. Verkleinere zuerst das Modell.',
   files_missing:
     'Das Modell verweist auf Dateien, die nicht dabei sind. Exportiere es als eine einzige GLB-Datei, mit den Bildern darin.',
@@ -41,6 +43,7 @@ const GERMAN: Partial<Record<string, string>> = {
   no_questions: 'Füge mindestens eine Frage hinzu.',
   no_scale:
     'Die drei Stellen liegen aufeinander, darum sind Grösse und Richtung unbekannt. Nimm Stellen, die weit auseinanderliegen, etwa Gebäudeecken.',
+  no_space: 'Im Moment hat es keinen Platz für Dateien. Die Antworten kommen trotzdem an.',
   not_allowed: 'Deine Rolle erlaubt das nicht.',
   not_found: 'Das gibt es nicht.',
   not_glb: 'Das ist keine GLB-Datei. Exportiere das Modell als «glTF binary (.glb)».',
@@ -66,12 +69,14 @@ const GERMAN: Partial<Record<string, string>> = {
   source_unreachable:
     'Die Kartenquelle antwortet gerade nicht. Bitte versuche es später noch einmal. Bereits importierte Orte funktionieren weiter.',
   step_too_large: 'Der Schritt ist grösser als die ganze Skala.',
+  takes_no_file: 'Diese Frage nimmt keine Datei an.',
   text_missing: 'Der Text fehlt in «{0}».',
   timed_out: 'Der Import dauerte zu lange und wurde abgebrochen. Bitte versuche es noch einmal.',
   too_few_options: 'Biete mehr Antwortmöglichkeiten an.',
   too_little_contrast:
     'Text in diesen Farben ist zu schwer lesbar. Wähle Farben, die sich in der Helligkeit stärker unterscheiden.',
   too_many: 'Zu viele Versuche. Bitte warte eine Weile.',
+  too_many_files: 'Mehr Dateien haben hier keinen Platz. Die Antworten kommen trotzdem an.',
   too_many_objects:
     'Das Modell hat zu viele einzelne Objekte. Füge sie zusammen und versuche es noch einmal.',
   too_much_work:
@@ -83,6 +88,7 @@ const GERMAN: Partial<Record<string, string>> = {
     'Die Datei nutzt etwas, das Wellspace nicht lesen kann. Exportiere das Modell ohne Komprimierung und Zusatzfunktionen.',
   upload_damaged: 'Die Datei hat sich unterwegs verändert. Bitte lade sie noch einmal hoch.',
   email_taken: 'Zu dieser E-Mail gibt es schon ein Konto.',
+  upload_too_large: 'Die Datei darf höchstens {0} MB gross sein.',
   weak_password:
     'Dieses Passwort ist zu kurz, zu einfach oder deinen Angaben zu ähnlich. Nimm mindestens 12 Zeichen.',
   wrong_login: 'E-Mail oder Passwort stimmt nicht.',

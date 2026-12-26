@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 
 import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
+import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
 import { StepsEditor } from '../steps/editor'
 import { TextEditor } from '../text/editor'
@@ -59,4 +60,5 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     high: {},
   }),
   text: info(t('Text'), t('An open answer'), TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
+  photo: info(t('Photo'), t('A photo, or words instead'), PhotoEditor, { type: 'photo', max_length: 1000 }),
 }

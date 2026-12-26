@@ -1,4 +1,4 @@
 export { describe, scaleOf } from './answers'
 export { QuestionField } from './QuestionField'
 export { typeOf } from './registry'
-export type { Finished } from './types'
+export type { Attachment, Finished, Unfinished } from './types'

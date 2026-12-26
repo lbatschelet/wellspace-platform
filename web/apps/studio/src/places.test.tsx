@@ -1,3 +1,4 @@
+import { sendForms } from '../../../tests/server'
 import { File } from 'node:buffer'
 
 import type { StudioPlace } from '@wellspace/api'
@@ -181,9 +182,7 @@ it('[V6] sends an outline with its credit', async () => {
 })
 
 it('[V6] sends an own model with the three spots', async () => {
-  // Vitest cannot send the simulated browser's files, so the form is one of Node.
-  const form = await new Response(new URLSearchParams()).formData()
-  vi.stubGlobal('FormData', form.constructor)
+  await sendForms()
   const { user, asked } = await drawing({ 'POST /models': () => VERSION })
   await user.click(screen.getByRole('radio', { name: 'Own 3D model' }))
   const file = new File(['glTF'], 'platz.glb')

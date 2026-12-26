@@ -39,6 +39,12 @@ export function serve(replies: Record<string, Reply>, only?: string): Asked[] {
   return asked
 }
 
+/** Vitest cannot send the simulated browser's files, so forms are those of Node. */
+export async function sendForms(): Promise<void> {
+  const form = await new Response(new URLSearchParams()).formData()
+  vi.stubGlobal('FormData', form.constructor)
+}
+
 async function read(request: Request): Promise<Asked> {
   const { pathname: path, searchParams } = new URL(request.url)
   const text = await request.text()

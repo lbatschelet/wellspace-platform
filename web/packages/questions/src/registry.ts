@@ -2,6 +2,7 @@ import type { Question } from '@wellspace/api'
 
 import { choice } from './choice/view'
 import { influence } from './influence/view'
+import { photo } from './photo/view'
 import { slider } from './slider/view'
 import { steps } from './steps/view'
 import { text } from './text/view'
@@ -21,6 +22,7 @@ const TYPES: Record<Question['type'], AnyType> = {
   choice: seal(choice),
   influence: seal(influence),
   text: seal(text),
+  photo: seal(photo),
 }
 
 export function typeOf(question: Question): AnyType {

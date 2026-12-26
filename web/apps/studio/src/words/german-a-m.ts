@@ -37,6 +37,7 @@ export const A_TO_M = {
   Change: 'Änderung',
   Changes: 'Verlauf',
   'Choose a password to join.': 'Wähle ein Passwort, um beizutreten.',
+  'Choose a picture': 'Bild wählen',
   'Choose a place under “Place and display” first.': 'Wähle zuerst unter «Ort und Darstellung» einen Ort.',
   'Choose a place …': 'Ort wählen …',
   'Choose a type below to write the first one.': 'Wähle unten eine Art, um die erste zu schreiben.',
