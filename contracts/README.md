@@ -3,7 +3,7 @@
 | File | Between |
 | --- | --- |
 | `promises.yaml` | Everyone. The list of promises, each with an ID that tests name |
-| `modules.yaml` | The modules inside the server: what each offers, and its promises |
+| `modules.yaml` | Modules of the same part: what each offers, and its promises |
 | `breaks.yaml` | Ways to break each promise on purpose. `make breaks` makes them in a copy and expects the tests to notice |
 | `openapi.json` | Server and web apps. Written by `make api`, never by hand |
 | `place.schema.json` | Worker, server and 3D view: what a finished place looks like |

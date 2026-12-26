@@ -1,8 +1,8 @@
-# What the modules inside the server promise each other. The same rules as in promises.yaml: tests name a
+# What modules promise each other, where both are in the same part. The same rules as in promises.yaml: tests name a
 # promise by its ID, breaks.yaml breaks it, and `open` says why it has no test yet.
 #
-# `offers` lists everything a module offers. It stands in the module's contract.py, the only file that others
-# may use. What is not listed here cannot be offered, and what is listed exists or is `open`.
+# `offers` lists everything a module offers. In the server it stands in the module's contract.py, in the web part
+# in the package's index.ts: the only files that others may use. What is not listed here cannot be offered, and what is listed exists or is `open`.
 questiontypes:
   offers:
     Question: {text: "A question of any type, as it stands in a survey. `type` names its type"}
@@ -36,3 +36,20 @@ questiontypes:
     Q7: {text: "A search finds what people wrote, and the options of a choice by the words they saw, never by their key"}
     Q8: {text: "Only types that can stay untouched accept “not touched”, and only types with a scale colour the markers"}
     Q9: {text: "A new type needs no change in any other module: it can be asked, answered, searched and downloaded"}
+web/packages/questions:
+  offers:
+    QuestionField: {text: One question as participants see it}
+    typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
+    Finished: {text: An answer as it is sent}
+    describe: {text: A stored answer in words}
+    scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none", open: comes next}
+    editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}
+    editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}
+    editors.Writing: {text: "For the studio: the language being written, and the one to translate from"}
+    editors.toKey: {text: "For the studio: a key made from a name, different from those taken"}
+    editors.moved: {text: "For the studio: a list with one entry at another place"}
+  promises:
+    W1: {text: "An answer is sent in the form the server stores, or it says what is missing", open: gets its test next}
+    W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered", open: gets its test next}
+    W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends", open: gets its test next}
+    W4: {text: A new question of any type can be edited and answered at once, open: gets its test next}

@@ -54,6 +54,20 @@ def changed_parts(since: str) -> set[str]:
     return folders & set(PARTS) if folders <= {*PARTS, "docs"} else set(PARTS)
 
 
+def tests_of(broken: Break, repository: Path) -> list[str]:
+    """The files with tests of this promise. The others need not even start."""
+    folder = repository / broken.part
+    if broken.part != "web":
+        files, name = folder.glob("tests/**/test_*.py"), f'"{broken.promise}"'
+    elif broken.in_a_browser:
+        files, name = folder.glob("tests/journeys/*.spec.ts"), f"[{broken.promise}]"
+    else:
+        groups = ("tests", "apps/*/src", "packages/*/src")
+        files = (file for group in groups for file in folder.glob(f"{group}/**/*.test.ts*"))
+        name = f"[{broken.promise}]"
+    return sorted(str(file.relative_to(folder)) for file in files if name in file.read_text())
+
+
 class Copy:
     """A copy of the repository in which the code may be broken."""
 
@@ -65,6 +79,8 @@ class Copy:
     def problem(self, broken: Break) -> str | None:
         """Why this break is not noticed, or None if it is."""
         path = self.folder / broken.file
+        if not tests_of(broken, self.folder):
+            return f"no test in {broken.part} names this promise"
         original = path.read_text()
         if original.count(broken.change) != 1:
             return "outdated: `change` must stand in the file exactly once"
@@ -95,14 +111,15 @@ class Copy:
         return f"the tests could not run\n{(done.stdout + done.stderr)[-1500:]}"
 
     def _commands(self, broken: Break) -> list[list[str]]:
+        files = tests_of(broken, self.folder)
         if broken.part != "web":
             python = str(REPOSITORY / broken.part / ".venv" / "bin" / "python")
             options = ["-x", "-q", "-p", "no:cacheprovider", "--promise", broken.promise]
-            return [[python, "-m", "pytest", *options]]
+            return [[python, "-m", "pytest", *options, *files]]
         name = rf"\[{broken.promise}\]"
         if broken.in_a_browser:
-            return [["pnpm", "run", "build"], ["pnpm", "exec", "playwright", "test", "--grep", name]]
-        return [["pnpm", "exec", "vitest", "run", "--testNamePattern", name]]
+            return [["pnpm", "run", "build"], ["pnpm", "exec", "playwright", "test", "--grep", name, *files]]
+        return [["pnpm", "exec", "vitest", "run", "--testNamePattern", name, *files]]
 
     def _environment(self, part: str) -> dict[str, str]:
         return {
@@ -121,11 +138,11 @@ def main() -> None:
     chosen = parser.parse_args()
     parts = changed_parts(chosen.since) if chosen.since else set(PARTS)
     breaks = [b for b in read() if b.part in parts and (not chosen.promises or b.promise in chosen.promises)]
-    # Vitest and the browser use all processors themselves, so these run alone, afterwards.
-    quick = [b for b in breaks if b.part != "web"]
+    # A browser needs all processors, so these run alone, afterwards.
+    quick = [b for b in breaks if not b.in_a_browser]
     with tempfile.TemporaryDirectory(prefix="wellspace-breaks-") as folder:
         problems = _all(quick, Path(folder), os.cpu_count() or 1)
-        problems += _all([b for b in breaks if b.part == "web"], Path(folder) / "web", 1)
+        problems += _all([b for b in breaks if b.in_a_browser], Path(folder) / "browser", 1)
     sys.stdout.write(f"{len(breaks) - problems} of {len(breaks)} deliberate breaks were noticed.\n")
     sys.exit(bool(problems))
 
