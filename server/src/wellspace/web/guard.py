@@ -11,11 +11,12 @@ from django.http import HttpRequest
 from ninja.errors import HttpError
 from ninja.utils import check_csrf
 
+from wellspace.accounts import contract as accounts
 from wellspace.common.limits import Limit, count
 from wellspace.projects import services as projects
 
 if TYPE_CHECKING:
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
     from wellspace.projects.services import Access
 
 # Generous, because a whole class may answer from one university network.
@@ -45,18 +46,17 @@ def same_site(request: HttpRequest) -> bool:
     return True
 
 
-def signed_in(request: HttpRequest) -> User | None:
-    user = request.user
-    if not user.is_authenticated:
-        return None
-    if request.method not in {"GET", "HEAD"}:
+def signed_in(request: HttpRequest) -> Person | None:
+    """The entrance to the studio. `person` returns what it found."""
+    found = accounts.signed_in(request)
+    if found and request.method not in {"GET", "HEAD"}:
         same_site(request)
-    return user
+    return found
 
 
-def person(request: HttpRequest) -> User:
-    """Only in endpoints behind `signed_in`."""
-    return cast("User", request.user)
+def person(request: HttpRequest) -> Person:
+    """Only in endpoints behind `signed_in`, whose finding Ninja keeps in `auth`."""
+    return cast("Person", vars(request)["auth"])
 
 
 def enter(request: HttpRequest, project: UUID) -> Access:

@@ -20,7 +20,7 @@ from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
 if TYPE_CHECKING:
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
     from wellspace.answers.models import Submission
     from wellspace.places.models import Place, PlaceVersion
     from wellspace.projects.models import Change, Invitation, Membership
@@ -58,14 +58,8 @@ class PersonOut(Strict):
     can_create_projects: bool
 
     @classmethod
-    def of(cls, user: User) -> Self:
-        return cls(
-            id=user.pk,
-            name=user.name,
-            email=user.email,
-            is_administrator=user.is_administrator,
-            can_create_projects=user.can_create_projects,
-        )
+    def of(cls, person: Person) -> Self:
+        return cls(**asdict(person))
 
 
 class SessionOut(Strict):

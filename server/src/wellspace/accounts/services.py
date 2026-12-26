@@ -1,53 +1,89 @@
-"""People who work in the studio. Participants of surveys have no account."""
+"""Who has an account, with which password and which rights."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from django.contrib.auth import password_validation
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 
 from wellspace.accounts.models import User
-from wellspace.common.errors import Problem, RefusedError
+from wellspace.common.errors import Problem, RefusedError, refuse
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+    from uuid import UUID
+
+
+@dataclass(frozen=True, slots=True)
+class Person:
+    """Somebody who works in the studio, as the rest of the server sees them."""
+
+    id: UUID
+    email: str
+    name: str
+    is_administrator: bool
+    can_create_projects: bool
+
+
+def as_person(user: User) -> Person:
+    return Person(user.pk, user.email, user.name, user.is_administrator, user.can_create_projects)
 
 
 def normal_email(email: str) -> str:
     return email.strip().lower()
 
 
-def find(email: str) -> User | None:
+def _find(email: str) -> User | None:
     return User.objects.filter(email=normal_email(email), is_active=True).first()
 
 
-def check_login(email: str, password: str) -> User | None:
-    user = find(email)
+def find(email: str) -> Person | None:
+    user = _find(email)
+    return as_person(user) if user else None
+
+
+def people(ids: Collection[UUID]) -> dict[UUID, Person]:
+    """Also those whose account is switched off: their names stay beside what they did."""
+    return {key: as_person(user) for key, user in User.objects.in_bulk(ids).items()}
+
+
+def check_login(email: str, password: str) -> Person | None:
+    user = _find(email)
+    # Without an account the same work is done, so that the time does not tell.
     correct = check_password(password, user.password if user else make_password("nobody"))
-    return user if user and correct else None
+    return as_person(user) if user and correct else None
 
 
-def create(email: str, name: str, password: str, *, can_create_projects: bool) -> User:
+def create(email: str, name: str, password: str, *, can_create_projects: bool) -> Person:
     user = User(email=normal_email(email), name=name.strip(), can_create_projects=can_create_projects)
-    _set_password(user, password)
-    user.save()
-    return user
+    set_password(user, password)
+    try:
+        with transaction.atomic():
+            user.save()
+    except IntegrityError as error:
+        raise refuse("email_taken", "This email already has an account.", "email") from error
+    return as_person(user)
 
 
-def make_administrator(user: User) -> None:
-    user.is_administrator = True
-    user.can_create_projects = True
-    user.save(update_fields=["is_administrator", "can_create_projects"])
+def make_administrator(person: Person) -> Person:
+    return _give(person, is_administrator=True, can_create_projects=True)
 
 
-def allow_projects(user: User) -> None:
-    user.can_create_projects = True
-    user.save(update_fields=["can_create_projects"])
+def allow_projects(person: Person) -> Person:
+    return _give(person, can_create_projects=True)
 
 
-def change_password(user: User, old: str, new: str) -> None:
-    if not user.check_password(old):
-        raise RefusedError([Problem("wrong_password", "The current password is not correct.", "old")])
-    _set_password(user, new)
-    user.save(update_fields=["password"])
+def _give(person: Person, **rights: bool) -> Person:
+    User.objects.filter(pk=person.id).update(**rights)
+    return as_person(User.objects.get(pk=person.id))
 
 
-def _set_password(user: User, password: str) -> None:
+def set_password(user: User, password: str) -> None:
+    """Does not save the account yet."""
     try:
         password_validation.validate_password(password, user)
     except ValidationError as error:

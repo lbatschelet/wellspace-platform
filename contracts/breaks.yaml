@@ -993,3 +993,55 @@ W4:
   file: web/packages/questions/src/influence/editor.tsx
   change: onChange({ ...question, high })
   to: onChange(question)
+G1:
+- what: Large letters make another account
+  file: server/src/wellspace/accounts/services.py
+  change: return email.strip().lower()
+  to: return email.strip()
+G2:
+- what: Any password opens an account
+  file: server/src/wellspace/accounts/services.py
+  change: if user and correct else None
+  to: if user else None
+- what: An unknown email is answered faster
+  file: server/src/wellspace/accounts/services.py
+  change: correct = check_password(password, user.password if user else make_password("nobody"))
+  to: correct = user is not None and check_password(password, user.password)
+G3:
+- what: Only the first reason is given
+  file: server/src/wellspace/accounts/services.py
+  change: for text in error.messages]
+  to: for text in error.messages[:1]]
+- what: Passwords are not judged
+  file: server/src/wellspace/accounts/services.py
+  change: '        password_validation.validate_password(password, user)'
+  to: '        pass'
+G4:
+- what: The old password is not needed
+  file: server/src/wellspace/accounts/sessions.py
+  change: 'if user is None or not user.check_password(old):'
+  to: 'if user is None:'
+- what: The new password also ends this session
+  file: server/src/wellspace/accounts/sessions.py
+  change: |2
+        update_session_auth_hash(request, user)
+  to: ''
+G5:
+- what: A switched off account can still sign in
+  file: server/src/wellspace/accounts/services.py
+  change: ', is_active=True'
+  to: ''
+- what: Signing out does nothing
+  file: server/src/wellspace/accounts/sessions.py
+  change: '    logout(request)'
+  to: '    del request'
+G6:
+- what: People switched off have no name any more
+  file: server/src/wellspace/accounts/services.py
+  change: User.objects.in_bulk(ids)
+  to: User.objects.filter(is_active=True).in_bulk(ids)
+G7:
+- what: Whoever may start projects becomes administrator
+  file: server/src/wellspace/accounts/services.py
+  change: return _give(person, can_create_projects=True)
+  to: return _give(person, is_administrator=True, can_create_projects=True)

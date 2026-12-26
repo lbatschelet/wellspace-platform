@@ -3,7 +3,7 @@ from typing import Any
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.config.demo_survey import BOUNDARY, document
 from wellspace.places import services as places
 from wellspace.projects import services as projects

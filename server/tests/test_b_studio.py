@@ -49,7 +49,7 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
         "project": str(world.project.pk),
         "survey": str(version.survey_id),
         "place": str(version.document["place"]),
-        "member": str(world.owner.pk),
+        "member": str(world.owner.id),
         "invitation": str(Invitation.objects.get().pk),
         "submission": str(visit.last),
     }
@@ -149,7 +149,7 @@ def test_things_of_another_own_project_cannot_be_reached_through_this_one(
 @pytest.mark.promise("B1")
 def test_requests_from_other_websites_are_refused(world: World) -> None:
     client = Client(enforce_csrf_checks=True)
-    client.force_login(world.owner)
+    world.sign_in(client, world.owner)
     assert send(client, "POST", "/api/studio/projects", {"name": "x"}).status_code == 403
     client.get("/api/studio/session")
     token = client.cookies["csrftoken"].value

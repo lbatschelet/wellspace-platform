@@ -13,11 +13,11 @@ from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
 from django.views.decorators.http import require_safe
 
+from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotFoundError
 from wellspace.places import files
 from wellspace.places import services as places
 from wellspace.surveys import services as surveys
-from wellspace.web import guard
 
 TYPES = {".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp"}
 YEAR = 60 * 60 * 24 * 365
@@ -37,8 +37,8 @@ def home(_request: HttpRequest) -> HttpResponse:
 def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBase:
     places.unlock(version)
     public = surveys.is_public(version)
-    member = request.user.is_authenticated and places.belongs_to(version, guard.person(request))
-    if not (public or member):
+    person = accounts.signed_in(request)
+    if not (public or (person and places.belongs_to(version, person))):
         return HttpResponse(status=404)
     try:
         path = files.locate(version, name)

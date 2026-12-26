@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
     from django.db.models import QuerySet
 
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
 
 __all__ = ["Access", "Look", "Role"]
 
@@ -31,7 +31,7 @@ class Access:
     """Proof that a person belongs to a project. Services of other modules ask for it, so none can forget."""
 
     project: Project
-    user: User
+    user: Person
     role: Role
 
     def require_owner(self) -> None:
@@ -43,10 +43,10 @@ class Access:
         return self.role is Role.OWNER or self.project.reviewers_may_download
 
 
-def access(user: User, project_id: UUID) -> Access:
+def access(user: Person, project_id: UUID) -> Access:
     membership = (
         Membership.objects.select_related("project")
-        .filter(user=user, project_id=project_id, project__deleted_at=None)
+        .filter(user_id=user.id, project_id=project_id, project__deleted_at=None)
         .first()
     )
     if membership is None:
@@ -55,18 +55,20 @@ def access(user: User, project_id: UUID) -> Access:
     return Access(membership.project, user, Role(membership.role))
 
 
-def of(user: User) -> list[Access]:
-    memberships = Membership.objects.select_related("project").filter(user=user, project__deleted_at=None)
+def of(user: Person) -> list[Access]:
+    memberships = Membership.objects.select_related("project").filter(
+        user_id=user.id, project__deleted_at=None
+    )
     return [Access(m.project, user, Role(m.role)) for m in memberships.order_by("-project__created_at")]
 
 
 @transaction.atomic
-def create(user: User, name: str) -> Access:
+def create(user: Person, name: str) -> Access:
     if not user.can_create_projects:
         raise NotAllowedError
     project = Project.objects.create(name=name)
     open_project(project.pk)
-    Membership.objects.create(project=project, user=user, role=Role.OWNER)
+    Membership.objects.create(project=project, user_id=user.id, role=Role.OWNER)
     result = Access(project, user, Role.OWNER)
     record(result, "project.created", name)
     return result
@@ -97,14 +99,14 @@ def delete(who: Access) -> None:
     record(who, "project.deleted", who.project.name)
 
 
-def deleted(user: User) -> QuerySet[Project]:
+def deleted(user: Person) -> QuerySet[Project]:
     return Project.objects.filter(
-        memberships__user=user, memberships__role=Role.OWNER, deleted_at__gt=timezone.now() - RECOVERABLE
+        memberships__user=user.id, memberships__role=Role.OWNER, deleted_at__gt=timezone.now() - RECOVERABLE
     )
 
 
 @transaction.atomic
-def restore(user: User, project_id: UUID) -> Access:
+def restore(user: Person, project_id: UUID) -> Access:
     project = deleted(user).filter(pk=project_id).first()
     if project is None:
         raise NotFoundError
@@ -133,7 +135,7 @@ def members(who: Access) -> QuerySet[Membership]:
 @transaction.atomic
 def set_role(who: Access, user_id: UUID, role: Role | None) -> None:
     """Gives a member another role, or none: then they leave the project."""
-    if user_id != who.user.pk or role is not None:
+    if user_id != who.user.id or role is not None:
         who.require_owner()
     # Locks the project's memberships, so that two owners cannot remove each other at the same moment.
     rows = {m.user_id: m for m in Membership.objects.select_for_update().filter(project=who.project)}
@@ -151,16 +153,16 @@ def set_role(who: Access, user_id: UUID, role: Role | None) -> None:
     record(who, "member.changed", str(user_id), {"role": role})
 
 
-def join(project: Project, user: User, role: Role) -> None:
+def join(project: Project, user: Person, role: Role) -> None:
     """Never takes a role away: an invitation as reviewer does not demote an owner."""
     open_project(project.pk)
-    Membership.objects.get_or_create(project=project, user=user, defaults={"role": role})
+    Membership.objects.get_or_create(project=project, user_id=user.id, defaults={"role": role})
     record(Access(project, user, role), "member.joined", user.name, {"role": role})
 
 
 def record(who: Access, action: str, subject: str = "", details: dict[str, object] | None = None) -> None:
     Change.objects.create(
-        project=who.project, user=who.user, action=action, subject=subject[:300], details=details or {}
+        project=who.project, user_id=who.user.id, action=action, subject=subject[:300], details=details or {}
     )
 
 

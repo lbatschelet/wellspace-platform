@@ -10,14 +10,13 @@ from django.test import Client
 from django.utils import timezone
 
 from tests.world import PASSWORD, World, codes, send
-from wellspace.accounts import services as accounts
-from wellspace.accounts.models import User
+from wellspace.accounts import contract as accounts
 from wellspace.projects.models import Invitation, Membership
 
 
 @pytest.mark.promise("B4")
 def test_the_last_owner_stays(world: World) -> None:
-    client, member = world.client(world.owner), world.url(f"/members/{world.owner.pk}")
+    client, member = world.client(world.owner), world.url(f"/members/{world.owner.id}")
     for method, body in (("DELETE", None), ("PUT", {"role": "reviewer"})):
         assert codes(send(client, method, member, body)) == {"last_owner"}
     world.member("Otto", "owner")
@@ -32,11 +31,11 @@ def test_two_owners_cannot_remove_each_other_at_the_same_moment() -> None:
     otto = world.member("Otto", "owner")
     both = Barrier(2)
 
-    def remove(who: User, other: User) -> int:
+    def remove(who: accounts.Person, other: accounts.Person) -> int:
         client = world.client(who)
         both.wait()
         try:
-            return int(send(client, "DELETE", world.url(f"/members/{other.pk}")).status_code)
+            return int(send(client, "DELETE", world.url(f"/members/{other.id}")).status_code)
         finally:
             connection.close()
 
@@ -46,12 +45,14 @@ def test_two_owners_cannot_remove_each_other_at_the_same_moment() -> None:
             [reply.result() for reply in replies]
         assert Membership.objects.filter(role="owner").count() == 1
         for person in (world.owner, otto):
-            Membership.objects.get_or_create(project=world.project, user=person, defaults={"role": "owner"})
+            Membership.objects.get_or_create(
+                project=world.project, user_id=person.id, defaults={"role": "owner"}
+            )
 
 
 def test_a_reviewer_may_leave(world: World) -> None:
     rita = world.member("Rita", "reviewer")
-    assert send(world.client(rita), "DELETE", world.url(f"/members/{rita.pk}")).status_code == 204
+    assert send(world.client(rita), "DELETE", world.url(f"/members/{rita.id}")).status_code == 204
     assert Membership.objects.count() == 1
 
 

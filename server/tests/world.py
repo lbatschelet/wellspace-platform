@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from django.test import Client
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.accounts.models import User
 from wellspace.places import services as places
 from wellspace.projects import services as projects
@@ -89,20 +89,24 @@ class World:
         self.project = self.access.project
 
     @staticmethod
-    def person(name: str) -> User:
+    def person(name: str) -> accounts.Person:
         email = f"{name.lower()}@example.org"
         return accounts.create(email, name, PASSWORD, can_create_projects=True)
 
-    def member(self, name: str, role: str) -> User:
+    def member(self, name: str, role: str) -> accounts.Person:
         user = self.person(name)
         projects.join(self.project, user, projects.Role(role))
         return user
 
     @staticmethod
-    def client(user: User) -> Client:
+    def client(person: accounts.Person) -> Client:
         client = Client()
-        client.force_login(user)
+        World.sign_in(client, person)
         return client
+
+    @staticmethod
+    def sign_in(client: Client, person: accounts.Person) -> None:
+        client.force_login(User.objects.get(pk=person.id))
 
     def place(self, name: str = "Turbinenplatz", boundary: Any = BOUNDARY) -> UUID:
         place = places.create(self.access, name)

@@ -146,13 +146,6 @@ name = "Only accounts touches the tables of accounts"
 type = "protected"
 protected_modules = ["wellspace.accounts.models"]
 allowed_importers = ["wellspace.accounts"]
-ignored_imports = [
-  "wellspace.places.services -> wellspace.accounts.models",
-  "wellspace.projects.invitations -> wellspace.accounts.models",
-  "wellspace.projects.services -> wellspace.accounts.models",
-  "wellspace.web.guard -> wellspace.accounts.models",
-  "wellspace.web.schemas -> wellspace.accounts.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-projects"

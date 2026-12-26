@@ -11,7 +11,7 @@ from django.utils import timezone
 from pytest_django.fixtures import Settings
 
 from tests.world import PASSWORD, Visit, World
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.config.management.commands.describe_api import description
 from wellspace.places import files
 from wellspace.places.models import PlaceVersion

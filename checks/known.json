@@ -18,7 +18,6 @@
   "unexplained": {},
   "uncovered": {
     "server/src/wellspace/accounts/models.py": 2,
-    "server/src/wellspace/accounts/services.py": 2,
     "server/src/wellspace/answers/models.py": 4,
     "server/src/wellspace/answers/review.py": 2,
     "server/src/wellspace/answers/services.py": 4,

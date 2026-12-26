@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from django.core.files.uploadedfile import UploadedFile
     from django.db.models import QuerySet
 
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
     from wellspace.projects.services import Access
 
 log = logging.getLogger(__name__)
@@ -159,7 +159,7 @@ def _same_or_new(who: Access, place: Place, task: dict[str, Any]) -> tuple[Place
         return same, False
     last = PlaceVersion.objects.filter(place=place).aggregate(last=Max("number"))["last"] or 0
     version = PlaceVersion.objects.create(
-        place=place, number=last + 1, task=task, fingerprint=fingerprint, created_by=who.user
+        place=place, number=last + 1, task=task, fingerprint=fingerprint, created_by_id=who.user.id
     )
     projects.record(who, "place.import_started", place.name, {"version": version.number})
     return version, True
@@ -275,9 +275,9 @@ def unlock(version_id: UUID) -> None:
     open_project_of("project_of_place_version", version_id)
 
 
-def belongs_to(version_id: UUID, user: User) -> bool:
+def belongs_to(version_id: UUID, user: Person) -> bool:
     return PlaceVersion.objects.filter(
-        pk=version_id, place__project__memberships__user=user, place__project__deleted_at=None
+        pk=version_id, place__project__memberships__user=user.id, place__project__deleted_at=None
     ).exists()
 
 

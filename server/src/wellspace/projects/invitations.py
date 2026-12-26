@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from django.db import transaction
 from django.utils import timezone
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotAllowedError, NotFoundError, refuse
 from wellspace.projects import services
 from wellspace.projects.models import Invitation, Role
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
     from django.db.models import QuerySet
 
-    from wellspace.accounts.models import User
+    from wellspace.accounts.contract import Person
     from wellspace.projects.services import Access
 
 VALID = timedelta(days=7)
@@ -38,11 +38,11 @@ def _hash(secret: str) -> str:
     return hashlib.sha256(secret.encode()).hexdigest()
 
 
-def _issue(email: str, invited_by: User | None, **scope: object) -> Issued:
+def _issue(email: str, invited_by: Person, **scope: object) -> Issued:
     secret = secrets.token_urlsafe(32)
     invitation = Invitation(
         email=accounts.normal_email(email),
-        invited_by=invited_by,
+        invited_by_id=invited_by.id,
         secret_hash=_hash(secret),
         expires_at=timezone.now() + VALID,
         **scope,
@@ -59,7 +59,7 @@ def to_project(who: Access, email: str, role: Role) -> Issued:
     return issued
 
 
-def to_platform(user: User, email: str) -> Issued:
+def to_platform(user: Person, email: str) -> Issued:
     if not user.is_administrator:
         raise NotAllowedError
     return _issue(email, user)
@@ -95,7 +95,7 @@ def find(secret: str) -> Invitation:
 
 
 @transaction.atomic
-def accept(secret: str, *, name: str, password: str) -> User:
+def accept(secret: str, *, name: str, password: str) -> Person:
     """Creates the account, or, if the email already has one, checks its password."""
     # Locked, so that the same link used twice at the same moment still works only once.
     invitation = _valid().select_for_update(of=("self",)).filter(secret_hash=_hash(secret)).first()
@@ -109,7 +109,7 @@ def accept(secret: str, *, name: str, password: str) -> User:
     return user
 
 
-def _person(invitation: Invitation, name: str, password: str) -> User:
+def _person(invitation: Invitation, name: str, password: str) -> Person:
     to_the_platform = invitation.project_id is None
     if accounts.find(invitation.email) is None:
         return accounts.create(invitation.email, name, password, can_create_projects=to_the_platform)
@@ -117,5 +117,5 @@ def _person(invitation: Invitation, name: str, password: str) -> User:
     if user is None:
         raise refuse("wrong_password", "This email already has an account. Enter its password.", "password")
     if to_the_platform:
-        accounts.allow_projects(user)
+        return accounts.allow_projects(user)
     return user

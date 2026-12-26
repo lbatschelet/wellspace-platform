@@ -6,15 +6,12 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from django.conf import settings
-from django.contrib.auth import login as start_session
-from django.contrib.auth import logout as end_session
-from django.contrib.auth import update_session_auth_hash
 from django.http import HttpRequest
 from django.middleware.csrf import get_token
 from ninja import File, Form, Query, Router, Status, UploadedFile
 from pydantic import ValidationError
 
-from wellspace.accounts import services as accounts
+from wellspace.accounts import contract as accounts
 from wellspace.common.errors import Problem, RefusedError, refuse
 from wellspace.common.limits import count
 from wellspace.places import services as places
@@ -34,25 +31,24 @@ router = Router(tags=["studio"], auth=guard.signed_in)
 def session(request: HttpRequest) -> s.SessionOut:
     """Who is signed in. Also sets the cookie that protects later requests."""
     get_token(request)
-    return s.SessionOut(
-        person=s.PersonOut.of(guard.person(request)) if request.user.is_authenticated else None
-    )
+    person = accounts.signed_in(request)
+    return s.SessionOut(person=s.PersonOut.of(person) if person else None)
 
 
 @entrance.post("/login", response=s.SessionOut)
 def login(request: HttpRequest, body: s.LoginIn) -> s.SessionOut:
     guard.limit(request, guard.SECRETS)
     count(guard.SECRETS, accounts.normal_email(body.email))
-    user = accounts.check_login(body.email, body.password)
-    if user is None:
+    person = accounts.check_login(body.email, body.password)
+    if person is None:
         raise refuse("wrong_login", "Email or password is not correct.")
-    start_session(request, user)
-    return s.SessionOut(person=s.PersonOut.of(user))
+    accounts.sign_in(request, person)
+    return s.SessionOut(person=s.PersonOut.of(person))
 
 
 @entrance.post("/logout", response={204: None})
 def logout(request: HttpRequest) -> Status[None]:
-    end_session(request)
+    accounts.sign_out(request)
     return Status(204, None)
 
 
@@ -71,18 +67,16 @@ def see_invitation(request: HttpRequest, secret: str) -> s.InvitedOut:
 @entrance.post("/invitations/{secret}", response=s.SessionOut)
 def accept_invitation(request: HttpRequest, secret: str, body: s.AcceptIn) -> s.SessionOut:
     guard.limit(request, guard.SECRETS)
-    user = invitations.accept(secret, name=body.name, password=body.password)
-    start_session(request, user)
-    return s.SessionOut(person=s.PersonOut.of(user))
+    person = invitations.accept(secret, name=body.name, password=body.password)
+    accounts.sign_in(request, person)
+    return s.SessionOut(person=s.PersonOut.of(person))
 
 
 @router.post("/password", response={204: None})
 def change_password(request: HttpRequest, body: s.PasswordIn) -> Status[None]:
     """Signs the person out everywhere else."""
-    user = guard.person(request)
-    count(guard.SECRETS, str(user.pk))
-    accounts.change_password(user, body.old, body.new)
-    update_session_auth_hash(request, user)
+    count(guard.SECRETS, str(guard.person(request).id))
+    accounts.change_password(request, body.old, body.new)
     return Status(204, None)
 
 

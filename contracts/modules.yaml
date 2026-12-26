@@ -38,31 +38,31 @@ questiontypes:
     Q9: {text: "A new type needs no change in any other module: it can be asked, answered, searched and downloaded"}
 accounts:
   offers:
-    Person: {text: Somebody who works in the studio, open: comes next}
-    Person.id: {text: A random number that never changes, open: comes next}
-    Person.email: {text: "In small letters, without spaces around it", open: comes next}
-    Person.name: {text: As others see it, open: comes next}
-    Person.is_administrator: {text: Whether they may invite people to the platform, open: comes next}
-    Person.can_create_projects: {text: Whether they may start projects of their own, open: comes next}
-    find: {text: "The person with this email, or nobody", open: comes next}
-    people: {text: "Several people by their number, in one question to the database", open: comes next}
-    normal_email: {text: The one way to write an email, open: comes next}
-    check_login: {text: "The person with this email and password, or nobody", open: comes next}
-    create: {text: A new account, open: comes next}
-    allow_projects: {text: Lets somebody start projects, open: comes next}
-    make_administrator: {text: Lets somebody invite people to the platform, open: comes next}
-    sign_in: {text: Remembers in this browser who somebody is, open: comes next}
-    sign_out: {text: Forgets it again, open: comes next}
-    signed_in: {text: "Who is signed in in this browser, or nobody", open: comes next}
-    change_password: {text: A new password for the person signed in here, open: comes next}
+    Person: {text: Somebody who works in the studio}
+    Person.id: {text: A random number that never changes}
+    Person.email: {text: "In small letters, without spaces around it"}
+    Person.name: {text: As others see it}
+    Person.is_administrator: {text: Whether they may invite people to the platform}
+    Person.can_create_projects: {text: Whether they may start projects of their own}
+    find: {text: "The person with this email, or nobody"}
+    people: {text: "Several people by their number, in one question to the database"}
+    normal_email: {text: The one way to write an email}
+    check_login: {text: "The person with this email and password, or nobody"}
+    create: {text: A new account}
+    allow_projects: {text: Lets somebody start projects}
+    make_administrator: {text: Lets somebody invite people to the platform}
+    sign_in: {text: Remembers in this browser who somebody is}
+    sign_out: {text: Forgets it again}
+    signed_in: {text: "Who is signed in in this browser, or nobody"}
+    change_password: {text: A new password for the person signed in here}
   promises:
-    G1: {text: "An email belongs to at most one account, however it is written", open: comes next}
-    G2: {text: "Only the right password opens an account, and nothing tells whether an email has one, not even the time it takes", open: comes next}
-    G3: {text: A weak password is refused with every reason at once, open: comes next}
-    G4: {text: A new password needs the old one and signs the person out everywhere else, open: comes next}
-    G5: {text: An account that is switched off and a browser that signed out are shut at once, open: comes next}
-    G6: {text: "Others learn who somebody is, never anything about the password", open: comes next}
-    G7: {text: "Rights are given one by one: starting projects does not include inviting people", open: comes next}
+    G1: {text: "An email belongs to at most one account, however it is written"}
+    G2: {text: "Only the right password opens an account, and nothing tells whether an email has one, not even the time it takes"}
+    G3: {text: A weak password is refused with every reason at once}
+    G4: {text: A new password needs the old one and signs the person out everywhere else}
+    G5: {text: An account that is switched off and a browser that signed out are shut at once}
+    G6: {text: "Others learn who somebody is, never anything about the password"}
+    G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
 web/packages/questions:
   offers:
     QuestionField: {text: One question as participants see it}
