@@ -5,14 +5,14 @@ import { forgetful } from './memory'
 import type { AppProps } from './services'
 import { type Opened, openSurvey } from './survey'
 import { SurveyScreen, type SurveyScreenProps } from './SurveyScreen'
-import { wordsFor } from './words'
+import { wordsAlone } from './words'
 
 type State = Opened | { kind: 'loading' } | { kind: 'failed' }
 
 export function App({ address, services, onReady }: AppProps) {
   const [state, setState] = useState<State>(address ? { kind: 'loading' } : { kind: 'missing' })
   const language = navigator.language
-  const words = wordsFor(language)
+  const words = wordsAlone(language)
 
   const load = useCallback(() => {
     if (!address) return
@@ -24,7 +24,7 @@ export function App({ address, services, onReady }: AppProps) {
 
   if (state.kind === 'open' && address)
     return <People {...{ address, services, onReady }} survey={state.survey} others={state.others} />
-  if (state.kind === 'closed') return <Message title={state.title}>{words.closed}</Message>
+  if (state.kind === 'closed') return <Message title={state.title}>{state.message}</Message>
   if (state.kind === 'missing') return <Message>{words.notFound}</Message>
   if (state.kind === 'failed')
     return (

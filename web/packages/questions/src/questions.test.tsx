@@ -125,17 +125,19 @@ it('[W1] reminds people not to write names, and ignores empty texts', async () =
 
 it('[W2] describes stored answers in the words people saw', () => {
   const german = (texts: Record<string, string>) => texts.de ?? ''
-  expect(describe(slider, 80, german)).toBe('80')
-  expect(describe(text, 'kühl', german)).toBe('kühl')
-  expect(describe(steps, { step: 'old' }, german)).toBe('Früher')
-  expect(describe(steps, { step: null }, german)).toBe('Weiss nicht')
-  expect(describe({ ...steps, unsure: null }, { step: null }, german)).toBe('')
-  expect(describe(many, { options: ['noise', 'old'], other: 'Wind' }, german)).toBe('Lärm, Früher, Wind')
-  expect(describe(one, { options: ['shade'], other: null }, german)).toBe('Schatten')
-  expect(describe(influence, { shade: 0.5, noise: -1, old: 0 }, german)).toBe(
+  expect(describe(slider, 80, german, WORDS)).toBe('80')
+  expect(describe(text, 'kühl', german, WORDS)).toBe('kühl')
+  expect(describe(steps, { step: 'old' }, german, WORDS)).toBe('Früher')
+  expect(describe(steps, { step: null }, german, WORDS)).toBe('Weiss nicht')
+  expect(describe({ ...steps, unsure: null }, { step: null }, german, WORDS)).toBe('')
+  expect(describe(many, { options: ['noise', 'old'], other: 'Wind' }, german, WORDS)).toBe(
+    'Lärm, Früher, Wind',
+  )
+  expect(describe(one, { options: ['shade'], other: null }, german, WORDS)).toBe('Schatten')
+  expect(describe(influence, { shade: 0.5, noise: -1, old: 0 }, german, WORDS)).toBe(
     'Schatten +0.5, Lärm -1, Früher 0',
   )
-  expect(describe(one, { options: ['gone'], other: null }, german)).toBe('gone')
+  expect(describe(one, { options: ['gone'], other: null }, german, WORDS)).toBe('gone')
 })
 
 it('[W3] [Q8] only a scale colours the markers, by the place between its ends', () => {

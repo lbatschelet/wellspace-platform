@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import { AnswerSummary } from './AnswerSummary'
 import { markers } from './markers'
 import type { Sent } from './outbox'
-import { wordsFor } from './words'
+import { SURVEY, words } from '../../../tests/survey-world'
 
 const base = { help: {}, about_person: false, retired: false }
 const questions: Question[] = [
@@ -17,9 +17,9 @@ const questions: Question[] = [
   },
   { ...base, key: 'note', type: 'text', rows: 3, max_length: 100, label: { de: 'Bemerkung' } },
 ]
-const survey = { questions, marker_question: 'mood', palette: 'default' } as unknown as Survey
+const look = { marker_question: 'mood', palette: 'default' } as const
+const survey: Survey = { ...SURVEY, ...look, questions }
 const position = { e: 1, n: 2, h: 3 }
-const words = wordsFor('de')
 const GREY = '#8b8f9c'
 
 const theirs = (id: string, answers: Record<string, unknown>): OthersAnswer => ({ id, position, answers })

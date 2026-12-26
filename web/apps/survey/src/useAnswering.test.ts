@@ -3,7 +3,7 @@ import { type Api, createApi, type Survey } from '@wellspace/api'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { useAnswering } from './useAnswering'
-import { wordsFor } from './words'
+import { words } from '../../../tests/survey-world'
 
 const survey = { version: 1, info: {}, consent: {}, default_language: 'de' } as unknown as Survey
 const spot = { e: 2_681_250, n: 1_249_250, h: 402 }
@@ -30,7 +30,7 @@ async function answerAt(station: string | null) {
     useAnswering({
       address: { survey: 'heat', station, kiosk: false },
       services: { api, device: session, session } as never,
-      ...{ survey, outbox: {} as never, language: 'de', words: wordsFor('de') },
+      ...{ survey, outbox: {} as never, language: 'de', words },
     }),
   )
   await act(async () => {
