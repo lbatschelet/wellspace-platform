@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import io
-import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime, tzinfo
 from typing import TYPE_CHECKING
@@ -11,12 +9,13 @@ from zoneinfo import ZoneInfo
 
 from wellspace.answers import contract as answers
 from wellspace.common.errors import NotAllowedError
-from wellspace.export import codebook, table
+from wellspace.export import archive, codebook, table
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from uuid import UUID
 
     from wellspace.answers.contract import Answer, Shelf, Submission
@@ -28,8 +27,6 @@ if TYPE_CHECKING:
 FORMAT = 1
 SWISS_TIME = ZoneInfo("Europe/Zurich")
 _NO_VALUE: dict[str, Cell] = {"": None}
-# ZIP files carry a time of writing. A fixed one keeps equal data equal.
-_NO_TIME = (1980, 1, 1, 0, 0, 0)
 
 BASE_COLUMNS = {
     "format": "Version of this file format",
@@ -66,7 +63,8 @@ QUESTION_COLUMNS = {
 @dataclass(frozen=True, slots=True)
 class File:
     name: str
-    content: bytes
+    # To be sent once, piece by piece.
+    content: Iterator[bytes]
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,13 +191,12 @@ def download(who: Access, survey_id: UUID, shelf: Shelf = "all") -> File:
     survey = surveys.get(who, survey_id)
     export = _Export(who, survey, shelf)
     name = f"wellspace-{survey.key}" + ("" if shelf == "all" else f"-only-{shelf}")
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for file, content in (
-            ("submissions", export.per_submission()),
-            ("answers", export.per_question()),
-            ("codebook", export.codebook()),
-        ):
-            archive.writestr(zipfile.ZipInfo(f"{name}-{file}.csv", _NO_TIME), content, zipfile.ZIP_DEFLATED)
+    # Written before anything is sent: then a mistake is still an error message and not half a file, and
+    # nothing has to be read from the database when the request is over and the project closed.
+    files = [
+        (f"{name}-submissions.csv", [export.per_submission()]),
+        (f"{name}-answers.csv", [export.per_question()]),
+        (f"{name}-codebook.csv", [export.codebook()]),
+    ]
     projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
-    return File(f"{name}.zip", buffer.getvalue())
+    return File(f"{name}.zip", archive.stream(files))

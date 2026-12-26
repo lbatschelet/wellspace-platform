@@ -9,6 +9,7 @@ from uuid import UUID
 
 import pytest
 from django.test import Client
+from pytest_django import DjangoAssertNumQueries
 
 from tests.world import INSIDE, Visit, World, document, fixed
 from wellspace.answers import contract as answers
@@ -23,7 +24,7 @@ Rows = list[dict[str, str]]
 
 
 def unpack(world: World, survey: UUID, shelf: answers.Shelf = "all") -> dict[str, Rows]:
-    content = download(world.access, survey, shelf).content
+    content = b"".join(download(world.access, survey, shelf).content)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         return {
             name.rsplit("-", 1)[1].removesuffix(".csv"): list(
@@ -163,10 +164,10 @@ def test_the_codebook_explains_every_column(world: World, survey: UUID) -> None:
 def test_the_same_data_gives_the_same_file(world: World, survey: UUID, visitor: Client) -> None:
     for _ in range(10):
         Visit(visitor).submit()
-    file = download(world.access, survey)
-    assert download(world.access, survey) == file
+    first, second = (b"".join(download(world.access, survey).content) for _ in range(2))
+    assert first == second
     # The time of the download would show only if a second passed in between.
-    with zipfile.ZipFile(io.BytesIO(file.content)) as archive:
+    with zipfile.ZipFile(io.BytesIO(first)) as archive:
         assert {entry.date_time for entry in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
 
 
@@ -175,7 +176,7 @@ def test_the_same_data_gives_the_same_file(world: World, survey: UUID, visitor: 
 def test_no_answer_runs_as_a_formula(world: World, visitor: Client, text: str) -> None:
     survey = world.published(**fixed("note")).survey
     Visit(visitor).submit(note={"state": "answered", "value": text})
-    content = download(world.access, survey).content
+    content = b"".join(download(world.access, survey).content)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         raw = archive.read("wellspace-hitze-submissions.csv")
     assert raw.startswith(b"\xef\xbb\xbf")
@@ -238,3 +239,19 @@ def test_a_download_is_whole_although_somebody_publishes_meanwhile(
     monkeypatch.setattr(surveys, "versions", meanwhile)
     assert [row["survey_version"] for row in unpack(world, survey)["submissions"]] == ["1"]
     assert [row["survey_version"] for row in unpack(world, survey)["submissions"]] == ["1", "2"]
+
+
+@pytest.mark.promise("X4")
+def test_the_browser_gets_the_file_in_pieces(
+    world: World, survey: UUID, django_assert_num_queries: DjangoAssertNumQueries
+) -> None:
+    reply: Any = world.client(world.owner).get(world.url(f"/surveys/{survey}/download"))
+    assert reply.streaming
+    assert reply["Content-Type"] == "application/zip"
+    assert reply["Content-Disposition"] == 'attachment; filename="wellspace-hitze.zip"'
+    assert reply["Cache-Control"] == "no-store"
+    # The project is closed again by now, so nothing may be missing from the database.
+    with django_assert_num_queries(0):
+        pieces = list(reply.streaming_content)
+    assert len(pieces) > 3
+    assert b"".join(pieces) == b"".join(download(world.access, survey).content)
