@@ -21,6 +21,8 @@ export interface SurveyScreenProps {
   survey: Survey
   others: OthersAnswer[]
   onReady: AppProps['onReady']
+  /** Only where a device goes from person to person. */
+  onNextPerson: (() => void) | undefined
 }
 
 function useLanguage({ services: { device }, survey }: SurveyScreenProps) {
@@ -41,7 +43,7 @@ function look({ project }: Survey): CSSProperties {
 }
 
 export function SurveyScreen(props: SurveyScreenProps) {
-  const { address, services, survey, others, onReady } = props
+  const { address, services, survey, others, onReady, onNextPerson } = props
   const { language, setLanguage, words, say } = useLanguage(props)
   const { outbox, sent } = useOutbox(services.api, address.survey, services.device, onReady)
   const answering = useAnswering({ address, services, survey, outbox, language, words })
@@ -71,7 +73,7 @@ export function SurveyScreen(props: SurveyScreenProps) {
         {...{ survey, words, say, place, language, floor }}
         onFloor={setFloor}
         onLanguage={setLanguage}
-        answering={answering}
+        {...{ answering, onNextPerson }}
         newHere={sent.length === 0}
         legend={shown.markers.length > 0}
         onInfo={() => {
@@ -85,7 +87,7 @@ export function SurveyScreen(props: SurveyScreenProps) {
           answering.look()
         }}
       />
-      <Dialogs {...{ survey, words, say, answering, sent, others }} links={!address.kiosk} />
+      <Dialogs {...{ survey, words, say, answering, sent, others, onNextPerson }} links={!address.kiosk} />
     </main>
   )
 }
@@ -98,9 +100,10 @@ interface DialogsProps {
   sent: readonly Sent[]
   others: OthersAnswer[]
   links: boolean
+  onNextPerson: (() => void) | undefined
 }
 
-function Dialogs({ answering, sent, others, links, ...shared }: DialogsProps) {
+function Dialogs({ answering, sent, others, links, onNextPerson, ...shared }: DialogsProps) {
   const { mode, look } = answering
   const close = () => {
     look()
@@ -134,8 +137,9 @@ function Dialogs({ answering, sent, others, links, ...shared }: DialogsProps) {
             answering.open({ kind: 'choosing' })
           }}
           onDone={() => {
-            look(shared.words.finished)
+            look(onNextPerson ? null : shared.words.finished)
           }}
+          onNextPerson={onNextPerson}
         >
           {answering.status}
         </DoneDialog>

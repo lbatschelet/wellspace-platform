@@ -11,10 +11,11 @@ export interface NextStepProps {
   newHere: boolean
   /** Whether the place is there. */
   ready: boolean
+  onNextPerson: (() => void) | undefined
 }
 
 /** Always at the same spot: what to do now, and the button for it. Nothing while a window asks for something. */
-export function NextStep({ words, answering, newHere, ready }: NextStepProps) {
+export function NextStep({ words, answering, newHere, ready, onNextPerson }: NextStepProps) {
   const { mode } = answering
   if (mode.kind === 'consent' || mode.kind === 'answering') return null
   const cancel = (
@@ -54,7 +55,18 @@ export function NextStep({ words, answering, newHere, ready }: NextStepProps) {
       {words.add}
     </Button>
   )
-  if (!newHere || !ready) return add
+  if (!ready) return add
+  if (!newHere)
+    return (
+      <div className="next-step-buttons">
+        {add}
+        {onNextPerson && (
+          <Button size="large" onClick={onNextPerson}>
+            {words.nextPerson}
+          </Button>
+        )}
+      </div>
+    )
   const gestures = (
     <>
       <span className="for-fingers">{words.gesturesTouch}</span>

@@ -95,7 +95,7 @@ export const A_TO_M = {
   Example: 'Beispiel',
   Failed: 'Fehlgeschlagen',
   Farther: 'Weiter weg',
-  'For a shared tablet:': 'Für ein gemeinsames Tablet:',
+  'For a tablet that goes from person to person:': 'Für ein Tablet, das von Person zu Person geht:',
   'For phones:': 'Für Handys:',
   Forest: 'Wald',
   'GLB files normally have Y pointing up.': 'In GLB-Dateien zeigt normalerweise Y nach oben.',

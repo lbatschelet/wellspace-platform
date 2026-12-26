@@ -31,11 +31,13 @@ export interface MapControlsProps {
   /** Whether there is anything on the map that a legend explains. */
   legend: boolean
   onInfo: () => void
+  /** Only where a device goes from person to person. */
+  onNextPerson: (() => void) | undefined
 }
 
 /** Everything that floats above the 3D place. */
 export function MapControls(props: MapControlsProps) {
-  const { words, place, answering, newHere, legend } = props
+  const { words, place, answering, newHere, legend, onNextPerson } = props
   if (!place.place && !place.failed)
     return (
       <>
@@ -50,7 +52,7 @@ export function MapControls(props: MapControlsProps) {
       <Header {...props} />
       <Floors {...props} />
       <footer className="controls-bottom">
-        <NextStep {...{ words, answering, newHere }} ready={place.place !== null} />
+        <NextStep {...{ words, answering, newHere, onNextPerson }} ready={place.place !== null} />
         {legend && answering.mode.kind !== 'confirming' && <Legend {...props} />}
       </footer>
       {place.failed && (

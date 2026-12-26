@@ -139,6 +139,20 @@ test('[A17] a shared tablet remembers nothing', async ({ page }) => {
   expect(stored).toBe(0)
 })
 
+test('[U8] a shared tablet goes from one person to the next', async ({ page }) => {
+  await open(page, '/kiosk/turbinenplatz/brunnen')
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await page.getByRole('button', { name: 'Nächste Person' }).click()
+  await page.getByRole('button', { name: 'Los geht’s' }).click()
+  await expect(page.getByRole('heading', { name: 'Schau dich um und markiere eine Stelle.' })).toBeVisible()
+  await markSpot(page)
+  // Everybody is asked for consent anew.
+  await expect(page.getByRole('button', { name: 'Einverstanden, weiter' })).toBeVisible()
+})
+
 test('[D7] the credit for the map data is always shown', async ({ page }) => {
   await open(page)
   await expect(page.getByText('Umriss von Hand gezeichnet')).toBeVisible()

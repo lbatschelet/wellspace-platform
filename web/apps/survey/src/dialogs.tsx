@@ -59,12 +59,14 @@ export interface DoneDialogProps {
   children: ReactNode
   onAnother: () => void
   onDone: () => void
+  /** Only where a device goes from person to person. */
+  onNextPerson: (() => void) | undefined
 }
 
-export function DoneDialog({ words, children, onAnother, onDone }: DoneDialogProps) {
+export function DoneDialog({ words, children, onAnother, onDone, onNextPerson }: DoneDialogProps) {
   const footer = (
     <>
-      <Button onClick={onDone}>{words.done}</Button>
+      <Button onClick={onNextPerson ?? onDone}>{onNextPerson ? words.nextPerson : words.done}</Button>
       <Button kind="primary" onClick={onAnother}>
         {words.another}
       </Button>
