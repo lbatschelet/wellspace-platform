@@ -209,7 +209,7 @@ it('[K6] shows the photo beside the words it came with', async () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('link', { name: 'Download with photos' })).toHaveAttribute(
     'href',
-    '/api/studio/projects/p1/surveys/s1/download?shelf=all&photos=true',
+    '/api/studio/projects/p1/surveys/s1/download?shelf=all&files=true',
   )
 })
 

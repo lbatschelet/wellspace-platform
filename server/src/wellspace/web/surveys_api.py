@@ -122,10 +122,10 @@ def remove_file(request: HttpRequest, project: UUID, file: UUID, body: s.RemoveI
 
 @router.get(SURVEY + "/download")
 def download_answers(
-    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all", *, photos: bool = False
+    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all", *, files: bool = False
 ) -> StreamingHttpResponse:
     who = guard.enter(request, project)
-    file = export.download(who, survey, shelf, with_photos=photos)
+    file = export.download(who, survey, shelf, with_files=files)
     return StreamingHttpResponse(
         file.content,
         content_type="application/zip",

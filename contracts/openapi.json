@@ -4110,11 +4110,11 @@
           },
           {
             "in": "query",
-            "name": "photos",
+            "name": "files",
             "required": false,
             "schema": {
               "default": false,
-              "title": "Photos",
+              "title": "Files",
               "type": "boolean"
             }
           }

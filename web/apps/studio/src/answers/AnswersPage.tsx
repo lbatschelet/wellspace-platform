@@ -53,7 +53,7 @@ export function AnswersPage() {
               {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
             </a>
             {project.isOwner && takesPhotos && (
-              <a className="button-link" href={`${download}&photos=true`}>
+              <a className="button-link" href={`${download}&files=true`}>
                 {t('Download with photos')}
               </a>
             )}

@@ -2722,7 +2722,7 @@ export interface operations {
   wellspace_web_surveys_api_download_answers: {
     parameters: {
       query?: {
-        photos?: boolean
+        files?: boolean
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
       }
       header?: never

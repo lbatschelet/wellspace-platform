@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from wellspace.answers import contract as answers
 from wellspace.common.errors import NotAllowedError
-from wellspace.export import archive, codebook, photos, table
+from wellspace.export import archive, attached, codebook, table
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
@@ -211,14 +211,14 @@ def _parts(question: Question | None, answer: Answer | None) -> dict[str, Cell]:
     return dict(zip(question.columns(), question.cells(answer.value), strict=True))
 
 
-def download(who: Access, survey_id: UUID, shelf: Shelf = "all", *, with_photos: bool = False) -> File:
+def download(who: Access, survey_id: UUID, shelf: Shelf = "all", *, with_files: bool = False) -> File:
     """A download of only part of the answers says so in its name and in every row.
 
-    Pictures tell more about people than numbers do, so only owners get them, and only if they ask.
+    Pictures and voices tell more about people than numbers do, so only owners get them, and only if they ask.
     """
     if not who.may_download:
         raise NotAllowedError
-    if with_photos:
+    if with_files:
         who.require_owner()
     survey = surveys.get(who, survey_id)
     export = _Export(who, survey, shelf)
@@ -231,12 +231,12 @@ def download(who: Access, survey_id: UUID, shelf: Shelf = "all", *, with_photos:
         (f"{name}-codebook.csv", [export.codebook()]),
     ]
     parts: Iterator[archive.Part] = iter(files)
-    if with_photos:
-        parts = chain(files, photos.parts(name, _with_their_photos(export.submissions, shelf)))
-    projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "photos": with_photos})
+    if with_files:
+        parts = chain(files, attached.parts(name, _with_their_files(export.submissions, shelf)))
+    projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "files": with_files})
     return File(f"{name}.zip", archive.stream(parts))
 
 
-def _with_their_photos(submissions: list[Submission], shelf: Shelf) -> list[UUID]:
-    """Photos of answers that were set aside come only with a download of just those."""
+def _with_their_files(submissions: list[Submission], shelf: Shelf) -> list[UUID]:
+    """Files of answers that were set aside come only with a download of just those."""
     return [entry.id for entry in submissions if shelf == "set_aside" or entry.set_aside is None]

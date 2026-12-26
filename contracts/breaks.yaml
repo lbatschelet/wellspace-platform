@@ -1649,7 +1649,7 @@ X1:
 - what: Nobody learns of it
   file: server/src/wellspace/export/download.py
   change: |2
-        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "photos": with_photos})
+        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "files": with_files})
   to: ''
 X2:
 - what: Versions are read before the answers
