@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, StreamingHttpResponse
 from ninja import Query, Router, Status
 
 from wellspace.answers import contract as answers
@@ -101,10 +101,12 @@ def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.Selecti
 
 
 @router.get(SURVEY + "/download")
-def download_answers(request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all") -> HttpResponse:
+def download_answers(
+    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all"
+) -> StreamingHttpResponse:
     who = guard.enter(request, project)
     file = export.download(who, survey, shelf)
-    return HttpResponse(
+    return StreamingHttpResponse(
         file.content,
         content_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{file.name}"', "Cache-Control": "no-store"},

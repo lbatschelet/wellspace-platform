@@ -356,12 +356,13 @@ export:
   offers:
     File: {text: A file for the browser}
     File.name: {text: "Names the survey, and the selection if there is one"}
-    File.content: {text: The bytes of a ZIP file}
+    File.content: {text: "The bytes of a ZIP file, piece by piece, to be sent once"}
     download: {text: "All answers of a survey, or those on one shelf, with a codebook"}
   promises:
     X1: {text: "Only who may download gets a file, and every download is recorded"}
     X2: {text: "A file is whole, also if somebody publishes or answers while it is made"}
     X3: {text: "A download takes the same number of questions to the database, however many answers there are"}
+    X4: {text: "What is ready of a file is sent before the rest is read, so its size does not fill the memory"}
 worker/glb_read:
   offers:
     read_glb: {text: "All triangles of a GLB file, where the file puts them"}

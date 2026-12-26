@@ -832,9 +832,9 @@ F8:
   change: .order_by("created_at", "pk")
   to: .order_by("?")
 - what: The time of the download is in the file
-  file: server/src/wellspace/export/download.py
-  change: '"{name}-{file}.csv", _NO_TIME)'
-  to: '"{name}-{file}.csv", datetime.now(UTC).timetuple()[:6])'
+  file: server/src/wellspace/export/archive.py
+  change: entry = zipfile.ZipInfo(name)
+  to: entry = zipfile.ZipInfo(name, __import__("time").localtime()[:6])
 F9:
 - what: No mark for Excel
   file: server/src/wellspace/export/table.py
@@ -1460,6 +1460,12 @@ X3:
   file: server/src/wellspace/export/download.py
   change: '        rows = (self.base(s) + self._wide(s) for s in self.submissions)'
   to: '        rows = (self.base(s) + self._wide(s) for s in self.submissions if surveys.for_participants(self.survey.key))'
+X4:
+- what: The whole file is made before any of it is sent
+  file: server/src/wellspace/export/archive.py
+  change: |2
+                        yield outbox.take()
+  to: ''
 R1:
 - what: A strip shows every second triangle from behind
   file: worker/src/wellspace_worker/glb_read.py
