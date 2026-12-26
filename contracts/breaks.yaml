@@ -1653,6 +1653,19 @@ U6:
   file: web/apps/survey/src/usePlace.ts
   change: spot?.position ?
   to: '!spot ?'
+U7:
+- what: Asks its questions without letting one check the spot
+  file: web/apps/survey/src/useAnswering.ts
+  change: 'setMode({ kind: ''confirming'', position })'
+  to: void begin(position, false)
+- what: The spot cannot be moved any more
+  file: web/apps/survey/src/SurveyScreen.tsx
+  change: mode.kind === 'choosing' || mode.kind === 'confirming'
+  to: mode.kind === 'choosing'
+- what: Leaves people alone after they answered
+  file: web/apps/survey/src/useAnswering.ts
+  change: '{ kind: ''done'' }'
+  to: '{ kind: ''looking'' }'
 V1:
 - what: What is written while it saves is overwritten
   file: web/apps/studio/src/editor/useDraft.ts

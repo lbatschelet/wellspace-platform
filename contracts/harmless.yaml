@@ -248,3 +248,7 @@
   change: 'return replace(part, normals=None) if (turned > ALMOST_FLAT).mean() > MOSTLY else part'
   to: 'return replace(part, normals=None) if (turned >= ALMOST_FLAT).mean() > MOSTLY else part'
   because: No direction lies exactly at the threshold.
+- file: web/apps/survey/src/usePlace.ts
+  change: 'if (closeUp) viewer.current?.focus(closeUp.spot, closeUp.coveredBelow)'
+  to: 'if (closeUp) viewer.current.focus(closeUp.spot, closeUp.coveredBelow)'
+  because: A spot can only be chosen in a view, so there is one. The compiler cannot know that.

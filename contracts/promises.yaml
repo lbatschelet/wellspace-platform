@@ -78,6 +78,7 @@ U: # Survey app
   U4: {text: "Own answers can be read and taken back, those of others only read"}
   U5: {text: "A visit belongs to one station: the same browser at another station begins a new one"}
   U6: {text: "The place opens where the visit began, and one can always return there"}
+  U7: {text: "The app always says what to do next, and a spot can be moved until it is confirmed"}
 V: # Studio
   V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
   V2: {text: "Who may only look sees everything, and nothing that would change it"}
