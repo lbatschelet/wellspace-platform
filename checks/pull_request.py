@@ -12,6 +12,8 @@ The pull request as a whole:
 
 - Changes of rules are pointed out.
 - The numbers in checks/known.json fall.
+- The version before still works on a database that the new migrations have changed: after a failed update it
+  runs there again.
 
 Of a commit that merges two branches only the lines count that are in neither of them.
 """
@@ -24,6 +26,8 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import cached_property
 from pathlib import Path
 from typing import Any
@@ -44,6 +48,9 @@ KINDS = {
     r"|web/[^/]*(config|knip|jscpd)[^/]*",
     "code": r"(server|worker)/src/.*|web/(apps|packages)/[^/]+/src/.*",
 }
+PREPARES = "tests/test_lock.py"
+"""Any test that needs the database: it runs all migrations first."""
+MIGRATION = re.compile(r"server/src/wellspace/\w+/migrations/\d+_\w+\.py")
 A_TEST = re.compile(r".*/test_\w+\.py|.*\.(test|spec)\.tsx?")
 
 
@@ -161,15 +168,34 @@ class Change:
         return problems
 
     def _pass_on_old_code(self, part: str, tests: list[str], changed: list[str]) -> bool:
-        with tempfile.TemporaryDirectory(prefix="wellspace-first-") as folder:
-            old = Path(folder) / "old"
-            git("worktree", "add", "--detach", str(old), self.base)
-            try:
-                there = [name for name in tests if self._now(name)]
-                git("-C", str(old), "checkout", git("rev-parse", self.end).strip(), "--", *there)
-                return all_pass(part, changed, old)
-            finally:
-                git("worktree", "remove", "--force", str(old))
+        with old_code(self.base) as old:
+            there = [name for name in tests if self._now(name)]
+            git("-C", str(old), "checkout", git("rev-parse", self.end).strip(), "--", *there)
+            return all_pass(part, changed, old)
+
+    def can_go_back(self) -> list[str]:
+        """Runs the server's old tests with the old code, on a database with the new migrations."""
+        if not any(MIGRATION.fullmatch(name) for name in self.lines):
+            return []
+        with old_code(self.base) as old:
+            if not all_pass("server", ["--create-db", "--reuse-db", PREPARES], ROOT):
+                return ["The new migrations do not run"]
+            if all_pass("server", ["--reuse-db"], old):
+                return []
+        advice = "Only add now, as `null` or with a `db_default`, and remove in a later release"
+        return [f"The version before does not work with the new migrations. {advice}"]
+
+
+@contextmanager
+def old_code(version: str) -> Iterator[Path]:
+    """A copy of the repository as it was then."""
+    with tempfile.TemporaryDirectory(prefix="wellspace-old-") as folder:
+        old = Path(folder) / "old"
+        git("worktree", "add", "--detach", str(old), version)
+        try:
+            yield old
+        finally:
+            git("worktree", "remove", "--force", str(old))
 
 
 def _exceptions(tools: dict[str, Any]) -> set[tuple[str, str]]:
@@ -205,12 +231,12 @@ def all_pass(part: str, tests: list[str], folder: Path) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("base", help="the branch it goes to, such as origin/main")
-    parser.add_argument("--quick", action="store_true", help="do not run the changed tests on the old code")
+    parser.add_argument("--quick", action="store_true", help="do not run anything on the old code")
     given = parser.parse_args()
     whole = Change(given.base)
     if rules := whole.rules():
         sys.stdout.write(f"::warning title=This changes the rules::{', '.join(rules)}\n")
-    problems = whole.risen()
+    problems = whole.risen() + ([] if given.quick else whole.can_go_back())
     for commit in commits(given.base):
         found = commit.problems() + ([] if given.quick else commit.tests_came_first())
         problems += [f"{commit.title}: {problem}" for problem in found]

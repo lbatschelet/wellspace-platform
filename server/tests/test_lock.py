@@ -83,7 +83,8 @@ def test_every_table_is_locked_or_known_to_be_open(db: None) -> None:
     tables = {model._meta.db_table for model in apps.get_models(include_auto_created=True)}
     with connection.cursor() as cursor:
         cursor.execute("SELECT relname FROM pg_class WHERE relrowsecurity")
-        locked = {name for (name,) in cursor.fetchall()}
+        # Only tables this version knows: the database may already be prepared for the next one.
+        locked = {name for (name,) in cursor.fetchall()} & tables
     assert locked == {model._meta.db_table for model in LOCKED}
     assert tables - locked == OPEN
 
