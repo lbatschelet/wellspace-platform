@@ -14,7 +14,7 @@ from wellspace.common.errors import (
     RefusedError,
 )
 from wellspace.common.limits import TooManyError
-from wellspace.surveys.services import ClosedError
+from wellspace.surveys.published import ClosedError
 from wellspace.web import schemas, studio_api, survey_api, surveys_api
 
 api = NinjaAPI(title="Wellspace", version="1", docs_url=None, openapi_url=None)

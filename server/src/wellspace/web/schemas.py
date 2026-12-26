@@ -15,7 +15,7 @@ from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
 from wellspace.places import contract as places
-from wellspace.surveys import services as surveys
+from wellspace.surveys import published
 from wellspace.surveys.document import SurveyDocument
 
 if TYPE_CHECKING:
@@ -297,7 +297,7 @@ class SurveyOut(Strict):
             document=SurveyDocument.model_validate(survey.draft),
             published=[
                 PublishedOut(number=v.number, at=v.published_at, changed=v.document != survey.draft)
-                for v in surveys.versions(survey)
+                for v in published.versions(survey)
             ],
         )
 

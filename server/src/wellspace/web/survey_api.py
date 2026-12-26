@@ -15,7 +15,7 @@ from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
 from wellspace.projects import contract as projects
 from wellspace.questiontypes.contract import Question
-from wellspace.surveys import services as surveys
+from wellspace.surveys import published
 from wellspace.surveys.document import Palette, SurveyDocument
 from wellspace.web import guard
 from wellspace.web.schemas import ProjectLook, place_url, position_of
@@ -86,7 +86,7 @@ def _used(document: SurveyDocument) -> set[str]:
 
 
 def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
-    document = surveys.read(version)
+    document = published.read(version)
     used = _used(document)
     project = projects.find(version.survey.project_id)
     return SurveyForParticipants(
@@ -113,14 +113,14 @@ def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
 
 @router.get("/{key}", response=SurveyForParticipants)
 def open_survey(request: HttpRequest, key: str) -> SurveyForParticipants:
-    return _for_participants(surveys.for_participants(key))
+    return _for_participants(published.for_participants(key))
 
 
 @router.post("/{key}/visits", response={201: VisitOut})
 def start_visit(request: HttpRequest, key: str, body: VisitIn) -> Status[VisitOut]:
     guard.limit(request, guard.VISITS)
     visit = answers.start_visit(key, language=body.language, station=body.station, consent=body.consent)
-    questionnaire = surveys.read(visit.survey_version).questionnaire(visit.questionnaire)
+    questionnaire = published.read(visit.survey_version).questionnaire(visit.questionnaire)
     return Status(
         201,
         VisitOut(
@@ -148,7 +148,7 @@ def withdraw(request: HttpRequest, key: str, submission: UUID, visit: UUID) -> S
 
 @router.get("/{key}/answers", response=list[OthersAnswer])
 def others_answers(request: HttpRequest, key: str) -> list[OthersAnswer]:
-    document, submissions = answers.visible_to_participants(surveys.for_participants(key))
+    document, submissions = answers.visible_to_participants(published.for_participants(key))
     visible = {*document.others_answers.questions, document.marker_question}
     return [
         OthersAnswer(

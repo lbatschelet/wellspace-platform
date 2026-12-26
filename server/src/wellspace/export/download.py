@@ -15,6 +15,7 @@ from wellspace.common.errors import NotAllowedError
 from wellspace.export import codebook, table
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
+from wellspace.surveys import published
 from wellspace.surveys import services as surveys
 
 if TYPE_CHECKING:
@@ -79,7 +80,7 @@ class _Export:
     def __init__(self, who: Access, survey: Survey, shelf: review.Shelf) -> None:
         self.survey = survey
         self.shelf = shelf
-        self.versions = [(version, surveys.read(version)) for version in surveys.versions(survey)]
+        self.versions = [(version, published.read(version)) for version in published.versions(survey)]
         self.places = places.versions({version.place_version_id for version, _ in self.versions})
         self.documents = {version.pk: document for version, document in self.versions}
         found = review.submissions(who, survey.pk, shelf)

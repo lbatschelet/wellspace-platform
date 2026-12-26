@@ -16,7 +16,7 @@ from wellspace.common.lock import OneProjectPerRequest
 from wellspace.places.models import Place, PlaceVersion
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Change
-from wellspace.surveys import services as surveys
+from wellspace.surveys import published
 from wellspace.surveys.models import Survey, SurveyVersion
 
 LOCKED: list[Any] = [
@@ -108,7 +108,7 @@ def test_a_request_sees_only_the_open_project_even_without_a_filter(two: World) 
 @pytest.mark.promise("A5")
 def test_a_participant_is_let_into_the_project_of_the_survey_only(two: World) -> None:
     def work() -> set[Any]:
-        surveys.for_participants("hitze")
+        published.for_participants("hitze")
         return set(Survey.objects.values_list("key", flat=True))
 
     assert in_request(work) == {"hitze"}

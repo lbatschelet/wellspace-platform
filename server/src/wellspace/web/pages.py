@@ -17,7 +17,7 @@ from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotFoundError
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
-from wellspace.surveys import services as surveys
+from wellspace.surveys import published
 
 TYPES = {".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp"}
 YEAR = 60 * 60 * 24 * 365
@@ -37,7 +37,7 @@ def home(_request: HttpRequest) -> HttpResponse:
 def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBase:
     try:
         project = places.unlock(version)
-        public = surveys.is_public(version)
+        public = published.is_public(version)
         if not public:
             _only_members(request, project)
         path = places.locate(version, name)

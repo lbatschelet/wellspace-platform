@@ -8,7 +8,7 @@ A1:
             protect("surveys_surveyversion"),
   to: ''
 - what: Participants get the draft instead of the version
-  file: server/src/wellspace/surveys/services.py
+  file: server/src/wellspace/surveys/published.py
   change: '    return SurveyDocument.model_validate(version.document)'
   to: '    return SurveyDocument.model_validate(version.survey.draft)'
 A2:
@@ -50,7 +50,7 @@ A3:
   to: ''
 A4:
 - what: A closed survey looks as if it did not exist
-  file: server/src/wellspace/surveys/services.py
+  file: server/src/wellspace/surveys/published.py
   change: |2-
             raise ClosedError(read(version))
         return version
@@ -58,7 +58,7 @@ A4:
             raise NotFoundError
         return version
 - what: An unpublished survey says that it is closed
-  file: server/src/wellspace/surveys/services.py
+  file: server/src/wellspace/surveys/published.py
   change: |2-
         if version is None:
             raise NotFoundError
@@ -68,7 +68,7 @@ A4:
             raise ClosedError({})
         if not
 - what: Answers are taken for ever after closing
-  file: server/src/wellspace/surveys/services.py
+  file: server/src/wellspace/surveys/published.py
   change: '    return survey.open or ('
   to: '    return True or survey.open or ('
 A5:
@@ -137,12 +137,12 @@ A9:
 - what: The database confirms before it has written to disk
   file: server/src/wellspace/answers/services.py
   change: |2-
-        document = surveys.read(visit.survey_version)
+        document = published.read(visit.survey_version)
         submission = Submission
   to: |2-
         from django.db import connection
         connection.cursor().execute("SET LOCAL synchronous_commit = off")
-        document = surveys.read(visit.survey_version)
+        document = published.read(visit.survey_version)
         submission = Submission
 A10:
 - what: Required questions are not checked
@@ -343,7 +343,7 @@ B6:
 - what: A saved draft is visible at once
   file: server/src/wellspace/web/survey_api.py
   change: |2-
-        document = surveys.read(version)
+        document = published.read(version)
         used = _used(document)
   to: |2-
         document = SurveyDocument.model_validate(version.survey.draft)

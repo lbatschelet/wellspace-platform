@@ -18,7 +18,7 @@ from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
 from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
-from wellspace.surveys import services as surveys
+from wellspace.surveys import published
 from wellspace.surveys.document import Questionnaire, SurveyDocument
 
 if TYPE_CHECKING:
@@ -48,8 +48,8 @@ class NewSubmission(Strict):
 
 def start_visit(key: str, *, language: str, station: str | None, consent: bool) -> Visit:
     """Draws the questions once. They stay the same for the whole visit."""
-    version = surveys.for_participants(key)
-    document = surveys.read(version)
+    version = published.for_participants(key)
+    document = published.read(version)
     needs_consent = any(text.strip() for text in document.consent.values())
     if needs_consent and not consent:
         raise refuse("consent_missing", "Taking part needs your consent.", "consent")
@@ -91,7 +91,7 @@ def shown_in(visit: Visit) -> list[Shown]:
 
 
 def _visit(key: str, visit_id: UUID) -> Visit:
-    surveys.unlock(key)
+    published.unlock(key)
     visit = (
         Visit.objects.select_related("survey_version__survey")
         .filter(
@@ -110,8 +110,8 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
     saved = Submission.objects.filter(pk=submission_id, visit=visit).first()
     if saved:
         return saved
-    if not surveys.accepts_answers(visit.survey_version.survey):
-        raise surveys.ClosedError(surveys.read(visit.survey_version))
+    if not published.accepts_answers(visit.survey_version.survey):
+        raise published.ClosedError(published.read(visit.survey_version))
     rows = _checked(visit, new)
     try:
         return _save(visit, submission_id, new.position, rows)
@@ -125,7 +125,7 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
 
 @transaction.atomic
 def _save(visit: Visit, submission_id: UUID, position: Position, rows: list[Answer]) -> Submission:
-    document = surveys.read(visit.survey_version)
+    document = published.read(visit.survey_version)
     submission = Submission.objects.create(
         id=submission_id,
         visit=visit,
@@ -149,7 +149,7 @@ def _checked(visit: Visit, new: NewSubmission) -> list[Answer]:
     given = {answer.question: answer for answer in new.answers}
     if len(given) != len(new.answers) or given.keys() - shown.keys():
         raise refuse("not_shown", "There are answers to questions that were not shown.", "answers")
-    document = surveys.read(visit.survey_version)
+    document = published.read(visit.survey_version)
     rows, found = [], []
     for key, required in shown.items():
         answer = given.get(key, GivenAnswer(question=key, state="skipped"))
@@ -191,7 +191,7 @@ def visible_to_participants(
     version: SurveyVersion, limit: int = 5000
 ) -> tuple[SurveyDocument, QuerySet[Submission]]:
     """Approved answers, newest first, if the owner shows them at all."""
-    document = surveys.read(version)
+    document = published.read(version)
     submissions = Submission.objects.filter(
         survey=version.survey, approval=Submission.Approval.APPROVED, withdrawn_at=None
     ).exclude(set_aside__in=SetAside.objects.filter(undone_at=None))
