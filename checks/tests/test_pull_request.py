@@ -91,6 +91,16 @@ def test_400_changed_lines_are_fine_and_one_more_is_too_much(repository: Write) 
     ]
 
 
+def test_a_picture_among_the_tests_can_be_compared(repository: Write) -> None:
+    repository(code="x = 2\n")
+    picture = pull_request.ROOT / "server/tests/face.jpg"
+    picture.parent.mkdir()
+    picture.write_bytes(b"\xff\xd8")
+    repository()
+    assert pull_request.content("work", "server/tests/face.jpg")
+    assert pull_request.Change("main").problems() == []
+
+
 def test_rules_are_changed_alone(repository: Write) -> None:
     repository(rules="LIMIT = 9\n")
     change = pull_request.Change("main")

@@ -59,7 +59,9 @@ def kind(name: str) -> str:
 
 
 def git(*words: str) -> str:
-    return subprocess.run(["git", *words], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    """What git says. Pictures become nonsense, but whether they are there can still be told."""
+    done = subprocess.run(["git", *words], cwd=ROOT, check=True, capture_output=True)
+    return done.stdout.decode(errors="replace")
 
 
 def content(version: str, name: str) -> str:
