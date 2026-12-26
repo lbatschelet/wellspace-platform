@@ -1,5 +1,7 @@
 """Only faults in changed code count, and each is described the way a person would write it down."""
 
+from pathlib import Path
+
 import faults
 import pytest
 
@@ -115,6 +117,15 @@ def test_other_words_for_the_same_are_no_fault() -> None:
     assert not same("a.reshape(-1, 3)", "a.reshape(-1, 4)")
     assert not same("a.reshape(-1, 3)", "a.reshape(+1, 3)")
     assert not same("a.astype(int)", "a.astype(None)")
+
+
+def test_a_copy_of_the_web_apps_finds_the_other_parts_beside_it(tmp_path: Path) -> None:
+    for _ in range(2):  # also if an earlier run was stopped halfway
+        faults.beside(tmp_path / "faults")
+    copy = tmp_path / "faults" / "sandbox"
+    copy.mkdir()
+    assert (copy / ".." / "server" / "src").is_dir()
+    assert (copy / ".." / "worker" / "src").is_dir()
 
 
 def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:

@@ -7,5 +7,6 @@
   "reporters": ["json"],
   "jsonReporter": { "fileName": "test-results/faults.json" },
   "tempDirName": "test-results/faults",
+  "cleanTempDir": "always",
   "allowEmpty": true
 }
