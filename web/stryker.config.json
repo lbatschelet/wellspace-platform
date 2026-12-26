@@ -3,7 +3,7 @@
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "mutator": { "excludedMutations": ["StringLiteral"] },
-  "ignoreStatic": true,
+  "ignoreStatic": false,
   "reporters": ["json"],
   "jsonReporter": { "fileName": "test-results/faults.json" },
   "tempDirName": "test-results/faults",

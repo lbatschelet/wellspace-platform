@@ -1,3 +1,10 @@
 # Faults that `make faults` thinks up and that nobody could ever notice, because the result stays the same.
 # Each with the whole line, what it becomes, and the reason. A fault that a test could notice belongs into a test.
-[]
+- file: web/packages/viewer/src/ring.ts
+  change: 'let [e1, n1] = ring.at(-1) ?? [0, 0]'
+  to: 'let [e1, n1] = ring.at(-1) ?? []'
+  because: Only a ring without corners gets here, and then the numbers are never used.
+- file: web/packages/viewer/src/ring.ts
+  change: 'if (n1 > n !== n2 > n && e < ((e2 - e1) * (n - n1)) / (n2 - n1) + e1) inside = !inside'
+  to: 'if (n1 > n !== n2 > n && e >= (e2 - e1) * (n - n1) / (n2 - n1) + e1) inside = !inside'
+  because: Counts the edges west of a spot instead of those east of it. Around a closed ring both are odd or both even.

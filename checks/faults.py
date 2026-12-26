@@ -30,6 +30,7 @@ CODE = re.compile(r"(server|worker)/src/.+\.py|web/(apps|packages)/[^/]+/src/.+\
 NO_CODE = re.compile(r".*/(migrations|gallery)/.*|.*\.test\.tsx?|web/packages/api/src/schema\.ts")
 HUNK = re.compile(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 TEXT = re.compile(r"'[^']*'|\"[^\"]*\"")
+MESSAGE = re.compile(r"(raise \w+\()?f?['\"]")
 Lines = dict[str, set[int]]
 """Of each file, the numbers of the lines that count."""
 
@@ -42,7 +43,10 @@ class Fault:
 
     @property
     def in_a_text(self) -> bool:
-        return TEXT.sub("", self.change) == TEXT.sub("", self.to)
+        """Another text, or no text at all where an error only explains itself."""
+        if TEXT.sub("", self.change) == TEXT.sub("", self.to):
+            return True
+        return bool(MESSAGE.match(self.change)) and TEXT.sub("None", self.change) == TEXT.sub("None", self.to)
 
 
 def harmless() -> dict[Fault, str]:
@@ -101,15 +105,15 @@ def replaced(shown: str) -> tuple[str, str]:
 
 def python(part: str, lines: Lines, folder: Path) -> list[Fault]:
     """The faults in a copy of this part that no test noticed."""
-    ignored = shutil.ignore_patterns(".venv", "data", ".*_cache", "__pycache__")
-    for name in (part, "contracts", "checks", "worker/src", "web/packages/api/src"):
-        if not (folder / name).exists():
-            shutil.copytree(REPOSITORY / name, folder / name, ignore=ignored)
+    copy = folder / "repository"
+    if not copy.exists():
+        ignored = shutil.ignore_patterns(".git", ".venv", "node_modules", "data", "test-results", ".*_cache")
+        shutil.copytree(REPOSITORY, copy, symlinks=True, ignore=ignored)
     files = [name.removeprefix(f"{part}/") for name in lines]
     settings = {"source_paths": ["src"], "only_mutate": files, "mutants_dir": f"../faults-{part}"}
     if part == "server":
         settings |= {"also_copy": ["manage.py"], "pytest_add_cli_args": ["--reuse-db"]}
-    with (folder / part / "pyproject.toml").open("a") as project:
+    with (copy / part / "pyproject.toml").open("a") as project:
         project.write("\n[tool.mutmut]\n")
         project.writelines(f"{key} = {json.dumps(value)}\n" for key, value in settings.items())
     chosen = [
@@ -119,7 +123,7 @@ def python(part: str, lines: Lines, folder: Path) -> list[Fault]:
     ]
     if not chosen:
         return []
-    done = mutmut(folder / part, "run", *chosen)
+    done = mutmut(copy / part, "run", *chosen)
     if "nothing matches" in done.stderr:
         return []
     if done.returncode:
@@ -127,7 +131,7 @@ def python(part: str, lines: Lines, folder: Path) -> list[Fault]:
     return [
         fault
         for name, numbers in lines.items()
-        for fault in unnoticed(folder / part, folder / f"faults-{part}", name)
+        for fault in unnoticed(copy / part, copy / f"faults-{part}", name)
         if touches(fault, numbers)
     ]
 

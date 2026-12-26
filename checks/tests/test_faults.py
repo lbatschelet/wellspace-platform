@@ -96,6 +96,12 @@ def test_a_changed_text_is_no_fault() -> None:
     assert not faults.Fault("a.py", 'x = say("hi", 1)', 'x = say("hi", 2)').in_a_text
 
 
+def test_a_missing_explanation_is_no_fault_but_a_missing_name_is() -> None:
+    assert faults.Fault("a.py", 'raise ValueError("Too short")', "raise ValueError(None)").in_a_text
+    assert faults.Fault("a.py", '"Export it again.",', "None,").in_a_text
+    assert not faults.Fault("a.py", 'x = y.get("nodes", [])', "x = y.get(None, [])").in_a_text
+
+
 def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:
     for fault, because in faults.harmless().items():
         rows = {row.strip() for row in (faults.REPOSITORY / fault.file).read_text().splitlines()}
