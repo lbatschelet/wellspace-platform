@@ -19,6 +19,8 @@ A: # Survey app and application
   A15: {text: Answers that could not be sent stay on the phone and are sent again}
   A16: {text: An untouched slider is sent as not touched}
   A17: {text: Nothing of a person remains on a shared tablet after a restart}
+  A18: {text: "Questions about the person come last and are asked once per visit, and their answers stand with every spot"}
+  A19: {text: What somebody said about themselves can never be shown to other participants}
 B: # Studio and application
   B1: {text: "Every request is checked for who is asking and what they may do"}
   B2: {text: Someone else's project looks as if it did not exist}
@@ -79,6 +81,7 @@ U: # Survey app
   U5: {text: "A visit belongs to one station: the same browser at another station begins a new one"}
   U6: {text: "The place opens where the visit began, and one can always return there"}
   U7: {text: "The app always says what to do next, and a spot can be moved until it is confirmed"}
+  U8: {text: "On a shared tablet the next person starts at once and sees nothing of the one before, and no answer is lost"}
 V: # Studio
   V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
   V2: {text: "Who may only look sees everything, and nothing that would change it"}

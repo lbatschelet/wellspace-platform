@@ -12,6 +12,7 @@ questiontypes:
     BaseQuestion.key: {text: "Its name in answers and downloads, unique in a survey"}
     BaseQuestion.label: {text: What is asked}
     BaseQuestion.help: {text: An explanation below it}
+    BaseQuestion.about_person: {text: "Whether it asks about the person, and so only once per visit"}
     BaseQuestion.retired: {text: Kept for old answers and no longer asked}
     BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does"}
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
