@@ -162,6 +162,7 @@ files:
     Stored.id: {text: Its number}
     Stored.submission: {text: The answers it came with}
     Stored.question: {text: The key of the question}
+    Stored.kind: {text: "A photo or a voice memo"}
     Stored.state: {text: "arrived, ready, unreadable or removed"}
     Stored.removed_at: {text: "When a project owner removed it, or nothing"}
     Stored.removed_by: {text: "Who that was, or nothing"}
