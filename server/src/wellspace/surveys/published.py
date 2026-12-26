@@ -112,3 +112,8 @@ def is_public(place_version_id: UUID) -> bool:
     except NotFoundError:
         return False
     return True
+
+
+def version_ids(project_id: UUID) -> list[UUID]:
+    rows = SurveyVersion.objects.filter(survey__project_id=project_id)
+    return list(rows.values_list("pk", flat=True))

@@ -8,6 +8,7 @@ from wellspace.surveys.published import (
     is_public,
     unlock,
     version,
+    version_ids,
     versions,
 )
 from wellspace.surveys.services import (
@@ -47,5 +48,6 @@ __all__ = [
     "set_open",
     "unlock",
     "version",
+    "version_ids",
     "versions",
 ]

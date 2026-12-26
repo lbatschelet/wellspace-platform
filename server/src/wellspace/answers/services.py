@@ -11,7 +11,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from pydantic import JsonValue
 
-from wellspace.answers.models import Answer, SetAside, Submission, Visit
+from wellspace.answers.models import ACTIVE_NOTES, Answer, Submission, Visit
 from wellspace.common import geometry
 from wellspace.common.database import erasing
 from wellspace.common.errors import NotFoundError, Problem, RefusedError, refuse
@@ -200,7 +200,7 @@ def visible_to_participants(
     document = version.document
     submissions = Submission.objects.filter(
         survey_id=version.survey, approval=Submission.Approval.APPROVED, withdrawn_at=None
-    ).exclude(set_aside__in=SetAside.objects.filter(undone_at=None))
+    ).exclude(set_aside__in=ACTIVE_NOTES)
     if not document.others_answers.shown:
         submissions = submissions.none()
     return document, submissions.prefetch_related("answers").order_by("-created_at")[:limit]
@@ -208,5 +208,6 @@ def visible_to_participants(
 
 def erase(project_id: UUID) -> None:
     """Removes a deleted project's answers. Call inside `erasing()`."""
-    Submission.objects.filter(survey__project_id=project_id).delete()
-    Visit.objects.filter(survey_version__survey__project_id=project_id).delete()
+    versions = surveys.version_ids(project_id)
+    Submission.objects.filter(visit__survey_version_id__in=versions).delete()
+    Visit.objects.filter(survey_version_id__in=versions).delete()

@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 
-from wellspace.answers.models import SetAside, Submission
+from wellspace.answers.models import ACTIVE_NOTES, SetAside, Submission
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
@@ -24,8 +24,6 @@ if TYPE_CHECKING:
 Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
 
 Approval = Literal["waiting", "approved", "rejected"]
-
-ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
 
 
 def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> QuerySet[Submission]:

@@ -87,7 +87,7 @@ A6:
   to: withdrawn_at=None
 - what: Answers set aside are shown
   file: server/src/wellspace/answers/services.py
-  change: ).exclude(set_aside__in=SetAside.objects.filter(undone_at=None))
+  change: ).exclude(set_aside__in=ACTIVE_NOTES)
   to: )
 - what: Questions the owner did not choose are shown
   file: server/src/wellspace/web/survey_api.py

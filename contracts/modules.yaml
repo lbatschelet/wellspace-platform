@@ -273,7 +273,7 @@ surveys:
     version: {text: "The version that a visit began with, also if it is not the newest any more"}
     is_public: {text: Whether participants may see this version of a place}
     erase: {text: Removes the surveys of a deleted project}
-    version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them", open: comes next}
+    version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them"}
   promises:
     S1: {text: "Members see the surveys of their project, and only owners change them"}
     S2: {text: A web address belongs to one survey on the whole platform}

@@ -105,3 +105,7 @@ class SetAside(models.Model):
 
     def __str__(self) -> str:
         return self.reason
+
+
+# What is set aside now, without what was taken back.
+ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
