@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.files import disk
-from wellspace.files.models import File, Kind
+from wellspace.files.models import File, Kind, State
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -124,10 +124,14 @@ def sweep() -> None:
     """Deletes files whose answer never came, and what a crash left on the disk."""
     limit = timezone.now() - UNUSED
     _delete(submission=None, created_at__lt=limit)
-    known = {str(row.pk) for row in File.objects.all()}
+    known = {str(row.pk) for row in File.objects.exclude(state=State.REMOVED)}
     for path in disk.older_than(limit.timestamp()):
-        if path.name not in known:
+        if path.stem not in known or path.suffix == ".part":
             path.unlink()
+    # The disk failed, or a backup was restored: it never holds what was not cleaned yet.
+    waiting = File.objects.filter(state=State.ARRIVED, created_at__lt=limit)
+    lost = [row.pk for row in waiting if not disk.has_arrived(row.pk)]
+    File.objects.filter(pk__in=lost).update(state=State.UNREADABLE, bytes=0)
 
 
 @transaction.atomic

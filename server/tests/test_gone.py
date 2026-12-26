@@ -13,6 +13,7 @@ from tests.world import Visit, World
 from wellspace.answers import contract as answers
 from wellspace.answers.models import Answer, Submission
 from wellspace.config import gone
+from wellspace.files.models import File
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Project
 
@@ -75,11 +76,15 @@ def test_the_list_names_numbers_and_nothing_else(world: World, survey: None, vis
         visit.submit()
     for visit in visits[:2]:
         visit.withdraw()
+    File.objects.create(
+        id=visits[2].last, project_id=world.project.id, visit=uuid4(), bytes=0, state="removed"
+    )
     projects.delete(world.access)
     [at] = projects.all_deleted().values()
     first, second = sorted(str(visit.last) for visit in visits[:2])
     assert listed().splitlines() == [
-        f"submission {first}", f"submission {second}", f"project {world.project.id} {at.isoformat()}",
+        f"submission {first}", f"submission {second}", f"file {visits[2].last}",
+        f"project {world.project.id} {at.isoformat()}",
     ]  # fmt: skip
 
 

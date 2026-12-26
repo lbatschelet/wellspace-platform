@@ -558,12 +558,12 @@ C7:
   to: '{"format": 1, "id": str(version.pk), "task": version.task, "by": version.created_by.email}'
 C8:
 - what: No memory limit
-  file: worker/src/wellspace_worker/one_job.py
+  file: worker/src/wellspace_worker/confined.py
   change: |2
         resource.setrlimit(resource.RLIMIT_AS, (memory_mb * MEBIBYTE, memory_mb * MEBIBYTE))
   to: ''
 - what: Imports take the computer away from surveys
-  file: worker/src/wellspace_worker/one_job.py
+  file: worker/src/wellspace_worker/confined.py
   change: |2
         os.nice(10)
   to: ''
@@ -1374,6 +1374,43 @@ K3:
   file: server/src/wellspace/files/services.py
   change: ', question=question, submission=None)'
   to: ', question=question)'
+K4:
+- what: The helper that opens photos reaches the internet
+  file: worker/src/wellspace_worker/photos/one_photo.py
+  change: '    forbid_internet()'
+  to: ''
+K5:
+- what: The colour profile goes over, and with it whatever somebody hid there
+  file: worker/src/wellspace_worker/photos/one_photo.py
+  change: '"JPEG", quality=QUALITY)'
+  to: '"JPEG", quality=QUALITY, icc_profile=Image.open(source).info.get("icc_profile"))'
+K6:
+- what: Any member of any project sees it
+  file: server/src/wellspace/files/kept.py
+  change: 'File.objects.filter(pk=number, project_id=who.project.id, state=State.READY)'
+  to: 'File.objects.filter(pk=number, state=State.READY)'
+- what: What had arrived stays on the disk
+  file: server/src/wellspace/files/kept.py
+  change: '        disk.clear_exchange(number)'
+  to: '        result.unlink()'
+K7:
+- what: A file that was lost waits for ever
+  file: server/src/wellspace/files/services.py
+  change: 'if not disk.has_arrived(row.pk)]'
+  to: 'if False]'
+- what: A photo that crashes the helper is tried again without end
+  file: worker/src/wellspace_worker/photos/command.py
+  change: 'if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:'
+  to: 'if ended == UNREADABLE:'
+K8:
+- what: It is only hidden
+  file: server/src/wellspace/files/kept.py
+  change: '    transaction.on_commit(partial(disk.delete, number))'
+  to: '    pass'
+- what: A backup brings it back
+  file: server/src/wellspace/config/gone.py
+  change: '    files.remove_again(single)'
+  to: '    pass'
 K9:
 - what: The file stays on the disk
   file: server/src/wellspace/files/services.py
@@ -1416,6 +1453,16 @@ K14:
   file: server/src/wellspace/files/services.py
   change: '_delete(project_id=project)'
   to: '_delete()'
+K15:
+- what: The helper's result brings a removed photo back
+  file: server/src/wellspace/files/kept.py
+  change: '.filter(pk=number, state=State.ARRIVED).first()'
+  to: '.filter(pk=number).first()'
+K16:
+- what: They come with the valid answers
+  file: server/src/wellspace/export/download.py
+  change: 'if shelf == "set_aside" or entry.set_aside is None]'
+  to: ']'
 N1:
 - what: Consent is not needed
   file: server/src/wellspace/answers/services.py

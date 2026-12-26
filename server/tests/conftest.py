@@ -5,6 +5,7 @@ from django.test import Client
 from pytest_django.fixtures import Settings
 
 from tests.world import World
+from wellspace.files import disk, services
 
 
 @pytest.fixture(autouse=True)
@@ -35,3 +36,9 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     promise = config.getoption("--promise")
     if promise:
         items[:] = [item for item in items if any(promise in m.args for m in item.iter_markers("promise"))]
+
+
+@pytest.fixture(autouse=True)
+def roomy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The computer that runs the tests may have less room than a server."""
+    monkeypatch.setattr(disk, "free", lambda: 20 * services.GB)

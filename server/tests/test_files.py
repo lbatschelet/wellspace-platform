@@ -27,12 +27,6 @@ VISIT = uuid4()
 Commit = Callable[..., Any]
 
 
-@pytest.fixture(autouse=True)
-def roomy(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The computer that runs the tests may have less room than a server."""
-    monkeypatch.setattr(disk, "free", lambda: 20 * services.GB)
-
-
 def send(world: World, content: bytes = b"photo", number: UUID | None = None, **changes: Any) -> UUID:
     number = number or uuid4()
     purpose = files.Purpose(world.project.id, VISIT, "look")

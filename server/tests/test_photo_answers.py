@@ -12,7 +12,7 @@ from tests.world import Visit, World, codes, document, fixed
 from wellspace.answers import contract as answers
 from wellspace.answers.models import Submission
 from wellspace.common.limits import Limit
-from wellspace.files import disk, services
+from wellspace.files import disk
 from wellspace.files.models import File
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey
@@ -22,14 +22,12 @@ VIEW: dict[str, Any] = {"key": "view", "type": "photo", "label": {"de": "Was sie
 VIEW_OLD = {**VIEW, "key": "old"}
 
 
-@pytest.fixture(autouse=True)
-def roomy(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The computer that runs the tests may have less room than a server."""
-    monkeypatch.setattr(disk, "free", lambda: 20 * services.GB)
-
-
 @pytest.fixture
 def survey(world: World) -> surveys.Version:
+    return asking_for_a_photo(world)
+
+
+def asking_for_a_photo(world: World) -> surveys.Version:
     questions = [*document()["questions"], VIEW, VIEW_OLD]
     wishes = {"shown": True, "approval": False, "questions": ["view"]}
     main = {

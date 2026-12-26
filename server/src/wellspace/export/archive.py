@@ -4,6 +4,9 @@ import io
 import zipfile
 from collections.abc import Buffer, Iterable, Iterator
 
+Part = tuple[str, Iterable[bytes]]
+"""The name of a file in it, and its content in pieces."""
+
 
 class _Outbox(io.RawIOBase):
     """Where the ZIP file is written to. It holds only what has not been sent yet."""
@@ -22,8 +25,8 @@ class _Outbox(io.RawIOBase):
         return sent
 
 
-def stream(files: Iterable[tuple[str, Iterable[bytes]]]) -> Iterator[bytes]:
-    """The bytes of a ZIP file with these files, each given by its name and its content in pieces."""
+def stream(files: Iterable[Part]) -> Iterator[bytes]:
+    """The bytes of a ZIP file with these files."""
     outbox = _Outbox()
     with zipfile.ZipFile(outbox, "w") as archive:
         for name, pieces in files:

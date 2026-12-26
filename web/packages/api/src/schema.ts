@@ -181,6 +181,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/projects/{project}/files/{file}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** See File */
+    get: operations['wellspace_web_surveys_api_see_file']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/projects/{project}/files/{file}/removal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Remove File */
+    post: operations['wellspace_web_surveys_api_remove_file']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/projects/{project}/invitations': {
     parameters: {
       query?: never
@@ -778,6 +812,30 @@ export interface components {
        */
       visit: string
     }
+    /**
+     * FileOut
+     * @description What became of the photo of an answer.
+     */
+    FileOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Question */
+      question: string
+      /** Reason */
+      reason: string | null
+      /** Removed At */
+      removed_at: string | null
+      /** Removed By */
+      removed_by: string | null
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'arrived' | 'ready' | 'unreadable' | 'removed'
+    }
     /** FixedSlot */
     FixedSlot: {
       /**
@@ -1339,6 +1397,11 @@ export interface components {
        */
       slots: (components['schemas']['FixedSlot'] | components['schemas']['PoolSlot'])[]
     }
+    /** RemoveIn */
+    RemoveIn: {
+      /** Reason */
+      reason: string
+    }
     /** RoleIn */
     RoleIn: {
       /**
@@ -1536,6 +1599,8 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /** Files */
+      files: components['schemas']['FileOut'][]
       /**
        * Id
        * Format: uuid
@@ -2162,6 +2227,52 @@ export interface operations {
       }
     }
   }
+  wellspace_web_surveys_api_see_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        file: string
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_surveys_api_remove_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        file: string
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RemoveIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   wellspace_web_studio_api_list_invitations: {
     parameters: {
       query?: never
@@ -2533,6 +2644,7 @@ export interface operations {
   wellspace_web_surveys_api_download_answers: {
     parameters: {
       query?: {
+        photos?: boolean
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
       }
       header?: never

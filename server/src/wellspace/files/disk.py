@@ -1,12 +1,16 @@
 """Where files of participants lie.
 
-incoming/<id>  as they came, never in a backup
+exchange/incoming/<id>            as they came, never in a backup
+exchange/cleaned/<id>.jpg         what the helper made of it
+exchange/cleaned/<id>.unreadable  instead, if there was no way to
+files/<id>.jpg                    what is kept
 """
 
 from __future__ import annotations
 
 import hashlib
 import shutil
+import stat
 from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -20,7 +24,15 @@ if TYPE_CHECKING:
 
 
 def incoming() -> Path:
-    return Path(settings.DATA, "incoming")
+    return Path(settings.DATA, "exchange", "incoming")
+
+
+def cleaned() -> Path:
+    return Path(settings.DATA, "exchange", "cleaned")
+
+
+def kept(number: UUID) -> Path:
+    return Path(settings.DATA, "files", f"{number}.jpg")
 
 
 def keep(number: UUID, upload: UploadedFile[bytes]) -> None:
@@ -34,6 +46,26 @@ def keep(number: UUID, upload: UploadedFile[bytes]) -> None:
     partial.replace(target)
 
 
+def results() -> Iterator[Path]:
+    yield from (path for path in cleaned().glob("*") if path.suffix in {".jpg", ".unreadable"})
+
+
+def is_plain(result: Path, largest: int) -> bool:
+    """The helper opens files of strangers. If one ever got hold of it, a link could lead anywhere."""
+    found = result.lstat()
+    return stat.S_ISREG(found.st_mode) and found.st_size <= largest
+
+
+def take_over(result: Path, number: UUID) -> int:
+    """Copies what the helper made. A copy, because the folders are separate disks. Says how large it is."""
+    target = kept(number)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".part")
+    shutil.copyfile(result, partial, follow_symlinks=False)
+    partial.replace(target)
+    return target.stat().st_size
+
+
 def fingerprint(upload: UploadedFile[bytes]) -> str:
     digest = hashlib.sha256()
     for chunk in upload.chunks():
@@ -41,13 +73,25 @@ def fingerprint(upload: UploadedFile[bytes]) -> str:
     return digest.hexdigest()
 
 
-def delete(number: UUID) -> None:
+def has_arrived(number: UUID) -> bool:
+    return (incoming() / str(number)).exists()
+
+
+def clear_exchange(number: UUID) -> None:
     (incoming() / str(number)).unlink(missing_ok=True)
+    for ending in (".jpg", ".unreadable"):
+        (cleaned() / f"{number}{ending}").unlink(missing_ok=True)
+
+
+def delete(number: UUID) -> None:
+    clear_exchange(number)
+    kept(number).unlink(missing_ok=True)
 
 
 def older_than(seconds: float) -> Iterator[Path]:
     """Everything that came before this time, also what was never finished."""
-    yield from (path for path in incoming().glob("*") if path.stat().st_mtime < seconds)
+    for folder in (incoming(), cleaned(), Path(settings.DATA, "files")):
+        yield from (path for path in folder.glob("*") if path.lstat().st_mtime < seconds)
 
 
 def waiting() -> int:

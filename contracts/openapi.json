@@ -336,6 +336,75 @@
         "title": "FileAddress",
         "type": "object"
       },
+      "FileOut": {
+        "additionalProperties": false,
+        "description": "What became of the photo of an answer.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "removed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed At"
+          },
+          "removed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed By"
+          },
+          "state": {
+            "enum": [
+              "arrived",
+              "ready",
+              "unreadable",
+              "removed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "state",
+          "removed_at",
+          "removed_by",
+          "reason"
+        ],
+        "title": "FileOut",
+        "type": "object"
+      },
       "FixedSlot": {
         "additionalProperties": false,
         "properties": {
@@ -1548,6 +1617,21 @@
         "title": "Questionnaire",
         "type": "object"
       },
+      "RemoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RemoveIn",
+        "type": "object"
+      },
       "RoleIn": {
         "additionalProperties": false,
         "properties": {
@@ -1974,6 +2058,13 @@
             "title": "Created At",
             "type": "string"
           },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2015,7 +2106,8 @@
           "station",
           "approval",
           "set_aside",
-          "answers"
+          "answers",
+          "files"
         ],
         "title": "SubmissionOut",
         "type": "object"
@@ -3133,6 +3225,88 @@
         ]
       }
     },
+    "/api/studio/projects/{project}/files/{file}": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_see_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "See File",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/files/{file}/removal": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_remove_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Remove File",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
     "/api/studio/projects/{project}/invitations": {
       "get": {
         "operationId": "wellspace_web_studio_api_list_invitations",
@@ -3819,6 +3993,16 @@
               ],
               "title": "Shelf",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "photos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Photos",
+              "type": "boolean"
             }
           }
         ],
