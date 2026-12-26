@@ -1673,15 +1673,6 @@
       "Questionnaire": {
         "additionalProperties": false,
         "properties": {
-          "display": {
-            "default": "scroll",
-            "enum": [
-              "scroll",
-              "step"
-            ],
-            "title": "Display",
-            "type": "string"
-          },
           "key": {
             "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
             "title": "Key",
@@ -3359,10 +3350,6 @@
       "VisitOut": {
         "additionalProperties": false,
         "properties": {
-          "display": {
-            "title": "Display",
-            "type": "string"
-          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -3383,7 +3370,6 @@
         "required": [
           "id",
           "version",
-          "display",
           "shown"
         ],
         "title": "VisitOut",

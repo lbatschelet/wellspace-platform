@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { station } = (await request.json()) as { station: string | null }
     begun.push(station)
-    return Response.json({ id: `visit at ${station}`, version: 1, display: 'scroll', shown: [] })
+    return Response.json({ id: `visit at ${station}`, version: 1, shown: [] })
   })
   api = createApi('http://test')
 })

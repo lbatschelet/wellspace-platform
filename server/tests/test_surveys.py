@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from django.db import connection
 from django.utils import timezone
+from pydantic import ValidationError
 
 from tests.world import INSIDE, World, document, fixed
 from wellspace.common.errors import ConflictError, NotAllowedError, NotFoundError, RefusedError
@@ -319,3 +320,9 @@ def test_a_question_nobody_sees_may_stay_unfinished(world: World) -> None:
     assert problems(lambda: surveys.publish(world.access, seen.id, 1)) >= {
         ("duplicate_option", "questions.why.options")
     }
+
+
+@pytest.mark.promise("A1")
+def test_a_questionnaire_that_is_only_a_word_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        written(questionnaires=["main"])
