@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
+from dataclasses import dataclass
 from typing import Annotated
 
 from pydantic import Field, JsonValue
@@ -12,6 +13,20 @@ Cell = str | int | float | None
 
 class InvalidAnswerError(ValueError):
     """The answer does not fit the question. The message is for developers; the apps prevent this."""
+
+
+@dataclass(frozen=True, slots=True)
+class Written:
+    """Search the participant's own words at this place in the answer. No place: the answer is the text."""
+
+    path: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Holds:
+    """Find the answers that contain this part."""
+
+    part: JsonValue
 
 
 class Option(Strict):
@@ -38,6 +53,10 @@ class BaseQuestion(Strict, ABC):
         """What has to be fixed before publishing, apart from missing texts."""
         yield from ()
 
+    def search(self, _word: str) -> Iterator[Written | Holds]:
+        """Where a word may be found in the answers to this question. Numbers are not searched."""
+        yield from ()
+
     @abstractmethod
     def check(self, value: JsonValue) -> JsonValue:
         """The answer in the form it is stored. Raises `InvalidAnswerError`."""
@@ -53,6 +72,11 @@ class BaseQuestion(Strict, ABC):
     @abstractmethod
     def meaning(self) -> dict[str, object]:
         """What the codebook says about the possible answers."""
+
+
+def says(text: Text, word: str) -> bool:
+    """Whether the word appears in any language."""
+    return any(word.casefold() in translation.casefold() for translation in text.values())
 
 
 class OptionQuestion(BaseQuestion):

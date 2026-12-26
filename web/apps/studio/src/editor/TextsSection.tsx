@@ -3,13 +3,14 @@ import { LocalText } from '@wellspace/questions/editors'
 
 import { LANGUAGES, withLanguage } from './document'
 import type { SectionProps } from './SurveyPage'
+import { t } from '../words'
 
 export function TextsSection({ survey, onChange, writing }: SectionProps) {
   return (
     <>
-      <Card title="Texts">
+      <Card title={t('Texts')}>
         <LocalText
-          label="Title"
+          label={t('Title')}
           text={survey.title}
           writing={writing}
           onChange={(title) => {
@@ -17,8 +18,8 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
           }}
         />
         <LocalText
-          label="Information"
-          help="Opens when someone visits for the first time. Leave an empty line between paragraphs."
+          label={t('Information')}
+          help={t('Opens when someone visits for the first time. Leave an empty line between paragraphs.')}
           rows={8}
           text={survey.info}
           writing={writing}
@@ -27,8 +28,8 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
           }}
         />
         <LocalText
-          label="Consent, optional"
-          help="If you write something here, people have to agree to it before they can answer."
+          label={t('Consent, optional')}
+          help={t('If you write something here, people have to agree to it before they can answer.')}
           rows={4}
           text={survey.consent}
           writing={writing}
@@ -37,7 +38,7 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
           }}
         />
       </Card>
-      <Card title="Languages">
+      <Card title={t('Languages')}>
         {LANGUAGES.map(({ code, name }) => (
           <Switch
             key={code}
@@ -49,9 +50,9 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
             }}
           />
         ))}
-        <Field label="Default language" help="Used where a translation is missing.">
+        <Field label={t('Default language')} help={t('Used where a translation is missing.')}>
           <Select
-            aria-label="Default language"
+            aria-label={t('Default language')}
             value={survey.default_language}
             onChange={(event) => {
               onChange({ ...survey, default_language: event.target.value })

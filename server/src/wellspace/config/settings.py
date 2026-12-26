@@ -24,6 +24,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "wellspace.common.lock.OneProjectPerRequest",
     "django.middleware.security.SecurityMiddleware",
     "wellspace.web.headers.SecurityHeaders",
     "django.contrib.sessions.middleware.SessionMiddleware",

@@ -4,28 +4,23 @@ import { useState } from 'react'
 
 import { PAGE, read } from '../data'
 import { formatTime, Page, Pager, useProject } from '../ui/parts'
-
-/** “survey.published” becomes “Survey published”. */
-function sentence(action: string): string {
-  const words = action.replaceAll(/[._]/g, ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
+import { actionName, t } from '../words'
 
 export function ChangesPage() {
   const project = useProject()
   const [offset, setOffset] = useState(0)
   const { data } = useSuspenseQuery(read.changes(project.id, offset))
   return (
-    <Page title="Changes">
+    <Page title={t('Changes')}>
       <Card>
-        <p>Who did what and when. Nobody can edit this list.</p>
-        <Table label="Changes">
+        <p>{t('Who did what and when. Nobody can edit this list.')}</p>
+        <Table label={t('Changes')}>
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Person</th>
-              <th>Change</th>
-              <th>What</th>
+              <th>{t('Time')}</th>
+              <th>{t('Person')}</th>
+              <th>{t('Change')}</th>
+              <th>{t('What')}</th>
             </tr>
           </thead>
           <tbody>
@@ -33,7 +28,7 @@ export function ChangesPage() {
               <tr key={offset + index}>
                 <td>{formatTime(change.at)}</td>
                 <td>{change.person}</td>
-                <td>{sentence(change.action)}</td>
+                <td>{actionName(change.action)}</td>
                 <td>{change.subject}</td>
               </tr>
             ))}

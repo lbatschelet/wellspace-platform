@@ -35,6 +35,7 @@ def home(_request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBase:
+    places.unlock(version)
     public = surveys.is_public(version)
     member = request.user.is_authenticated and places.belongs_to(version, guard.person(request))
     if not (public or member):

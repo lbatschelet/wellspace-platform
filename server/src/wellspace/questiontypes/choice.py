@@ -5,7 +5,7 @@ from pydantic import Field, JsonValue, ValidationError
 
 from wellspace.common.errors import Problem
 from wellspace.common.schema import Strict, Text
-from wellspace.questiontypes.base import Cell, InvalidAnswerError, OptionQuestion
+from wellspace.questiontypes.base import Cell, Holds, InvalidAnswerError, OptionQuestion, Written, says
 
 
 class Other(Strict):
@@ -36,6 +36,12 @@ class ChoiceQuestion(OptionQuestion):
         yield from super().problems()
         if len(self.offered) + bool(self.other) < 2:  # noqa: PLR2004
             yield Problem("too_few_options", "Offer at least two options.", "options")
+
+    def search(self, word: str) -> Iterator[Written | Holds]:
+        """People search for the words they see, not for the keys that are stored."""
+        yield from (Holds({"options": [option.key]}) for option in self.options if says(option.label, word))
+        if self.other:
+            yield Written(("other",))
 
     def _read(self, value: JsonValue) -> ChoiceAnswer:
         try:

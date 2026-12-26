@@ -5,14 +5,17 @@ import { type ReactNode, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
 import { api, read } from './data'
+import { LanguageChoice } from './ui/LanguageChoice'
 import { ErrorNotice } from './ui/parts'
 import { useAction } from './ui/useAction'
+import { t } from './words'
 
 function Entrance({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="entrance">
       <p className="brand">Wellspace</p>
       <Card title={title}>{children}</Card>
+      <LanguageChoice />
     </main>
   )
 }
@@ -61,7 +64,7 @@ export function LoginPage() {
     },
   )
   return (
-    <Entrance title="Sign in">
+    <Entrance title={t('Sign in')}>
       <form
         className="stack"
         onSubmit={(event) => {
@@ -70,10 +73,10 @@ export function LoginPage() {
         }}
       >
         <ErrorNotice error={login.error} />
-        <Field label="Email">
+        <Field label={t('Email')}>
           <TextInput
             type="email"
-            aria-label="Email"
+            aria-label={t('Email')}
             autoComplete="username"
             value={email}
             onChange={(event) => {
@@ -82,13 +85,13 @@ export function LoginPage() {
           />
         </Field>
         <SecretField
-          label="Password"
+          label={t('Password')}
           value={password}
           onChange={setPassword}
           autoComplete="current-password"
         />
         <Button type="submit" kind="primary" disabled={login.busy || !email || !password}>
-          Sign in
+          {t('Sign in')}
         </Button>
       </form>
     </Entrance>
@@ -109,16 +112,16 @@ export function InvitationPage() {
   if (invitation.isPending) return null
   if (!invitation.data)
     return (
-      <Entrance title="This invitation is no longer valid">
-        Ask the person who invited you for a new link.
+      <Entrance title={t('This invitation is no longer valid')}>
+        {t('Ask the person who invited you for a new link.')}
       </Entrance>
     )
   const { email, project, invited_by: by, has_account: known } = invitation.data
   return (
-    <Entrance title={project ? `Join “${project}”` : 'Welcome to Wellspace'}>
+    <Entrance title={project ? t('Join “{project}”', { project }) : t('Welcome to Wellspace')}>
       <p>
-        {by ?? 'Wellspace'} has invited {email}.{' '}
-        {known ? 'Enter your password to join.' : 'Choose a password to join.'}
+        {t('{person} has invited {email}.', { person: by ?? 'Wellspace', email })}{' '}
+        {known ? t('Enter your password to join.') : t('Choose a password to join.')}
       </p>
       <JoinForm secret={secret} known={known} />
     </Entrance>
@@ -144,9 +147,9 @@ function JoinForm({ secret, known }: { secret: string; known: boolean }) {
     >
       <ErrorNotice error={accept.error} />
       {!known && (
-        <Field label="Your name">
+        <Field label={t('Your name')}>
           <TextInput
-            aria-label="Your name"
+            aria-label={t('Your name')}
             autoComplete="name"
             value={name}
             onChange={(event) => {
@@ -156,13 +159,13 @@ function JoinForm({ secret, known }: { secret: string; known: boolean }) {
         </Field>
       )}
       <SecretField
-        label={known ? 'Password' : 'New password, at least 12 characters'}
+        label={known ? t('Password') : t('New password, at least 12 characters')}
         value={password}
         onChange={setPassword}
         autoComplete={known ? 'current-password' : 'new-password'}
       />
       <Button type="submit" kind="primary" disabled={accept.busy || !complete}>
-        Join
+        {t('Join')}
       </Button>
     </form>
   )

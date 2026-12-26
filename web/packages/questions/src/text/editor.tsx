@@ -2,12 +2,13 @@ import type { QuestionOf } from '@wellspace/api'
 
 import { NumberField } from '../editors/NumberField'
 import type { EditorProps } from '../editors/types'
+import { t } from '../editors/words'
 
 export function TextEditor({ question, onChange }: EditorProps<QuestionOf<'text'>>) {
   return (
     <div className="row">
       <NumberField
-        label="Height in lines"
+        label={t('Height in lines')}
         value={question.rows}
         min={1}
         step={1}
@@ -16,7 +17,7 @@ export function TextEditor({ question, onChange }: EditorProps<QuestionOf<'text'
         }}
       />
       <NumberField
-        label="Longest text, in characters"
+        label={t('Longest text, in characters')}
         value={question.max_length}
         min={1}
         step={1}

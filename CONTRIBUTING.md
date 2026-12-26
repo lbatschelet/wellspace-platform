@@ -5,47 +5,49 @@ enforces every rule it can; the last column says which check does.
 
 ## Structure
 
-| Rule | Checked by |
-| --- | --- |
-| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter |
-| A module is used through its `services.py`. Nobody else touches its tables (`models.py`) | import-linter |
-| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply | review |
-| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module | test |
-| The two web apps never import each other. Packages never import apps | eslint |
-| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json` | test, CI |
-| The worker cannot reach answers or accounts | import-linter, test |
+| Rule                                                                                                                                                                                              | Checked by          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common` | import-linter       |
+| A module is used through its `services.py`. Nobody else touches its tables (`models.py`)                                                                                                          | import-linter       |
+| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                      | review              |
+| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                              | test                |
+| The two web apps never import each other. Packages never import apps                                                                                                                              | eslint              |
+| The studio's English texts stand in the code as `t('…')`. German is in `words/`, beside the code, also for every problem the server reports                                                       | compiler, test      |
+| Every table with content of a project is locked in the database, see [decision 5](docs/decisions/0005-two-locks-between-projects.md)                                                              | test                |
+| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json`                                                                                          | test, CI            |
+| The worker cannot reach answers or accounts                                                                                                                                                       | import-linter, test |
 
 ## Code
 
-| Rule | Checked by |
-| --- | --- |
-| Python is fully typed; TypeScript is strict, without `any` | mypy, tsc, eslint |
-| One style, applied automatically | ruff, prettier |
-| Functions stay small: complexity at most 8 | ruff, eslint |
-| Names say what a thing is. A comment explains why, never what | review |
-| No commented-out code, no "just in case" options | review |
-| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review |
+| Rule                                                                                                             | Checked by        |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Python is fully typed; TypeScript is strict, without `any`                                                       | mypy, tsc, eslint |
+| One style, applied automatically                                                                                 | ruff, prettier    |
+| Functions stay small: complexity at most 8                                                                       | ruff, eslint      |
+| Names say what a thing is. A comment explains why, never what                                                    | review            |
+| No commented-out code, no "just in case" options                                                                 | review            |
+| A new dependency needs a reason in the pull request, a maintained project and a licence compatible with AGPL-3.0 | review            |
 
 ## Tests
 
-| Rule | Checked by |
-| --- | --- |
+| Rule                                                                                            | Checked by               |
+| ----------------------------------------------------------------------------------------------- | ------------------------ |
 | Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open | `tests/test_promises.py` |
-| A bug fix starts with a test that fails | review |
-| Tests use a real PostgreSQL, not a stand-in | CI |
-| At least 90 % of server lines are covered. This is a floor, not a goal | CI |
-| Tests never use the internet | CI |
+| A bug fix starts with a test that fails                                                         | review                   |
+| Tests use a real PostgreSQL, not a stand-in                                                     | CI                       |
+| At least 90 % of server lines are covered. This is a floor, not a goal                          | CI                       |
+| Tests never use the internet                                                                    | CI                       |
 
 In Python a promise is named with `@pytest.mark.promise("A7")`, in TypeScript by putting `[A7]` in the
 test's name.
 
 ## Speed
 
-| Limit | Checked by |
-| --- | --- |
-| Survey app: at most 0.4 MB of code, compressed, with the 3D view but without the place | CI |
-| Saving an answer: at most 0.3 s for 95 of 100 answers, with 200 people at once | `make speed`, CI |
-| A page of the studio or survey asks the database a fixed number of times, however much data there is | tests |
+| Limit                                                                                                | Checked by       |
+| ---------------------------------------------------------------------------------------------------- | ---------------- |
+| Survey app: at most 0.4 MB of code, compressed, with the 3D view but without the place               | CI               |
+| Saving an answer: at most 0.3 s for 95 of 100 answers, with 200 people at once                       | `make speed`, CI |
+| A page of the studio or survey asks the database a fixed number of times, however much data there is | tests            |
 
 ## Changing data
 

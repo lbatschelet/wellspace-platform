@@ -1,7 +1,7 @@
 # Running Wellspace on a server
 
-You need one rented server with Docker, about 4 processors, 16 GB of memory and 80 GB of disk, and a domain
-name that points to it. The memory is for the 3D imports; the surveys need little.
+You need one rented server with Docker, about 4 processors, 8 GB of memory and 80 GB of disk, and a domain
+name that points to it. The memory is for the 3D imports: each may use up to 3 GB, and two can run at once.
 
 ## First start
 

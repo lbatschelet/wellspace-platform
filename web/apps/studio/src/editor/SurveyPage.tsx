@@ -16,6 +16,7 @@ import { SettingsSection } from './SettingsSection'
 import { StationsSection } from './StationsSection'
 import { TextsSection } from './TextsSection'
 import { type Draft, useDraft } from './useDraft'
+import { t } from '../words'
 
 export interface SectionProps {
   survey: SurveyDocument
@@ -26,11 +27,11 @@ export interface SectionProps {
 }
 
 const SECTIONS = {
-  texts: { label: 'Texts', Section: TextsSection },
-  questions: { label: 'Questions', Section: QuestionsSection },
-  questionnaires: { label: 'Questionnaires', Section: QuestionnairesSection },
-  stations: { label: 'Stations', Section: StationsSection },
-  settings: { label: 'Place and display', Section: SettingsSection },
+  texts: { label: t('Texts'), Section: TextsSection },
+  questions: { label: t('Questions'), Section: QuestionsSection },
+  questionnaires: { label: t('Questionnaires'), Section: QuestionnairesSection },
+  stations: { label: t('Stations'), Section: StationsSection },
+  settings: { label: t('Place and display'), Section: SettingsSection },
 } satisfies Record<string, { label: string; Section: ComponentType<SectionProps> }>
 
 type SectionName = keyof typeof SECTIONS
@@ -58,18 +59,18 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
       actions={<StateBadge open={survey.open} published={survey.published.length} />}
     >
       <div className="line">
-        <Link to="answers">See answers</Link>
+        <Link to="answers">{t('See answers')}</Link>
         {survey.published.length > 0 && (
           <a href={`/s/${survey.key}`} target="_blank" rel="noreferrer">
-            Open survey
+            {t('Open survey')}
           </a>
         )}
       </div>
       <SaveBar draft={draft} isOwner={isOwner} />
       <div className="editor-bar">
-        <Segments label="Parts of the survey" options={TABS} value={tab} onChange={setTab} />
+        <Segments label={t('Parts of the survey')} options={TABS} value={tab} onChange={setTab} />
         <LanguagePicker
-          label="Language you are writing in"
+          label={t('Language you are writing in')}
           languages={LANGUAGES.filter(({ code }) => document.languages.includes(code))}
           value={language}
           onChange={setChosen}
@@ -86,9 +87,9 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
       <PublishCard {...{ project, draft, isOwner }} />
       {draft.blocker.state === 'blocked' && (
         <ConfirmDialog
-          title="Leave without saving?"
-          confirmLabel="Leave without saving"
-          cancelLabel="Stay here"
+          title={t('Leave without saving?')}
+          confirmLabel={t('Leave without saving')}
+          cancelLabel={t('Stay here')}
           onConfirm={() => {
             draft.blocker.proceed?.()
           }}
@@ -96,7 +97,7 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
             draft.blocker.reset?.()
           }}
         >
-          Your changes to this survey will be lost.
+          {t('Your changes to this survey will be lost.')}
         </ConfirmDialog>
       )}
     </Page>
@@ -104,17 +105,20 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
 }
 
 function SaveBar({ draft, isOwner }: { draft: Draft; isOwner: boolean }) {
-  if (!isOwner) return <Notice>You are a reviewer. You can look at everything but not change it.</Notice>
+  if (!isOwner)
+    return <Notice>{t('You are a reviewer. You can look at everything but not change it.')}</Notice>
   return (
     <>
       <ErrorNotice error={draft.error} />
       {draft.conflict && (
-        <Button onClick={() => void draft.reload()}>Discard my changes and load the other version</Button>
+        <Button onClick={() => void draft.reload()}>
+          {t('Discard my changes and load the other version')}
+        </Button>
       )}
       <div className="save-bar">
-        <span>{draft.changed ? 'You have unsaved changes.' : 'Everything is saved.'}</span>
+        <span>{draft.changed ? t('You have unsaved changes.') : t('Everything is saved.')}</span>
         <Button kind="primary" disabled={!draft.changed || draft.busy} onClick={() => void draft.save()}>
-          Save
+          {t('Save')}
         </Button>
       </div>
     </>

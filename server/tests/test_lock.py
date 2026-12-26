@@ -1,0 +1,152 @@
+"""The second lock: the database itself keeps projects apart, even from code that forgets to ask."""
+
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+from django.apps import apps
+from django.db import ProgrammingError, connection, transaction
+from django.http import HttpResponse
+from django.test import Client, RequestFactory
+
+from tests.world import INSIDE, Visit, World
+from wellspace.answers.models import Answer, SetAside, Submission
+from wellspace.answers.models import Visit as VisitRow
+from wellspace.common.lock import OneProjectPerRequest
+from wellspace.places.models import Place, PlaceVersion
+from wellspace.projects import services as projects
+from wellspace.projects.models import Change
+from wellspace.surveys import services as surveys
+from wellspace.surveys.models import Survey, SurveyVersion
+
+LOCKED: list[Any] = [
+    Place,
+    PlaceVersion,
+    Survey,
+    SurveyVersion,
+    VisitRow,
+    Submission,
+    Answer,
+    SetAside,
+    Change,
+]
+# People belong to several projects, and an invitation is found by its secret alone.
+OPEN = {
+    "accounts_user",
+    "common_attempts",
+    "django_content_type",
+    "auth_permission",
+    "auth_group",
+    "auth_group_permissions",
+    "django_session",
+    "projects_project",
+    "projects_membership",
+    "projects_invitation",
+}
+
+
+def in_request(work: Callable[[], Any]) -> Any:
+    """Runs code the way a request does."""
+    found = []
+
+    def view(_request: object) -> HttpResponse:
+        found.append(work())
+        return HttpResponse()
+
+    OneProjectPerRequest(view)(RequestFactory().get("/"))
+    return found[0]
+
+
+def counts() -> list[int]:
+    return [model.objects.count() for model in LOCKED]
+
+
+@pytest.fixture
+def two(world: World, visitor: Client) -> World:
+    """A project with something in every table, beside another one with the same."""
+    for key in ("hitze", "laerm"):
+        world.access = projects.create(world.owner, key)
+        world.project = world.access.project
+        world.published(key)
+        visit = Visit(visitor, key)
+        assert visit.submit(position=INSIDE).status_code == 200
+        client = world.client(world.owner)
+        survey = Survey.objects.get(key=key)
+        body = {"submissions": [str(visit.last)], "reason": "Test"}
+        url = world.url(f"/surveys/{survey.pk}/submissions/set-aside")
+        assert client.post(url, body, content_type="application/json").status_code == 204
+    return world
+
+
+@pytest.mark.promise("B2")
+def test_every_table_is_locked_or_known_to_be_open(db: None) -> None:
+    tables = {model._meta.db_table for model in apps.get_models(include_auto_created=True)}
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT relname FROM pg_class WHERE relrowsecurity")
+        locked = {name for (name,) in cursor.fetchall()}
+    assert locked == {model._meta.db_table for model in LOCKED}
+    assert tables - locked == OPEN
+
+
+@pytest.mark.promise("B2")
+def test_a_request_sees_nothing_before_a_project_is_open(two: World) -> None:
+    assert all(counts())
+    assert not any(in_request(counts))
+
+
+@pytest.mark.promise("B2")
+def test_a_request_sees_only_the_open_project_even_without_a_filter(two: World) -> None:
+    def work() -> tuple[list[int], set[Any]]:
+        projects.access(two.owner, two.project.pk)
+        return counts(), set(Survey.objects.values_list("key", flat=True))
+
+    seen, keys = in_request(work)
+    assert keys == {"laerm"}
+    assert all(0 < one < everything for one, everything in zip(seen, counts(), strict=True))
+
+
+@pytest.mark.promise("A5")
+def test_a_participant_is_let_into_the_project_of_the_survey_only(two: World) -> None:
+    def work() -> set[Any]:
+        surveys.for_participants("hitze")
+        return set(Survey.objects.values_list("key", flat=True))
+
+    assert in_request(work) == {"hitze"}
+
+
+@pytest.mark.promise("B2")
+def test_other_projects_cannot_be_written_to(two: World) -> None:
+    other = Survey.objects.get(key="hitze")
+
+    def change() -> int:
+        projects.access(two.owner, two.project.pk)
+        return Survey.objects.all().update(revision=99)
+
+    assert in_request(change) == 1
+    other.refresh_from_db()
+    assert other.revision != 99
+
+    def add() -> None:
+        projects.access(two.owner, two.project.pk)
+        with transaction.atomic():
+            Place.objects.create(project=other.project, name="Smuggled")
+
+    with pytest.raises(ProgrammingError, match="row-level security"):
+        in_request(add)
+
+
+@pytest.mark.promise("B2")
+def test_a_request_cannot_take_the_lock_away(world: World) -> None:
+    def work() -> None:
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE surveys_survey DISABLE ROW LEVEL SECURITY")
+
+    with pytest.raises(ProgrammingError, match="must be owner"):
+        in_request(work)
+
+
+@pytest.mark.promise("B2")
+def test_the_next_request_starts_closed(two: World) -> None:
+    in_request(lambda: projects.access(two.owner, two.project.pk))
+    assert not any(in_request(counts))
+    assert all(counts()), "outside of requests, housekeeping sees everything"

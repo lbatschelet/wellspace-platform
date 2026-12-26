@@ -1,4 +1,5 @@
 import type { Corner } from './tiles'
+import { t } from '../words'
 
 export interface Found {
   id: number
@@ -12,7 +13,7 @@ const ADDRESS = 'https://api3.geo.admin.ch/rest/services/ech/SearchServer'
 export async function search(text: string): Promise<Found[]> {
   const question = new URLSearchParams({ searchText: text, type: 'locations', sr: '2056', limit: '6' })
   const reply = await fetch(`${ADDRESS}?${question}`)
-  if (!reply.ok) throw new Error('The search does not answer. Move the map by hand.')
+  if (!reply.ok) throw new Error(t('The search does not answer. Move the map by hand.'))
   return readResults(await reply.json())
 }
 

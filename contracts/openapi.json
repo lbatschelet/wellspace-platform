@@ -390,6 +390,25 @@
         "title": "ImportIn",
         "type": "object"
       },
+      "ImportProblemOut": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ImportProblemOut",
+        "type": "object"
+      },
       "InfluenceQuestion": {
         "additionalProperties": false,
         "description": "Tick what matters, then rate each ticked option from negative (-1) to positive (1).",
@@ -488,6 +507,10 @@
             "type": "string"
           },
           "role": {
+            "enum": [
+              "owner",
+              "reviewer"
+            ],
             "title": "Role",
             "type": "string"
           }
@@ -986,10 +1009,7 @@
           },
           "problems": {
             "items": {
-              "additionalProperties": {
-                "type": "string"
-              },
-              "type": "object"
+              "$ref": "#/components/schemas/ImportProblemOut"
             },
             "title": "Problems",
             "type": "array"
@@ -1858,6 +1878,44 @@
           "items"
         ],
         "title": "SubmissionsOut",
+        "type": "object"
+      },
+      "SubmissionsPage": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "shelf": {
+            "default": "all",
+            "enum": [
+              "all",
+              "waiting",
+              "approved",
+              "rejected",
+              "set_aside"
+            ],
+            "title": "Shelf",
+            "type": "string"
+          }
+        },
+        "title": "SubmissionsPage",
         "type": "object"
       },
       "SurveyDocument": {
@@ -3860,6 +3918,17 @@
                 "set_aside"
               ],
               "title": "Shelf",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Search",
               "type": "string"
             }
           }

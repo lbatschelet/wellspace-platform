@@ -772,6 +772,13 @@ export interface components {
       /** Task */
       task: components['schemas']['AreaTask'] | components['schemas']['PlainTask']
     }
+    /** ImportProblemOut */
+    ImportProblemOut: {
+      /** Code */
+      code: string
+      /** Message */
+      message: string
+    }
     /**
      * InfluenceQuestion
      * @description Tick what matters, then rate each ticked option from negative (-1) to positive (1).
@@ -837,8 +844,11 @@ export interface components {
        * Format: uuid
        */
       id: string
-      /** Role */
-      role: string
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'owner' | 'reviewer'
     }
     /**
      * InvitedOut
@@ -1071,9 +1081,7 @@ export interface components {
       /** Number */
       number: number
       /** Problems */
-      problems: {
-        [key: string]: string
-      }[]
+      problems: components['schemas']['ImportProblemOut'][]
       /** Report */
       report: {
         [key: string]: components['schemas']['JsonValue']
@@ -1434,6 +1442,30 @@ export interface components {
       items: components['schemas']['SubmissionOut'][]
       /** Total */
       total: number
+    }
+    /** SubmissionsPage */
+    SubmissionsPage: {
+      /**
+       * Limit
+       * @default 50
+       */
+      limit: number
+      /**
+       * Offset
+       * @default 0
+       */
+      offset: number
+      /**
+       * Search
+       * @default
+       */
+      search: string
+      /**
+       * Shelf
+       * @default all
+       * @enum {string}
+       */
+      shelf: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
     }
     /** SurveyDocument */
     SurveyDocument: {
@@ -2511,6 +2543,7 @@ export interface operations {
       query?: {
         limit?: number
         offset?: number
+        search?: string
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
       }
       header?: never

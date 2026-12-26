@@ -8,15 +8,18 @@ import { api, read } from '../data'
 import { newSurvey } from '../editor/document'
 import { ErrorNotice, NameForm, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
+import { t } from '../words'
 
 export function SurveysPage() {
   const project = useProject()
   const { data: surveys } = useSuspenseQuery(read.surveys(project.id))
   return (
-    <Page title="Surveys">
+    <Page title={t('Surveys')}>
       {surveys.length === 0 && (
-        <Empty title="No surveys yet">
-          {project.isOwner ? 'Give the first one a title to begin.' : 'The owners have not created one yet.'}
+        <Empty title={t('No surveys yet')}>
+          {project.isOwner
+            ? t('Give the first one a title to begin.')
+            : t('The owners have not created one yet.')}
         </Empty>
       )}
       <div className="cards">
@@ -30,20 +33,23 @@ export function SurveysPage() {
 }
 
 export function StateBadge({ open, published }: { open: boolean; published: number }) {
-  if (published === 0) return <Badge>Draft</Badge>
-  return open ? <Badge kind="success">Open</Badge> : <Badge kind="warning">Closed</Badge>
+  if (published === 0) return <Badge>{t('Draft')}</Badge>
+  return open ? <Badge kind="success">{t('Open')}</Badge> : <Badge kind="warning">{t('Closed')}</Badge>
 }
 
 function SurveyCard({ survey }: { survey: SurveySummary }) {
   const title = Object.values(survey.title)[0] ?? survey.key
+  const { answers, waiting } = survey
   return (
     <Card title={title} actions={<StateBadge {...survey} />}>
       <p>
-        {survey.answers} answers{survey.waiting > 0 && `, ${survey.waiting} waiting for approval`}
+        {waiting > 0
+          ? t('{answers} answers, {waiting} waiting for approval', { answers, waiting })
+          : t('{answers} answers', { answers })}
       </p>
       <div className="line">
-        <Link to={`surveys/${survey.id}`}>Edit survey</Link>
-        <Link to={`surveys/${survey.id}/answers`}>See answers</Link>
+        <Link to={`surveys/${survey.id}`}>{t('Edit survey')}</Link>
+        <Link to={`surveys/${survey.id}/answers`}>{t('See answers')}</Link>
       </div>
     </Card>
   )
@@ -66,9 +72,9 @@ function NewSurvey({ project }: { project: string }) {
     },
   )
   return (
-    <Card title="New survey">
+    <Card title={t('New survey')}>
       <ErrorNotice error={create.error} />
-      <NameForm label="Title" button="Create survey" busy={create.busy} onSubmit={create.run} />
+      <NameForm label={t('Title')} button={t('Create survey')} busy={create.busy} onSubmit={create.run} />
     </Card>
   )
 }

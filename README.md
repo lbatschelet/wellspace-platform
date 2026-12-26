@@ -17,6 +17,7 @@ This repository is the new platform. The studies running today live in
 | `web/packages/viewer` | The 3D view, used by both |
 | `web/packages/design` | Colours, type and controls, used by both |
 | `web/packages/questions` | One folder per question type: participant view and editor |
+| `web/packages/words` | The language of the studio |
 | `web/packages/api` | Generated from the server's description of itself; never edited by hand |
 | `contracts/` | What the parts promise each other |
 | `checks/` | Checks of the whole, running platform: speed, start, backup and restore |

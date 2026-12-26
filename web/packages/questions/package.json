@@ -10,6 +10,7 @@
   "dependencies": {
     "@wellspace/api": "workspace:*",
     "@wellspace/design": "workspace:*",
+    "@wellspace/words": "workspace:*",
     "react": "^19.3.1"
   }
 }

@@ -10,18 +10,20 @@ import { newStation, replaced } from './document'
 import { SpotDialog } from './SpotDialog'
 import type { SectionProps } from './SurveyPage'
 import { usePlaces } from './usePlaces'
+import { t } from '../words'
 
 export function StationsSection({ survey, onChange, writing, address }: SectionProps) {
   return (
     <>
-      <Card title="Stations">
+      <Card title={t('Stations')}>
         <p>
-          A station is a spot with its own link and QR code, for example on a poster. The survey then opens
-          looking at that spot.
+          {t(
+            'A station is a spot with its own link and QR code, for example on a poster. The survey then opens looking at that spot.',
+          )}
         </p>
         <NameForm
-          label="Name of a new station"
-          button="Add station"
+          label={t('Name of a new station')}
+          button={t('Add station')}
           busy={false}
           onSubmit={(name) => {
             onChange({ ...survey, stations: [...survey.stations, newStation(survey, name)] })
@@ -62,12 +64,12 @@ function StationCard({ survey, station, writing, address, onChange, onDelete }: 
       title={station.name[writing.defaultLanguage] ?? station.key}
       actions={
         <Button size="small" kind="danger" onClick={onDelete}>
-          Delete
+          {t('Delete')}
         </Button>
       }
     >
       <LocalText
-        label="Name"
+        label={t('Name')}
         text={station.name}
         writing={writing}
         onChange={(name) => {
@@ -90,7 +92,7 @@ function StationCard({ survey, station, writing, address, onChange, onDelete }: 
       />
       <Links path={`${address}/${station.key}`} />
       <Switch
-        label="Retired: its link no longer works"
+        label={t('Retired: its link no longer works')}
         checked={station.retired}
         onChange={(retired) => {
           onChange({ ...station, retired })
@@ -123,12 +125,14 @@ function PositionLine({ position, hasPlace, onLocate }: PositionLineProps) {
   return (
     <>
       <div className="line">
-        <span>{position ? `${Math.round(position.e)} / ${Math.round(position.n)}` : 'No position yet'}</span>
+        <span>
+          {position ? `${Math.round(position.e)} / ${Math.round(position.n)}` : t('No position yet')}
+        </span>
         <Button disabled={!hasPlace} onClick={onLocate}>
-          {position ? 'Move the station' : 'Set the position'}
+          {position ? t('Move the station') : t('Set the position')}
         </Button>
       </div>
-      {!hasPlace && <p>Choose a place under “Place and display” first.</p>}
+      {!hasPlace && <p>{t('Choose a place under “Place and display” first.')}</p>}
     </>
   )
 }
@@ -141,15 +145,15 @@ interface QuestionnaireChoiceProps {
 
 function QuestionnaireChoice({ survey, value, onChange }: QuestionnaireChoiceProps) {
   return (
-    <Field label="Questionnaire">
+    <Field label={t('Questionnaire')}>
       <Select
-        aria-label="Questionnaire"
+        aria-label={t('Questionnaire')}
         value={value ?? ''}
         onChange={(event) => {
           onChange(event.target.value || null)
         }}
       >
-        <option value="">Default questionnaire</option>
+        <option value="">{t('Default questionnaire')}</option>
         {survey.questionnaires.map((entry) => (
           <option key={entry.key} value={entry.key}>
             {entry.name || entry.key}
@@ -166,16 +170,17 @@ function Links({ path }: { path: string }) {
   const picture = `data:image/svg+xml,${encodeURIComponent(renderSVG(phone))}`
   return (
     <div className="station-links">
-      <img src={picture} alt={`QR code for ${phone}`} width={96} height={96} />
+      <img src={picture} alt={t('QR code for {address}', { address: phone })} width={96} height={96} />
       <div>
         <p>
-          For phones: <a href={phone}>{phone}</a>
+          {t('For phones:')} <a href={phone}>{phone}</a>
         </p>
         <p>
-          For a shared tablet: <a href={`/kiosk/${path}`}>{`${window.location.origin}/kiosk/${path}`}</a>
+          {t('For a shared tablet:')}{' '}
+          <a href={`/kiosk/${path}`}>{`${window.location.origin}/kiosk/${path}`}</a>
         </p>
         <a href={picture} download={`${path.replace('/', '-')}.svg`}>
-          Download QR code
+          {t('Download QR code')}
         </a>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { api } from '../data'
 import { ErrorNotice, NameForm, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { LookCard } from './LookCard'
+import { t } from '../words'
 
 type Settings = Pick<ProjectDetails, 'name' | 'reviewers_may_download' | 'look'>
 
@@ -22,18 +23,18 @@ export function SettingsPage() {
   )
   if (!isOwner)
     return (
-      <Page title="Settings">
-        <Card>Only owners can change the settings of this project.</Card>
+      <Page title={t('Settings')}>
+        <Card>{t('Only owners can change the settings of this project.')}</Card>
       </Page>
     )
   return (
-    <Page title="Settings">
-      <Card title="Project">
+    <Page title={t('Settings')}>
+      <Card title={t('Project')}>
         <ErrorNotice error={change.error} />
         <NameForm
           key={name}
-          label="Name"
-          button="Rename"
+          label={t('Name')}
+          button={t('Rename')}
           start={name}
           busy={change.busy}
           onSubmit={(next) => {
@@ -43,7 +44,7 @@ export function SettingsPage() {
           }}
         />
         <Switch
-          label="Reviewers may download the answers"
+          label={t('Reviewers may download the answers')}
           checked={reviewers_may_download}
           disabled={change.busy}
           onChange={(on) => {
@@ -76,8 +77,8 @@ function DeleteProject({ id, name }: { id: string; name: string }) {
     { refresh: ['projects'] },
   )
   return (
-    <Card title="Delete project">
-      <p>Its surveys go offline at once. You can bring the project back for 30 days.</p>
+    <Card title={t('Delete project')}>
+      <p>{t('Its surveys go offline at once. You can bring the project back for 30 days.')}</p>
       <ErrorNotice error={remove.error} />
       <div>
         <Button
@@ -86,14 +87,14 @@ function DeleteProject({ id, name }: { id: string; name: string }) {
             setAsking(true)
           }}
         >
-          Delete project
+          {t('Delete project')}
         </Button>
       </div>
       {asking && (
         <ConfirmDialog
-          title={`Delete “${name}”?`}
-          confirmLabel="Delete project"
-          cancelLabel="Cancel"
+          title={t('Delete “{name}”?', { name })}
+          confirmLabel={t('Delete project')}
+          cancelLabel={t('Cancel')}
           onCancel={() => {
             setAsking(false)
           }}
@@ -101,7 +102,7 @@ function DeleteProject({ id, name }: { id: string; name: string }) {
             remove.run(undefined)
           }}
         >
-          All its surveys go offline now. After 30 days its answers are erased for good.
+          {t('All its surveys go offline now. After 30 days its answers are erased for good.')}
         </ConfirmDialog>
       )}
     </Card>
