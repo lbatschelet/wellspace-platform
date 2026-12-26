@@ -37,6 +37,7 @@ for the project's colour first. Propose the first one; the owner may choose anot
 | Labelled scale question        | `ChoiceList inOrder` of `Choice`; "don't know" in a `ChoiceList` of its own below         |
 | Influence question             | one `RatedChoice` per item                                                                |
 | Text question                  | `TextArea`, with the note about names as the field's `help`                               |
+| Photo or voice question        | `PhotoInput` or `VoiceInput`, with a `TextArea` below for words                           |
 | Above the 3D place             | `ProjectName`, `Tray`, `LanguagePicker`, `Segments` for floors, `Scale` as legend         |
 | Waiting for the place          | `LoadingBar` on the project's colour                                                      |
 | Answering                      | `Dialog position="beside"` with `Progress` and the buttons in `footer`                    |
