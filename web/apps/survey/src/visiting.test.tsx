@@ -160,6 +160,24 @@ it('[U6] has nowhere to return to while the place is loading', async () => {
   expect(app.viewer.told.show).not.toHaveBeenCalled()
 })
 
+it('[U2] shows how much of the place is loaded, and the controls only after that', async () => {
+  const loading = later()
+  const app = open()
+  app.viewer.told.load.mockReturnValue(loading.promise)
+  await app.user.click(await screen.findByRole('button', { name: words.start }))
+  const bar = screen.getByRole('progressbar', { name: words.loading })
+  expect(bar).toHaveAttribute('aria-valuenow', '0')
+  app.tap('onProgress', 0.6)
+  expect(bar).toHaveAttribute('aria-valuenow', '60')
+  expect(screen.queryByRole('button', { name: words.add })).toBeNull()
+  await act(async () => {
+    loading.resolve(PLACE)
+    await loading.promise
+  })
+  expect(screen.queryByRole('progressbar')).toBeNull()
+  expect(button(words.add)).toBeEnabled()
+})
+
 it('forgets a place that finishes loading after one has left', async () => {
   for (const outcome of ['resolve', 'reject'] as const) {
     const app = open()

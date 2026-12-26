@@ -2,6 +2,7 @@ import type { Survey, Text } from '@wellspace/api'
 import {
   Button,
   IconButton,
+  LoadingBar,
   LanguagePicker,
   Notice,
   ProjectName,
@@ -31,6 +32,15 @@ export interface MapControlsProps {
 /** Everything that floats above the 3D place. */
 export function MapControls(props: MapControlsProps) {
   const { words, place, choosing, onChoosing } = props
+  if (!place.place && !place.failed)
+    return (
+      <>
+        <div className="loading">
+          <LoadingBar label={words.loading} part={place.progress} />
+        </div>
+        <Header {...props} />
+      </>
+    )
   return (
     <>
       <Header {...props} />
@@ -49,7 +59,11 @@ export function MapControls(props: MapControlsProps) {
         </Button>
         <Legend {...props} />
       </footer>
-      <Loading {...props} />
+      {place.failed && (
+        <div className="problem">
+          <Notice kind="error">{words.placeFailed}</Notice>
+        </div>
+      )}
     </>
   )
 }
@@ -86,15 +100,6 @@ function Legend({ survey, say }: MapControlsProps) {
     <Tray direction="column">
       <Scale label={say(question.label)} scale={survey.palette} low={say(low)} high={say(high)} />
     </Tray>
-  )
-}
-
-function Loading({ place, words }: MapControlsProps) {
-  if (place.place) return null
-  return (
-    <div className="loading">
-      {place.failed ? <Notice kind="error">{words.placeFailed}</Notice> : <Notice>{words.loading}</Notice>}
-    </div>
   )
 }
 

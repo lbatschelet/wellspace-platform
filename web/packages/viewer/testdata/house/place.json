@@ -7,7 +7,7 @@
   ],
   "credits": [{ "text": "© Office of Test Maps", "url": "https://example.com" }],
   "extent": {
-    "max": { "e": 2681400.0, "h": 412.0, "n": 1249480.0 },
+    "max": { "e": 2681400.0, "h": 412.62, "n": 1249480.0 },
     "min": { "e": 2681300.0, "h": 401.0, "n": 1249380.0 }
   },
   "floors": [
@@ -16,7 +16,7 @@
   ],
   "format": 1,
   "origin": { "e": 2681350.0, "h": 402.0, "n": 1249430.0 },
-  "size": { "first_view_bytes": 6065, "total_bytes": 22941 },
+  "size": { "first_view_bytes": 17344, "total_bytes": 64748 },
   "start_view": { "bearing": 0, "distance": 104.0, "target": { "e": 2681350.0, "h": 402.0, "n": 1249430.0 } },
   "tileset": "tileset.json"
 }

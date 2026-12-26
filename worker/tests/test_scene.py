@@ -46,12 +46,12 @@ def test_directions_are_one_long_or_nothing() -> None:
 def test_the_box_has_room_for_trees_turned_any_way() -> None:
     """The shape reaches 2 m to one side, so 2 x 1.414 m across a corner, and from 2 m to 3 m above."""
     shape = block((-2, 0, 2), (1, 1, 3))
-    trees = Copies(shape, np.array([[100.0, 200, 10, 1, 0], [150, 260, 20, 2, 0]]))
+    trees = Copies(shape, np.array([[100.0, 200, 10, 0.5, 4, 0], [150, 260, 20, 2, 3, 0]]))
     low, high = Scene([], [trees]).box()
     reach = 2 * np.sqrt(2)
-    assert low == pytest.approx([100 - reach, 200 - reach, 12])
-    assert high == pytest.approx([150 + 2 * reach, 260 + 2 * reach, 26])
-    small = Copies(block((-0.1, 0, 0), (0.1, 0.1, 1)), np.array([[0.0, 0, 0, 1, 0]]))
+    assert low == pytest.approx([100 - reach / 2, 200 - reach / 2, 18])
+    assert high == pytest.approx([150 + 2 * reach, 260 + 2 * reach, 29])
+    small = Copies(block((-0.1, 0, 0), (0.1, 0.1, 1)), np.array([[0.0, 0, 0, 1, 1, 0]]))
     assert Scene([], [small]).box()[1] == pytest.approx([0.1414, 0.1414, 1], abs=1e-3)
     nothing = Part(np.zeros((0, 3)), np.zeros((0, 3), int))
     assert Scene([nothing, CUBE]).box()[1].tolist() == [1, 2, 3]
@@ -76,7 +76,7 @@ def test_what_is_left_of_a_part_keeps_its_looks() -> None:
 
 
 def test_every_tree_counts_with_all_its_triangles() -> None:
-    assert Scene([CUBE, triangle()], [Copies(CUBE, np.zeros((5, 5)))]).triangles() == 12 + 1 + 5 * 12
+    assert Scene([CUBE, triangle()], [Copies(CUBE, np.zeros((5, 6)))]).triangles() == 12 + 1 + 5 * 12
 
 
 @pytest.mark.promise("T2")

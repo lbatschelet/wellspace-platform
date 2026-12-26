@@ -74,6 +74,7 @@ FILES: dict[str, Callable[..., bytes | None]] = {
     f"{TREES}/v1/tileset.json": lambda: directory((SWITZERLAND, "20250728/807.i3dm")),
     r"/1621\.b3dm": lambda: recorded("buildings.b3dm"),
     r"/807\.i3dm": lambda: recorded("trees.i3dm"),
+    r"/ch\.swisstopo\.swisssurface3d/items\?": lambda: b'{"features": []}',
     r"/(\d+/\d+/\d+)\.terrain": _terrain,
     # Flown in 2025: the service repeats that image for 2026.
     r"/default/202[56]/.*\.jpeg": lambda: photo("#808080"),

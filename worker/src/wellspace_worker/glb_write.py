@@ -6,13 +6,14 @@ glTF wants y up, so x east, y north, z up becomes x, z, -y. A 3D Tiles viewer tu
 import io
 import json
 import struct
+from dataclasses import replace
 from typing import Any
 
 import meshoptimizer
 import numpy as np
 from PIL import Image
 
-from wellspace_worker.scene import Copies, Floats, Ints, Material, Part, Scene
+from wellspace_worker.scene import WHITE, Copies, Floats, Ints, Material, Part, Scene
 
 __all__ = ["write_glb"]
 
@@ -40,6 +41,11 @@ def write_glb(scene: Scene) -> bytes:
     return writer.finish()
 
 
+def _look(part: Part) -> Material:
+    """Where the corners have colours, these take the place of the material's own."""
+    return part.material if part.colors is None else replace(part.material, color=WHITE)
+
+
 class _Writer:
     def __init__(self) -> None:
         self.data = bytearray()
@@ -57,13 +63,13 @@ class _Writer:
     def add_copies(self, copies: Copies) -> None:
         if not len(copies.places):
             return
-        x, y, z, size, turn = copies.places.T
+        x, y, z, width, height, turn = copies.places.T
         zeros = np.zeros_like(turn)
         rotation = np.column_stack([zeros, np.sin(turn / 2), zeros, np.cos(turn / 2)])
         attributes = {
             "TRANSLATION": self._floats(y_up(np.column_stack([x, y, z])), "VEC3"),
             "ROTATION": self._floats(rotation, "VEC4"),
-            "SCALE": self._floats(np.column_stack([size, size, size]), "VEC3"),
+            "SCALE": self._floats(np.column_stack([width, height, width]), "VEC3"),
         }
         self._use("EXT_mesh_gpu_instancing")
         # Not rounded to a grid: the grid would be part of the node, which here belongs to the copies.
@@ -132,7 +138,7 @@ class _Writer:
         primitive = {
             "attributes": attributes,
             "indices": self._indices(part.faces, len(part.positions)),
-            "material": self._material(part.material if part.colors is None else Material()),
+            "material": self._material(_look(part)),
         }
         self.json["meshes"].append({"primitives": [primitive]})
         return len(self.json["meshes"]) - 1

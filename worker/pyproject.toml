@@ -8,6 +8,7 @@ dependencies = [
   "dracopy>=2.2",
   "httpx>=0.29",
   "jsonschema>=4.25",
+  "laspy[lazrs]>=2.7",
   "meshoptimizer==0.2.30a0",
   "numpy>=2.5",
   "opencv-python-headless>=4.12",
@@ -65,7 +66,7 @@ packages = ["wellspace_worker", "tests"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
 
 [[tool.mypy.overrides]]
-module = ["DracoPy", "meshoptimizer"]
+module = ["DracoPy", "laspy", "lazrs", "meshoptimizer"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

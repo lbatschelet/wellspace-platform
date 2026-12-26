@@ -57,7 +57,7 @@ def test_limits_count_the_whole_file_and_allow_exactly_that_much(monkeypatch: py
 
 @pytest.mark.promise("R4")
 def test_nodes_and_copies_count_together(monkeypatch: pytest.MonkeyPatch) -> None:
-    trees = Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), np.ones((3, 5)))] * 2)
+    trees = Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), np.ones((3, 6)))] * 2)
     file = as_glb(trees)
     monkeypatch.setattr(glb_read, "MOST_NODES", 5)
     assert len(read_glb(file)) == 6

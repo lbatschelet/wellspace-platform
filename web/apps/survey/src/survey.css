@@ -65,7 +65,20 @@ body,
 .status span {
   padding-inline: var(--space-3);
 }
+/* Covers the empty view until there is something to see. High up, so that the info does not hide the bar. */
 .loading {
+  position: absolute;
+  inset: 0;
+  padding: clamp(96px, 18vh, 240px) calc(var(--space-3) + var(--space-2));
+  background: var(--field);
+}
+.loading .ws-loading {
+  max-width: 480px;
+}
+.loading + .controls-top .ws-project-name {
+  color: var(--on-field);
+}
+.problem {
   position: absolute;
   inset: 0;
   display: grid;
