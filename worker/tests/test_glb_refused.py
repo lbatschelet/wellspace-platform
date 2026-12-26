@@ -139,6 +139,7 @@ ODD: list[Any] = [None, -1, 0, 3, 1e400, 10**30, 1.5, "x", [], {}, [1], True]
 @settings(max_examples=300, deadline=None)
 @given(st.sampled_from(list(ways(WHOLE))), st.sampled_from(ODD))
 @example(("bufferViews", 0), None)
+@example(("nodes", 0, "scale", 0), 1e400)
 def test_a_file_with_any_part_replaced_is_read_or_refused(way: tuple[Any, ...], odd: Any) -> None:
     document = copy.deepcopy(WHOLE)
     around = document

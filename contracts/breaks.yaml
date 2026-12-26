@@ -1323,8 +1323,10 @@ N1:
 N2:
 - what: Only the first mistake is named
   file: server/src/wellspace/answers/services.py
-  change: '            found.append(Problem('
-  to: '            raise RefusedError([Problem('
+  change: |2
+                found.append(Problem("invalid_answer", str(error), f"answers.{key}"))
+  to: |2
+                raise RefusedError([Problem("invalid_answer", str(error), f"answers.{key}")]) from None
 N3:
 - what: Confirmed to anybody
   file: server/src/wellspace/answers/services.py
