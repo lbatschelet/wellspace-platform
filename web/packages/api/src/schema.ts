@@ -873,7 +873,7 @@ export interface components {
     }
     /**
      * FileOut
-     * @description What became of the photo of an answer.
+     * @description What became of the photo or the recording of an answer.
      */
     FileOut: {
       /**
@@ -881,6 +881,11 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'voice'
       /** Question */
       question: string
       /** Reason */
@@ -1211,10 +1216,7 @@ export interface components {
       /** Name */
       name: string
     }
-    /**
-     * PhotoQuestion
-     * @description A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.
-     */
+    /** PhotoQuestion */
     PhotoQuestion: {
       /**
        * About Person
@@ -1811,6 +1813,7 @@ export interface components {
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
+        | components['schemas']['VoiceQuestion']
       )[]
       /**
        * Stations
@@ -1862,6 +1865,7 @@ export interface components {
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
+        | components['schemas']['VoiceQuestion']
       )[]
       /** Stations */
       stations: components['schemas']['StationOut'][]
@@ -2050,6 +2054,33 @@ export interface components {
         unsent: {
           [key: string]: string
         }
+        voice: {
+          [key: string]: string
+        }
+        voiceDenied: {
+          [key: string]: string
+        }
+        voiceFailed: {
+          [key: string]: string
+        }
+        voiceHint: {
+          [key: string]: string
+        }
+        voiceRecord: {
+          [key: string]: string
+        }
+        voiceRemove: {
+          [key: string]: string
+        }
+        voiceRunning: {
+          [key: string]: string
+        }
+        voiceStop: {
+          [key: string]: string
+        }
+        voiceWords: {
+          [key: string]: string
+        }
       }
     }
     /** SurveyIn */
@@ -2180,6 +2211,50 @@ export interface components {
       shown: components['schemas']['Shown'][]
       /** Version */
       version: number
+    }
+    /** VoiceQuestion */
+    VoiceQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 1000
+       */
+      max_length: number
+      /**
+       * Max Seconds
+       * @default 120
+       */
+      max_seconds: number
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'voice'
     }
   }
   responses: never
@@ -2922,7 +2997,7 @@ export interface operations {
   wellspace_web_surveys_api_download_answers: {
     parameters: {
       query?: {
-        photos?: boolean
+        files?: boolean
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
       }
       header?: never

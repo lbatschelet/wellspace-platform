@@ -12,6 +12,8 @@ POLICY = "; ".join(
         # The studio's background map and its search come straight from swisstopo.
         "img-src 'self' data: blob: https://wmts.geo.admin.ch",
         "connect-src 'self' blob: https://api3.geo.admin.ch",
+        # People listen to what they have just recorded.
+        "media-src 'self' blob:",
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'none'",
@@ -21,6 +23,13 @@ POLICY = "; ".join(
 )
 
 
+def _devices(path: str) -> str:
+    """Voice memos need the microphone. Photos do not need the camera: they come from the phone's own app."""
+    # Nobody records on a shared tablet, so not on its pages either.
+    microphone = "(self)" if path.startswith("/s/") else "()"
+    return f"camera=(), microphone={microphone}, geolocation=(self)"
+
+
 class SecurityHeaders:
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
@@ -28,5 +37,5 @@ class SecurityHeaders:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         response.setdefault("Content-Security-Policy", POLICY)
-        response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+        response.setdefault("Permissions-Policy", _devices(request.path))
         return response

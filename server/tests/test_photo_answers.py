@@ -45,7 +45,7 @@ def seen(photo: UUID | None = None, words: str | None = None) -> dict[str, Any]:
 
 
 def on_disk() -> set[str]:
-    return {path.name for path in disk.incoming().glob("*")}
+    return {path.name.removesuffix(".photo") for path in disk.incoming().glob("*")}
 
 
 def with_photo(visitor: Client) -> tuple[Visit, UUID]:

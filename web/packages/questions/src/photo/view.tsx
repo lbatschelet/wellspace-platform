@@ -1,42 +1,23 @@
 import type { QuestionOf } from '@wellspace/api'
-import { Notice, PhotoInput, TextArea } from '@wellspace/design'
-import { useEffect, useRef } from 'react'
+import { Notice, PhotoInput } from '@wellspace/design'
 
-import { type QuestionType, SKIPPED, type ViewProps } from '../types'
+import { FileWords } from '../file/FileWords'
+import { type FileDraft, fileType, held } from '../file/type'
+import { useFile } from '../file/useFile'
+import type { ViewProps } from '../types'
 import { shrink } from './shrink'
 
-interface Photo {
-  number: string
-  content: Blob
-}
+type State = 'reading' | 'failed'
 
-interface Draft {
-  photo: Photo | 'reading' | 'failed' | null
-  words: string
-}
-
-interface Answer {
-  photo: string | null
-  words: string | null
-  lost: boolean
-}
-
-const taken = ({ photo }: Draft): Photo | null => (typeof photo === 'string' ? null : photo)
-
-function answer(draft: Draft): Answer {
-  return { photo: taken(draft)?.number ?? null, words: draft.words.trim() || null, lost: false }
-}
-
-function View({ question, value, onChange, say, words, textOnly }: ViewProps<QuestionOf<'photo'>, Draft>) {
-  // Preparing a photo takes a moment, and people write meanwhile.
-  const latest = useRef(value)
-  useEffect(() => {
-    latest.current = value
-  })
-  const put = (photo: Draft['photo']) => {
-    latest.current = { ...latest.current, photo }
-    onChange(latest.current)
-  }
+function View({
+  question,
+  value,
+  onChange,
+  say,
+  words,
+  textOnly,
+}: ViewProps<QuestionOf<'photo'>, FileDraft<State>>) {
+  const put = useFile(value, onChange)
   const pick = async (file: File) => {
     put('reading')
     try {
@@ -53,43 +34,32 @@ function View({ question, value, onChange, say, words, textOnly }: ViewProps<Que
           chooseLabel={words.photoChoose}
           removeLabel={words.photoRemove}
           alt={words.photo}
-          photo={taken(value)?.content ?? null}
+          photo={held(value)?.content ?? null}
           onPick={(file) => void pick(file)}
           onRemove={() => {
             put(null)
           }}
         />
       )}
-      {value.photo === 'reading' && <Notice>{words.photoReading}</Notice>}
-      {value.photo === 'failed' && <Notice kind="error">{words.photoFailed}</Notice>}
-      <TextArea
-        aria-label={textOnly ? say(question.label) : words.photoWords}
+      {value.file === 'reading' && <Notice>{words.photoReading}</Notice>}
+      {value.file === 'failed' && <Notice kind="error">{words.photoFailed}</Notice>}
+      <FileWords
+        label={textOnly ? say(question.label) : words.photoWords}
         placeholder={textOnly ? undefined : words.photoWords}
         maxLength={question.max_length}
         value={value.words}
-        onChange={(event) => {
-          onChange({ ...value, words: event.target.value })
+        onChange={(written) => {
+          onChange({ ...value, words: written })
         }}
       />
     </>
   )
 }
 
-export const photo: QuestionType<QuestionOf<'photo'>, Draft> = {
-  empty: { photo: null, words: '' },
+export const photo = fileType<'photo', State>({
+  kind: 'photo',
+  busy: ['reading'],
+  unfinished: 'photo_reading',
   View,
-  finish(draft) {
-    if (draft.photo === 'reading') return 'photo_reading'
-    const value = answer(draft)
-    return value.photo || value.words ? { state: 'answered', value } : SKIPPED
-  },
-  files(draft) {
-    const photo = taken(draft)
-    return photo ? [{ ...photo, without: { ...answer(draft), photo: null, lost: true } }] : []
-  },
-  describe(_, value, _say, names) {
-    const { photo, words } = value as Answer
-    return [photo && names.photo, words].filter(Boolean).join(': ')
-  },
   reminder: (words) => words.photoHint,
-}
+})

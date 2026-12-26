@@ -329,10 +329,11 @@ class AnswerOut(Strict):
 
 
 class FileOut(Strict):
-    """What became of the photo of an answer."""
+    """What became of the photo or the recording of an answer."""
 
     id: UUID
     question: str
+    kind: Literal["photo", "voice"]
     state: Literal["arrived", "ready", "unreadable", "removed"]
     removed_at: datetime | None
     removed_by: str | None

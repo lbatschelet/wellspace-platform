@@ -18,6 +18,7 @@ from wellspace.web import schemas as s
 router = Router(tags=["surveys"], auth=guard.signed_in)
 SURVEYS = "/projects/{project}/surveys"
 FILE = "/projects/{project}/files/{file}"
+COPIES = {".jpg": "image/jpeg", ".m4a": "audio/mp4"}
 SURVEY = SURVEYS + "/{survey}"
 
 
@@ -109,7 +110,8 @@ def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.Selecti
 def see_file(request: HttpRequest, project: UUID, file: UUID) -> FileResponse:
     path = files.locate(guard.enter(request, project), file)
     # Never kept by the browser: an owner may remove it at any time.
-    return FileResponse(path.open("rb"), content_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store"}
+    return FileResponse(path.open("rb"), content_type=COPIES[path.suffix], headers=headers)
 
 
 @router.post(FILE + "/removal", response={204: None})
@@ -120,10 +122,10 @@ def remove_file(request: HttpRequest, project: UUID, file: UUID, body: s.RemoveI
 
 @router.get(SURVEY + "/download")
 def download_answers(
-    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all", *, photos: bool = False
+    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all", *, files: bool = False
 ) -> StreamingHttpResponse:
     who = guard.enter(request, project)
-    file = export.download(who, survey, shelf, with_photos=photos)
+    file = export.download(who, survey, shelf, with_files=files)
     return StreamingHttpResponse(
         file.content,
         content_type="application/zip",

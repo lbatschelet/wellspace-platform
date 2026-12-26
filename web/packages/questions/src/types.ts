@@ -14,6 +14,15 @@ interface QuestionWords {
   photoRemove: string
   photoTake: string
   photoWords: string
+  voice: string
+  voiceDenied: string
+  voiceFailed: string
+  voiceHint: string
+  voiceRecord: string
+  voiceRemove: string
+  voiceRunning: string
+  voiceStop: string
+  voiceWords: string
 }
 
 export interface ViewProps<Q extends Question, Draft> {
@@ -22,7 +31,7 @@ export interface ViewProps<Q extends Question, Draft> {
   onChange: (value: Draft) => void
   say: Say
   words: QuestionWords
-  /** On a shared device: no photos, only words. */
+  /** On a shared device: no photos and no recordings, only words. */
   textOnly?: boolean | undefined
   /** Set for the question whose answer colours the markers. */
   scale?: ScaleName | undefined
@@ -44,7 +53,7 @@ export interface AnswerScale {
 export type Finished = Pick<GivenAnswer, 'state' | 'value'>
 
 /** What keeps an answer from being sent. */
-export type Unfinished = 'other_missing' | 'photo_reading'
+export type Unfinished = 'other_missing' | 'photo_reading' | 'voice_running'
 
 /** A file that belongs to an answer. It is sent before the answer, which only names its number. */
 export interface Attachment {
@@ -54,7 +63,7 @@ export interface Attachment {
   without: unknown
 }
 
-export type AnswerNames = Pick<QuestionWords, 'photo'>
+export type AnswerNames = Pick<QuestionWords, 'photo' | 'voice'>
 
 /** What a question type brings along for participants. */
 export interface QuestionType<Q extends Question, Draft> {

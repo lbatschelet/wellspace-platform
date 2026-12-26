@@ -176,7 +176,7 @@ it('[V2] reviewers read the answers, and change and download nothing', async () 
 
 const VIEW = withQuestion(DOCUMENT, QUESTION_TYPES.photo.create('view', { de: 'Aussicht' }))
 const PHOTO: StoredFile = {
-  ...{ id: 'f1', question: 'view', state: 'ready' },
+  ...{ id: 'f1', question: 'view', kind: 'photo', state: 'ready' },
   ...{ removed_at: null, removed_by: null, reason: null },
 }
 const REMOVED = { removed_at: NOON, removed_by: 'Ada', reason: 'Gesicht' }
@@ -207,9 +207,9 @@ it('[K6] shows the photo beside the words it came with', async () => {
   expect(screen.getByText('Photo: Ein Baum')).toBeVisible()
   expect(screen.getByText('Aussicht').parentElement).toContainElement(photo)
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('link', { name: 'Download with photos' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Download with photos and recordings' })).toHaveAttribute(
     'href',
-    '/api/studio/projects/p1/surveys/s1/download?shelf=all&photos=true',
+    '/api/studio/projects/p1/surveys/s1/download?shelf=all&files=true',
   )
 })
 
@@ -265,6 +265,6 @@ it('[V2] reviewers see a photo, and neither remove nor download it', async () =>
   })
   expect(await screen.findByRole('img', { name: 'Photo of this answer' })).toBeVisible()
   expect(screen.getByRole('link', { name: 'Download' })).toBeVisible()
-  expect(screen.queryByRole('link', { name: 'Download with photos' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Download with photos and recordings' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Remove photo …' })).toBeNull()
 })

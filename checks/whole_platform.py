@@ -22,8 +22,14 @@ ADDRESS = os.environ.get("WELLSPACE_PUBLIC_URL", "http://localhost:8080")
 EMAIL, PASSWORD = "check@example.org", uuid.uuid4().hex
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = "wellspace-check"
-PORTRAIT = REPOSITORY / "worker" / "tests" / "recorded" / "collins.jpg"
-"""A photo with a face, from NASA."""
+RECORDED = REPOSITORY / "worker" / "tests" / "recorded"
+SENT = {
+    # A photo with a face, from NASA.
+    "view": (RECORDED / "collins.jpg", b"\xff\xd8"),
+    # What a browser recorded from a microphone that beeps.
+    "say": (RECORDED / "memo.webm", b"\0\0\0"),
+}
+"""What is sent for a question, and how the clean copy begins."""
 
 
 def compose(*command: str, given: str = "") -> str:
@@ -82,26 +88,34 @@ def take_part() -> Any:
     phone.send("GET", seen["place"].replace("place.json", place["tileset"]))
     visit = phone.send("POST", "/api/survey/check/visits", {"language": "en"})["id"]
     submission = f"/api/survey/check/submissions/{uuid.uuid4()}"
-    photo = str(uuid.uuid4())
-    address = f"/api/survey/check/visits/{visit}/questions/view/files/{photo}"
-    phone.send("POST", address, form={"file": PORTRAIT.read_bytes()})
-    phone.send("PUT", submission, answers(visit, photo))
+    numbers = {question: str(uuid.uuid4()) for question in SENT}
+    for question, (file, _) in SENT.items():
+        address = f"/api/survey/check/visits/{visit}/questions/{question}/files/{numbers[question]}"
+        phone.send("POST", address, form={"file": file.read_bytes()})
+    phone.send("PUT", submission, answers(visit, numbers["view"], numbers["say"]))
     return lambda: phone.send("DELETE", f"{submission}?visit={visit}")
 
 
-def wait_for_photo(owner: Browser, project: str, answered: str) -> bytes:
-    """The clean copy of the only photo there is."""
+def wait_for_copies(owner: Browser, project: str, answered: str) -> dict[str, bytes]:
+    """The clean copies of the only photo and the only recording there are."""
 
-    def number() -> Any:
+    def numbers() -> Any:
         [answer] = owner.send("GET", answered)["items"]
-        [file] = answer["files"]
-        assert file["state"] in {"arrived", "ready"}, file
-        return file["state"] == "ready" and file["id"]
+        files = answer["files"]
+        assert {file["state"] for file in files} <= {"arrived", "ready"}, files
+        assert {file["question"] for file in files} == set(SENT), files
+        return all(file["state"] == "ready" for file in files) and {
+            file["question"]: file["id"] for file in files
+        }
 
-    copy = owner.send("GET", f"{project}/files/{wait_for('the clean copy of a photo', 60, number)}")
-    assert copy.startswith(b"\xff\xd8"), "This is no JPEG"
-    assert copy != PORTRAIT.read_bytes()
-    return bytes(copy)
+    copies = {}
+    for question, number in wait_for("the clean copies", 60, numbers).items():
+        copy = bytes(owner.send("GET", f"{project}/files/{number}"))
+        file, begins = SENT[question]
+        assert copy.startswith(begins), f"The copy of {file.name} is something else"
+        assert copy != file.read_bytes()
+        copies[question] = copy
+    return copies
 
 
 def main() -> None:
@@ -132,10 +146,10 @@ def main() -> None:
     owner.send("POST", f"{project}/surveys/{draft['id']}/publish", {"revision": draft["revision"]})
     take_part()
     answered = f"{project}/surveys/{draft['id']}/submissions?shelf=all"
-    photo = wait_for_photo(owner, project, answered)
+    copies = wait_for_copies(owner, project, answered)
     before = owner.send("GET", answered)
     assert before["total"] == 1, before
-    step("Someone takes part and sends a photo, which the helper without internet access cleans")
+    step("Someone sends a photo and a voice memo, which the helper without internet access cleans")
 
     with tempfile.TemporaryDirectory() as folder:
         backup = Path(folder, "monday")
@@ -151,7 +165,7 @@ def main() -> None:
     owner = Browser(ADDRESS)
     owner.sign_in(EMAIL, PASSWORD)
     assert owner.send("GET", answered) == before
-    assert wait_for_photo(owner, project, answered) == photo
+    assert wait_for_copies(owner, project, answered) == copies
     take_part()
     assert owner.send("GET", answered)["total"] == 2
     step("After losing everything, the backup brings it all back, but nothing that was taken back later")

@@ -7,6 +7,7 @@ import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
 import { StepsEditor } from '../steps/editor'
 import { TextEditor } from '../text/editor'
+import { VoiceEditor } from '../voice/editor'
 import type { EditorProps } from './types'
 import { t } from './words'
 
@@ -68,4 +69,9 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
   }),
   text: info(t('Text'), t('An open answer'), TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
   photo: info(t('Photo'), t('A photo, or words instead'), PhotoEditor, { type: 'photo', max_length: 1000 }),
+  voice: info(t('Voice memo'), t('A voice memo, or words instead'), VoiceEditor, {
+    type: 'voice',
+    max_length: 1000,
+    max_seconds: 120,
+  }),
 }

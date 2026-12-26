@@ -36,7 +36,7 @@ def send(world: World, content: bytes = b"photo", number: UUID | None = None, **
 
 
 def on_disk() -> dict[str, bytes]:
-    return {path.name: path.read_bytes() for path in disk.incoming().glob("*")}
+    return {path.name.removesuffix(".photo"): path.read_bytes() for path in disk.incoming().glob("*")}
 
 
 def refusal(work: Callable[[], object]) -> str:
@@ -183,13 +183,13 @@ def test_only_files_without_an_answer_are_deleted_after_a_day(
 
 @pytest.mark.promise("K10")
 def test_what_a_crash_left_is_deleted_after_a_day(world: World) -> None:
-    known = disk.incoming() / str(send(world))
+    known = disk.arrived(send(world), "photo")
     left, writing = disk.incoming() / f"{uuid4()}.part", disk.incoming() / f"{uuid4()}.part"
     for path, hours in ((left, 24.1), (writing, 23.9), (known, 24.1)):
         path.touch()
         aged(path, hours)
     files.sweep()
-    assert set(on_disk()) == {known.name, writing.name}
+    assert set(on_disk()) == {known.stem, writing.name}
 
 
 @pytest.mark.promise("K12")
@@ -259,7 +259,7 @@ def test_a_file_that_is_gone_already_can_be_deleted() -> None:
 
 
 def test_older_means_older(world: World) -> None:
-    path = disk.incoming() / str(send(world))
+    path = disk.arrived(send(world), "photo")
     os.utime(path, (100, 100))
     assert list(disk.older_than(100)) == []
     assert list(disk.older_than(101)) == [path]

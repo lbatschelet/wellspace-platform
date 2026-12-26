@@ -32,7 +32,8 @@ function Value(props: { survey: Survey; question: Question; value: unknown; say:
   const ends = scaleOf(question)
   const at = ends?.at(value) ?? null
   if (!ends || ends.named || at === null) {
-    return describe(question, value, say, { photo: say(survey.words.photo) })
+    const { photo, voice } = survey.words
+    return describe(question, value, say, { photo: say(photo), voice: say(voice) })
   }
   const scale = question.key === markerScale(survey)?.question.key ? survey.palette : 'default'
   return <Scale label={say(question.label)} scale={scale} low={say(ends.low)} high={say(ends.high)} at={at} />

@@ -53,7 +53,7 @@ def test_a_deleted_project_is_erased_completely_after_30_days(
     call_command("caretaker", "--once")
     assert set(rows_of_projects().values()) == {0}
     assert not files.finished(version).exists()
-    assert not (disk.incoming() / str(number)).exists()
+    assert not disk.arrived(number, "photo").exists()
 
 
 @pytest.mark.django_db

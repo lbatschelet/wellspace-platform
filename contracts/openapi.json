@@ -398,11 +398,19 @@
       },
       "FileOut": {
         "additionalProperties": false,
-        "description": "What became of the photo of an answer.",
+        "description": "What became of the photo or the recording of an answer.",
         "properties": {
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "voice"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "question": {
@@ -457,6 +465,7 @@
         "required": [
           "id",
           "question",
+          "kind",
           "state",
           "removed_at",
           "removed_by",
@@ -1116,7 +1125,6 @@
       },
       "PhotoQuestion": {
         "additionalProperties": false,
-        "description": "A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.",
         "properties": {
           "about_person": {
             "default": false,
@@ -2416,7 +2424,8 @@
                   "photo": "#/components/schemas/PhotoQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
-                  "text": "#/components/schemas/TextQuestion"
+                  "text": "#/components/schemas/TextQuestion",
+                  "voice": "#/components/schemas/VoiceQuestion"
                 },
                 "propertyName": "type"
               },
@@ -2438,6 +2447,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/PhotoQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/VoiceQuestion"
                 }
               ]
             },
@@ -2551,7 +2563,8 @@
                   "photo": "#/components/schemas/PhotoQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
-                  "text": "#/components/schemas/TextQuestion"
+                  "text": "#/components/schemas/TextQuestion",
+                  "voice": "#/components/schemas/VoiceQuestion"
                 },
                 "propertyName": "type"
               },
@@ -2573,6 +2586,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/PhotoQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/VoiceQuestion"
                 }
               ]
             },
@@ -2955,6 +2971,60 @@
                   "type": "string"
                 },
                 "type": "object"
+              },
+              "voice": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceDenied": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceFailed": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceHint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRecord": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRemove": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceRunning": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceStop": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "voiceWords": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
               }
             },
             "required": [
@@ -3016,7 +3086,16 @@
               "takenBack",
               "thanks",
               "toStart",
-              "unsent"
+              "unsent",
+              "voice",
+              "voiceDenied",
+              "voiceFailed",
+              "voiceHint",
+              "voiceRecord",
+              "voiceRemove",
+              "voiceRunning",
+              "voiceStop",
+              "voiceWords"
             ],
             "title": "Words",
             "type": "object"
@@ -3308,6 +3387,73 @@
           "shown"
         ],
         "title": "VisitOut",
+        "type": "object"
+      },
+      "VoiceQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "max_length": {
+            "default": 1000,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "default": 120,
+            "maximum": 300,
+            "minimum": 10,
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "voice",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "VoiceQuestion",
         "type": "object"
       }
     }
@@ -4537,11 +4683,11 @@
           },
           {
             "in": "query",
-            "name": "photos",
+            "name": "files",
             "required": false,
             "schema": {
               "default": false,
-              "title": "Photos",
+              "title": "Files",
               "type": "boolean"
             }
           }

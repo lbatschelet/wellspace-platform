@@ -2,6 +2,9 @@
 export const GERMAN = {
   'A photo, or words instead': 'Ein Foto, oder Worte stattdessen',
   'A scale between two ends': 'Eine Skala zwischen zwei Enden',
+  'A voice can be recognised. Say in the information text who listens to it.':
+    'Eine Stimme ist erkennbar. Sag im Informationstext, wer sie anhört.',
+  'A voice memo, or words instead': 'Ein Sprachmemo, oder Worte stattdessen',
   Add: 'Hinzufügen',
   'Allow several answers': 'Mehrere Antworten erlauben',
   'An open answer': 'Eine offene Antwort',
@@ -13,6 +16,7 @@ export const GERMAN = {
   'Labelled scale': 'Stufenskala',
   'Left end': 'Linkes Ende',
   'Left end (−1)': 'Linkes Ende (−1)',
+  'Longest recording': 'Längste Aufnahme',
   'Longest text, in characters': 'Längster Text, in Zeichen',
   'Lowest value': 'Tiefster Wert',
   'Move {name}, {n} of {total}': '{name} verschieben, {n} von {total}',
@@ -22,6 +26,8 @@ export const GERMAN = {
   'New option': 'Neue Antwortmöglichkeit',
   'Nobody has to send a photo: writing is always possible instead. Other participants never see it.':
     'Niemand muss ein Foto senden: Schreiben geht immer auch. Andere Teilnehmende sehen es nie.',
+  'Nobody has to speak: writing is always possible instead. Other participants never hear a recording.':
+    'Niemand muss sprechen: Schreiben geht immer auch. Andere Teilnehmende hören die Aufnahmen nie.',
   'Offer “Don’t know” below the scale': '«Weiss nicht» unter der Skala anbieten',
   'Offer “Other” with a text field': '«Anderes» mit Textfeld anbieten',
   Offered: 'Angeboten',
@@ -39,4 +45,6 @@ export const GERMAN = {
     'Ausgeschaltete werden nicht mehr angeboten. Antworten damit bleiben.',
   Text: 'Text',
   'Tick what matters, then rate it': 'Ankreuzen, was zählt, und dann bewerten',
+  'Voice memo': 'Sprachmemo',
+  '{n} seconds': '{n} Sekunden',
 }

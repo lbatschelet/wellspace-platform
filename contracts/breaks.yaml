@@ -1508,15 +1508,21 @@ K3:
   change: ', question=question, submission=None)'
   to: ', question=question)'
 K4:
-- what: The helper that opens photos reaches the internet
-  file: worker/src/wellspace_worker/photos/one_photo.py
+- what: The helper that opens files reaches the internet
+  file: worker/src/wellspace_worker/files/alone.py
   change: '    forbid_internet()'
   to: ''
 K5:
 - what: The colour profile goes over, and with it whatever somebody hid there
-  file: worker/src/wellspace_worker/photos/one_photo.py
+  file: worker/src/wellspace_worker/files/one_photo.py
   change: '"JPEG", quality=QUALITY)'
   to: '"JPEG", quality=QUALITY, icc_profile=Image.open(source).info.get("icc_profile"))'
+- what: The title and comment of a recording go over
+  file: worker/src/wellspace_worker/files/one_recording.py
+  change: '        copy.mux(voice.encode(None))'
+  to: |2
+            copy.mux(voice.encode(None))
+        part.write_bytes(part.read_bytes() + source.read_bytes())
 K6:
 - what: Any member of any project sees it
   file: server/src/wellspace/files/kept.py
@@ -1529,12 +1535,16 @@ K6:
 K7:
 - what: A file that was lost waits for ever
   file: server/src/wellspace/files/services.py
-  change: 'if not disk.has_arrived(row.pk)]'
+  change: 'if not disk.arrived(row.pk, row.kind).exists()]'
   to: 'if False]'
-- what: A photo that crashes the helper is tried again without end
-  file: worker/src/wellspace_worker/photos/command.py
-  change: 'if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:'
+- what: A file that crashes the helper is tried again without end
+  file: worker/src/wellspace_worker/files/command.py
+  change: 'if ended == UNREADABLE or self.crashes[file.name] >= MOST_ATTEMPTS:'
   to: 'if ended == UNREADABLE:'
+- what: A recording may be a file of any kind
+  file: worker/src/wellspace_worker/files/one_recording.py
+  change: '    raise ValueError("Not a recording")'
+  to: '    return "wav"'
 K8:
 - what: It is only hidden
   file: server/src/wellspace/files/kept.py
@@ -1573,14 +1583,14 @@ K12:
   to: 'of_visit["count"] < 0'
 K11:
 - what: Others learn the number of the photo
-  file: server/src/wellspace/questiontypes/photo.py
-  change: 'return {"photo": None, "words": words, "lost": False} if words else None'
+  file: server/src/wellspace/questiontypes/file.py
+  change: 'return self._stored(None, words, lost=False) if words else None'
   to: 'return value'
 K13:
 - what: Without a photo there is no answer
-  file: server/src/wellspace/questiontypes/photo.py
-  change: 'if not (words or answer.photo or answer.lost)'
-  to: 'if not (answer.photo or answer.lost)'
+  file: server/src/wellspace/questiontypes/file.py
+  change: 'if not (words or answer.number or answer.lost)'
+  to: 'if not (answer.number or answer.lost)'
 K14:
 - what: The files of all projects go
   file: server/src/wellspace/files/services.py
@@ -1716,7 +1726,7 @@ X1:
 - what: Nobody learns of it
   file: server/src/wellspace/export/download.py
   change: |2
-        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "photos": with_photos})
+        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "files": with_files})
   to: ''
 X2:
 - what: Versions are read before the answers

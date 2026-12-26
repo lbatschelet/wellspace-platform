@@ -10,8 +10,15 @@ from wellspace.questiontypes.photo import PhotoQuestion
 from wellspace.questiontypes.slider import SliderQuestion
 from wellspace.questiontypes.steps import StepsQuestion
 from wellspace.questiontypes.text import TextQuestion
+from wellspace.questiontypes.voice import VoiceQuestion
 
 Question = Annotated[
-    SliderQuestion | StepsQuestion | ChoiceQuestion | InfluenceQuestion | TextQuestion | PhotoQuestion,
+    SliderQuestion
+    | StepsQuestion
+    | ChoiceQuestion
+    | InfluenceQuestion
+    | TextQuestion
+    | PhotoQuestion
+    | VoiceQuestion,
     Field(discriminator="type"),
 ]

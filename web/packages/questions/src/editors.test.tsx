@@ -1,5 +1,5 @@
 import type { Question, QuestionOf } from '@wellspace/api'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
@@ -30,7 +30,7 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo'] as const)(
+it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo', 'voice'] as const)(
   '[W4] a new %s has nothing answered',
   (type) => {
     const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
@@ -137,6 +137,23 @@ it('[W4] edits a photo, and says that nobody has to send one', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Nobody has to send a photo')
   number('Longest text, in characters', 200)
   expect(question()).toMatchObject({ max_length: 200 })
+})
+
+it('[W4] edits a voice memo, and says that nobody has to speak', async () => {
+  const question = edit('voice')
+  const [free, voices] = screen.getAllByRole('status')
+  expect(free).toHaveTextContent('Nobody has to speak')
+  expect(voices).toHaveTextContent('A voice can be recognised')
+  expect(question()).toMatchObject({ max_seconds: 120, max_length: 1000 })
+  const longest = screen.getByRole('combobox', { name: 'Longest recording' })
+  expect(
+    within(longest)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual([...['30 seconds', '60 seconds', '120 seconds', '180 seconds', '300 seconds']])
+  await userEvent.selectOptions(longest, '180 seconds')
+  number('Longest text, in characters', 200)
+  expect(question()).toMatchObject({ max_seconds: 180, max_length: 200 })
 })
 
 it('[W4] lets a number be cleared and typed again', async () => {

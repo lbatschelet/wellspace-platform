@@ -99,6 +99,9 @@ test('[A15] a photo waits with its answer until the connection is back', async (
     mimeType: 'image/jpeg',
     buffer: await page.screenshot({ type: 'jpeg' }),
   }
+  await page.getByLabel('Foto machen').setInputFiles({ ...picture, buffer: Buffer.from('no picture') })
+  await expect(page.getByText(/Dieses Bild kann nicht gelesen werden/)).toBeVisible()
+  await accessible(page)
   await page.getByLabel('Foto machen').setInputFiles(picture)
   await expect(page.getByRole('img', { name: 'Foto' })).toBeVisible()
   await accessible(page)
@@ -115,6 +118,36 @@ test('[A15] a photo waits with its answer until the connection is back', async (
   const { answers } = (await saved).request().postDataJSON() as { answers: { question: string }[] }
   expect(answers.find(({ question }) => question === 'view')).toMatchObject({
     value: { photo: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown as string, lost: false },
+  })
+})
+
+test('[A15] a recording can be heard, and waits with its answer until the connection is back', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await page.getByRole('button', { name: 'Aufnehmen' }).click()
+  await expect(page.getByRole('timer')).toHaveText('0:01 / 2:00')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Aufnahme beenden' }).click()
+  const player = page.locator('audio')
+  await expect(player).toHaveAccessibleName('Sprachmemo')
+  // The browser has read it, so our own rules let it.
+  await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.readyState)).toBeGreaterThan(0)
+  await accessible(page)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
+  const sound = page.waitForResponse((reply) => reply.url().includes('/files/') && reply.ok())
+  const saved = page.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
+  await context.setOffline(false)
+  await sound
+  const { answers } = (await saved).request().postDataJSON() as { answers: { question: string }[] }
+  expect(answers.find(({ question }) => question === 'say')).toMatchObject({
+    value: { voice: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown as string, lost: false },
   })
 })
 

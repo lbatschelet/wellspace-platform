@@ -150,8 +150,8 @@ def clean_photo(world: World, submission: UUID) -> UUID:
         project_id=world.project.id, visit=uuid4(), question="view", kind=Kind.PHOTO, bytes=1,
         id=uuid4(), state=State.READY, submission=submission,
     )  # fmt: skip
-    disk.kept(row.pk).parent.mkdir(parents=True, exist_ok=True)
-    disk.kept(row.pk).write_bytes(b"clean")
+    disk.kept(row.pk, "photo").parent.mkdir(parents=True, exist_ok=True)
+    disk.kept(row.pk, "photo").write_bytes(b"clean")
     return row.pk
 
 

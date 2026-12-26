@@ -352,5 +352,59 @@
     "en": "No connection. Your answer is safe on this device and will be sent as soon as possible.",
     "fr": "Pas de connexion. Ta réponse est gardée sur cet appareil et sera envoyée dès que possible.",
     "it": "Nessuna connessione. La tua risposta è al sicuro su questo dispositivo e sarà inviata appena possibile."
+  },
+  "voice": {
+    "de": "Sprachmemo",
+    "en": "Voice memo",
+    "fr": "Message vocal",
+    "it": "Messaggio vocale"
+  },
+  "voiceDenied": {
+    "de": "Das Mikrofon ist gesperrt. Erlaube es im Browser, oder schreibe deine Antwort.",
+    "en": "The microphone is blocked. Allow it in the browser, or write your answer.",
+    "fr": "Le micro est bloqué. Autorise-le dans le navigateur, ou écris ta réponse.",
+    "it": "Il microfono è bloccato. Permettilo nel browser, o scrivi la tua risposta."
+  },
+  "voiceFailed": {
+    "de": "Die Aufnahme hat nicht geklappt. Versuche es noch einmal, oder schreibe deine Antwort.",
+    "en": "The recording did not work. Please try again, or write your answer.",
+    "fr": "L’enregistrement n’a pas fonctionné. Réessaie, ou écris ta réponse.",
+    "it": "La registrazione non è riuscita. Riprova, o scrivi la tua risposta."
+  },
+  "voiceHint": {
+    "de": "Bitte nenne keine Namen, und nimm keine Gespräche anderer auf.",
+    "en": "Please say no names, and do not record other people talking.",
+    "fr": "Ne dis pas de noms et n’enregistre pas les conversations des autres, s’il te plaît.",
+    "it": "Per favore non dire nomi e non registrare le conversazioni degli altri."
+  },
+  "voiceRecord": {
+    "de": "Aufnehmen",
+    "en": "Record",
+    "fr": "Enregistrer",
+    "it": "Registra"
+  },
+  "voiceRemove": {
+    "de": "Aufnahme löschen",
+    "en": "Delete recording",
+    "fr": "Supprimer l’enregistrement",
+    "it": "Elimina la registrazione"
+  },
+  "voiceRunning": {
+    "de": "Beende zuerst die Aufnahme.",
+    "en": "Finish the recording first.",
+    "fr": "Termine d’abord l’enregistrement.",
+    "it": "Termina prima la registrazione."
+  },
+  "voiceStop": {
+    "de": "Aufnahme beenden",
+    "en": "Stop recording",
+    "fr": "Arrêter l’enregistrement",
+    "it": "Ferma la registrazione"
+  },
+  "voiceWords": {
+    "de": "Etwas dazu schreiben, auch ohne Aufnahme",
+    "en": "Write something, also without a recording",
+    "fr": "Écrire quelque chose, même sans enregistrement",
+    "it": "Scrivi qualcosa, anche senza registrazione"
   }
 }

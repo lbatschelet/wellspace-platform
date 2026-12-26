@@ -55,7 +55,7 @@ def cleaned(number: UUID) -> None:
 
 def everything() -> set[str]:
     """All files of participants, wherever they lie."""
-    folders = (disk.incoming(), disk.cleaned(), disk.kept(uuid4()).parent)
+    folders = (disk.incoming(), disk.cleaned(), disk.kept(uuid4(), "photo").parent)
     return {f"{folder.name}/{path.name}" for folder in folders for path in folder.glob("*")}
 
 
@@ -83,8 +83,8 @@ def test_only_the_clean_copy_is_seen_and_what_arrived_is_deleted(world: World, p
     assert everything() == {f"cleaned/{photo}.part", f"files/{photo}.jpg"}
     row = File.objects.get()
     assert (row.state, row.bytes) == ("ready", len(CLEAN))
-    assert stored(photo).path == disk.kept(photo)
-    assert disk.kept(photo).read_bytes() == CLEAN
+    assert stored(photo).path == disk.kept(photo, "photo")
+    assert disk.kept(photo, "photo").read_bytes() == CLEAN
     reply = see(world, photo)
     assert reply["Content-Length"] == str(len(CLEAN))
     assert (reply["Content-Type"], reply["Cache-Control"]) == ("image/jpeg", "no-store")
@@ -126,7 +126,7 @@ def test_the_folders_are_the_ones_the_helper_gets(settings: Any) -> None:
 
 def test_a_photo_that_vanished_is_not_there(world: World, photo: UUID) -> None:
     cleaned(photo)
-    disk.kept(photo).unlink()
+    disk.kept(photo, "photo").unlink()
     assert see(world, photo).status_code == 404
 
 
@@ -160,10 +160,10 @@ def test_what_cannot_be_used_is_unreadable_and_the_answer_stays(
 def test_a_link_put_there_after_the_check_is_not_followed(photo: UUID) -> None:
     disk.cleaned().mkdir(parents=True)
     link = disk.cleaned() / f"{photo}.jpg"
-    link.symlink_to(disk.incoming() / str(photo))
+    link.symlink_to(disk.arrived(photo, "photo"))
     with pytest.raises(OSError, match="symbolic links"):
-        disk.take_over(link, photo)
-    assert not disk.kept(photo).exists()
+        disk.take_over(link, disk.kept(photo, "photo"))
+    assert not disk.kept(photo, "photo").exists()
 
 
 @pytest.mark.promise("K7")
@@ -182,7 +182,7 @@ def test_what_was_lost_before_it_was_cleaned_ends_as_unreadable(
     cleaned(ready)
     File.objects.exclude(pk=new).update(created_at=timezone.now() - timedelta(hours=24.1))
     for number in (lost, new):
-        (disk.incoming() / str(number)).unlink()
+        disk.arrived(number, "photo").unlink()
     files.sweep()
     states = {number: stored(number).state for number in (lost, slow, new, ready)}
     assert states == {lost: "unreadable", slow: "arrived", new: "arrived", ready: "ready"}
@@ -218,9 +218,9 @@ def test_an_owner_removes_a_photo_for_good(world: World, survey: surveys.Version
     assert everything() == {f"files/{other}.jpg"}
     assert see(world, photo).status_code == 404
     # Not even while its copy still lies there.
-    disk.kept(photo).write_bytes(CLEAN)
+    disk.kept(photo, "photo").write_bytes(CLEAN)
     assert see(world, photo).status_code == 404
-    disk.kept(photo).unlink()
+    disk.kept(photo, "photo").unlink()
     # The answer stays as it was, and says what happened.
     found = client.get(world.url(f"/surveys/{survey.survey}/submissions?shelf=all")).json()["items"]
     [shown] = [item for item in found if item["files"][0]["id"] == str(photo)]
@@ -229,7 +229,8 @@ def test_an_owner_removes_a_photo_for_good(world: World, survey: surveys.Version
     [file] = shown["files"]
     at = file.pop("removed_at")
     assert file == {
-        "id": str(photo), "question": "view", "state": "removed", "removed_by": "Olga", "reason": "Gesicht",
+        "id": str(photo), "question": "view", "kind": "photo", "state": "removed",
+        "removed_by": "Olga", "reason": "Gesicht",
     }  # fmt: skip
     # A second time changes nothing, not even the reason.
     send(client, "POST", url, {"reason": "other"})
@@ -266,7 +267,7 @@ def test_a_removed_photo_does_not_come_back_with_a_backup(
     assert text == f"file {photo}\n"
     # The older backup knows the photo as it was before.
     File.objects.filter(pk=photo).update(state="ready", removed_at=None, removed_by=None, reason="")
-    disk.kept(photo).write_bytes(CLEAN)
+    disk.kept(photo, "photo").write_bytes(CLEAN)
     gone.delete_again(text.splitlines())
     assert everything() == {f"files/{other}.jpg"}
     again = stored(photo)
@@ -282,7 +283,7 @@ def test_a_photo_that_a_crash_left_after_its_removal_goes_too(world: World, phot
     cleaned(photo)
     files.remove(world.access, photo, "Gesicht")
     old = (timezone.now() - timedelta(hours=24.1)).timestamp()
-    os.utime(disk.kept(photo), (old, old))
+    os.utime(disk.kept(photo, "photo"), (old, old))
     files.sweep()
     assert everything() == set()
 
@@ -290,8 +291,8 @@ def test_a_photo_that_a_crash_left_after_its_removal_goes_too(world: World, phot
 def test_what_is_kept_stays_however_old_it_is(photo: UUID) -> None:
     cleaned(photo)
     old = (timezone.now() - timedelta(days=400)).timestamp()
-    os.utime(disk.kept(photo), (old, old))
-    left = disk.kept(photo).with_suffix(".part")
+    os.utime(disk.kept(photo, "photo"), (old, old))
+    left = disk.kept(photo, "photo").with_suffix(".part")
     left.touch()
     os.utime(left, (old, old))
     files.sweep()

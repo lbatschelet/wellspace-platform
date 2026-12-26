@@ -276,3 +276,20 @@ textarea.ws-input {
   max-height: 320px;
   border-radius: var(--radius);
 }
+.ws-voice {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.ws-voice > audio {
+  width: 100%;
+}
+.ws-voice-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ws-elapsed {
+  font-variant-numeric: tabular-nums;
+}

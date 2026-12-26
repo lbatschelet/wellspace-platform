@@ -36,6 +36,7 @@
   --fill: var(--field-shade);
   --fill-strong: var(--field-shade);
   --danger: var(--on-field);
+  --danger-soft: var(--field-shade);
   --focus: var(--on-field);
   background: var(--field);
   color: var(--on-field);
@@ -49,6 +50,7 @@
   --fill: #ececec;
   --fill-strong: #dcdcdc;
   --danger: #b3261e;
+  --danger-soft: #fdeeec;
   --focus: #0050ff;
   background: #ffffff;
   color: #111111;

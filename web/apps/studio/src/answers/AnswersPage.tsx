@@ -9,7 +9,7 @@ import { PAGE, read, type Shelf } from '../data'
 import { formatTime, Page, Pager, useProject } from '../ui/parts'
 import { Actions } from './Actions'
 import { AnswerSearch } from './AnswerSearch'
-import { PhotoOfAnswer } from './PhotoOfAnswer'
+import { FileOfAnswer } from './FileOfAnswer'
 import { t } from '../words'
 
 const SHELVES: Record<Shelf, string> = {
@@ -41,7 +41,7 @@ export function AnswersPage() {
     setOffset(from)
     setChosen(new Set())
   }
-  const takesPhotos = survey.document.questions.some((question) => typeOf(question).files)
+  const takesFiles = survey.document.questions.some((question) => typeOf(question).files)
   const download = `/api/studio/projects/${project.id}/surveys/${id}/download?shelf=${shelf}`
   return (
     <Page
@@ -52,9 +52,9 @@ export function AnswersPage() {
             <a className="button-link" href={download}>
               {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
             </a>
-            {project.isOwner && takesPhotos && (
-              <a className="button-link" href={`${download}&photos=true`}>
-                {t('Download with photos')}
+            {project.isOwner && takesFiles && (
+              <a className="button-link" href={`${download}&files=true`}>
+                {t('Download with photos and recordings')}
               </a>
             )}
           </>
@@ -187,7 +187,7 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
             <dt>{question ? say(question.label) : answer.question}</dt>
             <dd>
               {given ? (
-                describe(question, answer.value, say, { photo: t('Photo') })
+                describe(question, answer.value, say, { photo: t('Photo'), voice: t('Voice memo') })
               ) : (
                 <i>{STATES[answer.state]}</i>
               )}
@@ -196,7 +196,7 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
               .filter((file) => file.question === answer.question)
               .map((file) => (
                 <dd key={file.id}>
-                  <PhotoOfAnswer file={file} />
+                  <FileOfAnswer file={file} />
                 </dd>
               ))}
           </div>

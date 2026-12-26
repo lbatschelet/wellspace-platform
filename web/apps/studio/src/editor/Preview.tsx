@@ -23,6 +23,15 @@ const WORDS = {
   photoRemove: t('Remove photo'),
   photoTake: t('Take a photo'),
   photoWords: t('Write something, also without a photo'),
+  voice: t('Voice memo'),
+  voiceDenied: t('The microphone is blocked. Allow it in the browser, or write instead.'),
+  voiceFailed: t('The recording did not work. Please try again, or write instead.'),
+  voiceHint: t('Please say no names, and do not record other people talking.'),
+  voiceRecord: t('Record'),
+  voiceRemove: t('Remove recording'),
+  voiceRunning: t('Finish the recording first.'),
+  voiceStop: t('Stop recording'),
+  voiceWords: t('Write something, also without a recording'),
 }
 
 /** Questions exactly as participants see them. What is entered here goes nowhere. */

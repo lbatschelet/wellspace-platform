@@ -13,9 +13,10 @@ import pytest
 from PIL import Image, PngImagePlugin
 from PIL.JpegImagePlugin import JpegImageFile
 
+from tests.test_recordings import recording, tone
+from wellspace_worker.files import alone, command, faces, one_photo
+from wellspace_worker.files.command import Cleaner
 from wellspace_worker.jobs import Limits
-from wellspace_worker.photos import command, faces, one_photo
-from wellspace_worker.photos.command import Cleaner
 
 # Eileen Collins, photographed by NASA, which put the picture into the public domain.
 PORTRAIT = Path(__file__).parent / "recorded" / "collins.jpg"
@@ -198,11 +199,11 @@ def test_the_colours_of_a_covered_face_are_mixed_up_to_the_edge() -> None:
 
 
 def test_the_process_does_what_its_arguments_say(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(one_photo, "limit", lambda *_: None)
-    monkeypatch.setattr(one_photo, "forbid_internet", lambda: None)
+    monkeypatch.setattr(alone, "limit", lambda *_: None)
+    monkeypatch.setattr(alone, "forbid_internet", lambda: None)
     words = ["one_photo", str(photo(tmp_path / "in")), str(tmp_path / "out.jpg"), "100", "60"]
     monkeypatch.setattr(sys, "argv", words)
-    one_photo.main()
+    alone.start(one_photo.rewrite)
     assert (tmp_path / "out.jpg").exists()
 
 
@@ -221,12 +222,12 @@ def test_what_is_no_photo_is_refused(
     if kind == "huge":
         monkeypatch.setattr(one_photo, "MOST_PIXELS", 60 * 40 - 1)
     limits: list[Any] = []
-    monkeypatch.setattr(one_photo, "limit", lambda *given: limits.append(given))
-    monkeypatch.setattr(one_photo, "forbid_internet", lambda: limits.append("offline"))
+    monkeypatch.setattr(alone, "limit", lambda *given: limits.append(given))
+    monkeypatch.setattr(alone, "forbid_internet", lambda: limits.append("offline"))
     monkeypatch.setattr(sys, "argv", ["one_photo", str(source), str(tmp_path / "out.jpg"), "100", "60"])
     with pytest.raises(SystemExit) as ended:
-        one_photo.main()
-    assert ended.value.code == one_photo.UNREADABLE
+        alone.start(one_photo.rewrite)
+    assert ended.value.code == alone.UNREADABLE
     # For whoever looks into the log. What is in the photo does not stand there.
     assert re.match(r"in: \w+Error: .+\n$", capsys.readouterr().err)
     assert limits == [(100, 60), "offline"]
@@ -240,16 +241,19 @@ def test_a_photo_of_exactly_the_most_pixels_is_read(tmp_path: Path, monkeypatch:
 
 
 @pytest.mark.promise("K7")
-def test_every_photo_ends_clean_or_unreadable(tmp_path: Path) -> None:
-    """For real, with a process for each photo."""
+def test_every_file_ends_clean_or_unreadable(tmp_path: Path) -> None:
+    """For real, with a process for each file."""
     picture, _ = portrait(200)
-    photo(tmp_path / "incoming" / "good", picture)
-    (tmp_path / "incoming" / "bad").write_text("no photo")
-    (tmp_path / "incoming" / "coming.part").write_text("half")
+    photo(tmp_path / "incoming" / "good.photo", picture)
+    recording(tmp_path / "incoming" / "said.voice", tone(1))
+    # Each kind has its own reader: a photo is no recording.
+    photo(tmp_path / "incoming" / "bad.voice")
+    (tmp_path / "incoming" / "bad.photo.part").write_text("half")
     command.main([str(tmp_path), "--once"])
-    assert {path.name for path in (tmp_path / "cleaned").iterdir()} == {"good.jpg", "bad.unreadable"}
+    cleaned = {path.name for path in (tmp_path / "cleaned").iterdir()}
+    assert cleaned == {"good.jpg", "said.m4a", "bad.unreadable"}
     # The application deletes what arrived, once it has the copy.
-    assert (tmp_path / "incoming" / "good").exists()
+    assert (tmp_path / "incoming" / "good.photo").exists()
 
 
 @pytest.fixture
@@ -265,7 +269,7 @@ def asked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
 
     monkeypatch.setattr(subprocess, "run", run)
     for age, name in enumerate(NAMES):
-        os.utime(photo(tmp_path / "incoming" / name), (1000 + age, 1000 + age))
+        os.utime(photo(tmp_path / "incoming" / f"{name}.photo"), (1000 + age, 1000 + age))
     return found
 
 
@@ -273,20 +277,20 @@ def asked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
 def test_a_photo_that_always_crashes_is_given_up_after_three_times(tmp_path: Path, asked: list[Any]) -> None:
     cleaner = Cleaner(tmp_path, Limits(700, 9))
     first, second = cleaner.waiting()
-    assert [first.name, second.name] == NAMES
+    assert [first.stem, second.stem] == NAMES
     for attempt in range(1, 4):
         assert cleaner.waiting() == [first, second], attempt
         cleaner.clean(first)
     assert cleaner.waiting() == [second]
     assert (tmp_path / "cleaned" / "b.unreadable").exists()
-    module = ["-m", "wellspace_worker.photos.one_photo"]
+    module = ["-m", "wellspace_worker.files.one_photo"]
     files = [str(first), str(tmp_path / "cleaned" / "b.jpg")]
     assert asked == [([*module, *files, "700", "9"], {"check": False, "timeout": 9})] * 3
 
 
 @pytest.mark.promise("K7")
 def test_a_broken_helper_is_no_clean_photo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    waiting = photo(tmp_path / "incoming" / "a")
+    waiting = photo(tmp_path / "incoming" / "a.photo")
     monkeypatch.setattr(subprocess, "run", lambda command, **_: subprocess.CompletedProcess(command, 1))
     cleaner = Cleaner(tmp_path, Limits(1, 1))
     for _ in range(command.MOST_ATTEMPTS):
@@ -304,13 +308,13 @@ def test_the_command_explains_itself(capsys: pytest.CaptureFixture[str]) -> None
     with pytest.raises(SystemExit):
         command.main(["--help"])
     words = " ".join(capsys.readouterr().out.split())
-    assert words.startswith("usage: wellspace-photos [-h]")
+    assert words.startswith("usage: wellspace-files [-h]")
     for explanation in (
-        "Cleans photos of participants.",
+        "Cleans files of participants.",
         "exchange the folder shared with the application",
         "--once stop when nothing is waiting",
-        "--memory-mb MEMORY_MB most memory for one photo",
-        "--seconds SECONDS most time for one photo",
+        "--memory-mb MEMORY_MB most memory for one file",
+        "--seconds SECONDS most time for one file",
     ):
         assert explanation in words
 
@@ -329,10 +333,10 @@ def test_a_full_disk_is_not_the_fault_of_the_photo(tmp_path: Path) -> None:
 
 
 def test_a_photo_that_goes_away_meanwhile_stops_nothing(tmp_path: Path, monkeypatch: Any) -> None:
-    os.utime(photo(tmp_path / "incoming" / "b"), (0.5, 0.5))
-    gone = tmp_path / "incoming" / "a"
-    monkeypatch.setattr(Path, "glob", lambda folder, _: [folder / "b", gone])
-    assert [path.name for path in Cleaner(tmp_path, Limits(1, 1)).waiting()] == ["a", "b"]
+    os.utime(photo(tmp_path / "incoming" / "b.photo"), (0.5, 0.5))
+    gone = tmp_path / "incoming" / "a.photo"
+    monkeypatch.setattr(Path, "glob", lambda folder, _: [folder / "b.photo", gone])
+    assert [path.stem for path in Cleaner(tmp_path, Limits(1, 1)).waiting()] == ["a", "b"]
 
 
 def test_it_keeps_looking_until_it_is_stopped(tmp_path: Path, asked: list[Any], monkeypatch: Any) -> None:
@@ -347,7 +351,7 @@ def test_it_keeps_looking_until_it_is_stopped(tmp_path: Path, asked: list[Any], 
     with pytest.raises(KeyboardInterrupt):
         command.main([str(tmp_path)])
     assert pauses == [command.PAUSE_S] * 2
-    assert [command[2].rsplit("/", 1)[1] for command, _ in asked] == ["b", "a", "b", "a"]
+    assert [command[2].rsplit("/", 1)[1] for command, _ in asked] == ["b.photo", "a.photo"] * 2
     assert asked[0][0][-2:] == ["2500", "60"]
 
 
