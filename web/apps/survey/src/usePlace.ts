@@ -31,15 +31,22 @@ export function usePlace(
   survey: Survey,
   station: string | null,
   shown: Shown,
-  events: ViewerEvents,
+  events: Required<ViewerEvents>,
 ): PlaceState {
   const [element, attach] = useState<HTMLDivElement | null>(null)
   const viewer = useRef<PlaceViewer | null>(null)
-  const [place, setPlace] = useState<Place | null>(null)
+  const [loaded, setLoaded] = useState<{ place: Place; showStart: () => void } | null>(null)
+  const place = loaded?.place ?? null
   const [failed, setFailed] = useState(false)
-  const onPlace = useEffectEvent((position: Position) => events.onPlace?.(position))
-  const onOutside = useEffectEvent(() => events.onOutside?.())
-  const onMarker = useEffectEvent((id: string) => events.onMarker?.(id))
+  const onPlace = useEffectEvent((position: Position) => {
+    events.onPlace(position)
+  })
+  const onOutside = useEffectEvent(() => {
+    events.onOutside()
+  })
+  const onMarker = useEffectEvent((id: string) => {
+    events.onMarker(id)
+  })
 
   useEffect(() => {
     if (!element) return
@@ -47,10 +54,13 @@ export function usePlace(
     viewer.current = current
     let left = false
     current.load(survey.place).then(
-      (loaded) => {
+      (place) => {
         if (left) return
-        current.show(startView(survey, station, loaded))
-        setPlace(loaded)
+        const showStart = () => {
+          current.show(startView(survey, station, place))
+        }
+        showStart()
+        setLoaded({ place, showStart })
       },
       () => {
         if (!left) setFailed(true)
@@ -72,8 +82,6 @@ export function usePlace(
     attach,
     place,
     failed,
-    showStart: () => {
-      if (place) viewer.current?.show(startView(survey, station, place))
-    },
+    showStart: () => loaded?.showStart(),
   }
 }

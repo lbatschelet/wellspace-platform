@@ -27,6 +27,8 @@ function entriesOf(survey: Survey, visit: Visit): Entry[] {
   })
 }
 
+const idOf = (key: string) => `question-${key}`
+
 type Drafts = Record<string, unknown>
 
 function check({ question, required }: Entry, drafts: Drafts): Finished | 'other_missing' | 'required' {
@@ -52,18 +54,20 @@ export function AnswerDialog({ survey, visit, say, words, onCancel, onSend }: An
   const last = !stepwise || step === entries.length - 1
 
   const goOn = () => {
-    const wrong = visible.find((entry) => typeof check(entry, drafts) === 'string')
-    setChecked(Boolean(wrong))
-    if (wrong) {
-      document.getElementById(`question-${wrong.question.key}`)?.scrollIntoView({ block: 'center' })
-    } else if (last) {
-      onSend(
-        entries.flatMap((entry) => {
-          const answer = check(entry, drafts)
-          return typeof answer === 'string' ? [] : [{ question: entry.question.key, ...answer }]
-        }),
-      )
-    } else setStep(step + 1)
+    const answers: GivenAnswer[] = []
+    for (const entry of last ? entries : visible) {
+      const { key } = entry.question
+      const answer = check(entry, drafts)
+      if (typeof answer === 'string') {
+        setChecked(true)
+        document.getElementById(idOf(key))?.scrollIntoView({ block: 'center' })
+        return
+      }
+      answers.push({ question: key, ...answer })
+    }
+    setChecked(false)
+    if (last) onSend(answers)
+    else setStep(step + 1)
   }
   const cancel = () => {
     if (Object.keys(drafts).length > 0) setLeaving(true)
@@ -98,7 +102,7 @@ export function AnswerDialog({ survey, visit, say, words, onCancel, onSend }: An
       >
         {stepwise && <Progress label={progress} value={step + 1} max={entries.length} />}
         {visible.map((entry) => (
-          <div key={entry.question.key} id={`question-${entry.question.key}`}>
+          <div key={entry.question.key} id={idOf(entry.question.key)}>
             <QuestionField
               question={entry.question}
               required={entry.required}
@@ -116,19 +120,35 @@ export function AnswerDialog({ survey, visit, say, words, onCancel, onSend }: An
         ))}
       </Dialog>
       {leaving && (
-        <ConfirmDialog
-          title={words.discardTitle}
-          confirmLabel={words.discard}
-          cancelLabel={words.keep}
-          onConfirm={onCancel}
-          onCancel={() => {
+        <DiscardDialog
+          words={words}
+          onDiscard={onCancel}
+          onKeep={() => {
             setLeaving(false)
           }}
-        >
-          {words.discardText}
-        </ConfirmDialog>
+        />
       )}
     </>
+  )
+}
+
+interface DiscardDialogProps {
+  words: Words
+  onDiscard: () => void
+  onKeep: () => void
+}
+
+function DiscardDialog({ words, onDiscard, onKeep }: DiscardDialogProps) {
+  return (
+    <ConfirmDialog
+      title={words.discardTitle}
+      confirmLabel={words.discard}
+      cancelLabel={words.keep}
+      onConfirm={onDiscard}
+      onCancel={onKeep}
+    >
+      {words.discardText}
+    </ConfirmDialog>
   )
 }
 

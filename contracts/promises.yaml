@@ -72,9 +72,9 @@ F: # Download
   F9: {text: "Umlauts are right in Excel, and no answer can run as a formula"}
   F10: {text: A filtered download says so}
 U: # Survey app
-  U1: {text: "From a spot on the map a person gets to a saved answer, and is told so", open: comes next}
-  U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking", open: comes next}
-  U3: {text: "Questions can be answered on one page or one by one, and a missing answer is pointed out", open: comes next}
-  U4: {text: "Own answers can be read and taken back, those of others only read", open: comes next}
-  U5: {text: "A visit belongs to one station: the same browser at another station begins a new one", open: comes next}
-  U6: {text: "The place opens where the visit began, and one can always return there", open: comes next}
+  U1: {text: "From a spot on the map a person gets to a saved answer, and is told so"}
+  U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking"}
+  U3: {text: "Questions can be answered on one page or one by one, and a missing answer is pointed out"}
+  U4: {text: "Own answers can be read and taken back, those of others only read"}
+  U5: {text: "A visit belongs to one station: the same browser at another station begins a new one"}
+  U6: {text: "The place opens where the visit began, and one can always return there"}

@@ -10,7 +10,7 @@ const SIGNS_OF_LIFE = ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel'
 export function startKiosk(
   outbox: Pick<Outbox, 'unsent'>,
   reload: () => void = () => {
-    window.location.reload()
+    window.history.go(0)
   },
 ): () => void {
   let timer: ReturnType<typeof setTimeout>

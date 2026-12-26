@@ -209,9 +209,13 @@ A15:
 - what: No second attempt
   file: web/apps/survey/src/outbox.ts
   change: |2
-          else this.tryLater()
+          this.tryLater()
   to: |2
-          else void 0
+          void 0
+- what: One tab forgets the answers of another
+  file: web/apps/survey/src/outbox.ts
+  change: this.items = edit(writtenDown(this.memory))
+  to: this.items = edit(this.items)
 A16:
 - what: The server takes an untouched slider as answered
   file: server/src/wellspace/answers/services.py
@@ -1535,3 +1539,61 @@ C10:
             fcntl.flock(door, fcntl.LOCK_EX)
   to: |2
             fcntl.flock(door, fcntl.LOCK_SH)
+U1:
+- what: Asks nobody for consent
+  file: web/apps/survey/src/useAnswering.ts
+  change: else if (needsConsent(survey)) setMode
+  to: else if (!survey) setMode
+- what: Says nothing after saving
+  file: web/apps/survey/src/useAnswering.ts
+  change: 'setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])'
+  to: 'setStatus(state === ''saved'' ? null : words.unsent)'
+U2:
+- what: Throws answers away without asking
+  file: web/apps/survey/src/AnswerDialog.tsx
+  change: if (Object.keys(drafts).length > 0) setLeaving(true)
+  to: if (Object.keys(drafts).length > 99) setLeaving(true)
+- what: A refused answer looks like one that waits
+  file: web/apps/survey/src/useAnswering.ts
+  change: 'refused: words.refused'
+  to: 'refused: words.unsent'
+- what: No way to try again
+  file: web/apps/survey/src/App.tsx
+  change: |2
+                setState({ kind: 'loading' })
+                load()
+  to: |2
+                setState({ kind: 'loading' })
+U3:
+- what: Step by step shows everything
+  file: web/apps/survey/src/AnswerDialog.tsx
+  change: 'stepwise ? entries.slice(step, step + 1) : entries'
+  to: entries
+- what: Sends without a required answer
+  file: web/apps/survey/src/AnswerDialog.tsx
+  change: required && finished.state !== 'answered'
+  to: '!required && finished.state !== ''answered'''
+U4:
+- what: Other people's answers can be taken back
+  file: web/apps/survey/src/dialogs.tsx
+  change: const footer = own && (
+  to: const footer = (own ?? other) && (
+- what: Taken back while still on its way
+  file: web/apps/survey/src/outbox.ts
+  change: |2
+        await this.sending.get(id)
+  to: ''
+U5:
+- what: Every station continues the last visit
+  file: web/apps/survey/src/survey.ts
+  change: ' && last.station === station'
+  to: ''
+U6:
+- what: Ignores the view of a station
+  file: web/apps/survey/src/usePlace.ts
+  change: if (spot?.view) return spot.view
+  to: if (spot?.view) return place.start_view
+- what: Ignores where a station stands
+  file: web/apps/survey/src/usePlace.ts
+  change: spot?.position ?
+  to: '!spot ?'

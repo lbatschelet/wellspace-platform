@@ -184,14 +184,17 @@ const it: Words = {
 
 const ALL: Record<string, Words> = { de, en, fr, it }
 
+/** `de` for `de-CH`. */
+export const withoutRegion = (language: string) => language.replace(/-.*/, '')
+
 /** Surveys may use languages the app itself does not speak; it then uses English. */
 export function wordsFor(language: string): Words {
-  return ALL[language.split('-')[0] ?? ''] ?? en
+  return ALL[withoutRegion(language)] ?? en
 }
 
 export function languageName(code: string): string {
   try {
-    return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+    return String(new Intl.DisplayNames([code], { type: 'language' }).of(code))
   } catch {
     return code
   }

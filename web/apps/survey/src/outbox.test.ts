@@ -1,6 +1,7 @@
 import { ApiError, type NewSubmission } from '@wellspace/api'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { later } from '../../../tests/later'
 import { lasting } from './memory'
 import { Outbox, type Post } from './outbox'
 
@@ -70,4 +71,76 @@ it('takes an answer back only once the server has done so', async () => {
   expect(outbox.list()).toHaveLength(1)
   await outbox.withdraw('a')
   expect(outbox.list()).toHaveLength(0)
+})
+
+it('[A15] forgets no answer that another tab has written down', async () => {
+  const [first, second] = [open(), open()]
+  post.send.mockRejectedValue(offline)
+  await first.add('a', body)
+  await second.add('b', body)
+  post.send.mockResolvedValue({ waits_for_approval: false })
+  await first.flush()
+  const found = open()
+    .list()
+    .map(({ id, state }) => [id, state])
+  expect(found).toEqual([
+    ['a', 'saved'],
+    ['b', 'waiting'],
+  ])
+})
+
+it('[A15] sends an answer once, however often it is asked to', async () => {
+  const outbox = open()
+  const adding = outbox.add('a', body)
+  await Promise.all([outbox.flush(), outbox.flush(), adding])
+  expect(post.send).toHaveBeenCalledOnce()
+})
+
+it('[A15] tries again every minute in the end', async () => {
+  post.send.mockRejectedValue(offline)
+  void open().add('a', body)
+  await vi.advanceTimersByTimeAsync((2 + 5 + 15 + 30) * 1000)
+  expect(post.send).toHaveBeenCalledTimes(5)
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(post.send).toHaveBeenCalledTimes(7)
+})
+
+it('[U4] takes back an answer that is still on its way', async () => {
+  const sending = later<{ waits_for_approval: boolean }>()
+  post.send.mockReturnValueOnce(sending.promise)
+  const outbox = open()
+  void outbox.add('a', body)
+  const back = outbox.withdraw('a')
+  await vi.advanceTimersByTimeAsync(0)
+  expect(post.withdraw).not.toHaveBeenCalled()
+  sending.resolve({ waits_for_approval: false })
+  await back
+  expect(post.withdraw).toHaveBeenCalledWith('a', 'v')
+  expect(outbox.list()).toEqual([])
+})
+
+it('[U4] takes back an answer that never arrived, and ignores one it does not know', async () => {
+  post.withdraw.mockRejectedValue(new ApiError(404, null))
+  const outbox = open()
+  await outbox.add('a', body)
+  await outbox.withdraw('unknown')
+  await outbox.withdraw('a')
+  expect(post.withdraw).toHaveBeenCalledOnce()
+  expect(outbox.list()).toEqual([])
+})
+
+it.each(['"text"', '[null, {}, {"id": "a"}]', '{broken'])('starts empty if it finds %s', (written) => {
+  localStorage.setItem('test:sent', written)
+  expect(open().list()).toEqual([])
+})
+
+it('tells listeners about changes until they leave', async () => {
+  const listener = vi.fn()
+  const outbox = open()
+  const leave = outbox.subscribe(listener)
+  await outbox.add('a', body)
+  expect(listener).toHaveBeenCalledTimes(2)
+  leave()
+  await outbox.withdraw('a')
+  expect(listener).toHaveBeenCalledTimes(2)
 })

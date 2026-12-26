@@ -18,8 +18,10 @@ export function forgetful(): Memory {
 /** For people's own devices. Falls back to forgetting where the browser forbids storing. */
 export function lasting(prefix: string, storage: Storage): Memory {
   const fallback = forgetful()
+  const onlyHere = new Set<string>()
   return {
     read(name) {
+      if (onlyHere.has(name)) return fallback.read(name)
       try {
         const text = storage.getItem(prefix + name)
         return text === null ? fallback.read(name) : (JSON.parse(text) as unknown)
@@ -31,8 +33,10 @@ export function lasting(prefix: string, storage: Storage): Memory {
       fallback.write(name, value)
       try {
         storage.setItem(prefix + name, JSON.stringify(value))
+        onlyHere.delete(name)
       } catch {
         // Private windows and full storage: the answer is still kept until the page closes.
+        onlyHere.add(name)
       }
     },
   }
