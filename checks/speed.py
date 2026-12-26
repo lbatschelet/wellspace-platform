@@ -60,6 +60,7 @@ def filled(visit: dict) -> dict:
         "heat": {"step": "hot"},
         "reasons": {"shade": 0.5, "wind": -0.5},
         "activity": {"options": ["resting"], "other": None},
+        "view": {"photo": None, "words": "Der Brunnen"},
         "wish": "Mehr Bäume",
         "return": "Am Abend",
     }
