@@ -13,9 +13,9 @@ import pytest
 from PIL import Image, PngImagePlugin
 from PIL.JpegImagePlugin import JpegImageFile
 
-from wellspace_worker.jobs import Limits
-from wellspace_worker.files import command, faces, one_photo
+from wellspace_worker.files import alone, command, faces, one_photo
 from wellspace_worker.files.command import Cleaner
+from wellspace_worker.jobs import Limits
 
 # Eileen Collins, photographed by NASA, which put the picture into the public domain.
 PORTRAIT = Path(__file__).parent / "recorded" / "collins.jpg"
@@ -198,11 +198,11 @@ def test_the_colours_of_a_covered_face_are_mixed_up_to_the_edge() -> None:
 
 
 def test_the_process_does_what_its_arguments_say(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(one_photo, "limit", lambda *_: None)
-    monkeypatch.setattr(one_photo, "forbid_internet", lambda: None)
+    monkeypatch.setattr(alone, "limit", lambda *_: None)
+    monkeypatch.setattr(alone, "forbid_internet", lambda: None)
     words = ["one_photo", str(photo(tmp_path / "in")), str(tmp_path / "out.jpg"), "100", "60"]
     monkeypatch.setattr(sys, "argv", words)
-    one_photo.main()
+    alone.start(one_photo.rewrite)
     assert (tmp_path / "out.jpg").exists()
 
 
@@ -221,12 +221,12 @@ def test_what_is_no_photo_is_refused(
     if kind == "huge":
         monkeypatch.setattr(one_photo, "MOST_PIXELS", 60 * 40 - 1)
     limits: list[Any] = []
-    monkeypatch.setattr(one_photo, "limit", lambda *given: limits.append(given))
-    monkeypatch.setattr(one_photo, "forbid_internet", lambda: limits.append("offline"))
+    monkeypatch.setattr(alone, "limit", lambda *given: limits.append(given))
+    monkeypatch.setattr(alone, "forbid_internet", lambda: limits.append("offline"))
     monkeypatch.setattr(sys, "argv", ["one_photo", str(source), str(tmp_path / "out.jpg"), "100", "60"])
     with pytest.raises(SystemExit) as ended:
-        one_photo.main()
-    assert ended.value.code == one_photo.UNREADABLE
+        alone.start(one_photo.rewrite)
+    assert ended.value.code == alone.UNREADABLE
     # For whoever looks into the log. What is in the photo does not stand there.
     assert re.match(r"in: \w+Error: .+\n$", capsys.readouterr().err)
     assert limits == [(100, 60), "offline"]

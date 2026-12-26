@@ -11,8 +11,8 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
+from wellspace_worker.files.alone import UNREADABLE
 from wellspace_worker.jobs import Limits, run_alone
-from wellspace_worker.files.one_photo import UNREADABLE
 
 PAUSE_S = 1.0
 MOST_ATTEMPTS = 3

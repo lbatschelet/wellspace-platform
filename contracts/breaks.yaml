@@ -1431,8 +1431,8 @@ K3:
   change: ', question=question, submission=None)'
   to: ', question=question)'
 K4:
-- what: The helper that opens photos reaches the internet
-  file: worker/src/wellspace_worker/files/one_photo.py
+- what: The helper that opens files reaches the internet
+  file: worker/src/wellspace_worker/files/alone.py
   change: '    forbid_internet()'
   to: ''
 K5:
