@@ -10,6 +10,7 @@ import pytest
 from wellspace_worker.files import one_recording
 from wellspace_worker.files.alone import UnusableError
 
+RECORDED = Path(__file__).parent / "recorded"
 RATE = 48_000
 PHONES = {"webm": ("webm", "libopus"), "mp4": ("mp4", "aac")}
 """What Android phones and iPhones record."""
@@ -71,6 +72,15 @@ def test_only_the_sound_survives(tmp_path: Path, phone: str) -> None:
     # A browser can begin to play before it has all of it.
     assert copy.index(b"moov") < copy.index(b"mdat")
     assert [path.name for path in tmp_path.iterdir() if path.suffix == ".part"] == []
+
+
+def test_what_a_real_browser_recorded_is_read(tmp_path: Path) -> None:
+    """It comes in pieces, and says nowhere how long it is."""
+    one_recording.rewrite(RECORDED / "memo.webm", tmp_path / "out.m4a")
+    sound, about = heard(tmp_path / "out.m4a")
+    assert about[1:] == ("aac", "mono", RATE)
+    assert 2 < len(sound) / RATE < 4
+    assert np.abs(sound).max() > 0.1
 
 
 def test_a_minute_takes_half_a_megabyte(tmp_path: Path) -> None:
