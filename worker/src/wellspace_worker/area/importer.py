@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import numpy as np
 
-from wellspace_worker.area import photo, sheets, terrain, tiles3d
+from wellspace_worker.area import crowns, photo, scans, sheets, terrain, tiles3d
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.sheets import Layer, Sheet
 from wellspace_worker.area.tree import trees
@@ -18,6 +18,7 @@ from wellspace_worker.place_write import Description
 from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import Floats, Material, Part, Scene
 
+CROWN_M = 10.0
 EDITION = re.compile(r"/(\d{4})(\d{2})(\d{2})/")
 
 
@@ -30,7 +31,7 @@ class Collected:
     ground: Part | None = None
     photo: Material | None = None
     buildings: list[Part] = field(default_factory=list)
-    trees: Floats = field(default_factory=lambda: np.zeros((0, 5)))
+    trees: Floats | None = None
     contributions: list["Contribution"] = field(default_factory=list)
 
     def wants(self, building: Floats) -> bool:
@@ -83,7 +84,7 @@ def _assemble(collected: Collected) -> tuple[Floats, Scene]:
     parts = [terrain.base(ground, at_origin, Material(tiles3d.from_hex("#d9d2c5")))]
     parts.append(terrain.drape(ground, at_origin, collected.photo) if collected.photo else ground)
     parts += [replace(part, positions=part.positions - origin) for part in collected.buildings]
-    return origin, Scene(parts, trees(collected.trees - [*origin, 0, 0]))
+    return origin, Scene(parts, [] if collected.trees is None else trees(collected.trees - [*origin, 0, 0]))
 
 
 def _shifted(window: Window, origin: Floats) -> Window:
@@ -130,7 +131,20 @@ def _read_buildings(fetcher: Fetcher, layer: Layer, collected: Collected) -> Non
     collected.contributions.append(Contribution(layer, _edition(urls)))
 
 
+def _read_scanned_trees(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
+    window = collected.window
+    # A little more than needed, so that crowns at the edge are whole.
+    scan = scans.read_scan(fetcher, layer.address, layer.options["metres_per_point"], window.wider(CROWN_M))
+    if scan is None:
+        return
+    found = crowns.find_trees(scan)
+    collected.trees = found[window.holds(found)]
+    collected.contributions.append(Contribution(layer, scan.date))
+
+
 def _read_trees(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
+    if collected.trees is not None:
+        return
     urls = tiles3d.find_tiles(fetcher, layer.address, collected.window)
     found = tiles3d.read_trees(fetcher, urls)
     collected.trees = found[collected.window.holds(found)]
@@ -153,6 +167,7 @@ def _read_photo(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
 READERS: dict[str, Callable[[Fetcher, Layer, Collected], None]] = {
     "3d-tiles-buildings": _read_buildings,
     "3d-tiles-trees": _read_trees,
+    "laser-scan-trees": _read_scanned_trees,
     "quantized-mesh": _read_terrain,
     "wmts-photo": _read_photo,
 }

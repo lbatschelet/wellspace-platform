@@ -75,7 +75,7 @@ def test_everything_comes_from_the_addresses_on_the_sheet(coarse_ground: None) -
     service = Service()
     import_area(TASK, service)
     hosts = {httpx.URL(url).host for url in service.asked}
-    assert hosts == {"3d.geo.admin.ch", "wmts.geo.admin.ch"}
+    assert hosts == {"3d.geo.admin.ch", "wmts.geo.admin.ch", "data.geo.admin.ch"}
     assert not any("far-away" in url for url in service.asked)
 
 

@@ -25,9 +25,11 @@ class Window:
     @property
     def inner(self) -> "Window":
         """Without the margin."""
-        return Window(
-            self.west + MARGIN_M, self.south + MARGIN_M, self.east - MARGIN_M, self.north - MARGIN_M
-        )
+        return self.wider(-MARGIN_M)
+
+    def wider(self, by: float) -> "Window":
+        """On all four sides."""
+        return Window(self.west - by, self.south - by, self.east + by, self.north + by)
 
     @property
     def corners(self) -> Floats:
