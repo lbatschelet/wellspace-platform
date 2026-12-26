@@ -10,6 +10,7 @@ x-server: &server
     WELLSPACE_SECRET_KEY: ${WELLSPACE_SECRET_KEY:-only-for-this-computer}
     WELLSPACE_PUBLIC_URL: ${WELLSPACE_PUBLIC_URL:-http://localhost:8080}
     WELLSPACE_DB_HOST: db
+    WELLSPACE_EXAMPLES_BY: ${WELLSPACE_EXAMPLES_BY:-}
     WELLSPACE_DB_PASSWORD: ${WELLSPACE_DB_PASSWORD:-only-for-this-computer}
   volumes:
     - jobs:/data/jobs
