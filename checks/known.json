@@ -120,7 +120,7 @@
     "web/packages/questions/src/text/editor.tsx": 3,
     "web/packages/viewer/src/credits.ts": 1,
     "web/packages/viewer/src/gestures.ts": 3,
-    "web/packages/viewer/src/look.ts": 3,
+    "web/packages/viewer/src/look.ts": 1,
     "web/packages/viewer/src/model.ts": 2,
     "web/packages/viewer/src/open.ts": 5,
     "web/packages/viewer/src/pins.ts": 4,

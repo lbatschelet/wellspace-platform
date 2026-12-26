@@ -23,6 +23,7 @@ await viewer.load('/places/12/place.json')
 | `rig.ts`      | The camera. It leans back by a fixed angle and never leaves the place.               |
 | `gestures.ts` | Fingers, mouse and keyboard.                                                         |
 | `look.ts`     | Fades what is outside the boundary, and hides the floors above the chosen one.       |
+| `paint.ts`    | The colours of ground, trees, buildings and sky.                                     |
 | `pins.ts`     | Markers as ordinary buttons, merged where they would cover each other.               |
 
 The files of a place come from the [worker](../../../worker/README.md). `testdata/house` is a small one that the

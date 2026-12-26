@@ -1,7 +1,8 @@
-import { InstancedMesh, type Mesh, MeshLambertMaterial, type Object3D, type Scene } from 'three'
+import { Color, InstancedMesh, type Mesh, MeshLambertMaterial, type Object3D, type Scene } from 'three'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { fetchPlace } from './fetchPlace'
+import { SKY } from './paint'
 import { createSceneViewer } from './scene'
 import { finger, SCREEN, serveTestData, setUpScreen, tap } from './testing'
 import type { Marker, PlaceViewer, Position } from './types'
@@ -154,6 +155,10 @@ it('draws with simple materials that know about the boundary', () => {
     expect(shader.vertexShader).toContain('vPlace =')
     expect(shader.fragmentShader).toContain('discard')
   }
+})
+
+it('shows a sky above the place', () => {
+  expect((screen.drawn.at(-1) as Scene).background).toEqual(new Color(SKY))
 })
 
 it('opens a marker, or comes closer when several are merged', async () => {
