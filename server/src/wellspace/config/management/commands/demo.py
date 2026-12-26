@@ -10,7 +10,7 @@ from wellspace.projects import services as projects
 from wellspace.surveys import services as surveys
 
 EMAIL = "demo@example.org"
-PASSWORD = "wellspace-demo"  # noqa: S105
+PASSWORD = "wellspace-demo"  # noqa: S105 - only for trying it out
 
 
 class Command(BaseCommand):

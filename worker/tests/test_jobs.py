@@ -166,7 +166,7 @@ for attempt in (
 def test_a_process_that_opens_uploads_cannot_connect_anywhere() -> None:
     with socket.create_server(("127.0.0.1", 0)) as server:
         code = OFFLINE.format(port=server.getsockname()[1])
-        done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)  # noqa: S603
+        done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)  # noqa: S603 - our own code
     assert done.returncode == 0, done.stderr
 
 
@@ -184,7 +184,7 @@ def test_uploads_are_opened_only_after_the_internet_is_gone(tmp_path: Path) -> N
         f"sys.argv = ['one_job', {str(folder)!r}, '6000', '60']\n"
         "one_job.main()\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603 - our own code
     assert "PermissionError" in done.stderr
     assert document(folder, "child-result.json")["outcome"] == "failed"
 
@@ -200,7 +200,7 @@ def test_the_worker_needs_no_database_and_no_password(
     assert result_of(folder)["outcome"] == "finished"
     code = "import sys, wellspace_worker.command, wellspace_worker.one_job, wellspace_worker.area.importer\n"
     code += "print([n for n in sys.modules if n.split('.')[0] in ('django', 'psycopg', 'wellspace')])"
-    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603 - our own code
     assert done.stdout.strip() == "[]"
 
 
@@ -231,7 +231,7 @@ def test_a_job_that_only_waits_is_stopped_too(tmp_path: Path) -> None:
 @pytest.mark.promise("C8")
 def test_an_import_lets_surveys_go_first() -> None:
     code = "import os; from wellspace_worker.one_job import limit; limit(1000, 10); print(os.nice(0))"
-    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603 - our own code
     assert int(done.stdout) == os.nice(0) + 10
 
 

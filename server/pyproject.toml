@@ -89,14 +89,17 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
+patch = ["subprocess"]
 source_pkgs = ["wellspace"]
-omit = ["*/migrations/*", "*/config/wsgi.py"]
+omit = ["*/migrations/*"]
 
 [tool.coverage.report]
-fail_under = 90
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.coverage.json]
+output = "coverage/coverage.json"
 
 [tool.importlinter]
 root_package = "wellspace"

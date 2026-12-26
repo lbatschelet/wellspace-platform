@@ -1,4 +1,4 @@
-.PHONY: help setup check check-server check-worker check-web journeys breaks speed platform api
+.PHONY: help setup check record check-rules check-server check-worker check-web journeys breaks speed platform api
 export WELLSPACE_DEBUG ?= 1
 
 help: ## Show this list
@@ -9,20 +9,31 @@ setup: ## Install everything needed to work on the code
 	cd worker && uv sync
 	cd web && pnpm install
 
-check: ## Run every check, all three parts at once
-	$(MAKE) -j3 --output-sync=target check-server check-worker check-web
+check: ## Run every check, all parts at once
+	$(MAKE) -j4 --output-sync=target check-rules check-server check-worker check-web
 
 check-server:
 	cd server && uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run lint-imports
-	cd server && uv run ruff check ../checks && uv run ruff format --check ../checks
-	cd server && uv run manage.py makemigrations --check --dry-run && uv run pytest -n auto --cov
+	cd server && uv run manage.py makemigrations --check --dry-run
+	cd server && uv run pytest -n auto --cov --cov-report=term --cov-report=json
+	python3 checks/limits.py server
 
 check-worker:
 	cd worker && uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run lint-imports
-	cd worker && uv run pytest --cov
+	cd worker && uv run pytest --cov --cov-report=term --cov-report=json
+	python3 checks/limits.py worker
 
 check-web:
 	cd web && pnpm run check
+	python3 checks/limits.py web
+
+check-rules: ## Test the checks themselves, and the limits every file keeps
+	cd server && uv run ruff check ../checks && uv run ruff format --check ../checks
+	cd server && uv run pytest -c ../checks/pytest.ini --rootdir ../checks ../checks
+	python3 checks/limits.py code
+
+record: ## After `make check`: write down which old files now keep more of the limits
+	for part in code server worker web; do python3 checks/limits.py $$part --record; done
 
 journeys: ## Go through whole surveys in a real browser. Needs PostgreSQL and Chromium
 	cd web && pnpm run build && pnpm run size && pnpm exec playwright test

@@ -11,6 +11,15 @@ concurrency:
 env:
   WELLSPACE_DEBUG: "1"
 jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@v7
+      - run: cd server && uv sync --locked
+      - run: make check-rules
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15

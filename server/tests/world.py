@@ -179,3 +179,8 @@ class Visit:
     def withdraw(self) -> Any:
         url = f"/api/survey/{self.key}/submissions/{self.last}?visit={self.data['id']}"
         return send(self.client, "DELETE", url)
+
+
+def codes(reply: Any) -> set[str]:
+    """Which problems the server names."""
+    return {problem["code"] for problem in reply.json()["problems"]}

@@ -40,7 +40,7 @@ def _parse(arguments: Sequence[str] | None) -> argparse.Namespace:
 
 def _check_source(source: str) -> int:
     from wellspace_worker.area.check import check_known_points  # noqa: PLC0415 - only needed here
-    from wellspace_worker.area.sheets import find  # noqa: PLC0415
+    from wellspace_worker.area.sheets import find  # noqa: PLC0415 - only needed here
 
     results = check_known_points(find(source))
     for result in results:

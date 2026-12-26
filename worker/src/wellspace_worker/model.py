@@ -71,7 +71,7 @@ def outline(points: Floats) -> list[tuple[float, float]]:
     """The tightest ring without dents around the points (Andrew's monotone chain), counter-clockwise."""
     ordered = [(e, n) for e, n in np.unique(points.round(2), axis=0).tolist()]
     ring = [*_half(ordered), *_half(ordered[::-1])]
-    if len(ring) < 3:  # noqa: PLR2004
+    if len(ring) < 3:  # noqa: PLR2004 - a triangle at least
         raise Refused("model_is_flat", "Seen from above, the model is only a line. Check which way is up.")
     step = -(-len(ring) // MOST_OUTLINE_POINTS)
     return ring[::step]

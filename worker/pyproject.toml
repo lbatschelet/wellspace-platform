@@ -74,11 +74,14 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
+patch = ["subprocess"]
 source_pkgs = ["wellspace_worker"]
 
 [tool.coverage.report]
-fail_under = 90
 show_missing = true
+
+[tool.coverage.json]
+output = "coverage/coverage.json"
 
 [tool.importlinter]
 root_package = "wellspace_worker"
