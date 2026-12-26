@@ -28,7 +28,8 @@ esac
 class Stage:
     def __init__(self, folder: Path) -> None:
         self.folder, self.data, self.backups = folder, folder / "data", folder / "backups"
-        for path in (self.data / "originals", self.data / "places", folder / "tools", self.backups):
+        kept = (self.data / name for name in ("originals", "places", "files"))
+        for path in (*kept, folder / "tools", self.backups):
             path.mkdir(parents=True)
         (folder / "tools/docker").write_text(DOCKER)
         (folder / "tools/docker").chmod(0o755)
@@ -37,6 +38,7 @@ class Stage:
         (folder / "gone").write_text("")
         self.add("places/1/place.json")
         self.add("originals/1/a model with spaces.glb")
+        self.add("files/1.jpg")
 
     def add(self, name: str) -> None:
         file = self.data / name
@@ -106,7 +108,9 @@ def test_a_changed_file_is_copied_again_and_the_older_backup_keeps_its_own(stage
 
 def test_a_file_deleted_during_the_backup_does_not_stop_it(stage: Stage) -> None:
     (stage.folder / "vanishes").write_text("places/1/place.json")
-    assert list(files(stage.backup("monday") / "files")) == ["originals/1/a model with spaces.glb"]
+    assert set(files(stage.backup("monday") / "files")) == {
+        "originals/1/a model with spaces.glb", "files/1.jpg",
+    }  # fmt: skip
 
 
 def test_an_interrupted_backup_does_not_look_like_one_and_is_not_built_upon(stage: Stage) -> None:
@@ -143,7 +147,7 @@ def test_something_else_is_not_restored(stage: Stage) -> None:
 
 def test_what_was_deleted_after_a_backup_is_deleted_again(stage: Stage) -> None:
     lists = {
-        "monday": "submission 1\nproject a then\n",
+        "monday": "submission 1\nfile 1\nproject a then\n",
         "tuesday": "submission 1\nsubmission 2\nproject b then\n",
         # Somebody had restored monday by now, which never knew the second submission.
         "wednesday": "submission 1\nproject c then\n",
@@ -153,10 +157,26 @@ def test_what_was_deleted_after_a_backup_is_deleted_again(stage: Stage) -> None:
         stage.backup(name)
     assert stage.run("restore.sh", stage.backups / "monday") == 0
     again = (stage.folder / "deleted-again").read_text()
-    assert again == "submission 1\nsubmission 2\nproject c then\n"
+    assert again == "file 1\nsubmission 1\nsubmission 2\nproject c then\n"
 
 
 def test_a_backup_without_a_list_can_be_restored(stage: Stage) -> None:
     (stage.backup("monday") / "gone.list").unlink()
     assert stage.run("restore.sh", stage.backups / "monday") == 0
     assert not (stage.folder / "deleted-again").exists()
+
+
+def test_photos_that_were_not_cleaned_are_in_no_backup(stage: Stage) -> None:
+    stage.add("exchange/incoming/2")
+    stage.add("exchange/cleaned/2.jpg")
+    assert set(files(stage.backup("monday") / "files")) == {
+        "originals/1/a model with spaces.glb", "places/1/place.json", "files/1.jpg",
+    }  # fmt: skip
+
+
+def test_a_backup_from_before_there_were_photos_can_be_restored(stage: Stage) -> None:
+    backup = stage.backup("monday")
+    subprocess.run(["rm", "-r", backup / "files/files"], check=True)
+    (stage.data / "places/1/place.json").unlink()
+    assert stage.run("restore.sh", backup) == 0
+    assert (stage.data / "places/1/place.json").exists()
