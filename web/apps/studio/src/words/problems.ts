@@ -61,7 +61,7 @@ const GERMAN: Partial<Record<string, string>> = {
   question_gone: 'Die Frage «{0}» gibt es nicht mehr, oder sie ist stillgelegt.',
   question_twice: 'Die Frage «{0}» kommt mehr als einmal vor.',
   questionnaire_gone: 'Den Fragebogen gibt es nicht mehr, oder er ist stillgelegt.',
-  reason_missing: 'Sag, warum diese Antworten ausgenommen werden.',
+  reason_missing: 'Gib einen Grund an.',
   reference_points_do_not_fit:
     'Die drei Stellen passen nicht zusammen: Eine liegt {0} m neben ihrem Platz. Prüfe, ob jede im Modell und auf der Karte dieselbe ist und was oben ist.',
   source_changed:
