@@ -96,6 +96,8 @@ projects:
     deleted: {text: The deleted projects that a person can bring back}
     restore: {text: Brings one back}
     expired: {text: Projects deleted too long ago to be brought back}
+    all_deleted: {text: "Every deleted project that is not erased yet, and when it was deleted"}
+    delete_again: {text: Deletes projects that an old backup brought back}
     erase: {text: "Removes a deleted project for good, once the other modules removed what is theirs"}
     Member: {text: Somebody in a project}
     Member.person: {text: Who it is}
@@ -138,6 +140,7 @@ projects:
     H7: {text: "An invitation works once, for seven days, and only with its secret, which is stored nowhere"}
     H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
+    H10: {text: "A project that a backup brought back is deleted again as of the day it was first deleted"}
 places:
   offers:
     Place: {text: A place that surveys can use}
@@ -332,6 +335,8 @@ answers:
     start_visit: {text: Somebody opens a survey}
     submit: {text: Saves a marker with its answers}
     withdraw: {text: A participant takes a marker back}
+    withdrawn: {text: Every marker that was ever taken back}
+    withdraw_again: {text: Takes back markers that an old backup brought back}
     others: {text: What participants see of each other}
     counts: {text: How many submissions every survey of a project has}
     submissions: {text: "All submissions on a shelf, the oldest first"}
@@ -352,6 +357,7 @@ answers:
     N9: {text: "A search finds the submissions in which every word appears: in the answers, the station or the reason"}
     N10: {text: "Lists take the same number of questions to the database, however long they are"}
     N11: {text: Erasing removes all answers of one project and none of any other}
+    N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
 export:
   offers:
     File: {text: A file for the browser}
