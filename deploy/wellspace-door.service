@@ -1,0 +1,19 @@
+# Lets somebody with a key look after a test server. Never beside real studies. See docs/running.md.
+[Unit]
+Description=Wellspace: a door for looking after a test server
+After=docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/wellspace/deploy/door.py
+Restart=always
+# Takes over a new version of the door by the next day.
+RuntimeMaxSec=1d
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/opt/wellspace/state
+
+[Install]
+WantedBy=multi-user.target

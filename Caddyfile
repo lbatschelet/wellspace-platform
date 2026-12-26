@@ -17,6 +17,8 @@
 	request_body /api/survey/* {
 		max_size 7MB
 	}
+	# Empty, unless this is a test server with compose.door.yaml.
+	import extra/*.caddy
 	handle {
 		reverse_proxy server:8000
 	}
