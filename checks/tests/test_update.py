@@ -17,7 +17,8 @@ case "$*" in
   "compose ps --services --status running") printf 'proxy\\nserver\\n' ;;
   "compose ps server") [ -e broken ] && echo 'server Restarting' || echo 'server Up (healthy)' ;;
   "compose build"*)
-    [ -e "$STAGE/interrupt" ] && kill -9 $PPID
+    # The build outlives the update that was killed.
+    [ -e "$STAGE/interrupt" ] && { /bin/sleep 5 & kill -9 $PPID; }
     [ ! -e "$STAGE/offline" ] && cat name > "$STAGE/images/wellspace-server" ;;
   "image inspect"*) [ -e "$STAGE/images/$3" ] ;;
   "tag"*) [ "${2%%:*}" = wellspace-worker ] || cp "$STAGE/images/$2" "$STAGE/images/$3" ;;

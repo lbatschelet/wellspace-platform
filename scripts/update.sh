@@ -9,6 +9,9 @@ set -euo pipefail
 VERSION=state/public/version
 REFUSED=state/refused
 
+# Without the lock: a build that outlives a killed update would hold it, and block every update after.
+docker() { command docker "$@" 9>&-; }
+
 names() { docker compose config --images | grep '^wellspace-' | sed 's/:.*//' | sort -u; }
 
 confirm() {
