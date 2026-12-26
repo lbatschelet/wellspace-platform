@@ -57,6 +57,7 @@ def person(start: threading.Barrier, times: list[float], faults: list[str]) -> N
 def filled(visit: dict) -> dict:
     given = {
         "comfort": 80,
+        "heat": {"step": "hot"},
         "reasons": {"shade": 0.5, "wind": -0.5},
         "activity": {"options": ["resting"], "other": None},
         "wish": "Mehr Bäume",
