@@ -16,4 +16,6 @@ playwright-report/
 *.tsbuildinfo
 .env
 /data/
+/state/
+/backups/
 .DS_Store

@@ -23,11 +23,24 @@ name that points to it. The memory is for the 3D imports: each may use up to 3 G
 
 ## Update
 
-    scripts/backup.sh backups/before-update.tar
-    git pull
-    docker compose up --build --detach
+    scripts/update.sh
 
-Database changes run by themselves before the new version starts.
+It installs the newest version whose checks are all green: GitHub marks it with the branch `tested`. Before
+that it makes a backup in `backups/`. If the new version does not come up, the one before runs again, and the
+broken one is not tried a second time. Database changes run by themselves and stay, also after going back.
+
+`https://<domain>/version` says which version runs.
+
+### A test server can update itself
+
+Not for a running study: there, choose the moment yourself. With the code in `/opt/wellspace`:
+
+    cp deploy/wellspace-update.* /etc/systemd/system/
+    systemctl enable --now wellspace-update.timer
+
+A private repository needs a key that can only read: make one on the server with `ssh-keygen`, and add its
+public half on GitHub under Settings, Deploy keys, without write access. What happened is in
+`journalctl -u wellspace-update`.
 
 ## Backups
 

@@ -1,0 +1,10 @@
+# Looks for a new tested version. See docs/running.md.
+[Unit]
+Description=Wellspace: install the newest tested version
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/wellspace/scripts/update.sh
+TimeoutStartSec=30min

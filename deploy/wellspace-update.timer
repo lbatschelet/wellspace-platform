@@ -1,0 +1,9 @@
+[Unit]
+Description=Wellspace: look for a new tested version every five minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
