@@ -61,6 +61,7 @@ E: # Map source and worker
   E6: {text: Places already imported keep working when a source goes away}
   E7: {text: An area that is too large is refused before the import starts}
   E8: {text: "Trees stand where the newest laser scan shows them, as high and wide as measured. Where there is no scan, the source's own list of trees is used"}
+  E9: {text: "Where there is a laser scan, a place says how high houses and crowns stand in it and 100 m around, for shade", open: Not written yet}
 F: # Download
   F1: {text: "Columns keep their names and order, and the format has a number"}
   F2: {text: "Not shown, shown but not answered, answered, and slider not touched can be told apart"}
@@ -72,6 +73,7 @@ F: # Download
   F8: {text: The same data gives the same file}
   F9: {text: "Umlauts are right in Excel, and no answer can run as a formula"}
   F10: {text: A filtered download says so}
+  F11: {text: "Every row says whether the spot lay in the sun or in the shade of a house or tree, and says so where nobody can tell", open: Not computed yet}
 U: # Survey app
   U1: {text: "From a spot on the map a person gets to a saved answer, and is told so"}
   U2: {text: "If something goes wrong, the app says what to do, and nothing already written is lost without asking"}
