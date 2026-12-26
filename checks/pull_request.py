@@ -39,7 +39,7 @@ KINDS = {
     "generated": r"(.*/)?(uv\.lock|pnpm-lock\.yaml)|contracts/openapi\.json|web/packages/api/src/schema\.ts|"
     + re.escape(KNOWN),
     "test": r"(server|worker|web|checks)/tests/.*|web/.*\.(test|spec)\.tsx?|web/.*/gallery/.*"
-    r"|contracts/breaks\.yaml",
+    r"|contracts/(breaks|harmless)\.yaml",
     "rules": r"(checks|contracts|\.github)/.*|Makefile|.*(CONTRIBUTING|CLAUDE)\.md"
     r"|web/[^/]*(config|knip|jscpd)[^/]*",
     "code": r"(server|worker)/src/.*|web/(apps|packages)/[^/]+/src/.*",

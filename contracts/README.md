@@ -1,13 +1,14 @@
 # Contracts
 
-| File | Between |
-| --- | --- |
-| `promises.yaml` | Everyone. The list of promises, each with an ID that tests name |
-| `modules.yaml` | Modules of the same part: what each offers, and its promises |
-| `breaks.yaml` | Ways to break each promise on purpose. `make breaks` makes them in a copy and expects the tests to notice |
-| `openapi.json` | Server and web apps. Written by `make api`, never by hand |
-| `place.schema.json` | Worker, server and 3D view: what a finished place looks like |
-| `job.schema.json`, `job-result.schema.json` | Server and worker |
+| File                                        | Between                                                                                                   |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `promises.yaml`                             | Everyone. The list of promises, each with an ID that tests name                                           |
+| `modules.yaml`                              | Modules of the same part: what each offers, and its promises                                              |
+| `breaks.yaml`                               | Ways to break each promise on purpose. `make breaks` makes them in a copy and expects the tests to notice |
+| `harmless.yaml`                             | Faults that `make faults` thinks up and nobody could ever notice, each with the reason                    |
+| `openapi.json`                              | Server and web apps. Written by `make api`, never by hand                                                 |
+| `place.schema.json`                         | Worker, server and 3D view: what a finished place looks like                                              |
+| `job.schema.json`, `job-result.schema.json` | Server and worker                                                                                         |
 
 ## How a job travels
 

@@ -1,0 +1,3 @@
+# Faults that `make faults` thinks up and that nobody could ever notice, because the result stays the same.
+# Each with the whole line, what it becomes, and the reason. A fault that a test could notice belongs into a test.
+[]
