@@ -130,3 +130,16 @@ jobs:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }
       - run: make platform
+  # Servers that update themselves follow the branch `tested`. Only a green version of `main` moves it.
+  tested:
+    if: github.event_name == 'push'
+    needs: [rules, server, worker, web, journeys, breaks, platform]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      - run: gh api --method PATCH "repos/$REPO/git/refs/heads/tested" -f sha="$SHA" || gh api "repos/$REPO/git/refs" -f ref=refs/heads/tested -f sha="$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
