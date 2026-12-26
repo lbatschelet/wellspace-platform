@@ -40,16 +40,16 @@ A3:
   to: textIn(text, language, language)
 - what: A closed survey is named in the first language
   file: web/apps/survey/src/survey.ts
-  change: textIn(closed.title, language, closed.default_language)
-  to: textIn(closed.title, language, Object.keys(closed.title)[0] ?? '')
+  change: textIn(text, language, default_language)
+  to: textIn(text, language, Object.keys(text)[0] ?? '')
 - what: The server does not say which language is the default of a closed survey
   file: server/src/wellspace/web/api.py
-  change: ', default_language=error.default_language'
+  change: ', "default_language": error.default_language'
   to: ''
 A4:
 - what: A closed survey looks as if it did not exist
   file: server/src/wellspace/surveys/published.py
-  change: '        raise ClosedError(found.document)'
+  change: '        raise ClosedError(found)'
   to: '        raise NotFoundError'
 - what: An unpublished survey says that it is closed
   file: server/src/wellspace/surveys/published.py
@@ -375,18 +375,12 @@ B7:
 B8:
 - what: Only the first problem is named
   file: server/src/wellspace/surveys/checks.py
-  change: |-
-    def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
-        """`boundary` is that of the chosen place, or None if the survey has no finished place."""
-        return [
-  to: |-
-    def problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
-        """x"""
-        return all_problems(document, boundary)[:1]
-
-
-    def all_problems(document: SurveyDocument, boundary: list[geometry.Point] | None) -> list[Problem]:
-        return [
+  change: |2
+            *_markers(document),
+        ]
+  to: |2
+            *_markers(document),
+        ][:1]
 - what: A missing translation is not noticed
   file: server/src/wellspace/surveys/checks.py
   change: '        if not text.get(language, "").strip():'
@@ -1219,6 +1213,75 @@ H10:
   file: server/src/wellspace/projects/services.py
   change: models.Project.objects.filter(pk=project).update(deleted_at=at)
   to: models.Project.objects.filter(pk=project).update(deleted_at=timezone.now())
+P1:
+- what: The texts of a project do not count
+  file: server/src/wellspace/wording/words.py
+  change: 'texts | own[key] for key'
+  to: 'texts for key'
+- what: The texts of the administrators do not count
+  file: server/src/wellspace/wording/words.py
+  change: own or start) for
+  to: start) for
+P2:
+- what: An update takes away what somebody wrote
+  file: server/src/wellspace/wording/start.py
+  change: 'update_fields=["start"]'
+  to: 'update_fields=["start", "own"]'
+- what: An update only brings texts that are new
+  file: server/src/wellspace/wording/start.py
+  change: |2
+            update_conflicts=True,
+            unique_fields=["key", "language"],
+            update_fields=["start"],
+  to: |2
+            ignore_conflicts=True,
+P3:
+- what: Reviewers change the texts
+  file: server/src/wellspace/wording/services.py
+  change: |2
+        who.require_owner()
+  to: ''
+- what: Everybody changes the texts for all
+  file: server/src/wellspace/wording/services.py
+  change: if not person.is_administrator
+  to: if not person
+- what: Changes are not recorded
+  file: server/src/wellspace/wording/services.py
+  change: |2
+        projects.record(who, "words.changed", details={"before": before})
+  to: ''
+P4:
+- what: Nobody looks at what stands there now
+  file: server/src/wellspace/wording/services.py
+  change: '        raise ConflictError'
+  to: '        return'
+P5:
+- what: Gaps may be lost
+  file: server/src/wellspace/wording/services.py
+  change: _gaps(change.text) != gaps
+  to: not gaps
+- what: Any text is taken
+  file: server/src/wellspace/wording/services.py
+  change: problems = [problem for change in changes if (problem := _problem(change))]
+  to: 'problems: list[Problem] = []'
+P6:
+- what: Missing texts stay empty
+  file: server/src/wellspace/wording/words.py
+  change: 'or START[key]["en"] for language'
+  to: 'or "" for language'
+- what: English comes before the default language
+  file: server/src/wellspace/wording/words.py
+  change: '_in(texts, language) or _in(texts, default)'
+  to: '_in(texts, language) or _in(texts, "en")'
+- what: Nothing ever counts as missing
+  file: server/src/wellspace/wording/words.py
+  change: return sum(_in(texts, language) is None for texts in words.values())
+  to: return 0
+P7:
+- what: The texts of all projects go
+  file: server/src/wellspace/wording/services.py
+  change: ProjectText.objects.filter(project_id=project_id).delete()
+  to: ProjectText.objects.all().delete()
 L1:
 - what: Places of other projects can be reached
   file: server/src/wellspace/places/services.py
@@ -1344,8 +1407,8 @@ S4:
   to: '            pass'
 - what: The draft looks unchanged after an edit
   file: server/src/wellspace/surveys/services.py
-  change: v.document != row.draft
-  to: 'False'
+  change: return bool(version.document != draft or words | version.words != words)
+  to: return False
 S5:
 - what: Questionnaires can be deleted
   file: server/src/wellspace/surveys/services.py
@@ -1399,6 +1462,20 @@ S10:
   to: |2-
         [_newest(row) for row in rows]
         return [Summary(*row) for row in rows.annotate
+S11:
+- what: Running surveys follow every change
+  file: server/src/wellspace/surveys/published.py
+  change: now | version.frozen_words
+  to: version.frozen_words | now
+- what: Texts that came later are missing
+  file: server/src/wellspace/surveys/published.py
+  change: now | version.frozen_words
+  to: version.frozen_words or now
+- what: Nobody hears that texts are missing
+  file: server/src/wellspace/surveys/checks.py
+  change: |2
+            *_words(document, words),
+  to: ''
 K1:
 - what: Another file under the same number is taken as the same
   file: server/src/wellspace/files/services.py
@@ -1862,7 +1939,7 @@ V1:
   change: 'document: written ? now.document : latest.document'
   to: 'document: latest.document'
 - what: Leaves without asking
-  file: web/apps/studio/src/editor/useDraft.ts
+  file: web/apps/studio/src/ui/saving.tsx
   change: changed && currentLocation.pathname !== nextLocation.pathname
   to: changed && currentLocation.pathname === nextLocation.pathname
 - what: A refused name is gone
@@ -1985,3 +2062,8 @@ L11:
   file: server/src/wellspace/places/shade.py
   change: '            if self.grids[cell] > at:'
   to: '            if self.grids[cell] / 2 > at:'
+V9:
+- what: Missing texts are not pointed out
+  file: web/apps/studio/src/texts/entries.ts
+  change: return !entry.own[language] && !entry.usual[language]
+  to: return false
