@@ -1,7 +1,6 @@
 import { ApiError, type StudioSurvey, type SurveyDocument, unwrap } from '@wellspace/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
-import { useBlocker } from 'react-router'
+import { useState } from 'react'
 
 import { api, read } from '../data'
 import { messageOf } from '../ui/useAction'
@@ -19,23 +18,6 @@ export function useDraft(project: string, saved: StudioSurvey) {
   const [conflict, setConflict] = useState(false)
   const changed = document !== survey.document
   const params = { path: { project, survey: saved.id } }
-
-  useEffect(() => {
-    if (!changed) return
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => {
-      window.removeEventListener('beforeunload', warn)
-    }
-  }, [changed])
-  const blocker = useBlocker(
-    useCallback(
-      ({ currentLocation, nextLocation }) => changed && currentLocation.pathname !== nextLocation.pathname,
-      [changed],
-    ),
-  )
 
   /** Builds on `latest` from now on. Keeps what somebody has written since `document` was sent. */
   const adopt = (latest: StudioSurvey) => {
@@ -80,7 +62,6 @@ export function useDraft(project: string, saved: StudioSurvey) {
     busy,
     error,
     conflict,
-    blocker,
     save: () => attempt(save),
     publish: () =>
       attempt(async () => {
