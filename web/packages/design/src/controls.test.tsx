@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   Choice,
+  ChoiceList,
   ConfirmDialog,
   Dialog,
   Field,
@@ -69,6 +70,17 @@ it('reports a ticked choice', () => {
   )
   fireEvent.click(screen.getByRole('checkbox', { name: 'Shade' }))
   expect(onChange).toHaveBeenCalledWith(true)
+})
+
+it('keeps the steps of a scale in one column', () => {
+  const { container } = render(
+    <>
+      <ChoiceList>a</ChoiceList>
+      <ChoiceList inOrder>b</ChoiceList>
+    </>,
+  )
+  const lists = [...container.querySelectorAll('.ws-choices')]
+  expect(lists.map((list) => list.getAttribute('data-in-order'))).toEqual(['false', 'true'])
 })
 
 it('counts Enter on an untouched slider as an answer', () => {

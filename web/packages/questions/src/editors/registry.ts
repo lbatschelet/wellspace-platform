@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { SliderEditor } from '../slider/editor'
+import { StepsEditor } from '../steps/editor'
 import { TextEditor } from '../text/editor'
 import type { EditorProps } from './types'
 import { t } from './words'
@@ -39,6 +40,11 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     step: 1,
     low: {},
     high: {},
+  }),
+  steps: info(t('Labelled scale'), t('Steps with names, from one end to the other'), StepsEditor, {
+    type: 'steps',
+    options: [],
+    unsure: null,
   }),
   choice: info(t('Multiple choice'), t('One or several answers from a list'), ChoiceEditor, {
     type: 'choice',

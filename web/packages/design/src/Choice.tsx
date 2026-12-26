@@ -28,9 +28,19 @@ export function Choice({ kind, name, checked, onChange, children }: ChoiceProps)
   )
 }
 
+export interface ChoiceListProps {
+  children: ReactNode
+  /** The choices are steps of a scale: they stay below each other, however much room there is. */
+  inOrder?: boolean
+}
+
 /** Sets choices below each other, and side by side where there is room. */
-export function ChoiceList({ children }: { children: ReactNode }) {
-  return <div className="ws-choices">{children}</div>
+export function ChoiceList({ children, inOrder = false }: ChoiceListProps) {
+  return (
+    <div className="ws-choices" data-in-order={inOrder}>
+      {children}
+    </div>
+  )
 }
 
 export interface RatedChoiceProps extends Omit<SliderProps, 'label'> {

@@ -11,7 +11,7 @@ const forbid = (...group) => ({
   ],
 })
 
-const QUESTION_TYPE = 'Literal[value=/^(slider|choice|influence|text)$/]'
+const QUESTION_TYPE = 'Literal[value=/^(slider|steps|choice|influence|text)$/]'
 const COMPARED = `BinaryExpression:has(> MemberExpression[property.name='type']) > ${QUESTION_TYPE}`
 const SWITCHED = `SwitchStatement[discriminant.property.name='type'] > SwitchCase > ${QUESTION_TYPE}`
 

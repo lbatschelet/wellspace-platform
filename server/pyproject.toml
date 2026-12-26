@@ -135,6 +135,7 @@ protected_modules = [
   "wellspace.questiontypes.choice",
   "wellspace.questiontypes.influence",
   "wellspace.questiontypes.slider",
+  "wellspace.questiontypes.steps",
   "wellspace.questiontypes.text",
 ]
 allowed_importers = ["wellspace.questiontypes"]

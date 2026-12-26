@@ -881,6 +881,10 @@ Q2:
   file: server/src/wellspace/questiontypes/base.py
   change: '{option.key for option in self.offered}'
   to: '{option.key for option in self.options}'
+- what: “Don't know” is taken although nobody offered it
+  file: server/src/wellspace/questiontypes/steps.py
+  change: 'elif self.unsure is None:'
+  to: 'elif False:'
 Q3:
 - what: The column for the own words is missing
   file: server/src/wellspace/questiontypes/choice.py
@@ -895,6 +899,10 @@ Q3:
 
                 for option in self.options
                 if option.key in rated
+- what: Switching off a step changes the numbers of the others
+  file: server/src/wellspace/questiontypes/steps.py
+  change: enumerate(self.options, start=1)
+  to: enumerate(self.offered, start=1)
 Q4:
 - what: An empty scale is not noticed
   file: server/src/wellspace/questiontypes/slider.py
@@ -967,6 +975,10 @@ W1:
   change: |2
         if (value.other?.trim() === '') return 'other_missing'
   to: ''
+- what: “Don't know” is sent as if nothing had been chosen
+  file: web/packages/questions/src/steps/view.tsx
+  change: (value === null ? SKIPPED
+  to: '(!value?.step ? SKIPPED'
 W2:
 - what: Options no longer offered are read as their key
   file: web/packages/questions/src/labelOf.ts
@@ -976,6 +988,10 @@ W2:
   file: web/packages/questions/src/choice/view.tsx
   change: '(other === null ? [] : [other])'
   to: '[]'
+- what: The survey shows a named step as a spot without its name
+  file: web/apps/survey/src/AnswerSummary.tsx
+  change: 'ends.named || '
+  to: ''
 W3:
 - what: The lowest value of the scale is forgotten
   file: web/packages/questions/src/slider/view.tsx
@@ -985,6 +1001,10 @@ W3:
   file: web/packages/questions/src/answers.ts
   change: ?? null
   to: '?? { low: {}, high: {}, at: () => null }'
+- what: “Don't know” gets a place on the scale
+  file: web/packages/questions/src/steps/view.tsx
+  change: 'place < 0 ? null : '
+  to: ''
 W4:
 - what: A new slider has no range
   file: web/packages/questions/src/editors/registry.ts

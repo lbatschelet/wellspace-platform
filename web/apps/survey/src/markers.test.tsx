@@ -73,3 +73,28 @@ it('reads given answers: on a scale where there is one, otherwise in words', () 
   )
   expect(screen.getByText('Stimmung')).toBeVisible()
 })
+
+it('[W2] reads a labelled scale in words, although it can colour the markers', () => {
+  const options = [
+    { key: 'cool', label: { de: 'kühl' }, retired: false },
+    { key: 'hot', label: { de: 'heiss' }, retired: false },
+  ]
+  const heat: Question = {
+    ...base,
+    key: 'mood',
+    type: 'steps',
+    label: { de: 'Wärme' },
+    options,
+    unsure: null,
+  }
+  const answers = { mood: { step: 'hot' } }
+  render(
+    <AnswerSummary
+      survey={{ ...survey, questions: [heat] }}
+      say={(text) => text.de ?? ''}
+      {...{ answers }}
+    />,
+  )
+  expect(screen.getByText('heiss')).toBeVisible()
+  expect(screen.queryByText('kühl')).toBeNull()
+})

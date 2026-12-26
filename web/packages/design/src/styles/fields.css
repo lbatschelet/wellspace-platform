@@ -96,6 +96,12 @@ textarea.ws-input {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--choice-width, 220px)), 1fr));
   gap: 6px;
 }
+.ws-choices[data-in-order='true'] {
+  grid-template-columns: 1fr;
+}
+.ws-choices + .ws-choices {
+  margin-top: var(--space-3);
+}
 .ws-choice {
   display: flex;
   align-items: center;

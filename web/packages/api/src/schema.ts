@@ -1407,6 +1407,47 @@ export interface components {
       position: components['schemas']['Position'] | null
       view: components['schemas']['View'] | null
     }
+    /**
+     * StepsQuestion
+     * @description A scale on which every step has a name. The options are the steps, from one end to the other.
+     */
+    StepsQuestion: {
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Options
+       * @default []
+       */
+      options: components['schemas']['Option'][]
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'steps'
+      /** Unsure */
+      unsure?: {
+        [key: string]: string
+      } | null
+    }
     /** SubmissionOut */
     SubmissionOut: {
       /** Answers */
@@ -1533,6 +1574,7 @@ export interface components {
        */
       questions: (
         | components['schemas']['SliderQuestion']
+        | components['schemas']['StepsQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
@@ -1582,6 +1624,7 @@ export interface components {
       /** Questions */
       questions: (
         | components['schemas']['SliderQuestion']
+        | components['schemas']['StepsQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']

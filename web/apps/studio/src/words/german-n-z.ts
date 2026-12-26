@@ -36,7 +36,7 @@ export const N_TO_Z = {
   'Only after an owner has approved them': 'Erst wenn jemand mit Leitungsrolle sie freigegeben hat',
   'Only owners can change the settings of this project.':
     'Nur die Projektleitung kann die Einstellungen ändern.',
-  'Only slider questions can give a colour.': 'Nur Schieberegler-Fragen können eine Farbe geben.',
+  'Only questions with a scale can give a colour.': 'Nur Fragen mit einer Skala können eine Farbe geben.',
   Open: 'Offen',
   'Open it again': 'Wieder öffnen',
   'Open survey': 'Umfrage öffnen',

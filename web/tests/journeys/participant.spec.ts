@@ -18,6 +18,7 @@ async function markSpot(page: Page) {
 
 async function answer(page: Page) {
   await page.getByRole('slider', { name: 'Wie wohl fühlst du dich hier?' }).press('End')
+  await page.getByRole('radio', { name: 'heiss', exact: true }).check()
   await page.getByRole('checkbox', { name: 'Schatten' }).check()
   await page.getByRole('radio', { name: 'Etwas anderes' }).check()
   await page.getByRole('textbox', { name: 'Bitte angeben' }).fill('Zmittag ässe')
@@ -46,6 +47,7 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
 
   await page.getByRole('button', { name: 'Deine Stelle' }).click()
   await expect(page.getByText('Zmittag ässe')).toBeVisible()
+  await expect(page.getByText('heiss', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).click()
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).last().click()
   await expect(page.getByText('Deine Antwort ist gelöscht.')).toBeVisible()

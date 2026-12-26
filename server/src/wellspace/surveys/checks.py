@@ -107,7 +107,7 @@ def _markers(document: SurveyDocument) -> Iterator[Problem]:
     question = document.question(document.marker_question or "")
     if document.marker_question is not None and not (question and question.can_colour_markers):
         yield Problem(
-            "marker_question", "Markers take their colour from a slider question.", "marker_question"
+            "marker_question", "Markers take their colour from a question with a scale.", "marker_question"
         )
     for key in document.others_answers.questions:
         if document.question(key) is None:

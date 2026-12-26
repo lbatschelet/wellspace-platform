@@ -25,6 +25,7 @@ export const slider: QuestionType<QuestionOf<'slider'>, Draft> = {
   scale: ({ min, max, low, high }) => ({
     low,
     high,
+    named: false,
     at: (value) => (typeof value === 'number' ? (value - min) / (max - min) : null),
   }),
 }
