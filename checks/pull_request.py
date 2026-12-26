@@ -1,11 +1,19 @@
-"""What a pull request as a whole has to keep. Run it on a branch, against the branch it goes to:
+"""What a pull request has to keep. Run it on a branch, against the branch it goes to:
 
     make pull-request BASE=origin/main
 
+Each commit:
+
 - At most 400 changed lines, without tests and generated files.
-- Rules, limits and contracts change alone, never together with code, and are pointed out.
-- The numbers in checks/known.json fall.
+- Rules, limits and contracts change alone, never together with code.
 - Tests come first: where code and tests change, at least one of the changed tests fails on the old code.
+
+The pull request as a whole:
+
+- Changes of rules are pointed out.
+- The numbers in checks/known.json fall.
+
+Of a commit that merges two branches only the lines count that are in neither of them.
 """
 
 import argparse
@@ -46,32 +54,45 @@ def git(*words: str) -> str:
     return subprocess.run(["git", *words], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
-class Change:
-    """Everything between the branch's beginning and now."""
+def content(version: str, name: str) -> str:
+    """The file in this version. Empty if there is none."""
+    there = git("ls-tree", "--name-only", version, "--", name)
+    return git("show", f"{version}:{name}") if there else ""
 
-    def __init__(self, base: str) -> None:
-        self.base = git("merge-base", base, "HEAD").strip()
+
+def commits(base: str) -> "list[Change]":
+    """Every commit of the branch, the oldest first."""
+    return [Change(f"{name}^", name) for name in git("rev-list", "--reverse", f"{base}..HEAD").split()]
+
+
+class Change:
+    """Everything between two versions."""
+
+    def __init__(self, base: str, end: str = "HEAD") -> None:
+        self.base = git("merge-base", base, end).strip()
+        self.end = end
+        self.title = git("log", "-1", "--format=%h %s", end).strip()
+        self.merges = len(git("log", "-1", "--format=%P", end).split()) > 1
 
     @cached_property
     def lines(self) -> dict[str, int]:
         """How many lines of each file changed."""
-        rows = [
-            row.split("\t")
-            for row in git("diff", "--numstat", "--no-renames", self.base, "HEAD").splitlines()
-        ]
+        rows = [row.split("\t") for row in git(*self._compared(), "--numstat", "--no-renames").splitlines()]
         return {name: sum(int(n) for n in (added, gone) if n != "-") for added, gone, name in rows}
+
+    def _compared(self) -> list[str]:
+        if self.merges:
+            return ["show", "--format=", "--remerge-diff", self.end]
+        return ["diff", self.base, self.end]
 
     def of(self, *kinds: str) -> list[str]:
         return [name for name in self.lines if kind(name) in kinds]
 
     def _then(self, name: str) -> str:
-        """The file at the beginning. Empty if there was none."""
-        there = git("ls-tree", "--name-only", self.base, "--", name)
-        return git("show", f"{self.base}:{name}") if there else ""
+        return content(self.base, name)
 
     def _now(self, name: str) -> str:
-        path = ROOT / name
-        return path.read_text() if path.exists() else ""
+        return content(self.end, name)
 
     def rules(self) -> list[str]:
         """The changed files that say how we work."""
@@ -100,7 +121,8 @@ class Change:
         return read(self._then(name)) != read(self._now(name))
 
     def problems(self) -> list[str]:
-        return self._size() + self._mixed() + self._risen()
+        """What is wrong with it as one commit."""
+        return self._size() + self._mixed()
 
     def _size(self) -> list[str]:
         lines = sum(self.lines[name] for name in self.of("code", "rules", "other"))
@@ -114,9 +136,9 @@ class Change:
         rules = self.rules()
         if not rules or not self.of("code"):
             return []
-        return [f"Rules and code change together. Change {', '.join(rules)} in a pull request of its own"]
+        return [f"Rules and code change together. Change {', '.join(rules)} in a commit of its own"]
 
-    def _risen(self) -> list[str]:
+    def risen(self) -> list[str]:
         then, now = (json.loads(text or "{}") for text in (self._then(KNOWN), self._now(KNOWN)))
         sums = [(rule, sum(then[rule].values()), sum(now.get(rule, {}).values())) for rule in then]
         return [f"{KNOWN}: {rule} rises from {old} to {new}" for rule, old, new in sums if new > old]
@@ -128,9 +150,7 @@ class Change:
             code, tests = (
                 [n for n in self.of(kind) if n.startswith(f"{part}/")] for kind in ("code", "test")
             )
-            changed = [
-                n.removeprefix(f"{part}/") for n in tests if A_TEST.fullmatch(n) and (ROOT / n).exists()
-            ]
+            changed = [n.removeprefix(f"{part}/") for n in tests if A_TEST.fullmatch(n) and self._now(n)]
             if code and changed and self._pass_on_old_code(part, tests, changed):
                 problems.append(
                     f"{part}: the changed tests also pass without the change, so they do not test it"
@@ -142,9 +162,8 @@ class Change:
             old = Path(folder) / "old"
             git("worktree", "add", "--detach", str(old), self.base)
             try:
-                for name in tests:
-                    (old / name).parent.mkdir(parents=True, exist_ok=True)
-                    (old / name).write_bytes((ROOT / name).read_bytes()) if (ROOT / name).exists() else None
+                there = [name for name in tests if self._now(name)]
+                git("-C", str(old), "checkout", git("rev-parse", self.end).strip(), "--", *there)
                 return all_pass(part, changed, old)
             finally:
                 git("worktree", "remove", "--force", str(old))
@@ -177,10 +196,13 @@ def main() -> int:
     parser.add_argument("base", help="the branch it goes to, such as origin/main")
     parser.add_argument("--quick", action="store_true", help="do not run the changed tests on the old code")
     given = parser.parse_args()
-    change = Change(given.base)
-    if rules := change.rules():
+    whole = Change(given.base)
+    if rules := whole.rules():
         sys.stdout.write(f"::warning title=This changes the rules::{', '.join(rules)}\n")
-    problems = change.problems() + ([] if given.quick else change.tests_came_first())
+    problems = whole.risen()
+    for commit in commits(given.base):
+        found = commit.problems() + ([] if given.quick else commit.tests_came_first())
+        problems += [f"{commit.title}: {problem}" for problem in found]
     sys.stdout.write("".join(f"::error::{problem}\n" for problem in problems))
     return int(bool(problems))
 

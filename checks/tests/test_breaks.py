@@ -35,3 +35,24 @@ def test_only_files_that_name_the_promise_run(tmp_path: Path, broken: breaks.Bre
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text)
     assert breaks.tests_of(broken, tmp_path) == files
+
+
+@pytest.mark.parametrize(
+    ("changed", "before", "expected"),
+    [
+        (set(), [SERVER, WEB, BROWSER], []),
+        ({"server/src/a.py"}, [SERVER, WEB, BROWSER], [SERVER]),
+        ({"server/tests/deep/test_b.py", "server/tests/test_c.py"}, [SERVER, WEB, BROWSER], [SERVER]),
+        ({"web/apps/survey/src/a.ts"}, [SERVER, WEB, BROWSER], [WEB, BROWSER]),
+        ({"web/tests/journeys/d.spec.ts"}, [SERVER, WEB, BROWSER], [BROWSER]),
+        ({"docs/running.md"}, [SERVER, BROWSER], [WEB]),
+    ],
+    ids=["nothing", "its code", "its tests", "code of two", "a journey", "a new break"],
+)
+def test_a_pull_request_makes_the_breaks_it_touches(
+    tmp_path: Path, changed: set[str], before: list[breaks.Break], expected: list[breaks.Break]
+) -> None:
+    for name, text in FILES.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    assert breaks.touched([SERVER, WEB, BROWSER], changed, before, tmp_path) == expected

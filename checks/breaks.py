@@ -2,9 +2,11 @@
 
     make breaks                          everything
     make breaks ONLY="A7 C4"             some promises
-    make breaks ONLY="--since main"      only parts of the code that changed
+    make breaks ONLY="--since main"      only those that the changes since then touch
 
-The breaks are listed in contracts/breaks.yaml. They are made in copies, never in the repository itself.
+A pull request makes only the breaks that it touches. Once it is merged, main makes all of them, because a
+change may also reach a test through other code. The breaks are listed in contracts/breaks.yaml. They are made
+in copies, never in the repository itself.
 """
 
 import argparse
@@ -21,7 +23,7 @@ from queue import SimpleQueue
 import yaml
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-PARTS = ("server", "worker", "web")
+LIST = "contracts/breaks.yaml"
 LONGEST_S = 300
 NOTICED, UNNOTICED = 1, 0
 """What pytest, vitest and playwright return when a test failed, and when none did."""
@@ -41,17 +43,30 @@ class Break:
         return self.file.split("/", maxsplit=1)[0]
 
 
-def read() -> list[Break]:
-    listed = yaml.safe_load((REPOSITORY / "contracts" / "breaks.yaml").read_text())
+def read(text: str | None = None) -> list[Break]:
+    listed = yaml.safe_load(text or (REPOSITORY / LIST).read_text())
     return [Break(promise, **entry) for promise, entries in listed.items() for entry in entries]
 
 
-def changed_parts(since: str) -> set[str]:
-    """Contracts and checks concern every part."""
-    command = ["git", "diff", "--name-only", f"{since}...HEAD"]
-    done = subprocess.run(command, cwd=REPOSITORY, check=True, capture_output=True, text=True)
-    folders = {name.split("/", maxsplit=1)[0] for name in done.stdout.splitlines()}
-    return folders & set(PARTS) if folders <= {*PARTS, "docs"} else set(PARTS)
+def git(*words: str) -> str:
+    return subprocess.run(["git", *words], cwd=REPOSITORY, check=True, capture_output=True, text=True).stdout
+
+
+def touched_since(base: str, breaks: list[Break]) -> list[Break]:
+    start = git("merge-base", base, "HEAD").strip()
+    changed = set(git("diff", "--name-only", start, "HEAD").splitlines())
+    return touched(breaks, changed, read(git("show", f"{start}:{LIST}")), REPOSITORY)
+
+
+def touched(breaks: list[Break], changed: set[str], before: list[Break], repository: Path) -> list[Break]:
+    """New breaks, and those whose code or tests changed."""
+    return [
+        broken
+        for broken in breaks
+        if broken not in before
+        or broken.file in changed
+        or any(f"{broken.part}/{test}" in changed for test in tests_of(broken, repository))
+    ]
 
 
 def tests_of(broken: Break, repository: Path) -> list[str]:
@@ -134,10 +149,11 @@ class Copy:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("promises", nargs="*", help="such as A7")
-    parser.add_argument("--since", help="a branch: leave out parts of the code that did not change")
+    parser.add_argument("--since", help="a branch: only the breaks that the changes since then touch")
     chosen = parser.parse_args()
-    parts = changed_parts(chosen.since) if chosen.since else set(PARTS)
-    breaks = [b for b in read() if b.part in parts and (not chosen.promises or b.promise in chosen.promises)]
+    breaks = [b for b in read() if not chosen.promises or b.promise in chosen.promises]
+    if chosen.since:
+        breaks = touched_since(chosen.since, breaks)
     # A browser needs all processors, so these run alone, afterwards.
     quick = [b for b in breaks if not b.in_a_browser]
     with tempfile.TemporaryDirectory(prefix="wellspace-breaks-") as folder:
