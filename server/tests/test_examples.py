@@ -181,6 +181,7 @@ def test_an_example_that_is_refused_keeps_no_other_from_being_renewed(
     finish_import()
     examples.renew()
     assert "The example street stays as it is" in caplog.text
+    assert "already in use" in caplog.text
     assert surveys.for_participants("other").number == 1
 
 
