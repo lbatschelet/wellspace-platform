@@ -1528,3 +1528,10 @@ T5:
   file: worker/src/wellspace_worker/fit.py
   change: 'if spread < LEAST_SPREAD or real_spread < LEAST_SPREAD:'
   to: 'if spread < LEAST_SPREAD:'
+C10:
+- what: Nobody waits
+  file: worker/src/wellspace_worker/jobs.py
+  change: |2
+            fcntl.flock(door, fcntl.LOCK_EX)
+  to: |2
+            fcntl.flock(door, fcntl.LOCK_SH)

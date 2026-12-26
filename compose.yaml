@@ -17,6 +17,7 @@ x-server: &server
 x-worker: &worker
   image: wellspace-worker
   restart: unless-stopped
+  environment: { WELLSPACE_TAKE_TURNS: "${WELLSPACE_TAKE_TURNS:-0}" }
   # Only the jobs: no accounts, no answers, not even the finished places.
   volumes: [jobs:/data/jobs]
   read_only: true

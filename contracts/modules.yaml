@@ -435,7 +435,7 @@ worker/jobs:
   offers:
     waiting: {text: "Jobs without a result, the oldest first"}
     run: {text: "Does a job, unless it is done or another worker has it"}
-    taking_turns: {text: "Waits until no other worker is busy, and keeps the others waiting", open: comes next}
+    taking_turns: {text: "Waits until no other worker is busy, and keeps the others waiting"}
     Limits: {text: How much one job may take}
     Limits.memory_mb: {text: Memory}
     Limits.seconds: {text: Time}
