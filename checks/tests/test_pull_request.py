@@ -98,7 +98,7 @@ def test_rules_are_changed_alone(repository: Write) -> None:
     assert change.problems() == []
     repository(code="x = 2\n")
     assert pull_request.Change("main").problems() == [
-        "Rules and code change together. Change checks/limits.py in a pull request of its own"
+        "Rules and code change together. Change checks/limits.py in a commit of its own"
     ]
 
 
@@ -131,9 +131,9 @@ def test_a_promise_that_gets_its_test_is_no_change_of_rules(
 
 def test_the_known_numbers_only_fall(repository: Write) -> None:
     repository(known=known(2))
-    assert pull_request.Change("main").problems() == []
+    assert pull_request.Change("main").risen() == []
     repository(known=known(4))
-    assert pull_request.Change("main").problems() == ["checks/known.json: uncovered rises from 3 to 4"]
+    assert pull_request.Change("main").risen() == ["checks/known.json: uncovered rises from 3 to 4"]
 
 
 def test_new_tests_that_already_pass_without_the_change_are_refused(
@@ -164,3 +164,60 @@ def test_only_code_or_only_tests_need_no_comparison(
     subprocess.run(["git", "branch", "-f", "main", "work"], cwd=pull_request.ROOT, check=True)
     repository(code="x = 2\n")
     assert pull_request.Change("main").tests_came_first() == []
+
+
+def test_each_commit_is_looked_at_alone(repository: Write) -> None:
+    repository(rules="LIMIT = 9\n")
+    repository(code="x = 1\n" + "y = 2\n" * 300)
+    repository(code="x = 1\n" + "y = 2\n" * 600)
+    assert [commit.problems() for commit in pull_request.commits("main")] == [[], [], []]
+    repository(code="x = 3\n", rules="LIMIT = 10\n")
+    [*_, last] = pull_request.commits("main")
+    assert last.title.endswith(" x")
+    assert last.problems() == [
+        "604 changed lines without tests, at most 400. Split it",
+        "Rules and code change together. Change checks/limits.py in a commit of its own",
+    ]
+
+
+def test_tests_come_first_in_each_commit(repository: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[str] = []
+
+    def run(_part: str, _names: list[str], folder: Path) -> bool:
+        seen.append((folder / NAMES["code"]).read_text() + (folder / NAMES["test"]).read_text())
+        return False
+
+    monkeypatch.setattr(pull_request, "all_pass", run)
+    repository(code="x = 2\n", test="t = 2\n")
+    repository(code="x = 3\n", test="t = 3\n")
+    assert [commit.tests_came_first() for commit in pull_request.commits("main")] == [[], []]
+    assert seen == ["x = 1\nt = 2\n", "x = 2\nt = 3\n"]
+
+
+@pytest.mark.parametrize(("added", "problems"), [(0, 0), (401, 1)])
+def test_a_merge_counts_only_what_neither_branch_has(repository: Write, added: int, problems: int) -> None:
+    def git(*words: str) -> None:
+        identity = ["-c", "user.name=T", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", *identity, *words], cwd=pull_request.ROOT, check=True, capture_output=True)
+
+    repository(test="t = 1\n")
+    git("checkout", "main")
+    repository(code="x = 1\n" + "y = 2\n" * 500)
+    git("checkout", "work")
+    git("merge", "--no-commit", "--no-ff", "main")
+    repository(commands="\n" * added + "{}\n")
+    assert len([p for commit in pull_request.commits("main") for p in commit.problems()]) == problems
+
+
+def test_the_command_says_which_commit_is_wrong(
+    repository: Write, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["pull_request.py", "main", "--quick"])
+    repository(rules="LIMIT = 9\n")
+    assert pull_request.main() == 0
+    assert capsys.readouterr().out == "::warning title=This changes the rules::checks/limits.py\n"
+    repository(code="y = 2\n" * 500, known=known(4))
+    assert pull_request.main() == 1
+    [_, whole, commit] = capsys.readouterr().out.splitlines()
+    assert whole == "::error::checks/known.json: uncovered rises from 3 to 4"
+    assert commit.endswith(" x: 501 changed lines without tests, at most 400. Split it")

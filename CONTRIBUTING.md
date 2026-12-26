@@ -40,7 +40,7 @@ enforces every rule it can; the last column says which check does.
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open                                           | `tests/test_promises.py`                                      |
 | Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it                                                  | `make breaks`, CI: touched ones before, all after merging     |
-| Tests come first: where code and tests change together, a changed test fails on the old code                                              | `make pull-request`, CI                                       |
+| Tests come first: where code and tests change together, a changed test of each commit fails on the old code                               | `make pull-request`, CI                                       |
 | Tests use a real PostgreSQL, not a stand-in                                                                                               | CI                                                            |
 | Tests run every line and branch. New files start complete. What old files lack stands in `checks/known.json`, and those numbers only fall | `checks/limits.py`                                            |
 | Tests never use the internet: every connection to another computer is refused                                                             | pytest-socket, `web/tests/offline.ts`, the browser's settings |
@@ -64,11 +64,12 @@ test's name.
 
 ## Pull requests
 
-- One topic per pull request, onto `main`, with all checks green. `make pull-request` checks the next
-  three points.
-- At most 400 changed lines, without tests and generated files.
-- Rules, limits and contracts change in a pull request of their own, which carries the notice "This changes
-  the rules".
+- One topic per commit. A pull request goes onto `main` with all checks green, and may hold several commits.
+  `make pull-request` checks the next four points.
+- At most 400 changed lines per commit, without tests and generated files.
+- Tests come first in each commit: at least one of the changed tests fails on the code before it.
+- Rules, limits and contracts change in a commit of their own, never together with code. The pull request
+  carries the notice "This changes the rules".
 - The numbers in `checks/known.json` only fall. `make record` writes down what became better.
 - Say what changes for a person using Wellspace, and how you tested it.
 - A decision that is hard to reverse gets a short record in `docs/decisions/`.
