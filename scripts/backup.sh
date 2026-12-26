@@ -13,7 +13,16 @@ if [ -e "$target" ] && [ ! -e "$target/database.dump" ]; then
   exit 1
 fi
 part="$target.part"
-trap 'rm -rf "$part"' EXIT
+finish() {
+  local result=$?
+  rm -rf "$part"
+  [ "$result" = 0 ] || echo "The backup failed. Nothing was saved to $target." >&2
+}
+trap finish EXIT
+# Only what is handed on reads anything. `timeout` could not end a command that waits for a terminal.
+exec < /dev/null
+# Rather no backup than one that waits for ever and keeps every later one from starting.
+docker() { timeout --kill-after=10 "${WELLSPACE_BACKUP_LIMIT:-1h}" docker "$@"; }
 rm -rf "$part"
 mkdir -p "$part/files/originals" "$part/files/places" "$part/files/files"
 chmod 700 "$part"
@@ -34,9 +43,13 @@ if [ -n "$before" ]; then
   LC_ALL=C comm -12 "$before/files.list" "$part/first.list" | cut -d ' ' -f 3- \
     | (cd "$before/files" && xargs -r -d '\n' cp --archive --link --parents --target-directory "$part/files")
 fi
-LC_ALL=C comm -13 "${before:-$part/none}/files.list" "$part/first.list" | cut -d ' ' -f 3- \
-  | docker compose exec -T -w /data server tar --ignore-failed-read -cf - -T - \
-  | tar -C "$part/files" -xpf -
+LC_ALL=C comm -13 "${before:-$part/none}/files.list" "$part/first.list" | cut -d ' ' -f 3- > "$part/new.list"
+# Docker sometimes does not pass on that the list has ended, most of all if it is empty. So `head` counts.
+if [ -s "$part/new.list" ]; then
+  docker compose exec -T -w /data server \
+    sh -c 'head -n "$0" | tar --ignore-failed-read -cf - -T -' "$(wc -l < "$part/new.list")" \
+    < "$part/new.list" | tar -C "$part/files" -xpf -
+fi
 
 # What people deleted. An older backup that is restored one day does not know it: see restore.sh.
 docker compose exec -T server python manage.py gone > "$part/gone.list"
@@ -49,6 +62,6 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
-rm -rf "$part/none" "$part/first.list" "$target"
+rm -rf "$part/none" "$part/first.list" "$part/new.list" "$target"
 mv "$part" "$target"
 echo "Saved $(du -sh "$target" | cut -f1) to $target"
