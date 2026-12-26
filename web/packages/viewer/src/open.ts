@@ -78,6 +78,10 @@ class ChoosingViewer implements PlaceViewer {
     else this.wanted = view
   }
 
+  focus(position: Position, coveredBelow: boolean): void {
+    this.viewer?.focus(position, coveredBelow)
+  }
+
   view(): View {
     if (!this.viewer) throw new Error('Nothing is shown yet')
     return this.viewer.view()

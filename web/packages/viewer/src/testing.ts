@@ -14,6 +14,7 @@ export function setUpScreen(): void {
       disconnect = vi.fn()
     },
   )
+  vi.stubGlobal('matchMedia', () => ({}))
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(SCREEN.x)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(SCREEN.y)
   Element.prototype.setPointerCapture = vi.fn()

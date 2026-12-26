@@ -5,6 +5,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 export interface Shown {
   markers: readonly Marker[]
   draft: Position | null
+  /** A spot to come close to. Null leaves the view alone. */
+  closeUp: { spot: Position; coveredBelow: boolean } | null
   placing: boolean
   floor: number | null
 }
@@ -78,6 +80,14 @@ export function usePlace(
 
   useEffect(() => viewer.current?.setMarkers(shown.markers), [shown.markers, place, element])
   useEffect(() => viewer.current?.setDraft(shown.draft), [shown.draft, element])
+  const { closeUp } = shown
+  const onCloseUp = useEffectEvent(() => {
+    if (closeUp) viewer.current?.focus(closeUp.spot, closeUp.coveredBelow)
+  })
+  // Not again when the spot is moved: the view stays still while one looks for the exact place.
+  useEffect(() => {
+    onCloseUp()
+  }, [closeUp?.coveredBelow])
   useEffect(() => viewer.current?.setPlacing(shown.placing), [shown.placing, element])
   useEffect(() => viewer.current?.setFloor(shown.floor), [shown.floor, place, element])
 

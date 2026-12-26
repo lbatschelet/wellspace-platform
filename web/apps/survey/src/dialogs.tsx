@@ -1,6 +1,6 @@
 import type { OthersAnswer, Survey, Text } from '@wellspace/api'
 import { Button, ConfirmDialog, Dialog, Notice } from '@wellspace/design'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { AnswerSummary } from './AnswerSummary'
 import type { Sent } from './outbox'
@@ -49,6 +49,30 @@ export function ConsentDialog({ survey, words, say, onAgree, onCancel }: Consent
   return (
     <Dialog title={words.consentTitle} closeLabel={words.close} onClose={onCancel} footer={footer}>
       <Prose text={say(survey.consent)} links={false} />
+    </Dialog>
+  )
+}
+
+export interface DoneDialogProps {
+  words: Words
+  /** What became of the answer. */
+  children: ReactNode
+  onAnother: () => void
+  onDone: () => void
+}
+
+export function DoneDialog({ words, children, onAnother, onDone }: DoneDialogProps) {
+  const footer = (
+    <>
+      <Button onClick={onDone}>{words.done}</Button>
+      <Button kind="primary" onClick={onAnother}>
+        {words.another}
+      </Button>
+    </>
+  )
+  return (
+    <Dialog title={words.thanks} closeLabel={words.close} onClose={onDone} footer={footer}>
+      <p>{children}</p>
     </Dialog>
   )
 }

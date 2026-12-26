@@ -10,7 +10,9 @@ import type { Words } from './words'
 
 /** What the person is doing right now. */
 export type Mode =
-  | { kind: 'looking' | 'choosing' | 'info' }
+  | { kind: 'looking' | 'choosing' | 'info' | 'done' }
+  /** The spot can still be moved. */
+  | { kind: 'confirming'; position: Position }
   | { kind: 'consent'; position: Position }
   | { kind: 'answering'; position: Position; visit: Visit }
   | { kind: 'reading'; id: string }
@@ -63,8 +65,11 @@ export function useAnswering({ address, services, survey, outbox, language, word
       look()
     },
     choose: (position: Position) => {
-      const visit = rememberedVisit(session, survey, address.station)
       setStatus(null)
+      setMode({ kind: 'confirming', position })
+    },
+    confirm: (position: Position) => {
+      const visit = rememberedVisit(session, survey, address.station)
       if (visit) answer(position, visit)
       else if (needsConsent(survey)) setMode({ kind: 'consent', position })
       else void begin(position, false)
@@ -75,6 +80,8 @@ export function useAnswering({ address, services, survey, outbox, language, word
       const waits = survey.others_shown && survey.others_need_approval
       const saved = waits ? words.savedWaiting : words.saved
       setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])
+      // Whoever is already busy with the next spot is not interrupted.
+      if (state !== 'refused') setMode((current) => (current.kind === 'looking' ? { kind: 'done' } : current))
     },
   }
 }

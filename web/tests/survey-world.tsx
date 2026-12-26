@@ -85,7 +85,7 @@ export interface Setup {
 export function fakeViewer(place: Setup['place']) {
   const told = {
     ...{ load: vi.fn(), setMarkers: vi.fn(), setDraft: vi.fn(), setPlacing: vi.fn() },
-    ...{ setFloor: vi.fn(), show: vi.fn(), view: vi.fn(), dispose: vi.fn() },
+    ...{ setFloor: vi.fn(), show: vi.fn(), focus: vi.fn(), view: vi.fn(), dispose: vi.fn() },
   }
   const events: ViewerEvents = {}
   told.load.mockImplementation(() =>

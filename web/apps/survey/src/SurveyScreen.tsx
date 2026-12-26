@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import type { Address } from './address'
 import { AnswerDialog } from './AnswerDialog'
 import type { AppProps, Services } from './services'
-import { ConsentDialog, InfoDialog, ReadDialog } from './dialogs'
+import { ConsentDialog, DoneDialog, InfoDialog, ReadDialog } from './dialogs'
 import { MapControls, Status } from './MapControls'
 import { markers } from './markers'
 import type { Outbox, Sent } from './outbox'
@@ -50,7 +50,8 @@ export function SurveyScreen(props: SurveyScreenProps) {
   const shown = {
     markers: useMemo(() => markers(survey, others, sent, words), [survey, others, sent, words]),
     draft: 'position' in mode ? mode.position : null,
-    placing: mode.kind === 'choosing',
+    closeUp: 'position' in mode ? { spot: mode.position, coveredBelow: mode.kind !== 'confirming' } : null,
+    placing: mode.kind === 'choosing' || mode.kind === 'confirming',
     floor,
   }
   const { attach, ...place } = usePlace(services.createViewer, survey, address.station, shown, {
@@ -70,16 +71,15 @@ export function SurveyScreen(props: SurveyScreenProps) {
         {...{ survey, words, say, place, language, floor }}
         onFloor={setFloor}
         onLanguage={setLanguage}
-        choosing={shown.placing}
-        onChoosing={(on) => {
-          answering.open({ kind: on ? 'choosing' : 'looking' })
-        }}
+        answering={answering}
+        newHere={sent.length === 0}
+        legend={shown.markers.length > 0}
         onInfo={() => {
           answering.open({ kind: 'info' })
         }}
       />
       <Status
-        text={status ?? (shown.placing ? words.chooseSpot : null)}
+        text={mode.kind === 'done' ? null : status}
         closeLabel={words.close}
         onClose={() => {
           answering.look()
@@ -125,6 +125,20 @@ function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsP
           onCancel={close}
           onSend={(answers) => void answering.send(mode.position, mode.visit, answers)}
         />
+      )
+    case 'done':
+      return (
+        <DoneDialog
+          words={shared.words}
+          onAnother={() => {
+            answering.open({ kind: 'choosing' })
+          }}
+          onDone={() => {
+            look(shared.words.finished)
+          }}
+        >
+          {answering.status}
+        </DoneDialog>
       )
     case 'reading':
       return (

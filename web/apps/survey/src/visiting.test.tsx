@@ -79,6 +79,35 @@ it('[U2] says that a spot lies outside, and lets one choose again', async () => 
   expect(screen.queryByText(words.outside)).toBeNull()
 })
 
+it('[U7] tells somebody new what to do, and how to move around', async () => {
+  const app = await inside()
+  expect(await screen.findByRole('heading', { name: words.guide })).toBeInTheDocument()
+  expect(screen.getByText(words.gesturesTouch)).toBeInTheDocument()
+  expect(screen.getByText(words.gesturesMouse)).toBeInTheDocument()
+  await app.user.click(button(words.add))
+  expect(screen.queryByText(words.guide)).toBeNull()
+  expect(screen.getByRole('heading', { name: words.chooseSpot })).toBeInTheDocument()
+})
+
+it('explains the colours only while there are any on the map', async () => {
+  const empty = await inside()
+  await screen.findByText(words.guide)
+  expect(screen.queryByText('schlecht')).toBeNull()
+  empty.view.unmount()
+  const app = await inside({ survey: { others_shown: true }, others: [theirs] })
+  await screen.findByText(words.guide)
+  expect(screen.getByText('schlecht')).toBeInTheDocument()
+  await app.user.click(button(words.add))
+  app.tap('onPlace', SPOT)
+  expect(screen.queryByText('schlecht')).toBeNull()
+})
+
+it('has nothing to explain where no question gives the markers a colour', async () => {
+  await inside({ survey: { others_shown: true, marker_question: null }, others: [theirs] })
+  await screen.findByText(words.guide)
+  expect(screen.queryByText('schlecht')).toBeNull()
+})
+
 it('[U4] shows an answer of somebody else to read only', async () => {
   const app = await inside({ survey: { others_shown: true }, others: [theirs] })
   app.tap('onMarker', 'other-1')
@@ -99,6 +128,7 @@ async function readingMine(setup: Setup = {}) {
   })
   app.tap('onMarker', 'mine-1')
   expect(screen.getByText('Kühl')).toBeInTheDocument()
+  expect(screen.queryByText(words.guide)).toBeNull()
   return app
 }
 
@@ -131,6 +161,7 @@ it('[U5] begins a new visit at another station, and only there', async () => {
     const { unmount } = app.show({ survey: 'heat', station, kiosk: false }, viewer.create)
     await screen.findByRole('button', { name: words.add })
     act(() => viewer.events.onPlace?.(SPOT))
+    await app.user.click(button(words.confirm))
     await screen.findByRole('dialog', { name: words.mySpot })
     unmount()
   }

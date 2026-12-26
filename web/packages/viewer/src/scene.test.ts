@@ -87,18 +87,14 @@ it('[D4] fetches the coarse view of the whole place before any detail', async ()
   })
   let ready = false
   const loading = viewer.load('/house/place.json').then(() => (ready = true))
-  await vi.waitFor(() => {
-    expect(asked).toContain('first.glb')
-  })
+  await vi.waitUntil(() => asked.includes('first.glb'))
   for (let pictures = 0; pictures < 20; pictures++) await frame()
   expect(asked).toEqual(['place.json', 'tileset.json', 'first.glb'])
   expect(ready).toBe(false)
 
   connection.slow = false
   await loading
-  await vi.waitFor(() => {
-    expect(asked).toContain('piece-1-1.glb')
-  })
+  await vi.waitUntil(() => asked.includes('piece-1-1.glb'))
 })
 
 it('tells how much of the coarse view has arrived, and stays at all of it while details follow', async () => {
@@ -232,6 +228,34 @@ it('shows the spot being answered until it is taken away', async () => {
   viewer.setDraft(null)
   await frame()
   expect(draft?.hidden).toBe(true)
+})
+
+it('glides close to a spot, until a finger takes over', async () => {
+  viewer.show({ target: from(0, 0, 0), distance: 200, bearing: 0 })
+  viewer.focus(from(10, 5, 0), false)
+  await frame()
+  finger(canvas(), 'down', 200, 300)
+  finger(canvas(), 'move', 200, 340)
+  const { distance } = viewer.view()
+  for (let pictures = 0; pictures < 5; pictures++) await frame()
+  expect(viewer.view().distance).toBe(distance)
+  viewer.setMarkers([marker('spot', from(10, 5, 0))])
+  viewer.focus(from(10, 5, 0), false)
+  await vi.waitFor(() => {
+    expect(pins()[0]?.style.transform).toBe('translate(200px, 350px)')
+  })
+  expect(viewer.view().distance).toBeCloseTo(120)
+  expect(viewer.view().target).toMatchObject({ e: house.e + 10, n: house.n + 5 })
+})
+
+it.each(['show', 'dispose'] as const)('stops gliding on %s', async (interrupt) => {
+  viewer.show({ target: from(0, 0, 0), distance: 200, bearing: 0 })
+  viewer.focus(from(10, 5, 0), false)
+  await frame()
+  viewer[interrupt]()
+  const still = viewer.view()
+  for (let pictures = 0; pictures < 5; pictures++) await frame()
+  expect(viewer.view()).toEqual(still)
 })
 
 it('goes to a view, says where it is, and returns to the start', () => {

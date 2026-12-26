@@ -9,7 +9,10 @@ vi.mock('@wellspace/viewer', () => ({
   createViewer: () => ({
     load: () => new Promise(() => undefined),
     ...Object.fromEntries(
-      ['show', 'setMarkers', 'setDraft', 'setPlacing', 'setFloor', 'dispose'].map((name) => [name, vi.fn()]),
+      ['show', 'focus', 'setMarkers', 'setDraft', 'setPlacing', 'setFloor', 'dispose'].map((name) => [
+        name,
+        vi.fn(),
+      ]),
     ),
   }),
 }))
