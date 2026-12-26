@@ -63,6 +63,7 @@ it('[U2] says so if the place cannot be shown, and lets nobody choose a spot in 
   await inside({ place: 'broken' })
   expect(await screen.findByText(words.placeFailed)).toBeInTheDocument()
   expect(button(words.add)).toBeDisabled()
+  expect(screen.queryByText(words.guide)).toBeNull()
 })
 
 it('[U2] says that a spot lies outside, and lets one choose again', async () => {

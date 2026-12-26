@@ -75,3 +75,13 @@ it('has no button for the next person on a device of one’s own', async () => {
   await app.user.click(thanks.getByRole('button', { name: words.done }))
   expect(screen.queryByRole('button', { name: words.nextPerson })).toBeNull()
 })
+
+it('[A17] leads nowhere from the info on a shared tablet', async () => {
+  const survey = { info: { de: 'Mehr auf https://example.org.' } }
+  const own = open({ survey })
+  expect(await screen.findByRole('link', { name: 'https://example.org' })).toBeInTheDocument()
+  own.view.unmount()
+  openTablet({ survey })
+  await screen.findByRole('button', { name: words.start })
+  expect(screen.queryByRole('link')).toBeNull()
+})

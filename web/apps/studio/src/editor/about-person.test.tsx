@@ -1,8 +1,9 @@
-import type { SurveyDocument } from '@wellspace/api'
+import type { Slot, SurveyDocument } from '@wellspace/api'
 import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
+import { nth } from '../../../../tests/in-front'
 import { openStudio, SURVEY } from '../../../../tests/studio-world'
 import { newSurvey, withChanged, withQuestion } from './document'
 
@@ -49,11 +50,18 @@ it('leaves what others see alone when something else changes', () => {
   expect(changed).toEqual({ ...FULL, questions: [{ ...AGE, help: { de: 'In Jahren' } }, MOOD, WISH] })
 })
 
-it('previews a questionnaire in the order in which it is asked', async () => {
-  const document = withChanged(FULL, { ...AGE, about_person: true })
+it('previews a questionnaire in the order in which it is asked, with as many as are drawn', async () => {
+  const survey = withChanged(FULL, { ...AGE, about_person: true })
+  const slots: Slot[] = [
+    { kind: 'fixed', question: 'age', required: false },
+    { kind: 'pool', questions: ['mood', 'age'], draw: 1, required: false },
+    { kind: 'fixed', question: 'wish', required: false },
+  ]
+  const document = { ...survey, questionnaires: [{ ...nth(survey.questionnaires, 0), slots }] }
   const studio = openStudio('/projects/p1/surveys/s1', { 'GET /surveys/s1': () => ({ ...SURVEY, document }) })
   await studio.user.click(await screen.findByRole('radio', { name: 'Questionnaires' }))
-  expect(screen.getAllByText('About the person')).toHaveLength(1)
+  // On the question itself, and on the draw that may give it.
+  expect(screen.getAllByText('About the person')).toHaveLength(2)
   const asked = screen.getAllByRole('slider').map((slider) => slider.getAttribute('aria-label'))
   expect(asked).toEqual(['Stimmung', 'Alter'])
 })

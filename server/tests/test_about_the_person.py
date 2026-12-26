@@ -57,6 +57,14 @@ def test_others_can_never_be_shown_what_somebody_said_about_themselves(world: Wo
     assert _missing(world, "b", questions=questions, marker_question=None) == []
 
 
+def test_says_in_words_what_to_change(world: World) -> None:
+    survey = world.draft(questions=_about("mood"), **fixed("mood"))
+    assert [problem.message for problem in surveys.missing(world.access, survey.id)] == [
+        "Add a question about the place.",
+        "“mood” is about the person, so others must not see it.",
+    ]
+
+
 @pytest.mark.promise("A18")
 @pytest.mark.parametrize(
     ("slots", "missing"),

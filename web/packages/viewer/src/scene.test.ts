@@ -30,7 +30,9 @@ const from = (e: number, n: number, h: number): Position => ({
   n: house.n + n,
   h: house.h + h,
 })
-const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn(), onProgress: vi.fn() }
+const listeners = () => ({ onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn(), onProgress: vi.fn() })
+/** New for every test: the view of the test before may still be loading, and must not be heard. */
+let events: ReturnType<typeof listeners>
 let element: HTMLElement
 let viewer: PlaceViewer
 
@@ -65,7 +67,7 @@ async function pixelOf(position: Position): Promise<{ x: number; y: number }> {
 }
 
 beforeEach(async () => {
-  vi.clearAllMocks()
+  events = listeners()
   Object.assign(screen, { drawn: [], disposed: 0 })
   setUpScreen()
   serveTestData()
@@ -102,7 +104,6 @@ it('tells how much of the coarse view has arrived, and stays at all of it while 
     expect(meshes().length).toBeGreaterThan(3)
   })
   const parts = events.onProgress.mock.calls.map(([part]) => part as number)
-  expect(parts.length).toBeGreaterThan(1)
   expect(parts[0]).toBeLessThan(0.5)
   expect(parts).toEqual([...parts].sort((a, b) => a - b))
   expect(parts.at(-1)).toBe(1)

@@ -50,3 +50,17 @@ it('[U8] also waits for the last answer of an earlier person', () => {
   expect(reload).toHaveBeenCalledOnce()
   stop()
 })
+
+it('no longer watches once it was stopped', () => {
+  const reload = vi.fn()
+  startKiosk(reload)({ unsent: false })()
+  window.dispatchEvent(new Event('pointerdown'))
+  vi.advanceTimersByTime(IDLE_MS)
+  expect(reload).not.toHaveBeenCalled()
+})
+
+it('never holds up scrolling', () => {
+  const listen = vi.spyOn(window, 'addEventListener')
+  startKiosk(vi.fn())({ unsent: false })()
+  expect(listen).toHaveBeenCalledWith('wheel', expect.any(Function), { passive: true })
+})

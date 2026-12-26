@@ -3,7 +3,8 @@ import { screen, waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
 import { inFront } from '../../../tests/in-front'
-import { open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
+import type { Sent } from './outbox'
+import { open, type Setup, SPOT, SURVEY, VISIT, words } from '../../../tests/survey-world'
 
 const button = (name: string) => screen.getByRole('button', { name })
 const [MOOD, NOTE] = SURVEY.questions as [Survey['questions'][number], Survey['questions'][number]]
@@ -113,6 +114,32 @@ it('[A18] forgets the person only with the last answer that is taken back', asyn
   expect(asksAboutPerson()).toBe(false)
   await app.user.click(button(words.close))
   await takeBack(app, 1)
+  await choose(app)
+  expect(asksAboutPerson()).toBe(true)
+})
+
+it('[A18] keeps apart what was said in different visits', async () => {
+  const app = await firstSpot()
+  await app.user.click(await screen.findByRole('button', { name: words.done }))
+  // An answer from another day, which this device still knows.
+  const [last] = app.device.read('sent') as Sent[]
+  app.device.write('sent', [{ ...last, id: 'old', body: { ...last?.body, visit: 'visit-0' } }, last])
+  app.view.unmount()
+  app.show()
+  await screen.findByRole('button', { name: words.add })
+  await takeBack(app, 0)
+  await choose(app)
+  expect(asksAboutPerson()).toBe(true)
+})
+
+it('[A18] asks everybody anew who begins a new visit', async () => {
+  let begun = 0
+  const app = await firstSpot({
+    replies: { 'POST /visits': () => ({ ...VISIT, shown, id: `visit-${++begun}` }) },
+  })
+  app.view.unmount()
+  app.show({ survey: 'heat', station: 'roof', kiosk: false })
+  await app.user.click(await screen.findByRole('button', { name: words.add }))
   await choose(app)
   expect(asksAboutPerson()).toBe(true)
 })

@@ -260,3 +260,7 @@
   change: 'highest = max(height for height in grids if height != NO_LEAF)'
   to: 'highest = max(height for height in grids if height == NO_LEAF)'
   because: The way towards the sun then ends at the edge of the place. That takes longer and finds nothing more.
+- file: web/apps/survey/src/App.tsx
+  change: 'setPerson({ number: person.number + 1, services })'
+  to: 'setPerson({ number: person.number - 1, services })'
+  because: The number only has to be another one for every person.
