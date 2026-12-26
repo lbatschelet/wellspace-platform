@@ -23,7 +23,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MOST_LINES = 400
-KNOWN, PROMISES = "checks/known.json", "contracts/promises.yaml"
+KNOWN = "checks/known.json"
+PROMISES = ("contracts/promises.yaml", "contracts/modules.yaml")
 # The first kind that fits counts.
 KINDS = {
     "generated": r"(.*/)?(uv\.lock|pnpm-lock\.yaml)|contracts/openapi\.json|web/packages/api/src/schema\.ts|"
@@ -74,17 +75,19 @@ class Change:
 
     def rules(self) -> list[str]:
         """The changed files that say how we work."""
-        found = [name for name in self.of("rules") if name != PROMISES or self._promises_changed()]
+        found = [name for name in self.of("rules") if name not in PROMISES or self._promises_changed(name)]
         return found + [name for name in self.of("other") if self._settings_changed(name)]
 
-    def _promises_changed(self) -> bool:
+    def _promises_changed(self, name: str) -> bool:
         """That a promise got its test is no change."""
 
-        def read(text: str) -> object:
-            groups = yaml.safe_load(text) or {}
-            return {key: p["text"] for group in groups.values() for key, p in group.items()}
+        def without_open(entry: object) -> object:
+            if not isinstance(entry, dict):
+                return entry
+            return {key: without_open(value) for key, value in entry.items() if key != "open"}
 
-        return read(self._then(PROMISES)) != read(self._now(PROMISES))
+        then, now = (without_open(yaml.safe_load(text)) for text in (self._then(name), self._now(name)))
+        return then != now
 
     def _settings_changed(self, name: str) -> bool:
         """These files list the packages too, which are no rules."""

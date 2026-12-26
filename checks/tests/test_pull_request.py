@@ -117,9 +117,13 @@ def test_the_commands_of_the_web_part_are_rules(repository: Write) -> None:
     assert pull_request.Change("main").rules() == []
 
 
-def test_a_promise_that_gets_its_test_is_no_change_of_rules(repository: Write) -> None:
+@pytest.mark.parametrize("file", ["contracts/promises.yaml", "contracts/modules.yaml"])
+def test_a_promise_that_gets_its_test_is_no_change_of_rules(
+    repository: Write, monkeypatch: pytest.MonkeyPatch, file: str
+) -> None:
+    monkeypatch.setitem(NAMES, "promises", file)
     repository(promises="A:\n  A1: {text: Yes, open: later}\n")
-    assert pull_request.Change("main").rules() == ["contracts/promises.yaml"]
+    assert pull_request.Change("main").rules() == [file]
     subprocess.run(["git", "branch", "-f", "main", "work"], cwd=pull_request.ROOT, check=True)
     repository(promises="A:\n  A1: {text: Yes}\n")
     assert pull_request.Change("main").rules() == []

@@ -1,4 +1,4 @@
-"""Keeps contracts/promises.yaml honest: every promise is either tested or listed as open."""
+"""Keeps the lists of promises honest: every promise is either tested or listed as open."""
 
 import ast
 import re
@@ -12,8 +12,17 @@ WEB = REPOSITORY / "web"
 
 
 def promises() -> dict[str, dict[str, str]]:
+    """Between the parts, and between the modules inside the server."""
     groups = yaml.safe_load((REPOSITORY / "contracts" / "promises.yaml").read_text())
-    return {key: promise for group in groups.values() for key, promise in group.items()}
+    modules = yaml.safe_load((REPOSITORY / "contracts" / "modules.yaml").read_text())
+    every = [*groups.values(), *(module["promises"] for module in modules.values())]
+    return {key: promise for group in every for key, promise in group.items()}
+
+
+def test_no_two_promises_have_the_same_id() -> None:
+    texts = [REPOSITORY / "contracts" / name for name in ("promises.yaml", "modules.yaml")]
+    ids = [key for path in texts for key in re.findall(r"^ +([A-Z]\d+): \{", path.read_text(), re.MULTILINE)]
+    assert len(ids) == len(set(ids)) == len(promises())
 
 
 def _marked(decorator: ast.expr) -> set[str]:
@@ -31,7 +40,7 @@ def named_in_python(source: str) -> set[str]:
 
 def named_in_typescript(source: str) -> set[str]:
     titles = re.findall(r"""\b(?:it|test)\(\s*(["'`])(.*?)\1""", source)
-    return {key for _, title in titles for key in re.findall(r"\[([A-F]\d+)\]", title)}
+    return {key for _, title in titles for key in re.findall(r"\[([A-Z]\d+)\]", title)}
 
 
 def named_in_tests() -> set[str]:
@@ -67,7 +76,7 @@ def test_no_tested_promise_is_listed_as_open() -> None:
 
 def test_tests_name_only_promises_that_exist() -> None:
     unknown = named_in_tests() - promises().keys()
-    assert not unknown, f"Not in promises.yaml: {sorted(unknown)}"
+    assert not unknown, f"Not in promises.yaml or modules.yaml: {sorted(unknown)}"
 
 
 def test_reading_test_names() -> None:
