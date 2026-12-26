@@ -50,6 +50,13 @@ A private repository needs a key that can only read: make one on the server with
 public half on GitHub under Settings, Deploy keys, without write access. What happened is in
 `journalctl -u wellspace-update`.
 
+### A test server can keep the examples up to date
+
+Not beside a real study. Invite an account in the studio that nobody else uses and that may create projects, and
+name it in `.env`, for example `WELLSPACE_EXAMPLES_BY=examples@example.org`. After every start, it creates the
+surveys in `examples/` if they are missing, and publishes them again if they changed. It deletes nothing.
+A survey that somebody else changed in the studio stays as it is from then on.
+
 ## Backups
 
 `scripts/backup.sh backups/<date>` copies accounts, surveys, answers, photos, recordings and places into a folder while everything
