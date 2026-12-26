@@ -1,7 +1,8 @@
-import { useCallback, useId } from 'react'
+import { useId } from 'react'
 
 import { Button } from './Button'
 import { Icon, type IconName } from './Icon'
+import { useSource } from './useSource'
 
 export interface PhotoInputProps {
   /** Phones open the camera with one, and the pictures they have with the other. */
@@ -68,14 +69,5 @@ function Pick({ icon, label, camera = false, onPick }: PickProps) {
 }
 
 function Picture({ photo, alt }: { photo: Blob; alt: string }) {
-  const show = useCallback(
-    (image: HTMLImageElement) => {
-      image.src = URL.createObjectURL(photo)
-      return () => {
-        URL.revokeObjectURL(image.src)
-      }
-    },
-    [photo],
-  )
-  return <img ref={show} alt={alt} />
+  return <img ref={useSource(photo)} alt={alt} />
 }
