@@ -190,6 +190,100 @@ places:
     L7: {text: Whoever asks for a file opens the project it belongs to and no other}
     L8: {text: "Erased places leave no files behind, and places that stay lose none"}
     L9: {text: "Lists take the same number of questions to the database, however long they are"}
+surveys:
+  open: comes next
+  offers:
+    SurveyDocument: {text: A whole survey as its owner writes it}
+    SurveyDocument.format: {text: Which form of the document this is}
+    SurveyDocument.title: {text: "Its title, by language"}
+    SurveyDocument.languages: {text: The languages it is offered in}
+    SurveyDocument.default_language: {text: The one for everybody whose own is missing}
+    SurveyDocument.info: {text: What participants read first}
+    SurveyDocument.consent: {text: What they agree to. Empty if they are not asked}
+    SurveyDocument.place: {text: The place it is about}
+    SurveyDocument.questions: {text: "All its questions, also those no questionnaire shows"}
+    SurveyDocument.questionnaires: {text: Which questions are shown together}
+    SurveyDocument.default_questionnaire: {text: The one for everybody who comes without a station}
+    SurveyDocument.stations: {text: Spots with a link of their own}
+    SurveyDocument.others_answers: {text: What participants see of each other}
+    SurveyDocument.marker_question: {text: The question whose answer colours the markers}
+    SurveyDocument.palette: {text: The colours of the markers}
+    SurveyDocument.question: {text: The question with this key}
+    SurveyDocument.questionnaire: {text: The questionnaire with this key}
+    SurveyDocument.station: {text: "The station with this key, unless it is retired"}
+    Questionnaire: {text: Questions that are shown together}
+    Questionnaire.key: {text: Its name in the download}
+    Questionnaire.name: {text: Its name for the owner. Participants never see it}
+    Questionnaire.display: {text: "All on one page, or one after the other"}
+    Questionnaire.slots: {text: Its steps. Each says which questions it may show and how many are drawn}
+    Questionnaire.retired: {text: Kept for old answers and no longer shown}
+    Questionnaire.questions: {text: Every question it may show}
+    Station: {text: A spot with a link of its own}
+    Station.key: {text: Its name in the link and in the download}
+    Station.name: {text: "Its name for participants, by language"}
+    Station.position: {text: Where it is}
+    Station.view: {text: How the place is seen from there}
+    Station.questionnaire: {text: What is asked there. Nothing means the default}
+    Station.retired: {text: "Kept for old answers, its link no longer works"}
+    OthersAnswers: {text: What participants see of each other}
+    OthersAnswers.shown: {text: Whether they see anything at all}
+    OthersAnswers.questions: {text: The questions whose answers they see}
+    OthersAnswers.approval: {text: Whether an owner looks at an answer first}
+    Palette: {text: The names of the colour scales}
+    Survey: {text: A survey as its owners see it}
+    Survey.id: {text: A random number that never changes}
+    Survey.key: {text: The part of the web address that participants see}
+    Survey.document: {text: The draft}
+    Survey.revision: {text: Goes up with every draft that is saved}
+    Survey.open: {text: Whether participants can take part}
+    Survey.published: {text: "What was published, the oldest first"}
+    Published: {text: One publication}
+    Published.number: {text: "Which one it is, starting at 1"}
+    Published.at: {text: When}
+    Published.changed: {text: Whether the draft differs from it now}
+    Summary: {text: A survey in a list}
+    Summary.id: {text: Its number}
+    Summary.key: {text: Its web address}
+    Summary.title: {text: "Its title, by language"}
+    Summary.open: {text: Whether participants can take part}
+    Summary.published: {text: How often it was published}
+    Version: {text: What participants see from one publication to the next. It never changes}
+    Version.id: {text: A random number that never changes}
+    Version.survey: {text: The number of the survey}
+    Version.key: {text: Its web address}
+    Version.project: {text: The project it belongs to}
+    Version.number: {text: "Which publication it is, starting at 1"}
+    Version.published_at: {text: When it was published}
+    Version.document: {text: What was published}
+    Version.place: {text: The version of the place it shows}
+    Version.takes_answers: {text: Whether answers are still accepted}
+    ClosedError: {text: "The survey was published, but is over"}
+    ClosedError.title: {text: "Its title, to tell participants"}
+    ClosedError.default_language: {text: The language to fall back on}
+    of_project: {text: "All surveys of a project, the oldest first"}
+    get: {text: One survey}
+    create: {text: "A new survey, still a draft"}
+    save_draft: {text: "Saves a draft, if nobody else saved since it was opened"}
+    missing: {text: Everything that keeps the draft from being published}
+    publish: {text: Freezes the draft as a new version and opens the survey}
+    set_open: {text: Opens or closes a survey}
+    versions: {text: "Every version of a survey, the oldest first"}
+    for_participants: {text: The version that a new visitor gets}
+    unlock: {text: Opens the project a survey belongs to}
+    version: {text: "The version that a visit began with, also if it is not the newest any more"}
+    is_public: {text: Whether participants may see this version of a place}
+    erase: {text: Removes the surveys of a deleted project}
+  promises:
+    S1: {text: "Members see the surveys of their project, and only owners change them"}
+    S2: {text: A web address belongs to one survey on the whole platform}
+    S3: {text: "Whoever saves or publishes something older than the last draft is told so, and nothing is overwritten"}
+    S4: {text: "Publishing freezes exactly the draft, and only if nothing is missing. What is missing is listed completely"}
+    S5: {text: "What was published can be retired, but neither deleted nor turned into something else"}
+    S6: {text: "A new visitor gets the newest version of an open survey, a visit keeps the one it began with"}
+    S7: {text: "A survey that is over says so. One that is unknown, deleted or never published does not exist"}
+    S8: {text: "After closing, answers are taken for one more hour"}
+    S9: {text: A place is public exactly as long as participants can take part in a survey that shows it}
+    S10: {text: "Lists take the same number of questions to the database, however long they are"}
 web/packages/questions:
   offers:
     QuestionField: {text: One question as participants see it}
