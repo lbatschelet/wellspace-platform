@@ -4,6 +4,7 @@ import { AnswersPage } from './answers/AnswersPage'
 import { InvitationPage, LoginPage } from './Entrance'
 import { ProjectFrame, StudioFrame } from './Frame'
 import { PlacesPage } from './places/PlacesPage'
+import { ProjectTextsPage, StandardTextsPage } from './texts/TextsPages'
 import { ChangesPage } from './projects/ChangesPage'
 import { PeoplePage } from './projects/PeoplePage'
 import { ProjectsPage } from './projects/ProjectsPage'
@@ -22,6 +23,7 @@ export function createRouter() {
       errorElement: <Problem />,
       children: [
         { index: true, element: <ProjectsPage /> },
+        { path: 'texts', element: <StandardTextsPage />, errorElement: <Problem /> },
         {
           path: 'projects/:project',
           element: <ProjectFrame />,
@@ -29,6 +31,7 @@ export function createRouter() {
           children: [
             { index: true, element: <SurveysPage /> },
             { path: 'places', element: <PlacesPage /> },
+            { path: 'texts', element: <ProjectTextsPage /> },
             { path: 'people', element: <PeoplePage /> },
             { path: 'changes', element: <ChangesPage /> },
             { path: 'settings', element: <SettingsPage /> },

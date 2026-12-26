@@ -36,6 +36,12 @@ export function ProjectsPage() {
       {person.can_create_projects && <NewProject />}
       {deleted.length > 0 && <Deleted projects={deleted} />}
       {person.is_administrator && (
+        <Card title={t('App texts')}>
+          <p>{t('The buttons, hints and messages that every survey begins with.')}</p>
+          <Link to="texts">{t('Change the texts for all projects')}</Link>
+        </Card>
+      )}
+      {person.is_administrator && (
         <Card title={t('Invite someone to Wellspace')}>
           <p>{t('They get their own account and can create projects.')}</p>
           <InviteForm
