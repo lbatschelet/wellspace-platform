@@ -77,6 +77,11 @@ def _questions() -> list[dict[str, object]]:
             "label": _both("Was prägt diese Stelle?", "What shapes this spot?"),
         },
         {
+            "key": "say",
+            "type": "voice",
+            "label": _both("Was hörst du hier?", "What do you hear here?"),
+        },
+        {
             "key": "wish",
             "type": "text",
             "label": _both("Was würdest du ändern?", "What would you change?"),
@@ -97,9 +102,10 @@ def document(place: UUID) -> SurveyDocument:
             "default_language": "de",
             "info": _both(
                 "Wie heiss fühlt es sich hier an?\n\nMarkiere eine Stelle auf dem Platz und erzähle uns, "
-                "wie du dich dort fühlst. Es dauert etwa zwei Minuten.",
+                "wie du dich dort fühlst. Es dauert etwa drei Minuten.\n\n"
+                "Fotos und Aufnahmen sieht und hört nur das Forschungsteam.",
                 "How hot does it feel here?\n\nMark a spot on the square and tell us how you feel there. "
-                "It takes about two minutes.",
+                "It takes about three minutes.\n\nOnly the research team sees photos and hears recordings.",
             ),
             "consent": _both(
                 "Deine Antworten werden ohne Namen gespeichert und für ein Forschungsprojekt ausgewertet. "
@@ -119,6 +125,7 @@ def document(place: UUID) -> SurveyDocument:
                         {"kind": "fixed", "question": "reasons"},
                         {"kind": "fixed", "question": "activity"},
                         {"kind": "fixed", "question": "view"},
+                        {"kind": "fixed", "question": "say"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},
                     ],
                 }
