@@ -227,6 +227,11 @@ A16:
   file: web/packages/questions/src/slider/view.tsx
   change: 'value === null ? { state: ''untouched'', value: null }'
   to: 'value === null ? { state: ''answered'', value: 50 }'
+- what: A tap beside the middle of a slider counts as the middle
+  file: web/packages/design/src/Slider.tsx
+  change: else onChange(tapped(event, min, max))
+  to: else touch(event.currentTarget)
+  in_a_browser: true
 A17:
 - what: The shared tablet writes answers down
   file: web/apps/survey/src/main.tsx

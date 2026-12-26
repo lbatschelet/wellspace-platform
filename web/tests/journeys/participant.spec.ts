@@ -199,6 +199,25 @@ test('[A2] the questions stay the same after a reload and in another language', 
   expect(await questions(page, 'Next')).toEqual(first)
 })
 
+test('[A16] a slider shows no handle until one taps it, and takes the spot under the finger', async ({
+  page,
+}) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  const slider = page.getByRole('slider')
+  const rail = page.locator('.ws-slider')
+  await expect(rail).toHaveAttribute('data-handle', 'false')
+  await expect(slider).toHaveAttribute('aria-valuetext', '–')
+  const box = await slider.boundingBox()
+  if (!box) throw new Error('no slider')
+  // Beside the middle, where the browser believes its handle to be.
+  await slider.click({ position: { x: box.width / 2 - 25, y: box.height / 2 } })
+  await expect(rail).toHaveAttribute('data-handle', 'true')
+  const expected = 50 - (25 / (box.width - 76)) * 100
+  expect(Math.abs(Number(await slider.inputValue()) - expected)).toBeLessThan(1)
+})
+
 test('unsaved answers are not thrown away without asking', async ({ page }) => {
   await open(page, `${SURVEY}/brunnen`)
   await markSpot(page)

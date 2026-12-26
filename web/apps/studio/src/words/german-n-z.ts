@@ -145,6 +145,7 @@ export const N_TO_Z = {
     'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt, wie Wellspace es mitbringt.',
   'The buttons, hints and messages that every survey begins with.':
     'Die Knöpfe, Hinweise und Meldungen, mit denen jede Umfrage beginnt.',
+  'Tap the scale where it fits for you.': 'Tippe auf die Skala, wo es für dich passt.',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',
   'The answer stays, and says who removed the recording and why. You cannot undo this.':

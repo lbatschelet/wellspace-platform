@@ -2027,6 +2027,9 @@ export interface components {
         saving: {
           [key: string]: string
         }
+        sliderHint: {
+          [key: string]: string
+        }
         start: {
           [key: string]: string
         }
