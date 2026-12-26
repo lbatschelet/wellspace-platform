@@ -273,6 +273,7 @@ surveys:
     version: {text: "The version that a visit began with, also if it is not the newest any more"}
     is_public: {text: Whether participants may see this version of a place}
     erase: {text: Removes the surveys of a deleted project}
+    version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them", open: comes next}
   promises:
     S1: {text: "Members see the surveys of their project, and only owners change them"}
     S2: {text: A web address belongs to one survey on the whole platform}
@@ -284,6 +285,74 @@ surveys:
     S8: {text: "After closing, answers are taken for one more hour"}
     S9: {text: A place is public exactly as long as participants can take part in a survey that shows it}
     S10: {text: "Lists take the same number of questions to the database, however long they are"}
+answers:
+  open: comes next
+  offers:
+    Shown: {text: A question that a visit was shown}
+    Shown.question: {text: Its key}
+    Shown.required: {text: Whether it has to be answered}
+    Begun: {text: A visit that just began}
+    Begun.id: {text: "A random number, nothing about the person"}
+    Begun.version: {text: Which publication of the survey it shows}
+    Begun.display: {text: "All questions on one page, or one after the other"}
+    Begun.shown: {text: The questions that were drawn for it}
+    NewSubmission: {text: "A marker with its answers, as a phone sends it"}
+    NewSubmission.visit: {text: The visit it belongs to}
+    NewSubmission.position: {text: Where the marker stands}
+    NewSubmission.answers: {text: The answers}
+    Saved: {text: What a phone gets back}
+    Saved.id: {text: The number the phone chose}
+    Saved.at: {text: When it was saved}
+    Saved.waits_for_approval: {text: Whether an owner looks at it before others see it}
+    Other: {text: "Somebody else's marker, as participants see it"}
+    Other.id: {text: Its number}
+    Other.position: {text: Where it stands}
+    Other.answers: {text: "What may be seen of it, by question"}
+    Submission: {text: "A marker with its answers, as members see it"}
+    Submission.id: {text: Its number}
+    Submission.visit: {text: The visit it belongs to}
+    Submission.version: {text: The version of the survey that was shown}
+    Submission.language: {text: The language of the visit}
+    Submission.station: {text: "The station the visit began at, or empty"}
+    Submission.questionnaire: {text: The questionnaire that was shown}
+    Submission.shown: {text: "What was shown, in this order"}
+    Submission.position: {text: Where the marker stands}
+    Submission.created_at: {text: When it was saved}
+    Submission.approval: {text: Whether other participants may see it}
+    Submission.set_aside: {text: Why it is left out of the analysis. Nothing if it is not}
+    Submission.answers: {text: The answers}
+    Answer: {text: One answer}
+    Answer.question: {text: The key of the question}
+    Answer.state: {text: "Answered, skipped or untouched"}
+    Answer.value: {text: What was answered}
+    Counts: {text: How many submissions a survey has}
+    Counts.total: {text: All of them}
+    Counts.waiting: {text: Those that wait for approval}
+    Approval: {text: "Waiting, approved or rejected"}
+    Shelf: {text: "What to look at: all, one kind of approval, or what was set aside"}
+    start_visit: {text: Somebody opens a survey}
+    submit: {text: Saves a marker with its answers}
+    withdraw: {text: A participant takes a marker back}
+    others: {text: What participants see of each other}
+    counts: {text: How many submissions every survey of a project has}
+    submissions: {text: "All submissions on a shelf, the oldest first"}
+    page: {text: "Part of a shelf, the newest first, and how many there are"}
+    decide: {text: Whether other participants may see these submissions}
+    set_aside: {text: Leaves submissions out of the analysis}
+    take_back: {text: Undoes that}
+    erase: {text: Removes the answers of a deleted project}
+  promises:
+    N1: {text: "A visit begins only with a consent, if the survey asks for one, and at a station that exists"}
+    N2: {text: "A submission is saved whole, or refused with everything that is wrong with it"}
+    N3: {text: "The same submission is saved once and confirmed the same way, but never to somebody else"}
+    N4: {text: "Of a submission that was taken back only the fact remains, and no list shows it"}
+    N5: {text: "Participants see of others only what the survey shows, and only what is approved and not set aside"}
+    N6: {text: "Members see the answers of their project, and only owners decide about them"}
+    N7: {text: "A choice of submissions counts as a whole: if one of them does not belong there, nothing changes"}
+    N8: {text: "What is set aside keeps its first reason until it is taken back, and can be set aside again"}
+    N9: {text: "A search finds the submissions in which every word appears: in the answers, the station or the reason"}
+    N10: {text: "Lists take the same number of questions to the database, however long they are"}
+    N11: {text: Erasing removes all answers of one project and none of any other}
 web/packages/questions:
   offers:
     QuestionField: {text: One question as participants see it}
