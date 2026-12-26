@@ -1,0 +1,181 @@
+"""The update script, with throwaway repositories and a stand-in for docker that writes down its calls."""
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+# What a version is like stands in its own files: `broken` never becomes healthy.
+DOCKER = """#!/bin/bash
+echo "$*" >> "$STAGE/calls"
+case "$*" in
+  "compose config --images") printf 'wellspace-server\\nwellspace-worker\\npostgres:17-alpine\\n' ;;
+  "compose config --services") printf 'server\\nmigrate\\nproxy\\n' ;;
+  "compose ps --services --status running") printf 'proxy\\nserver\\n' ;;
+  "compose ps server") [ -e broken ] && echo 'server Restarting' || echo 'server Up (healthy)' ;;
+  "compose build"*)
+    [ -e "$STAGE/interrupt" ] && kill -9 $PPID
+    [ ! -e "$STAGE/offline" ] && cat name > "$STAGE/images/wellspace-server" ;;
+  "image inspect"*) [ -e "$STAGE/images/$3" ] ;;
+  "tag"*) [ "${2%%:*}" = wellspace-worker ] || cp "$STAGE/images/$2" "$STAGE/images/$3" ;;
+esac
+"""
+
+
+class Stage:
+    def __init__(self, folder: Path) -> None:
+        self.folder, self.github, self.server = folder, folder / "github", folder / "server"
+        tools = folder / "tools"
+        for path in (self.github / "scripts", tools, folder / "images"):
+            path.mkdir(parents=True)
+        for name, text in {"docker": DOCKER, "sleep": "#!/bin/sh\n"}.items():
+            (tools / name).write_text(text)
+            (tools / name).chmod(0o755)
+        self.environment = {
+            **os.environ,
+            "PATH": f"{tools}:{os.environ['PATH']}",
+            "STAGE": str(folder),
+            "WELLSPACE_PATIENCE_S": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+        }
+        self.git("init", "--quiet", "--initial-branch=main")
+        shutil.copy(SCRIPTS / "update.sh", self.github / "scripts")
+        (self.github / "scripts/backup.sh").write_text('#!/bin/sh\necho "$1" >> "$STAGE/backups"\n')
+        (self.github / "scripts/backup.sh").chmod(0o755)
+        (self.github / ".gitignore").write_text("/state/\n/backups/\n")
+        self.first = self.release("first")
+        subprocess.run(["git", "clone", "--quiet", self.github, self.server], check=True)
+        (folder / "images/wellspace-server").write_text("first")
+
+    def git(self, *command: str) -> str:
+        who = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
+        done = subprocess.run(
+            ["git", *who, *command], cwd=self.github, check=True, capture_output=True, text=True
+        )
+        return done.stdout.strip()
+
+    def release(self, name: str, *files: str) -> str:
+        """A new version, which GitHub marks as tested."""
+        (self.github / "name").write_text(name)
+        for file in files:
+            (self.github / file).write_text(name)
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--message", name)
+        self.git("branch", "--force", "tested")
+        return self.git("rev-parse", "HEAD")
+
+    def update(self) -> int:
+        (self.folder / "calls").write_text("")
+        return subprocess.run(
+            ["scripts/update.sh"], cwd=self.server, env=self.environment, check=False
+        ).returncode
+
+    def happens(self, what: str) -> None:
+        (self.folder / what).touch()
+
+    def passes(self, what: str) -> None:
+        (self.folder / what).unlink()
+
+    @property
+    def calls(self) -> str:
+        return (self.folder / "calls").read_text()
+
+    def runs(self, version: str, name: str) -> bool:
+        """Whether the server says so, has its code, and would start its image."""
+        return (
+            (self.server / "state/public/version").read_text().strip() == version
+            and (self.server / "name").read_text() == name
+            and (self.folder / "images/wellspace-server").read_text() == name
+        )
+
+
+@pytest.fixture
+def stage(tmp_path: Path) -> Stage:
+    return Stage(tmp_path)
+
+
+def test_without_a_new_version_nothing_happens(stage: Stage) -> None:
+    assert stage.update() == 0
+    assert stage.runs(stage.first, "first")
+    assert stage.calls == ""
+
+
+def test_a_good_version_is_installed_after_a_backup(stage: Stage) -> None:
+    good = stage.release("good")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+    assert (stage.folder / "backups").read_text() == f"backups/before-{good[:12]}.tar\n"
+    assert "--force-recreate" not in stage.calls
+
+
+def test_a_new_caddyfile_restarts_the_proxy(stage: Stage) -> None:
+    stage.release("good", "Caddyfile")
+    assert stage.update() == 0
+    assert "--force-recreate proxy" in stage.calls
+
+
+def test_a_version_that_does_not_come_up_is_taken_back_and_not_tried_again(stage: Stage) -> None:
+    stage.release("bad", "broken")
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    assert stage.update() == 0
+    assert stage.calls == ""
+
+
+def test_after_a_bad_version_the_next_good_one_is_installed(stage: Stage) -> None:
+    stage.release("bad", "broken")
+    stage.update()
+    (stage.github / "broken").unlink()
+    good = stage.release("good")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+
+
+def test_a_failed_build_is_tried_again(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.happens("offline")
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    stage.passes("offline")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+
+
+def test_an_interrupted_update_is_finished_the_next_time(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.happens("interrupt")
+    assert stage.update() < 0
+    assert (stage.server / "name").read_text() == "good"
+    stage.passes("interrupt")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+
+
+def test_after_an_interruption_the_old_images_are_still_there_to_go_back_to(stage: Stage) -> None:
+    stage.release("bad", "broken")
+    stage.happens("interrupt")
+    stage.update()
+    stage.passes("interrupt")
+    # The interrupted update had already built its image.
+    (stage.folder / "images/wellspace-server").write_text("bad")
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+
+
+def test_a_version_that_is_not_on_main_is_refused(stage: Stage) -> None:
+    stage.git("checkout", "--quiet", "-b", "elsewhere")
+    stage.release("foreign")
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    assert stage.calls == ""
+
+
+def test_it_never_goes_to_an_older_version(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.update()
+    stage.git("branch", "--force", "tested", stage.first)
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
