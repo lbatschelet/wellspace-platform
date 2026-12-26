@@ -137,6 +137,60 @@ projects:
     H7: {text: "An invitation works once, for seven days, and only with its secret, which is stored nowhere"}
     H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
+places:
+  open: comes next
+  offers:
+    Place: {text: A place that surveys can use}
+    Place.id: {text: A random number that never changes}
+    Place.name: {text: As the studio shows it}
+    Place.retired: {text: Whether new surveys should no longer use it}
+    Place.versions: {text: "Every import of it, the oldest first"}
+    Version: {text: One import of a place}
+    Version.id: {text: A random number that never changes}
+    Version.number: {text: "Which import of this place it is, starting at 1"}
+    Version.state: {text: "Whether it is still being worked on, ready, refused or failed"}
+    Version.kind: {text: What it was made from}
+    Version.problems: {text: Why it was refused or failed}
+    Version.report: {text: "Size, dimensions and how well the reference points fit"}
+    Version.created_at: {text: When the import started}
+    State: {text: The states of an import}
+    ModelTask: {text: Turn an uploaded model into a place}
+    ModelTask.kind: {text: "Always “model”"}
+    ModelTask.up_axis: {text: Which axis of the model points up}
+    ModelTask.reference_points: {text: At least three spots that are known in the model and in Switzerland}
+    ModelTask.boundary: {text: "Where answers may be given. Without it, the outline of the model"}
+    ModelTask.credit: {text: Whom to name for the model}
+    AreaTask: {text: Cut an area out of an official map}
+    AreaTask.kind: {text: "Always “area”"}
+    AreaTask.source: {text: Which map}
+    AreaTask.boundary: {text: What to cut out}
+    PlainTask: {text: "Only a boundary, without a 3D model"}
+    PlainTask.kind: {text: "Always “plain”"}
+    PlainTask.boundary: {text: Where answers may be given}
+    PlainTask.height: {text: How high the ground is}
+    PlainTask.credit: {text: Whom to name for it}
+    of_project: {text: "All places of a project, the oldest first"}
+    get: {text: One place}
+    create: {text: "A new place, still without a version"}
+    change: {text: "Another name, or retired"}
+    start_import: {text: Starts to make a new version from a task}
+    collect_results: {text: Takes over what the 3D worker has finished}
+    newest_ready: {text: The version that new surveys use. Nothing if none is ready}
+    versions: {text: "Several versions by their number, in one question to the database"}
+    boundary: {text: The corners of the area of a version}
+    unlock: {text: "Opens the project that a version belongs to, and names it"}
+    locate: {text: Where a file of a finished version lies on the disk}
+    erase: {text: Removes the places of a deleted project with their files}
+  promises:
+    L1: {text: "Members see the places of their project, and only owners change them"}
+    L2: {text: "What cannot become a place is refused before any work starts, with what to do about it"}
+    L3: {text: "The same task is worked on once, even if it is sent twice at the same moment. One that failed can be tried again"}
+    L4: {text: "Every import ends, after half an hour at the latest, and a result that breaks the contract is never shown"}
+    L5: {text: "Surveys get the newest version that is ready, and only from their own project"}
+    L6: {text: "Only files of finished versions can be read, whatever name is asked for"}
+    L7: {text: Whoever asks for a file opens the project it belongs to and no other}
+    L8: {text: "Erased places leave no files behind, and places that stay lose none"}
+    L9: {text: "Lists take the same number of questions to the database, however long they are"}
 web/packages/questions:
   offers:
     QuestionField: {text: One question as participants see it}
