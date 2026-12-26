@@ -50,6 +50,28 @@ A private repository needs a key that can only read: make one on the server with
 public half on GitHub under Settings, Deploy keys, without write access. What happened is in
 `journalctl -u wellspace-update`.
 
+### A door for looking after a test server
+
+Never beside a real study. With a key, somebody can then read the state and the logs, start an update, and work in
+the studio for an hour at a time with one account, all over HTTPS. There is no other command, and no way to read
+the settings or passwords. `deploy/door.py` lists what is possible.
+
+1. Invite an account in the studio for it, without administrator rights.
+2. Make a key, and keep only its hash on the server. The key goes straight to where it is used, for example into
+   the network secrets of a cloud environment, as `Authorization: Bearer <key>` for this server's address only:
+
+       openssl rand -hex 32
+
+       {"key_sha256": "<output of: printf %s "$KEY" | sha256sum>", "account": "helper@example.org"}
+
+   The second part is the file `/etc/wellspace/door.json`, readable by root only.
+3. Add `:compose.door.yaml` to `COMPOSE_FILE` in `.env`, then start it:
+
+       cp deploy/wellspace-door.service /etc/systemd/system/
+       systemctl enable --now wellspace-door && docker compose up --detach
+
+Every use is in `journalctl -u wellspace-door`. To take the key back, delete `/etc/wellspace/door.json`.
+
 ## Backups
 
 `scripts/backup.sh backups/<date>` copies accounts, surveys, answers, photos, recordings and places into a folder while everything
