@@ -145,7 +145,9 @@ test('[U8] a shared tablet goes from one person to the next', async ({ page }) =
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   await answer(page)
   await page.getByRole('button', { name: 'Absenden' }).click()
-  await page.getByRole('button', { name: 'Nächste Person' }).click()
+  // The map has such a button too, already while the answer is being sent.
+  const thanks = page.getByRole('dialog', { name: 'Danke!' })
+  await thanks.getByRole('button', { name: 'Nächste Person' }).click()
   await page.getByRole('button', { name: 'Los geht’s' }).click()
   await expect(page.getByRole('heading', { name: 'Schau dich um und markiere eine Stelle.' })).toBeVisible()
   await markSpot(page)
