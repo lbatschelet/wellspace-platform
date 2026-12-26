@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
 
-import { QuestionField, typeOf } from '.'
+import { describe, QuestionField, scaleOf, typeOf } from '.'
 
 const base = { key: 'q', label: { de: 'Frage' }, help: {}, retired: false }
 const ends = { low: { de: 'schlecht' }, high: { de: 'gut' } }
@@ -41,11 +41,11 @@ function show(question: Question) {
   return () => typeOf(question).finish(current, question)
 }
 
-it('[A16] sends an untouched slider as not touched', () => {
+it('[A16] [W1] sends an untouched slider as not touched', () => {
   expect(show(slider)()).toEqual({ state: 'untouched', value: null })
 })
 
-it('sends a tapped slider as an answer', async () => {
+it('[W1] sends a tapped slider as an answer', async () => {
   const sent = show(slider)
   await userEvent.click(screen.getByRole('slider'))
   expect(sent()).toEqual({ state: 'answered', value: 50 })
@@ -57,7 +57,7 @@ it('offers only options that are not retired', () => {
   expect(screen.queryByText('Früher')).not.toBeInTheDocument()
 })
 
-it('takes one choice, or several', async () => {
+it('[W1] takes one choice, or several', async () => {
   const sentOne = show(one)
   expect(sentOne()).toEqual({ state: 'skipped', value: null })
   await userEvent.click(screen.getByRole('radio', { name: 'Schatten' }))
@@ -69,7 +69,7 @@ it('takes one choice, or several', async () => {
   expect(sentMany()).toEqual({ state: 'answered', value: { options: ['shade', 'noise'], other: null } })
 })
 
-it('asks for the text when “Other” is chosen', async () => {
+it('[W1] asks for the text when “Other” is chosen', async () => {
   const sent = show(one)
   await userEvent.click(screen.getByRole('radio', { name: 'Anderes' }))
   expect(sent()).toBe('other_missing')
@@ -79,7 +79,7 @@ it('asks for the text when “Other” is chosen', async () => {
   expect(sent()).toEqual({ state: 'answered', value: { options: ['shade'], other: null } })
 })
 
-it('rates only what was ticked', async () => {
+it('[W1] rates only what was ticked', async () => {
   const sent = show(influence)
   expect(screen.queryByRole('slider')).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('checkbox', { name: 'Schatten' }))
@@ -89,11 +89,31 @@ it('rates only what was ticked', async () => {
   expect(sent()).toEqual({ state: 'skipped', value: null })
 })
 
-it('reminds people not to write names, and ignores empty texts', async () => {
+it('[W1] reminds people not to write names, and ignores empty texts', async () => {
   const sent = show(text)
   expect(screen.getByText('Keine Namen')).toBeInTheDocument()
   await userEvent.type(screen.getByRole('textbox'), '  ')
   expect(sent()).toEqual({ state: 'skipped', value: null })
   await userEvent.type(screen.getByRole('textbox'), 'kühl ')
   expect(sent()).toEqual({ state: 'answered', value: 'kühl' })
+})
+
+it('[W2] describes stored answers in the words people saw', () => {
+  const german = (texts: Record<string, string>) => texts.de ?? ''
+  expect(describe(slider, 80, german)).toBe('80')
+  expect(describe(text, 'kühl', german)).toBe('kühl')
+  expect(describe(many, { options: ['noise', 'old'], other: 'Wind' }, german)).toBe('Lärm, Früher, Wind')
+  expect(describe(one, { options: ['shade'], other: null }, german)).toBe('Schatten')
+  expect(describe(influence, { shade: 0.5, noise: -1, old: 0 }, german)).toBe(
+    'Schatten +0.5, Lärm -1, Früher 0',
+  )
+  expect(describe(one, { options: ['gone'], other: null }, german)).toBe('gone')
+})
+
+it('[W3] [Q8] only a slider colours the markers, by the place between its ends', () => {
+  expect([slider, influence, text, one, many].filter(scaleOf)).toEqual([slider])
+  const temperature: Question = { ...slider, min: 10, max: 30 }
+  expect(scaleOf(temperature)).toMatchObject(ends)
+  expect(scaleOf(temperature)?.at(15)).toBe(0.25)
+  expect(scaleOf(temperature)?.at(null)).toBeNull()
 })

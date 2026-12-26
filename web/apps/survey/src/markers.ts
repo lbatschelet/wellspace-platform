@@ -1,5 +1,6 @@
 import type { OthersAnswer, Survey } from '@wellspace/api'
 import { scaleColour } from '@wellspace/design'
+import { scaleOf } from '@wellspace/questions'
 import type { Marker } from '@wellspace/viewer'
 
 import type { Sent } from './outbox'
@@ -7,15 +8,16 @@ import type { Words } from './words'
 
 const NO_VALUE = '#8b8f9c'
 
-export function markerQuestion(survey: Survey) {
+/** The question whose answer colours the markers, with its scale. */
+export function markerScale(survey: Survey) {
   const question = survey.questions.find((entry) => entry.key === survey.marker_question)
-  return question?.type === 'slider' ? question : null
+  const scale = question && scaleOf(question)
+  return scale ? { ...scale, question } : null
 }
 
 function colour(survey: Survey, value: unknown): string {
-  const question = markerQuestion(survey)
-  if (!question || typeof value !== 'number') return NO_VALUE
-  return scaleColour(survey.palette, (value - question.min) / (question.max - question.min))
+  const at = markerScale(survey)?.at(value) ?? null
+  return at === null ? NO_VALUE : scaleColour(survey.palette, at)
 }
 
 function ownValue(survey: Survey, item: Sent): unknown {

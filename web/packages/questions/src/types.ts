@@ -1,4 +1,4 @@
-import type { GivenAnswer, Question } from '@wellspace/api'
+import type { GivenAnswer, Question, Text } from '@wellspace/api'
 import type { ScaleName } from '@wellspace/design'
 import type { ComponentType } from 'react'
 
@@ -12,11 +12,21 @@ export interface ViewProps<Q extends Question, Draft> {
   question: Q
   value: Draft
   onChange: (value: Draft) => void
-  /** Picks the participant's language. */
-  say: (text: Record<string, string>) => string
+  say: Say
   words: QuestionWords
   /** Set for the question whose answer colours the markers. */
   scale?: ScaleName | undefined
+}
+
+/** Picks the reader's language. */
+export type Say = (text: Text) => string
+
+export interface AnswerScale {
+  /** What the two ends are called. */
+  low: Text
+  high: Text
+  /** Where a stored answer stands, from 0 to 1. Null without an answer. */
+  at: (value: unknown) => number | null
 }
 
 export type Finished = Pick<GivenAnswer, 'state' | 'value'>
@@ -27,6 +37,12 @@ export interface QuestionType<Q extends Question, Draft> {
   View: ComponentType<ViewProps<Q, Draft>>
   /** The answer as it is sent, or what is still wrong with it. */
   finish: (value: Draft, question: Q) => Finished | 'other_missing'
+  /** A stored answer in words. */
+  describe: (question: Q, value: unknown, say: Say) => string
+  /** Only types with a scale have this. Markers can take their colour from it. */
+  scale?: (question: Q) => AnswerScale
+  /** Help that every question of this type gets, below its own. */
+  reminder?: (words: QuestionWords) => string
 }
 
 export const SKIPPED: Finished = { state: 'skipped', value: null }

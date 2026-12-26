@@ -21,4 +21,10 @@ export const slider: QuestionType<QuestionOf<'slider'>, Draft> = {
   empty: null,
   View,
   finish: (value) => (value === null ? { state: 'untouched', value: null } : { state: 'answered', value }),
+  describe: (_, value) => String(value),
+  scale: ({ min, max, low, high }) => ({
+    low,
+    high,
+    at: (value) => (typeof value === 'number' ? (value - min) / (max - min) : null),
+  }),
 }

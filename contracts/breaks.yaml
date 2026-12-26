@@ -956,3 +956,40 @@ Q9:
   file: server/src/wellspace/surveys/checks.py
   change: question.can_colour_markers
   to: question.type == "slider"
+W1:
+- what: An option that was tapped again counts as chosen
+  file: web/packages/questions/src/influence/view.tsx
+  change: 'onChange(on ? { ...rest, [key]: null } : rest)'
+  to: 'onChange({ ...rest, [key]: null })'
+- what: “Other” without a text is sent
+  file: web/packages/questions/src/choice/view.tsx
+  change: |2
+        if (value.other?.trim() === '') return 'other_missing'
+  to: ''
+W2:
+- what: Options no longer offered are read as their key
+  file: web/packages/questions/src/labelOf.ts
+  change: options.find((entry) => entry.key === key)
+  to: options.find((entry) => entry.key === key && !entry.retired)
+- what: Own words are left out
+  file: web/packages/questions/src/choice/view.tsx
+  change: '(other === null ? [] : [other])'
+  to: '[]'
+W3:
+- what: The lowest value of the scale is forgotten
+  file: web/packages/questions/src/slider/view.tsx
+  change: (value - min) / (max - min)
+  to: value / max
+- what: Every type has a scale
+  file: web/packages/questions/src/answers.ts
+  change: ?? null
+  to: '?? { low: {}, high: {}, at: () => null }'
+W4:
+- what: A new slider has no range
+  file: web/packages/questions/src/editors/registry.ts
+  change: 'max: 100,'
+  to: 'max: 0,'
+- what: A change to one end is lost
+  file: web/packages/questions/src/influence/editor.tsx
+  change: onChange({ ...question, high })
+  to: onChange(question)

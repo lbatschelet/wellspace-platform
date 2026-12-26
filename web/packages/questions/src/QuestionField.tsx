@@ -13,8 +13,8 @@ export interface QuestionFieldProps extends ViewProps<Question, unknown> {
 /** One question as participants see it, whatever its type. */
 export function QuestionField({ required, requiredLabel, error, ...view }: QuestionFieldProps) {
   const { question, say, words } = view
-  const { View } = typeOf(question)
-  const help = [say(question.help), question.type === 'text' ? words.noNames : ''].filter(Boolean).join(' ')
+  const { View, reminder } = typeOf(question)
+  const help = [say(question.help), reminder?.(words)].filter(Boolean).join(' ')
   return (
     <Field size="large" label={say(question.label)} {...{ required, requiredLabel, error, help }}>
       <View {...view} />

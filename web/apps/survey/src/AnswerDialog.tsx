@@ -3,7 +3,7 @@ import { Button, ConfirmDialog, Dialog, Progress } from '@wellspace/design'
 import { type Finished, QuestionField, typeOf } from '@wellspace/questions'
 import { useState } from 'react'
 
-import { markerQuestion } from './markers'
+import { markerScale } from './markers'
 import type { Words } from './words'
 
 export interface AnswerDialogProps {
@@ -110,7 +110,7 @@ export function AnswerDialog({ survey, visit, say, words, onCancel, onSend }: An
               }}
               say={say}
               words={words}
-              scale={entry.question.key === markerQuestion(survey)?.key ? survey.palette : undefined}
+              scale={entry.question.key === markerScale(survey)?.question.key ? survey.palette : undefined}
             />
           </div>
         ))}

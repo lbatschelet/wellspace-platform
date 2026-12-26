@@ -21,4 +21,6 @@ export const text: QuestionType<QuestionOf<'text'>, string> = {
   empty: '',
   View,
   finish: (value) => (value.trim() ? { state: 'answered', value: value.trim() } : SKIPPED),
+  describe: (_, value) => String(value),
+  reminder: (words) => words.noNames,
 }

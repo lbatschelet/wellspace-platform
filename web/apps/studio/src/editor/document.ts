@@ -1,4 +1,5 @@
 import type { Question, Questionnaire, Slot, Station, SurveyDocument } from '@wellspace/api'
+import { scaleOf } from '@wellspace/questions'
 import { toKey } from '@wellspace/questions/editors'
 import { studioLanguage } from '@wellspace/words'
 
@@ -57,8 +58,8 @@ export function withQuestion(survey: SurveyDocument, question: Question): Survey
         ? { ...entry, slots: [...entry.slots, { kind: 'fixed', question: question.key, required: false }] }
         : entry,
     ),
-    // Markers need a colour from somewhere: the first slider is a good start.
-    marker_question: survey.marker_question ?? (question.type === 'slider' ? question.key : null),
+    // Markers need a colour from somewhere: the first question with a scale is a good start.
+    marker_question: survey.marker_question ?? (scaleOf(question) ? question.key : null),
   }
 }
 

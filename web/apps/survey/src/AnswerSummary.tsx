@@ -1,8 +1,8 @@
 import type { Question, Survey, Text } from '@wellspace/api'
 import { Scale } from '@wellspace/design'
-import { describe } from '@wellspace/questions'
+import { describe, scaleOf } from '@wellspace/questions'
 
-import { markerQuestion } from './markers'
+import { markerScale } from './markers'
 
 export interface AnswerSummaryProps {
   survey: Survey
@@ -29,16 +29,9 @@ export function AnswerSummary({ survey, answers, say }: AnswerSummaryProps) {
 
 function Value(props: { survey: Survey; question: Question; value: unknown; say: (text: Text) => string }) {
   const { survey, question, value, say } = props
-  if (question.type !== 'slider' || typeof value !== 'number') return describe(question, value, say)
-  const at = (value - question.min) / (question.max - question.min)
-  const scale = question.key === markerQuestion(survey)?.key ? survey.palette : 'default'
-  return (
-    <Scale
-      label={say(question.label)}
-      scale={scale}
-      low={say(question.low)}
-      high={say(question.high)}
-      at={at}
-    />
-  )
+  const ends = scaleOf(question)
+  const at = ends?.at(value) ?? null
+  if (!ends || at === null) return describe(question, value, say)
+  const scale = question.key === markerScale(survey)?.question.key ? survey.palette : 'default'
+  return <Scale label={say(question.label)} scale={scale} low={say(ends.low)} high={say(ends.high)} at={at} />
 }

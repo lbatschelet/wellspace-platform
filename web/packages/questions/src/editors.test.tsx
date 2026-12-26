@@ -1,0 +1,102 @@
+import type { Question } from '@wellspace/api'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { expect, it } from 'vitest'
+
+import { scaleOf, typeOf } from '.'
+import { QUESTION_TYPES } from './editors'
+
+/** Opens the editor of a new question and returns the question as it is at this moment. */
+function edit(type: Question['type']) {
+  const { create, Editor } = QUESTION_TYPES[type]
+  let current = create('new', { de: 'Neu' })
+  function Example() {
+    const [question, setQuestion] = useState(current)
+    current = question
+    const writing = { language: 'de', defaultLanguage: 'de' }
+    return <Editor {...{ question, writing }} onChange={setQuestion} />
+  }
+  render(<Example />)
+  return () => current
+}
+
+const field = (name: string) => screen.getByRole('textbox', { name })
+const number = (name: string, value: number) => {
+  fireEvent.change(screen.getByRole('spinbutton', { name }), { target: { value: String(value) } })
+}
+const addOption = async (name: string) => {
+  await userEvent.type(field('New option'), `${name}{Enter}`)
+}
+
+it.each(['slider', 'choice', 'influence', 'text'] as const)('[W4] a new %s has nothing answered', (type) => {
+  const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
+  expect(question).toMatchObject({ type, key: 'new', label: { de: 'Neu' }, help: {}, retired: false })
+  expect(typeOf(question).finish(typeOf(question).empty, question)).toMatchObject({ value: null })
+})
+
+it('[W4] a new slider goes from 0 to 100', () => {
+  expect(scaleOf(edit('slider')())?.at(50)).toBe(0.5)
+})
+
+it('[W4] edits a slider', async () => {
+  const question = edit('slider')
+  await userEvent.type(field('Left end (de)'), 'kalt')
+  await userEvent.type(field('Right end (de)'), 'heiss')
+  number('Lowest value', 1)
+  number('Highest value', 7)
+  number('Step', 0.5)
+  expect(question()).toMatchObject({ min: 1, max: 7, step: 0.5, low: { de: 'kalt' }, high: { de: 'heiss' } })
+})
+
+it('[W4] edits a choice', async () => {
+  const question = edit('choice')
+  await addOption('Schatten')
+  await addOption('Lärm')
+  await userEvent.click(screen.getByRole('switch', { name: 'Allow several answers' }))
+  await userEvent.click(screen.getByRole('switch', { name: 'Offer “Other” with a text field' }))
+  await userEvent.type(field('Label of “Other” (de)'), 'Anderes')
+  expect(question()).toMatchObject({
+    multiple: true,
+    options: [
+      { key: 'schatten', label: { de: 'Schatten' }, retired: false },
+      { key: 'laerm', label: { de: 'Lärm' }, retired: false },
+    ],
+    other: { label: { de: 'Anderes' }, max_length: 500 },
+  })
+  await userEvent.click(screen.getByRole('switch', { name: 'Offer “Other” with a text field' }))
+  expect(question()).toMatchObject({ other: null })
+})
+
+it('[W4] renames, switches off and removes options', async () => {
+  const question = edit('choice')
+  await addOption('Schatten')
+  await addOption('Lärm')
+  await userEvent.type(field('Option 1 (de)'), ' da')
+  await userEvent.click(screen.getAllByRole('switch', { name: 'Offered' })[0] ?? document.body)
+  await userEvent.click(screen.getByRole('button', { name: 'Remove Lärm' }))
+  await addOption(' ')
+  expect(question()).toMatchObject({
+    options: [{ key: 'schatten', label: { de: 'Schatten da' }, retired: true }],
+  })
+  expect(question()).not.toMatchObject({ options: [{}, {}] })
+})
+
+it('[W4] edits an influence', async () => {
+  const question = edit('influence')
+  await addOption('Wind')
+  await userEvent.type(field('Left end (−1) (de)'), 'stört')
+  await userEvent.type(field('Right end (+1) (de)'), 'hilft')
+  expect(question()).toMatchObject({
+    options: [{ key: 'wind' }],
+    low: { de: 'stört' },
+    high: { de: 'hilft' },
+  })
+})
+
+it('[W4] edits a text', () => {
+  const question = edit('text')
+  number('Height in lines', 5)
+  number('Longest text, in characters', 200)
+  expect(question()).toMatchObject({ rows: 5, max_length: 200 })
+})

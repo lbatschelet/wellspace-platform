@@ -10,7 +10,7 @@ import {
   Tray,
 } from '@wellspace/design'
 
-import { markerQuestion } from './markers'
+import { markerScale } from './markers'
 import type { PlaceState } from './usePlace'
 import { languageName, type Words } from './words'
 
@@ -79,12 +79,12 @@ function Header({ survey, words, place, language, onLanguage, onInfo }: MapContr
 }
 
 function Legend({ survey, say }: MapControlsProps) {
-  const question = markerQuestion(survey)
-  if (!question) return null
-  const { label, low, high } = question
+  const scale = markerScale(survey)
+  if (!scale) return null
+  const { question, low, high } = scale
   return (
     <Tray direction="column">
-      <Scale label={say(label)} scale={survey.palette} low={say(low)} high={say(high)} />
+      <Scale label={say(question.label)} scale={survey.palette} low={say(low)} high={say(high)} />
     </Tray>
   )
 }

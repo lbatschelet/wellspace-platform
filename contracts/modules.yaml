@@ -42,14 +42,14 @@ web/packages/questions:
     typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
     Finished: {text: An answer as it is sent}
     describe: {text: A stored answer in words}
-    scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none", open: comes next}
+    scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none"}
     editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}
     editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}
     editors.Writing: {text: "For the studio: the language being written, and the one to translate from"}
     editors.toKey: {text: "For the studio: a key made from a name, different from those taken"}
     editors.moved: {text: "For the studio: a list with one entry at another place"}
   promises:
-    W1: {text: "An answer is sent in the form the server stores, or it says what is missing", open: gets its test next}
-    W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered", open: gets its test next}
-    W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends", open: gets its test next}
-    W4: {text: A new question of any type can be edited and answered at once, open: gets its test next}
+    W1: {text: "An answer is sent in the form the server stores, or it says what is missing"}
+    W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered"}
+    W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends"}
+    W4: {text: A new question of any type can be edited and answered at once}
