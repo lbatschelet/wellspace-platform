@@ -2,9 +2,9 @@
 
     python checks/speed.py --database wellspace_speed
 
-Starts the application by itself, with an own, empty database. The computers of GitHub are shared: the same
-code took between 79 and 1012 ms there. So up to three measurements are made, and one within the limit is
-enough. An application that is too slow itself is too slow every time.
+Starts the application by itself, with an own, empty database for every measurement. The computers of GitHub
+are shared: the same code took between 79 and 1012 ms there. So up to three measurements are made, and one
+within the limit is enough. An application that is too slow itself is too slow every time.
 """
 
 import argparse
@@ -32,6 +32,8 @@ TRIES = 3
 PORT = 4500
 SURVEY = "/api/survey/turbinenplatz"
 SERVER = Path(__file__).resolve().parents[1] / "server"
+Measuring = Callable[[], tuple[list[float], list[str]]]
+Starting = Callable[[str, str], subprocess.Popen]
 
 
 def person(start: threading.Barrier, times: list[float], faults: list[str]) -> None:
@@ -73,20 +75,26 @@ def main() -> None:
     database = parser.parse_args().database
     if not database.endswith("_speed"):
         raise SystemExit("The database is deleted, so its name must end in _speed.")
-    with tempfile.TemporaryDirectory() as data:
-        server = start(database, data)
-        try:
-            fast = fast_enough(measure)
-        finally:
-            server.terminate()
-            server.wait()
-    if not fast:
+    if not fast_enough(lambda: with_new_application(database, start, measure)):
         raise SystemExit(f"Too slow {TRIES} times in a row: the limit is {LIMIT_S * 1000:.0f} ms.")
 
 
-def fast_enough(measured: Callable[[], tuple[list[float], list[str]]]) -> bool:
+def fast_enough(measured: Measuring) -> bool:
     """Whether one of the measurements stays within the limit. A fault is never forgiven."""
     return any(slowest(*measured()) <= LIMIT_S for _ in range(TRIES))
+
+
+def with_new_application(
+    database: str, begin: Starting, measured: Measuring
+) -> tuple[list[float], list[str]]:
+    """One measurement. A second one of the same application would run into its limit for one address."""
+    with tempfile.TemporaryDirectory() as data:
+        server = begin(database, data)
+        try:
+            return measured()
+        finally:
+            server.terminate()
+            server.wait()
 
 
 def start(database: str, data: str) -> subprocess.Popen:
