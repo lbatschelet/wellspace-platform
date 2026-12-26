@@ -15,8 +15,11 @@ def promises() -> dict[str, dict[str, str]]:
     """Between the parts, and between the modules inside the server."""
     groups = yaml.safe_load((REPOSITORY / "contracts" / "promises.yaml").read_text())
     modules = yaml.safe_load((REPOSITORY / "contracts" / "modules.yaml").read_text())
-    every = [*groups.values(), *(module["promises"] for module in modules.values())]
-    return {key: promise for group in every for key, promise in group.items()}
+    found = {key: promise for group in groups.values() for key, promise in group.items()}
+    for module in modules.values():
+        whole = {"open": module["open"]} if "open" in module else {}
+        found |= {key: promise | whole for key, promise in module["promises"].items()}
+    return found
 
 
 def test_no_two_promises_have_the_same_id() -> None:
