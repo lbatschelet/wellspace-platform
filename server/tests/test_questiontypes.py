@@ -100,7 +100,7 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
     ],
 )
 def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> None:
-    with pytest.raises(InvalidAnswerError):
+    with pytest.raises(InvalidAnswerError, match=question.key):
         question.check(value)
 
 

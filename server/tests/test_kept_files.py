@@ -321,7 +321,8 @@ def test_the_download_says_which_photo_belongs_where(
     with django_assert_num_queries(0):
         content = b"".join(reply.streaming_content)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
-        assert archive.namelist()[-2:] == [
+        assert archive.namelist() == [
+            "wellspace-hitze-submissions.csv", "wellspace-hitze-answers.csv", "wellspace-hitze-codebook.csv",
             f"photos/{visits[0][0].last}_view.jpg", "wellspace-hitze-photos.csv",
         ]  # fmt: skip
         lines = archive.read("wellspace-hitze-photos.csv").decode("utf-8-sig").splitlines()
