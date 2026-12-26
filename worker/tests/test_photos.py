@@ -285,13 +285,51 @@ def test_a_photo_that_always_crashes_is_given_up_after_three_times(tmp_path: Pat
 
 
 @pytest.mark.promise("K7")
+def test_a_broken_helper_is_no_clean_photo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waiting = photo(tmp_path / "incoming" / "a")
+    monkeypatch.setattr(subprocess, "run", lambda command, **_: subprocess.CompletedProcess(command, 1))
+    cleaner = Cleaner(tmp_path, Limits(1, 1))
+    for _ in range(command.MOST_ATTEMPTS):
+        cleaner.clean(waiting)
+    assert (tmp_path / "cleaned" / "a.unreadable").exists()
+
+
+def test_the_folder_for_copies_is_made_once(tmp_path: Path) -> None:
+    for _ in range(2):
+        assert Cleaner(tmp_path / "new", Limits(1, 1)).waiting() == []
+    assert (tmp_path / "new" / "cleaned").is_dir()
+
+
+def test_the_command_explains_itself(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        command.main(["--help"])
+    words = " ".join(capsys.readouterr().out.split())
+    assert words.startswith("usage: wellspace-photos [-h]")
+    for explanation in (
+        "Cleans photos of participants.",
+        "exchange the folder shared with the application",
+        "--once stop when nothing is waiting",
+        "--memory-mb MEMORY_MB most memory for one photo",
+        "--seconds SECONDS most time for one photo",
+    ):
+        assert explanation in words
+
+
+@pytest.mark.parametrize("option", ["--memory-mb", "--seconds"])
+def test_a_limit_is_a_number(tmp_path: Path, option: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        command.main([str(tmp_path), "--once", option, "many"])
+    assert "invalid int value: 'many'" in capsys.readouterr().err
+
+
+@pytest.mark.promise("K7")
 def test_a_full_disk_is_not_the_fault_of_the_photo(tmp_path: Path) -> None:
     with pytest.raises(OSError, match="nowhere"):
         one_photo.rewrite(photo(tmp_path / "in"), tmp_path / "nowhere" / "out.jpg")
 
 
 def test_a_photo_that_goes_away_meanwhile_stops_nothing(tmp_path: Path, monkeypatch: Any) -> None:
-    photo(tmp_path / "incoming" / "b")
+    os.utime(photo(tmp_path / "incoming" / "b"), (0.5, 0.5))
     gone = tmp_path / "incoming" / "a"
     monkeypatch.setattr(Path, "glob", lambda folder, _: [folder / "b", gone])
     assert [path.name for path in Cleaner(tmp_path, Limits(1, 1)).waiting()] == ["a", "b"]

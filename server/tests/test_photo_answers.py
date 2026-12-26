@@ -93,7 +93,9 @@ def test_without_its_photo_an_answer_is_not_saved_and_the_phone_hears_which_is_m
 def test_only_a_question_that_was_shown_and_takes_files_gets_one(
     survey: surveys.Version, visitor: Client, question: str
 ) -> None:
-    assert codes(Visit(visitor).file(question, uuid4())) == {"takes_no_file"}
+    reply = Visit(visitor).file(question, uuid4())
+    assert codes(reply) == {"takes_no_file"}
+    assert reply.json()["problems"][0]["message"] == "This question takes no file."
     assert on_disk() == set()
 
 

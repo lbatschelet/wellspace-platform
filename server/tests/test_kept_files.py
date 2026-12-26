@@ -116,6 +116,18 @@ def test_only_members_see_a_photo_and_only_with_its_answer(
         files.remove(world.access, alone, "x")
 
 
+def test_nobody_is_looked_up_while_nothing_is_removed(photo: UUID, django_assert_num_queries: Any) -> None:
+    submission = File.objects.get(pk=photo).submission
+    assert submission
+    with django_assert_num_queries(1):
+        files.of([submission])
+
+
+def test_the_folders_are_the_ones_the_helper_gets(settings: Any) -> None:
+    exchange = settings.DATA / "exchange"
+    assert (disk.incoming(), disk.cleaned()) == (exchange / "incoming", exchange / "cleaned")
+
+
 def test_a_photo_that_vanished_is_not_there(world: World, photo: UUID) -> None:
     cleaned(photo)
     disk.kept(photo).unlink()
@@ -191,7 +203,7 @@ def test_a_result_that_comes_too_late_is_thrown_away(
     (visit, taken_back), (_, removed) = with_photo(visitor), with_photo(visitor)
     visit.withdraw()
     files.remove(world.access, removed, "Gesicht")
-    for number in (taken_back, removed, uuid4(), "not-a-number"):
+    for number in (taken_back, removed, uuid4(), "not-a-number", "nor-this"):
         helper(number)
     files.collect_results()
     assert everything() == set()
@@ -209,6 +221,10 @@ def test_an_owner_removes_a_photo_for_good(world: World, survey: surveys.Version
     assert send(client, "POST", url, {"reason": " Gesicht "}).status_code == 204
     assert everything() == {f"files/{other}.jpg"}
     assert see(world, photo).status_code == 404
+    # Not even while its copy still lies there.
+    disk.kept(photo).write_bytes(CLEAN)
+    assert see(world, photo).status_code == 404
+    disk.kept(photo).unlink()
     # The answer stays as it was, and says what happened.
     found = client.get(world.url(f"/surveys/{survey.survey}/submissions?shelf=all")).json()["items"]
     [shown] = [item for item in found if item["files"][0]["id"] == str(photo)]
