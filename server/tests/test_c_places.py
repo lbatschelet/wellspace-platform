@@ -21,8 +21,7 @@ from wellspace.common.errors import RefusedError
 from wellspace.places import contract as places
 from wellspace.places import files
 from wellspace.places.models import PlaceVersion
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys import contract as surveys
 
 GLB = b"glTF" + b"\x02\x00\x00\x00" * 4
 POINT = {"model": [0, 0, 0], "position": INSIDE}
@@ -191,7 +190,7 @@ def test_a_refused_upload_says_what_to_fix(
 def test_a_place_can_be_used_only_once_complete(client: Client, world: World, place: UUID) -> None:
     version = start_area(client, world, place)
     survey = world.draft(place=str(place))
-    url = world.url(f"/surveys/{survey.pk}/problems")
+    url = world.url(f"/surveys/{survey.id}/problems")
     assert codes(client.get(url)) == {"place_missing"}
     assert client.get(f"/places/{version.pk}/place.json").status_code == 404
     finish(version)
@@ -260,15 +259,16 @@ def test_a_finished_version_never_changes(world: World) -> None:
 def test_a_new_version_of_a_place_leaves_answers_where_they_are(world: World, visitor: Client) -> None:
     first = world.published()
     Visit(visitor).submit()
-    place = first.document["place"]
+    place = first.document.place
+    assert place
     bigger = [*BOUNDARY[:2], (2_681_400.0, 1_249_400.0), BOUNDARY[3]]
     world.new_place_version(place, bigger)
     # Participants see the new place only once the survey is published again.
     seen = visitor.get("/api/survey/hitze").json()["place"]
-    assert str(first.place_version_id) in seen
-    draft = SurveyDocument.model_validate(document(place=place, title={"de": "Neu", "en": "New"}))
-    survey = surveys.save_draft(world.access, first.survey_id, 1, draft)
-    surveys.publish(world.access, survey.pk, survey.revision)
+    assert str(first.place) in seen
+    draft = surveys.SurveyDocument.model_validate(document(place=place, title={"de": "Neu", "en": "New"}))
+    survey = surveys.save_draft(world.access, first.survey, 1, draft)
+    surveys.publish(world.access, survey.id, survey.revision)
     assert visitor.get("/api/survey/hitze").json()["place"] != seen
     row = Submission.objects.get()
     assert (row.e, row.n, row.h) == (INSIDE["e"], INSIDE["n"], INSIDE["h"])
@@ -284,7 +284,7 @@ def test_unpublished_places_are_for_members(world: World, visitor: Client) -> No
     member = world.client(world.member("Rita", "reviewer"))
     assert [fetch(c, url)[0] for c in (visitor, stranger, member)] == [404, 404, 200]
     assert "private" in fetch(member, url)[2]
-    surveys.publish(world.access, survey.pk, 1)
+    surveys.publish(world.access, survey.id, 1)
     status, _, caching = fetch(visitor, url)
     assert status == 200
     assert "public" in caching

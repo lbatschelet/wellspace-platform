@@ -12,9 +12,7 @@ from wellspace.accounts.models import User
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Membership
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
-from wellspace.surveys.models import Survey, SurveyVersion
+from wellspace.surveys import contract as surveys
 
 PASSWORD = "a long enough password"
 CORNER = (2_681_200.0, 1_249_200.0)
@@ -118,14 +116,15 @@ class World:
         task = places.PlainTask(kind="plain", boundary=boundary, height=402, credit="Test")
         return places.start_import(self.access, place, task).id
 
-    def draft(self, key: str = "hitze", **changes: Any) -> Survey:
+    def draft(self, key: str = "hitze", **changes: Any) -> surveys.Survey:
         content = document(**changes)
         content.setdefault("place", str(self.place()))
-        return surveys.create(self.access, key, SurveyDocument.model_validate(content))
+        return surveys.create(self.access, key, surveys.SurveyDocument.model_validate(content))
 
-    def published(self, key: str = "hitze", **changes: Any) -> SurveyVersion:
+    def published(self, key: str = "hitze", **changes: Any) -> surveys.Version:
         survey = self.draft(key, **changes)
-        return surveys.publish(self.access, survey.pk, survey.revision)
+        surveys.publish(self.access, survey.id, survey.revision)
+        return surveys.for_participants(key)
 
     def url(self, path: str = "") -> str:
         return f"/api/studio/projects/{self.project.id}{path}"

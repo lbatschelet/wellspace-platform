@@ -25,14 +25,14 @@ def test_a_question_of_a_new_type_works_everywhere(world: World, visitor: Client
     assert Visit(visitor).submit(stars={"state": "untouched"}).status_code == 200
 
     studio = world.client(world.owner)
-    answers = world.url(f"/surveys/{survey.pk}/submissions")
+    answers = world.url(f"/surveys/{survey}/submissions")
     assert len(studio.get(answers, {"search": "kühl"}).json()["items"]) == 1
     assert studio.get(answers, {"search": "heiss"}).json()["items"] == []
 
-    first, second = unpack(world, survey.pk)["submissions"]
+    first, second = unpack(world, survey)["submissions"]
     assert (first["answer__stars"], first["answer__stars__word"]) == ("4", "kühl")
     assert second["answer__stars__state"] == "untouched"
-    codebook = unpack(world, survey.pk)["codebook"]
+    codebook = unpack(world, survey)["codebook"]
     assert {"item": "question stars", "part": "max", "language": "", "text": "5"}.items() <= next(
         row for row in codebook if row["item"] == "question stars" and row["part"] == "max"
     ).items()

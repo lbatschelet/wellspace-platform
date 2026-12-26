@@ -196,7 +196,7 @@ def test_a_visit_counts_only_for_its_own_survey(world: World, visitor: Client) -
 
 
 def test_a_deleted_project_takes_its_places_offline(world: World, visitor: Client) -> None:
-    place = f"/places/{world.published().place_version_id}/place.json"
+    place = f"/places/{world.published().place}/place.json"
     assert fetch(visitor, place)[0] == 200
     projects.delete(world.access)
     assert visitor.get(place).status_code == 404

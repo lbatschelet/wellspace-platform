@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
     from wellspace.places.contract import Version
     from wellspace.questiontypes.contract import Cell
-    from wellspace.surveys import published as surveys
+    from wellspace.surveys import contract as surveys
 
 COLUMNS = ["survey_version", "item", "part", "language", "text"]
 

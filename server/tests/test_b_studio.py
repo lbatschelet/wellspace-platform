@@ -16,6 +16,7 @@ from tests.world import INSIDE, OUTSIDE, Visit, World, codes, document, fixed, s
 from wellspace.answers.models import Answer
 from wellspace.projects.look import contrast
 from wellspace.projects.models import Change, Invitation, Project
+from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey
 from wellspace.web.api import api
 
@@ -47,8 +48,8 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
     )
     return {
         "project": str(world.project.id),
-        "survey": str(version.survey_id),
-        "place": str(version.document["place"]),
+        "survey": str(version.survey),
+        "place": str(version.document.place),
         "member": str(world.owner.id),
         "invitation": str(Invitation.objects.get().pk),
         "submission": str(visit.last),
@@ -162,15 +163,14 @@ def test_requests_from_other_websites_are_refused(world: World) -> None:
 @pytest.mark.promise("B5")
 def test_two_people_editing_at_once_are_warned(world: World) -> None:
     survey = world.draft()
-    url = world.url(f"/surveys/{survey.pk}/draft")
+    url = world.url(f"/surveys/{survey.id}/draft")
     olga, otto = world.client(world.owner), world.client(world.member("Otto", "owner"))
     mine = {"revision": 1, "document": document(title={"de": "Olga"})}
     assert send(olga, "PUT", url, mine).json()["revision"] == 2
     reply = send(otto, "PUT", url, {"revision": 1, "document": document(title={"de": "Otto"})})
     assert reply.status_code == 409
-    survey.refresh_from_db()
-    assert survey.draft["title"]["de"] == "Olga"
-    publish = send(otto, "POST", world.url(f"/surveys/{survey.pk}/publish"), {"revision": 1})
+    assert surveys.get(world.access, survey.id).document.title["de"] == "Olga"
+    publish = send(otto, "POST", world.url(f"/surveys/{survey.id}/publish"), {"revision": 1})
     assert publish.status_code == 409
 
 
@@ -222,16 +222,16 @@ def test_publishing_names_everything_that_is_missing(world: World) -> None:
 def test_a_station_outside_the_place_keeps_a_survey_from_being_published(world: World) -> None:
     station = {"key": "a", "name": {"de": "A", "en": "A"}, "position": OUTSIDE}
     survey = world.draft(stations=[station])
-    problems = world.client(world.owner).get(world.url(f"/surveys/{survey.pk}/problems"))
+    problems = world.client(world.owner).get(world.url(f"/surveys/{survey.id}/problems"))
     assert codes(problems) == {"outside"}
 
 
 @pytest.mark.promise("B9")
 def test_what_was_published_can_be_retired_but_not_deleted(world: World, visitor: Client) -> None:
     version = world.published()
-    url = world.url(f"/surveys/{version.survey_id}/draft")
+    url = world.url(f"/surveys/{version.survey}/draft")
     client = world.client(world.owner)
-    place = version.document["place"]
+    place = version.document.place
     without = document(place=place, stations=[], **fixed("why", "note"))
     del without["questions"][0]
     without["marker_question"] = None
@@ -254,7 +254,7 @@ def test_what_was_published_can_be_retired_but_not_deleted(world: World, visitor
 
 @pytest.mark.promise("B10")
 def test_setting_aside_needs_a_reason_and_can_be_undone(world: World, visitor: Client) -> None:
-    survey = world.published().survey_id
+    survey = world.published().survey
     visit = Visit(visitor)
     visit.submit()
     client, url = world.client(world.owner), world.url(f"/surveys/{survey}/submissions")

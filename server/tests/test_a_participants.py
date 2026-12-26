@@ -18,8 +18,7 @@ from wellspace.common import limits
 from wellspace.common.models import Attempts
 from wellspace.config import maintenance
 from wellspace.projects import contract as projects
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey, SurveyVersion
 from wellspace.web.guard import address
 
@@ -30,17 +29,17 @@ CONSENT: dict[str, Any] = {"consent": {"de": "Ich bin einverstanden.", "en": "I 
 def test_a_published_version_never_changes(world: World, visitor: Client) -> None:
     first = world.published()
     before = visitor.get("/api/survey/hitze").json()
-    changed = SurveyDocument.model_validate(
-        document(place=first.document["place"], title={"de": "Neu", "en": "New"})
+    changed = surveys.SurveyDocument.model_validate(
+        document(place=first.document.place, title={"de": "Neu", "en": "New"})
     )
-    survey = surveys.save_draft(world.access, first.survey_id, first.survey.revision, changed)
+    survey = surveys.save_draft(world.access, first.survey, 1, changed)
     assert visitor.get("/api/survey/hitze").json() == before
-    second = surveys.publish(world.access, survey.pk, survey.revision)
-    assert (first.number, second.number) == (1, 2)
-    first.refresh_from_db()
-    assert first.document["title"]["de"] == "Hitze im Quartier"
+    surveys.publish(world.access, survey.id, survey.revision)
+    old, new = surveys.versions(world.access, survey.id)
+    assert (old.number, new.number) == (1, 2)
+    assert (old.document, new.document) == (first.document, changed)
     with pytest.raises(IntegrityError), transaction.atomic():
-        SurveyVersion.objects.filter(pk=first.pk).update(document={})
+        SurveyVersion.objects.filter(pk=first.id).update(document={})
 
 
 @pytest.mark.promise("A2")
@@ -60,10 +59,9 @@ def test_questions_are_drawn_once_per_visit(world: World, visitor: Client) -> No
 def test_a_visit_keeps_its_version_when_a_new_one_is_published(world: World, visitor: Client) -> None:
     version = world.published(**fixed("mood"))
     visit = Visit(visitor)
-    survey = version.survey
-    new = SurveyDocument.model_validate(document(place=version.document["place"], **fixed("note")))
-    survey = surveys.save_draft(world.access, survey.pk, survey.revision, new)
-    surveys.publish(world.access, survey.pk, survey.revision)
+    new = surveys.SurveyDocument.model_validate(document(place=version.document.place, **fixed("note")))
+    survey = surveys.save_draft(world.access, version.survey, 1, new)
+    surveys.publish(world.access, survey.id, survey.revision)
     assert visit.submit().status_code == 200
     assert Submission.objects.get().visit.survey_version.number == 1
 
@@ -74,8 +72,8 @@ def test_closed_and_unpublished_surveys(world: World, visitor: Client) -> None:
     unpublished, unknown = visitor.get("/api/survey/hitze"), visitor.get("/api/survey/nothing")
     assert unpublished.status_code == unknown.status_code == 404
     assert unpublished.content == unknown.content
-    surveys.publish(world.access, draft.pk, draft.revision)
-    surveys.set_open(world.access, draft.pk, is_open=False)
+    surveys.publish(world.access, draft.id, draft.revision)
+    surveys.set_open(world.access, draft.id, is_open=False)
     closed = visitor.get("/api/survey/hitze")
     assert closed.status_code == 410
     assert closed.json()["title"]["de"] == "Hitze im Quartier"
@@ -84,8 +82,8 @@ def test_closed_and_unpublished_surveys(world: World, visitor: Client) -> None:
 @pytest.mark.promise("A3")
 def test_a_closed_survey_names_its_default_language(world: World, visitor: Client) -> None:
     draft = world.draft(default_language="en")
-    surveys.publish(world.access, draft.pk, draft.revision)
-    surveys.set_open(world.access, draft.pk, is_open=False)
+    surveys.publish(world.access, draft.id, draft.revision)
+    surveys.set_open(world.access, draft.id, is_open=False)
     assert visitor.get("/api/survey/hitze").json()["default_language"] == "en"
 
 
@@ -105,16 +103,16 @@ def test_others_answers_need_permission_and_approval(world: World, visitor: Clie
         "shown", **fixed("mood", "note", "why"), others_answers={"shown": True, "questions": ["why"]}
     )
     for version in (hidden, shown):
-        visit = Visit(visitor, version.survey.key)
+        visit = Visit(visitor, version.key)
         visit.submit()
-        url = f"/api/survey/{version.survey.key}/answers"
+        url = f"/api/survey/{version.key}/answers"
         assert visitor.get(url).json() == []
-        review.decide(world.access, version.survey_id, [visit.last], "approved")
+        review.decide(world.access, version.survey, [visit.last], "approved")
     assert visitor.get("/api/survey/hidden/answers").json() == []
     [other] = visitor.get("/api/survey/shown/answers").json()
     # The colour question and the chosen one, but not the free text.
     assert other["answers"] == {"mood": 80.0, "why": {"options": ["shade"], "other": None}}
-    review.set_aside(world.access, shown.survey_id, [Submission.objects.get(survey=shown.survey).pk], "Test")
+    review.set_aside(world.access, shown.survey, [Submission.objects.get(survey_id=shown.survey).pk], "Test")
     assert visitor.get("/api/survey/shown/answers").json() == []
 
 
@@ -199,7 +197,7 @@ def test_a_station_has_its_own_questionnaire(world: World, visitor: Client) -> N
 def test_answers_are_accepted_shortly_after_closing(world: World, visitor: Client) -> None:
     survey = world.published().survey
     visit = Visit(visitor)
-    surveys.set_open(world.access, survey.pk, is_open=False)
+    surveys.set_open(world.access, survey, is_open=False)
     assert visit.submit().status_code == 200
     Survey.objects.update(closed_at=timezone.now() - timedelta(hours=1, minutes=1))
     assert visit.submit().status_code == 410

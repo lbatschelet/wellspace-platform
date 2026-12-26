@@ -14,14 +14,13 @@ from wellspace.answers import services as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
 from wellspace.questiontypes.contract import Question
-from wellspace.surveys import published as surveys
-from wellspace.surveys.document import Palette
+from wellspace.surveys import contract as surveys
+from wellspace.surveys.contract import Palette
 from wellspace.web import guard
 from wellspace.web.schemas import ProjectLook, place_url, position_of
 
 if TYPE_CHECKING:
-    from wellspace.surveys.document import SurveyDocument
-    from wellspace.surveys.published import Version
+    from wellspace.surveys.contract import SurveyDocument, Version
 
 router = Router(tags=["survey"])
 

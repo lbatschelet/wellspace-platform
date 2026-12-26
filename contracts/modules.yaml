@@ -191,7 +191,6 @@ places:
     L8: {text: "Erased places leave no files behind, and places that stay lose none"}
     L9: {text: "Lists take the same number of questions to the database, however long they are"}
 surveys:
-  open: comes next
   offers:
     SurveyDocument: {text: A whole survey as its owner writes it}
     SurveyDocument.format: {text: Which form of the document this is}

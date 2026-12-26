@@ -15,8 +15,7 @@ from wellspace.common.errors import NotAllowedError
 from wellspace.export import codebook, table
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
-from wellspace.surveys import published
-from wellspace.surveys import services as surveys
+from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -24,9 +23,7 @@ if TYPE_CHECKING:
     from wellspace.answers.models import Answer, Submission
     from wellspace.projects.contract import Access
     from wellspace.questiontypes.contract import Cell, Question
-    from wellspace.surveys.document import SurveyDocument
-    from wellspace.surveys.models import Survey
-    from wellspace.surveys.published import Version
+    from wellspace.surveys.contract import Survey, SurveyDocument, Version
 
 # Goes up when a column is renamed, removed or changes its meaning.
 FORMAT = 1
@@ -81,9 +78,9 @@ class _Export:
     def __init__(self, who: Access, survey: Survey, shelf: review.Shelf) -> None:
         self.survey = survey
         self.shelf = shelf
-        self.versions = {version.id: version for version in published.versions(who, survey.pk)}
+        self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
         self.places = places.versions({version.place for version in self.versions.values()})
-        found = review.submissions(who, survey.pk, shelf)
+        found = review.submissions(who, survey.id, shelf)
         self.submissions = sorted(found, key=lambda s: (s.created_at, s.pk))
         self.questions = self._questions()
 

@@ -167,12 +167,6 @@ name = "Only surveys touches the tables of surveys"
 type = "protected"
 protected_modules = ["wellspace.surveys.models"]
 allowed_importers = ["wellspace.surveys"]
-ignored_imports = [
-  "wellspace.answers.review -> wellspace.surveys.models",
-  "wellspace.answers.search -> wellspace.surveys.models",
-  "wellspace.export.download -> wellspace.surveys.models",
-  "wellspace.web.schemas -> wellspace.surveys.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-answers"

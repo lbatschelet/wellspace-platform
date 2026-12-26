@@ -11,7 +11,7 @@ from django.utils import timezone
 from wellspace.answers.models import SetAside, Submission
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.projects import contract as projects
-from wellspace.surveys import services as surveys
+from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from django.db.models import QuerySet
 
     from wellspace.projects.contract import Access
-    from wellspace.surveys.models import Survey
+    from wellspace.surveys.contract import Survey
 
 Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
 
@@ -30,7 +30,7 @@ ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
 
 def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> QuerySet[Submission]:
     """Newest first, everything loaded that a list or a download needs."""
-    found = Submission.objects.filter(survey_id=surveys.get(who, survey_id).pk, withdrawn_at=None)
+    found = Submission.objects.filter(survey_id=surveys.get(who, survey_id).id, withdrawn_at=None)
     if shelf == "set_aside":
         found = found.filter(set_aside__in=ACTIVE_NOTES)
     elif shelf != "all":
@@ -61,7 +61,7 @@ def counts(who: Access) -> dict[UUID, dict[str, int]]:
 
 def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[Submission]:
     who.require_owner()
-    found = Submission.objects.filter(survey_id=survey.pk, withdrawn_at=None, pk__in=ids)
+    found = Submission.objects.filter(survey_id=survey.id, withdrawn_at=None, pk__in=ids)
     if found.count() != len(set(ids)):
         raise NotFoundError
     return found

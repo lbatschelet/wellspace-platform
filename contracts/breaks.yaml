@@ -337,17 +337,13 @@ B6:
         survey.save(update_fields=["draft", "revision"])
   to: |2
         survey.save(update_fields=["draft", "revision"])
-        if old := latest(survey):
+        if old := _newest(survey):
             SurveyVersion.objects.create(survey=survey, number=99, document=survey.draft, place_version_id=old.place_version_id)
 B7:
 - what: Publishing replaces the last version's number
   file: server/src/wellspace/surveys/services.py
-  change: |-
-    ["last"] or 0) + 1
-        version = SurveyVersion
-  to: |-
-    ["last"] or 0) + 2
-        version = SurveyVersion
+  change: newest.number + 1 if newest
+  to: newest.number + 2 if newest
 B8:
 - what: Only the first problem is named
   file: server/src/wellspace/surveys/checks.py
@@ -1205,3 +1201,96 @@ L9:
   file: server/src/wellspace/places/services.py
   change: '    return found.prefetch_related(Prefetch("versions", versions))'
   to: '    return found'
+S1:
+- what: Surveys of other projects can be read
+  file: server/src/wellspace/surveys/services.py
+  change: |-
+    models.Survey.objects.filter(pk=survey_id, project_id=who.project.id).first()
+        if survey is None:
+            raise NotFoundError
+        return _survey(survey)
+  to: |-
+    models.Survey.objects.filter(pk=survey_id).first()
+        if survey is None:
+            raise NotFoundError
+        return _survey(survey)
+- what: Versions of other projects can be read
+  file: server/src/wellspace/surveys/published.py
+  change: ', survey__project_id=who.project.id)'
+  to: )
+S2:
+- what: A taken address is a fault of the server
+  file: server/src/wellspace/surveys/services.py
+  change: '    except IntegrityError as error:'
+  to: '    except ZeroDivisionError as error:'
+S3:
+- what: Two people save at the same moment
+  file: server/src/wellspace/surveys/services.py
+  change: models.Survey.objects.select_for_update()
+  to: models.Survey.objects
+S4:
+- what: A question asked twice is not noticed
+  file: server/src/wellspace/surveys/checks.py
+  change: if listed.count(key) > 1
+  to: if False
+- what: Translations of stations are not missed
+  file: server/src/wellspace/surveys/checks.py
+  change: '            yield from _missing(document, station.name, f"stations.{station.key}.name")'
+  to: '            pass'
+- what: The draft looks unchanged after an edit
+  file: server/src/wellspace/surveys/services.py
+  change: v.document != row.draft
+  to: 'False'
+S5:
+- what: Questionnaires can be deleted
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+            ("questionnaires", before.questionnaires, {q.key for q in new.questionnaires}),
+  to: ''
+S6:
+- what: Visitors get the first version
+  file: server/src/wellspace/surveys/published.py
+  change: rows.order_by("-number")
+  to: rows.order_by("number")
+- what: Versions of other surveys are found
+  file: server/src/wellspace/surveys/published.py
+  change: filter(survey__key=key, pk=version_id)
+  to: filter(pk=version_id)
+S7:
+- what: A deleted survey can still be opened
+  file: server/src/wellspace/surveys/published.py
+  change: '    return _version(row, projects.find(row.survey.project_id))'
+  to: '    return _version(row, row.survey.project)'
+- what: A survey opens before it is published
+  file: server/src/wellspace/surveys/services.py
+  change: '    if _newest(survey) is None:'
+  to: '    if False:'
+S8:
+- what: Closing again starts the hour again
+  file: server/src/wellspace/surveys/services.py
+  change: '    if survey.open != is_open:'
+  to: '    if True:'
+- what: Answers are refused as soon as it closes
+  file: server/src/wellspace/surveys/published.py
+  change: GRACE = timedelta(hours=1)
+  to: GRACE = timedelta(0)
+S9:
+- what: Every place shown anywhere is public
+  file: server/src/wellspace/surveys/published.py
+  change: (survey for survey in surveys if _takes_answers(survey))
+  to: iter(surveys)
+- what: The place of a deleted project stays public
+  file: server/src/wellspace/surveys/published.py
+  change: |2
+        except NotFoundError:
+            return False
+  to: |2
+        except NotFoundError:
+            return True
+S10:
+- what: Every survey counts its versions alone
+  file: server/src/wellspace/surveys/services.py
+  change: '    return [Summary(*row) for row in rows.annotate'
+  to: |2-
+        [_newest(row) for row in rows]
+        return [Summary(*row) for row in rows.annotate

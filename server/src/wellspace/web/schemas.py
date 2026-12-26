@@ -15,14 +15,13 @@ from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
 from wellspace.places import contract as places
-from wellspace.surveys import services as surveys
-from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys.contract import SurveyDocument
 
 if TYPE_CHECKING:
     from wellspace.accounts.contract import Person
     from wellspace.answers.models import Submission
     from wellspace.projects.contract import Access, Change, Invitation, Member
-    from wellspace.surveys.models import Survey
+    from wellspace.surveys.contract import Survey
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
 Password = Annotated[str, StringConstraints(min_length=1, max_length=500)]
@@ -290,15 +289,12 @@ class SurveyOut(Strict):
     @classmethod
     def of(cls, survey: Survey) -> Self:
         return cls(
-            id=survey.pk,
+            id=survey.id,
             key=survey.key,
             open=survey.open,
             revision=survey.revision,
-            document=SurveyDocument.model_validate(survey.draft),
-            published=[
-                PublishedOut(number=v.number, at=v.published_at, changed=v.document != survey.draft)
-                for v in surveys.versions(survey)
-            ],
+            document=survey.document,
+            published=[PublishedOut(number=p.number, at=p.at, changed=p.changed) for p in survey.published],
         )
 
 

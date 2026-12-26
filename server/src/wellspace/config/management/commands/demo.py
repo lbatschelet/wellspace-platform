@@ -7,7 +7,7 @@ from wellspace.accounts import contract as accounts
 from wellspace.config.demo_survey import BOUNDARY, document
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
-from wellspace.surveys import services as surveys
+from wellspace.surveys import contract as surveys
 
 EMAIL = "demo@example.org"
 PASSWORD = "wellspace-demo"  # noqa: S105 - only for trying it out
@@ -31,6 +31,6 @@ class Command(BaseCommand):
         )
         places.start_import(who, place.id, task)
         survey = surveys.create(who, "turbinenplatz", document(place.id))
-        surveys.publish(who, survey.pk, survey.revision)
+        surveys.publish(who, survey.id, survey.revision)
         self.stdout.write(f"{settings.PUBLIC_URL}/s/turbinenplatz\n{settings.PUBLIC_URL}/studio")
         self.stdout.write(f"{EMAIL} / {PASSWORD}")

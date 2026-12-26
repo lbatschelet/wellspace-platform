@@ -11,7 +11,7 @@ from wellspace.answers import review
 from wellspace.answers.review import Shelf
 from wellspace.answers.search import containing
 from wellspace.export.download import download
-from wellspace.surveys import services as surveys
+from wellspace.surveys import contract as surveys
 from wellspace.web import guard
 from wellspace.web import schemas as s
 
@@ -26,15 +26,15 @@ def list_surveys(request: HttpRequest, project: UUID) -> list[s.SurveySummaryOut
     counts, nothing = review.counts(who), {"total": 0, "waiting": 0}
     return [
         s.SurveySummaryOut(
-            id=survey.pk,
+            id=survey.id,
             key=survey.key,
-            title=survey.draft["title"],
+            title=survey.title,
             open=survey.open,
             published=survey.published,
-            answers=counts.get(survey.pk, nothing)["total"],
-            waiting=counts.get(survey.pk, nothing)["waiting"],
+            answers=counts.get(survey.id, nothing)["total"],
+            waiting=counts.get(survey.id, nothing)["waiting"],
         )
-        for survey in surveys.of_project(who).annotate(published=surveys.PUBLISHED)
+        for survey in surveys.of_project(who)
     ]
 
 
@@ -62,7 +62,7 @@ def list_problems(request: HttpRequest, project: UUID, survey: UUID) -> s.Proble
 @router.post(SURVEY + "/publish", response=s.SurveyOut)
 def publish_survey(request: HttpRequest, project: UUID, survey: UUID, body: s.PublishIn) -> s.SurveyOut:
     who = guard.enter(request, project)
-    return s.SurveyOut.of(surveys.publish(who, survey, body.revision).survey)
+    return s.SurveyOut.of(surveys.publish(who, survey, body.revision))
 
 
 @router.put(SURVEY + "/open", response=s.SurveyOut)

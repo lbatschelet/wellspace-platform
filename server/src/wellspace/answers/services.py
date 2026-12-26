@@ -19,13 +19,12 @@ from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
 from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
-from wellspace.surveys import published as surveys
+from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
 
-    from wellspace.surveys.document import Questionnaire, SurveyDocument
-    from wellspace.surveys.published import Version
+    from wellspace.surveys.contract import Questionnaire, SurveyDocument, Version
 
 _random = random.SystemRandom()
 

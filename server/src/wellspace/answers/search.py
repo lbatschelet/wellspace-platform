@@ -11,14 +11,13 @@ from django.db.models.lookups import IContains
 from wellspace.answers.models import Answer, SetAside
 from wellspace.common.schema import says
 from wellspace.questiontypes.contract import Written
-from wellspace.surveys.document import SurveyDocument
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
 
     from wellspace.answers.models import Submission
     from wellspace.questiontypes.contract import Holds
-    from wellspace.surveys.models import Survey
+    from wellspace.surveys.contract import Survey, SurveyDocument
 
 MOST_WORDS = 10
 
@@ -26,7 +25,7 @@ MOST_WORDS = 10
 def containing(found: QuerySet[Submission], survey: Survey, text: str) -> QuerySet[Submission]:
     """Submissions in which every word appears: in the answers, the station or the reason for leaving out."""
     # The draft has everything that was ever published: nothing with answers can be deleted from it.
-    document = SurveyDocument.model_validate(survey.draft)
+    document = survey.document
     for word in text.split()[:MOST_WORDS]:
         stations = [station.key for station in document.stations if says(station.name, word)]
         reasons = SetAside.objects.filter(submission=OuterRef("pk"), undone_at=None, reason__icontains=word)

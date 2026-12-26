@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from wellspace.surveys.document import SurveyDocument
+from wellspace.surveys.contract import SurveyDocument
 
 BOUNDARY = [
     (2_681_330.0, 1_249_290.0),
