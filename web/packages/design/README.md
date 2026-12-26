@@ -34,6 +34,7 @@ for the project's colour first. Propose the first one; the owner may choose anot
 | ------------------------------ | ----------------------------------------------------------------------------------------- |
 | Slider question                | `Field size="large"` with `Slider`; `scale` where the answer colours the map              |
 | Multiple choice question       | `ChoiceList` of `Choice`; for "Other", a `TextInput` below                                |
+| Labelled scale question        | `ChoiceList inOrder` of `Choice`; "don't know" in a `ChoiceList` of its own below         |
 | Influence question             | one `RatedChoice` per item                                                                |
 | Text question                  | `TextArea`, with the note about names as the field's `help`                               |
 | Above the 3D place             | `ProjectName`, `Tray`, `LanguagePicker`, `Segments` for floors, `Scale` as legend         |
