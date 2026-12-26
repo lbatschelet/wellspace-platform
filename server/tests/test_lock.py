@@ -20,6 +20,8 @@ from wellspace.projects import contract as projects
 from wellspace.projects.models import Change
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey, SurveyVersion
+from wellspace.wording import contract as wording
+from wellspace.wording.models import ProjectText
 
 LOCKED: list[Any] = [
     Place,
@@ -31,9 +33,11 @@ LOCKED: list[Any] = [
     Answer,
     SetAside,
     Change,
+    ProjectText,
     File,
 ]
-# People belong to several projects, and an invitation is found by its secret alone.
+# People belong to several projects, an invitation is found by its secret alone, and the standard texts are
+# for everybody.
 OPEN = {
     "accounts_user",
     "common_attempts",
@@ -45,6 +49,7 @@ OPEN = {
     "projects_project",
     "projects_membership",
     "projects_invitation",
+    "wording_standardtext",
 }
 
 
@@ -70,6 +75,8 @@ def two(world: World, visitor: Client) -> World:
     for key in ("hitze", "laerm"):
         world.access = projects.create(world.owner, key)
         world.project = world.access.project
+        text = wording.NewText(key="save", language="de", before="", text="Los")
+        wording.change_for_project(world.access, [text])
         world.published(key)
         visit = Visit(visitor, key)
         assert visit.submit(position=INSIDE).status_code == 200

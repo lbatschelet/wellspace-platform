@@ -21,8 +21,9 @@ from wellspace.places import files
 from wellspace.places.models import PlaceVersion
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Project
+from wellspace.wording import contract as wording
 
-STAYS = {"User", "Attempts"}
+STAYS = {"User", "Attempts", "StandardText"}
 
 
 def rows_of_projects() -> dict[str, int]:
@@ -35,6 +36,8 @@ def test_a_deleted_project_is_erased_completely_after_30_days(
     visitor: Client, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     world = World()
+    text = wording.NewText(key="save", language="de", before="", text="Los")
+    wording.change_for_project(world.access, [text])
     world.published()
     Visit(visitor).submit()
     version = PlaceVersion.objects.get().pk
