@@ -9,14 +9,15 @@ from django.db.models import Exists, F, Func, OuterRef, Q, TextField, Value
 from django.db.models.lookups import IContains
 
 from wellspace.answers.models import Answer, SetAside
-from wellspace.questiontypes.base import Written, says
+from wellspace.common.schema import says
+from wellspace.questiontypes.contract import Written
 from wellspace.surveys.document import SurveyDocument
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
 
     from wellspace.answers.models import Submission
-    from wellspace.questiontypes.base import Holds
+    from wellspace.questiontypes.contract import Holds
     from wellspace.surveys.models import Survey
 
 MOST_WORDS = 10

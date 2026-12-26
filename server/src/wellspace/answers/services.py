@@ -17,8 +17,7 @@ from wellspace.common.errors import NotFoundError, Problem, RefusedError, refuse
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
 from wellspace.places import services as places
-from wellspace.questiontypes.base import InvalidAnswerError
-from wellspace.questiontypes.slider import SliderQuestion
+from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import FixedSlot, Questionnaire, SurveyDocument
 
@@ -171,7 +170,7 @@ def _row(document: SurveyDocument, answer: GivenAnswer, *, required: bool) -> An
         return Answer(question=answer.question, state=answer.state, value=question.check(answer.value))
     if required:
         raise InvalidAnswerError(f"{answer.question}: an answer is required")
-    if answer.value is not None or (answer.state == "untouched" and not isinstance(question, SliderQuestion)):
+    if answer.value is not None or (answer.state == "untouched" and not question.can_stay_untouched):
         raise InvalidAnswerError(f"{answer.question}: contradicts itself")
     return Answer(question=answer.question, state=answer.state)
 

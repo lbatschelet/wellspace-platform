@@ -19,3 +19,8 @@ LongText = Annotated[str, StringConstraints(max_length=20_000)]
 # A text in several languages.
 Text = dict[Language, ShortText]
 RichText = dict[Language, LongText]
+
+
+def says(text: Text, word: str) -> bool:
+    """Whether the word appears in any language."""
+    return any(word.casefold() in translation.casefold() for translation in text.values())

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, ClassVar
 
 from pydantic import Field, JsonValue
 
@@ -38,6 +38,11 @@ class Option(Strict):
 
 class BaseQuestion(Strict, ABC):
     """What all question types have in common, and what each has to provide."""
+
+    # It shows an answer before anybody gave one, so whether it was touched is recorded.
+    can_stay_untouched: ClassVar[bool] = False
+    # Its answer is a place on a scale, from which markers can take their colour.
+    can_colour_markers: ClassVar[bool] = False
 
     key: Key
     label: Text = {}
@@ -84,11 +89,6 @@ class NamedEndsQuestion(BaseQuestion):
         yield from super().texts()
         yield "low", self.low
         yield "high", self.high
-
-
-def says(text: Text, word: str) -> bool:
-    """Whether the word appears in any language."""
-    return any(word.casefold() in translation.casefold() for translation in text.values())
 
 
 class OptionQuestion(BaseQuestion):

@@ -167,7 +167,7 @@ class Visit:
 
     def submit(self, submission: UUID | None = None, position: Any = None, **changes: Any) -> Any:
         """Answers everything that was shown. `changes` replaces answers, None leaves one out."""
-        given = {key: ANSWERS[key] for key in self.shown} | changes
+        given = {key: ANSWERS[key] for key in self.shown if key not in changes} | changes
         body = {
             "visit": self.data["id"],
             "position": position or INSIDE,

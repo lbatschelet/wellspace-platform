@@ -5,7 +5,6 @@ from collections.abc import Iterator
 from wellspace.common import geometry
 from wellspace.common.errors import Problem
 from wellspace.common.schema import RichText, Text
-from wellspace.questiontypes.slider import SliderQuestion
 from wellspace.surveys.document import PoolSlot, Questionnaire, Slot, SurveyDocument, slot_questions
 
 
@@ -105,9 +104,8 @@ def _usable(document: SurveyDocument, key: str) -> bool:
 
 
 def _markers(document: SurveyDocument) -> Iterator[Problem]:
-    if document.marker_question is not None and not isinstance(
-        document.question(document.marker_question), SliderQuestion
-    ):
+    question = document.question(document.marker_question or "")
+    if document.marker_question is not None and not (question and question.can_colour_markers):
         yield Problem(
             "marker_question", "Markers take their colour from a slider question.", "marker_question"
         )

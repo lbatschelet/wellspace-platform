@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import Key, Language, RichText, ShortText, Strict, Text
-from wellspace.questiontypes.registry import Question
+from wellspace.questiontypes.contract import Question
 
 # The colour scales of web/packages/design/src/scales.ts, low end first.
 Palette = Literal[
