@@ -20,7 +20,7 @@ def test_an_example_survey_can_be_published(file: Path) -> None:
     assert list(problems(document, boundary)) == []
 
 
-def test_every_example_survey_is_created() -> None:
-    [folder] = EXAMPLES.iterdir()
-    created = runpy.run_path(str(folder / "create.py"))["SURVEYS"].values()
-    assert sorted(created) == sorted(file.name for file in folder.glob("*.json"))
+@pytest.mark.parametrize("creates", sorted(EXAMPLES.glob("*/create.py")), ids=lambda file: file.parent.name)
+def test_every_example_survey_is_created(creates: Path) -> None:
+    created = runpy.run_path(str(creates))["SURVEYS"].values()
+    assert sorted(created) == sorted(file.name for file in creates.parent.glob("*.json"))
