@@ -1,9 +1,9 @@
 """Where files of participants lie.
 
-exchange/incoming/<id>            as they came, never in a backup
-exchange/cleaned/<id>.jpg         what the helper made of it
+exchange/incoming/<id>.<kind>     as they came, never in a backup
+exchange/cleaned/<id>.jpg         what the helper made of it, or .m4a for a recording
 exchange/cleaned/<id>.unreadable  instead, if there was no way to
-files/<id>.jpg                    what is kept
+files/<id>.jpg                    what is kept, or .m4a
 """
 
 from __future__ import annotations
@@ -23,6 +23,9 @@ if TYPE_CHECKING:
 
     from django.core.files.uploadedfile import UploadedFile
 
+COPIES = {"photo": ".jpg", "voice": ".m4a"}
+"""How the clean copy of each kind ends."""
+
 
 def incoming() -> Path:
     return Path(settings.DATA, "exchange", "incoming")
@@ -32,13 +35,17 @@ def cleaned() -> Path:
     return Path(settings.DATA, "exchange", "cleaned")
 
 
-def kept(number: UUID) -> Path:
-    return Path(settings.DATA, "files", f"{number}.jpg")
+def kept(number: UUID, kind: str) -> Path:
+    return Path(settings.DATA, "files", f"{number}{COPIES[kind]}")
 
 
-def keep(number: UUID, upload: UploadedFile[bytes]) -> None:
+def arrived(number: UUID, kind: str) -> Path:
+    return incoming() / f"{number}.{kind}"
+
+
+def keep(number: UUID, kind: str, upload: UploadedFile[bytes]) -> None:
     """Under its name only once it is whole."""
-    target = incoming() / str(number)
+    target = arrived(number, kind)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
     with partial.open("wb") as file:
@@ -48,7 +55,7 @@ def keep(number: UUID, upload: UploadedFile[bytes]) -> None:
 
 
 def results() -> Iterator[Path]:
-    yield from (path for path in cleaned().glob("*") if path.suffix in {".jpg", ".unreadable"})
+    yield from (path for path in cleaned().glob("*") if path.suffix != ".part")
 
 
 def is_plain(result: Path, largest: int) -> bool:
@@ -62,9 +69,8 @@ def _no_link(path: str, flags: int) -> int:
     return os.open(path, flags | os.O_NOFOLLOW)
 
 
-def take_over(result: Path, number: UUID) -> int:
+def take_over(result: Path, target: Path) -> int:
     """Copies what the helper made. A copy, because the folders are separate disks. Says how large it is."""
-    target = kept(number)
     target.parent.mkdir(exist_ok=True)
     partial = target.with_suffix(".part")
     with open(result, "rb", opener=_no_link) as copy, partial.open("wb") as file:
@@ -80,19 +86,18 @@ def fingerprint(upload: UploadedFile[bytes]) -> str:
     return digest.hexdigest()
 
 
-def has_arrived(number: UUID) -> bool:
-    return (incoming() / str(number)).exists()
-
-
 def clear_exchange(number: UUID) -> None:
-    (incoming() / str(number)).unlink(missing_ok=True)
-    for ending in (".jpg", ".unreadable"):
+    """Whatever kind it is: if the helper was ever tricked, it could have left a copy of another."""
+    for kind in COPIES:
+        arrived(number, kind).unlink(missing_ok=True)
+    for ending in (*COPIES.values(), ".unreadable"):
         (cleaned() / f"{number}{ending}").unlink(missing_ok=True)
 
 
 def delete(number: UUID) -> None:
     clear_exchange(number)
-    kept(number).unlink(missing_ok=True)
+    for kind in COPIES:
+        kept(number, kind).unlink(missing_ok=True)
 
 
 def older_than(seconds: float) -> Iterator[Path]:

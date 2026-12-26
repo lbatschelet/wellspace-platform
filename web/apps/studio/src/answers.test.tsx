@@ -176,7 +176,7 @@ it('[V2] reviewers read the answers, and change and download nothing', async () 
 
 const VIEW = withQuestion(DOCUMENT, QUESTION_TYPES.photo.create('view', { de: 'Aussicht' }))
 const PHOTO: StoredFile = {
-  ...{ id: 'f1', question: 'view', state: 'ready' },
+  ...{ id: 'f1', question: 'view', kind: 'photo', state: 'ready' },
   ...{ removed_at: null, removed_by: null, reason: null },
 }
 const REMOVED = { removed_at: NOON, removed_by: 'Ada', reason: 'Gesicht' }

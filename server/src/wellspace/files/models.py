@@ -3,13 +3,14 @@ from django.db import models
 
 class Kind(models.TextChoices):
     PHOTO = "photo"
+    VOICE = "voice"
 
 
 class State(models.TextChoices):
     # As it came. Nobody sees it yet.
     ARRIVED = "arrived"
     READY = "ready"
-    # There is no photo in it, or it was lost before it was cleaned.
+    # There is no photo or no sound in it, or it was lost before it was cleaned.
     UNREADABLE = "unreadable"
     # By a project owner, for good.
     REMOVED = "removed"

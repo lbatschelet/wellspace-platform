@@ -32,6 +32,7 @@ class Stored:
     id: UUID
     submission: UUID | None
     question: str
+    kind: str
     state: str
     removed_at: datetime | None
     removed_by: str | None
@@ -59,8 +60,8 @@ def _collect(result: Path, number: UUID) -> None:
     if row is None:
         # Removed, taken back or erased meanwhile.
         return
-    if result.suffix == ".jpg" and disk.is_plain(result, LARGEST_COPY):
-        row.state, row.bytes = State.READY, disk.take_over(result, number)
+    if result.suffix == disk.COPIES[row.kind] and disk.is_plain(result, LARGEST_COPY):
+        row.state, row.bytes = State.READY, disk.take_over(result, disk.kept(number, row.kind))
     else:
         row.state, row.bytes = State.UNREADABLE, 0
     row.save(update_fields=["state", "bytes"])
@@ -75,11 +76,12 @@ def of(submissions: Collection[UUID]) -> list[Stored]:
             id=row.pk,
             submission=row.submission,
             question=row.question,
+            kind=row.kind,
             state=row.state,
             removed_at=row.removed_at,
             removed_by=names.get(row.removed_by) if row.removed_by else None,
             reason=row.reason or None,
-            path=disk.kept(row.pk) if row.state == State.READY else None,
+            path=disk.kept(row.pk, row.kind) if row.state == State.READY else None,
         )
         for row in rows
     ]
@@ -87,8 +89,8 @@ def of(submissions: Collection[UUID]) -> list[Stored]:
 
 def locate(who: Access, number: UUID) -> Path:
     ready = File.objects.filter(pk=number, project_id=who.project.id, state=State.READY)
-    path = disk.kept(number)
-    if not ready.exclude(submission=None).exists() or not path.exists():
+    row = ready.exclude(submission=None).first()
+    if row is None or not (path := disk.kept(number, row.kind)).exists():
         raise NotFoundError
     return path
 

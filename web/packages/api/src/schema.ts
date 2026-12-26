@@ -819,7 +819,7 @@ export interface components {
     }
     /**
      * FileOut
-     * @description What became of the photo of an answer.
+     * @description What became of the photo or the recording of an answer.
      */
     FileOut: {
       /**
@@ -827,6 +827,11 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'voice'
       /** Question */
       question: string
       /** Reason */

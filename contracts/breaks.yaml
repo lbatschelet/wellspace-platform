@@ -1440,6 +1440,12 @@ K5:
   file: worker/src/wellspace_worker/files/one_photo.py
   change: '"JPEG", quality=QUALITY)'
   to: '"JPEG", quality=QUALITY, icc_profile=Image.open(source).info.get("icc_profile"))'
+- what: The title and comment of a recording go over
+  file: worker/src/wellspace_worker/files/one_recording.py
+  change: '        copy.mux(voice.encode(None))'
+  to: |2
+            copy.mux(voice.encode(None))
+        part.write_bytes(part.read_bytes() + source.read_bytes())
 K6:
 - what: Any member of any project sees it
   file: server/src/wellspace/files/kept.py
@@ -1452,12 +1458,16 @@ K6:
 K7:
 - what: A file that was lost waits for ever
   file: server/src/wellspace/files/services.py
-  change: 'if not disk.has_arrived(row.pk)]'
+  change: 'if not disk.arrived(row.pk, row.kind).exists()]'
   to: 'if False]'
-- what: A photo that crashes the helper is tried again without end
+- what: A file that crashes the helper is tried again without end
   file: worker/src/wellspace_worker/files/command.py
-  change: 'if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:'
+  change: 'if ended == UNREADABLE or self.crashes[file.name] >= MOST_ATTEMPTS:'
   to: 'if ended == UNREADABLE:'
+- what: A recording may be a file of any kind
+  file: worker/src/wellspace_worker/files/one_recording.py
+  change: '    raise ValueError("Not a recording")'
+  to: '    return "wav"'
 K8:
 - what: It is only hidden
   file: server/src/wellspace/files/kept.py

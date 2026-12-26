@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 MB = 1024 * 1024
 GB = 1024 * MB
-LARGEST = {Kind.PHOTO: 4 * MB}
+LARGEST = {Kind.PHOTO: 4 * MB, Kind.VOICE: 6 * MB}
 # One visit may answer for many spots, but not fill the server.
 MOST_PER_VISIT, MOST_BYTES_PER_VISIT = 30, 60 * MB
 MOST_BYTES_WAITING = 2 * GB
@@ -60,7 +60,7 @@ def receive(number: UUID, purpose: Purpose, kind: Kind, upload: UploadedFile[byt
                 bytes=size,
                 fingerprint=fingerprint,
             )
-            disk.keep(number, upload)
+            disk.keep(number, kind, upload)
     except IntegrityError:
         # It arrived twice at the same moment, or the number belongs to somebody else.
         if not _is_there(number, purpose, fingerprint):
@@ -130,7 +130,7 @@ def sweep() -> None:
             path.unlink()
     # The disk failed, or a backup was restored: it never holds what was not cleaned yet.
     waiting = File.objects.filter(state=State.ARRIVED, created_at__lt=limit)
-    lost = [row.pk for row in waiting if not disk.has_arrived(row.pk)]
+    lost = [row.pk for row in waiting if not disk.arrived(row.pk, row.kind).exists()]
     File.objects.filter(pk__in=lost).update(state=State.UNREADABLE, bytes=0)
 
 

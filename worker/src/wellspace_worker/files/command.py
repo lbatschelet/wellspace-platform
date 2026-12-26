@@ -1,7 +1,7 @@
-"""The command `wellspace-files`: waits for photos and leaves a clean copy of each.
+"""The command `wellspace-files`: waits for photos and recordings and leaves a clean copy of each.
 
-incoming/<number>             as it came, written by the application
-cleaned/<number>.jpg          the copy
+incoming/<number>.photo       as it came, written by the application. Or .voice
+cleaned/<number>.jpg          the copy. Or .m4a
 cleaned/<number>.unreadable   instead, if there is no way to make one
 """
 
@@ -15,8 +15,10 @@ from wellspace_worker.files.alone import UNREADABLE
 from wellspace_worker.jobs import Limits, run_alone
 
 PAUSE_S = 1.0
+KINDS = {".photo": ("one_photo", ".jpg"), ".voice": ("one_recording", ".m4a")}
+"""By the ending of what came: who writes it anew, and the ending of the copy."""
 MOST_ATTEMPTS = 3
-"""After as many crashes the photo is given up. Until then it may have been our fault."""
+"""After as many crashes the file is given up. Until then it may have been our fault."""
 
 
 class Cleaner:
@@ -29,41 +31,42 @@ class Cleaner:
     def waiting(self) -> list[Path]:
         """The oldest first. What the application is still writing has an ending."""
         done = {path.stem for path in self.cleaned.iterdir() if path.suffix != ".part"}
-        photos = [path for path in self.incoming.glob("*") if not path.suffix and path.name not in done]
-        return sorted(photos, key=lambda path: (_arrived(path), path.name))
+        files = [path for path in self.incoming.glob("*") if path.suffix in KINDS and path.stem not in done]
+        return sorted(files, key=lambda path: (_arrived(path), path.name))
 
-    def clean(self, photo: Path) -> None:
-        ended = self._in_own_process(photo)
+    def clean(self, file: Path) -> None:
+        ended = self._in_own_process(file)
         if ended == 0:
             return
-        self.crashes[photo.name] += 1
-        if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:
-            (self.cleaned / f"{photo.name}.unreadable").touch()
+        self.crashes[file.name] += 1
+        if ended == UNREADABLE or self.crashes[file.name] >= MOST_ATTEMPTS:
+            (self.cleaned / f"{file.stem}.unreadable").touch()
 
-    def _in_own_process(self, photo: Path) -> int | None:
-        copy = self.cleaned / f"{photo.name}.jpg"
-        return run_alone("wellspace_worker.files.one_photo", photo, copy, limits=self.limits)
+    def _in_own_process(self, file: Path) -> int | None:
+        module, ending = KINDS[file.suffix]
+        copy = self.cleaned / f"{file.stem}{ending}"
+        return run_alone(f"wellspace_worker.files.{module}", file, copy, limits=self.limits)
 
 
-def _arrived(photo: Path) -> float:
+def _arrived(file: Path) -> float:
     try:
-        return photo.stat().st_mtime
+        return file.stat().st_mtime
     except FileNotFoundError:
         # Somebody took the answer back just now.
         return 0
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="wellspace-files", description="Cleans photos of participants.")
+    parser = argparse.ArgumentParser(prog="wellspace-files", description="Cleans files of participants.")
     parser.add_argument("exchange", type=Path, help="the folder shared with the application")
     parser.add_argument("--once", action="store_true", help="stop when nothing is waiting")
-    parser.add_argument("--memory-mb", type=int, default=2500, help="most memory for one photo")
-    parser.add_argument("--seconds", type=int, default=60, help="most time for one photo")
+    parser.add_argument("--memory-mb", type=int, default=2500, help="most memory for one file")
+    parser.add_argument("--seconds", type=int, default=60, help="most time for one file")
     options = parser.parse_args(arguments)
     cleaner = Cleaner(options.exchange, Limits(options.memory_mb, options.seconds))
     while True:
-        for photo in cleaner.waiting():
-            cleaner.clean(photo)
+        for file in cleaner.waiting():
+            cleaner.clean(file)
         if options.once and not cleaner.waiting():
             return
         time.sleep(PAUSE_S)

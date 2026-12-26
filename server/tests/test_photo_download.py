@@ -60,7 +60,7 @@ def test_the_download_says_which_photo_belongs_where(
     files.remove(world.access, removed, "Gesicht")
     url = world.url(f"/surveys/{survey.survey}/download?photos=true")
     reply: Any = world.client(world.owner).get(url)
-    disk.kept(vanishes).unlink()
+    disk.kept(vanishes, "photo").unlink()
     with django_assert_num_queries(0):
         content = b"".join(reply.streaming_content)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:

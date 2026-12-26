@@ -79,7 +79,7 @@ services:
     command: ["--only", "area", "--memory-mb", "3000"]
     networks: [outside]
 
-  # Writes photos of participants anew, without hidden data and with faces covered. It opens files of strangers,
+  # Writes photos and recordings of participants anew, without hidden data. It opens files of strangers,
   # so it has no network and sees nothing but those that wait. It never waits behind an import.
   files:
     <<: *worker

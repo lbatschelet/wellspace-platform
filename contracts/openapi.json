@@ -343,11 +343,19 @@
       },
       "FileOut": {
         "additionalProperties": false,
-        "description": "What became of the photo of an answer.",
+        "description": "What became of the photo or the recording of an answer.",
         "properties": {
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "voice"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "question": {
@@ -402,6 +410,7 @@
         "required": [
           "id",
           "question",
+          "kind",
           "state",
           "removed_at",
           "removed_by",
