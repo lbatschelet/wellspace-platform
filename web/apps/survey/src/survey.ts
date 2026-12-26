@@ -14,11 +14,19 @@ import type { Memory } from './memory'
 
 export type Opened =
   | { kind: 'open'; survey: Survey; others: OthersAnswer[] }
-  | { kind: 'closed'; title: Text }
+  | { kind: 'closed'; title: string }
   | { kind: 'missing' }
 
+interface Closed {
+  title: Text
+  default_language: string
+}
+
+const closedTitle = (closed: Closed, language: string) =>
+  textIn(closed.title, language, closed.default_language)
+
 /** Opens the survey. Throws only if trying again could help. */
-export async function openSurvey(api: Api, key: string): Promise<Opened> {
+export async function openSurvey(api: Api, key: string, language: string): Promise<Opened> {
   const params = { params: { path: { key } } }
   try {
     const survey = await unwrap(api.GET('/api/survey/{key}', params))
@@ -29,7 +37,7 @@ export async function openSurvey(api: Api, key: string): Promise<Opened> {
     return { kind: 'open', survey, others }
   } catch (error) {
     if (!(error instanceof ApiError) || error.temporary) throw error
-    if (error.status === 410) return { kind: 'closed', title: (error.body as { title: Text }).title }
+    if (error.status === 410) return { kind: 'closed', title: closedTitle(error.body as Closed, language) }
     return { kind: 'missing' }
   }
 }

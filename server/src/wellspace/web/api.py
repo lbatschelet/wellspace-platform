@@ -36,7 +36,8 @@ def _not_found(request: HttpRequest, _error: NotFoundError) -> HttpResponse:
 
 @api.exception_handler(ClosedError)
 def _closed(request: HttpRequest, error: ClosedError) -> HttpResponse:
-    return _reply(request, 410, [Problem("closed", "This survey is closed.")], title=error.title)
+    problem = Problem("closed", "This survey is closed.")
+    return _reply(request, 410, [problem], title=error.title, default_language=error.default_language)
 
 
 @api.exception_handler(NotAllowedError)

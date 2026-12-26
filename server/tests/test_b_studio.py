@@ -2,18 +2,21 @@
 
 import re
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from io import BytesIO
+from threading import Barrier
 from typing import Any
 from uuid import uuid4
 
 import pytest
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import Client
 from django.utils import timezone
 
 from tests.world import INSIDE, OUTSIDE, PASSWORD, Visit, World, document, fixed, send
 from wellspace.accounts import services as accounts
+from wellspace.accounts.models import User
 from wellspace.answers.models import Answer
 from wellspace.projects.look import contrast
 from wellspace.projects.models import Change, Invitation, Membership, Project
@@ -174,6 +177,30 @@ def test_the_last_owner_stays(world: World) -> None:
     assert client.get(world.url()).status_code == 404
 
 
+@pytest.mark.promise("B4")
+@pytest.mark.django_db(transaction=True)
+def test_two_owners_cannot_remove_each_other_at_the_same_moment() -> None:
+    world = World()
+    otto = world.member("Otto", "owner")
+    both = Barrier(2)
+
+    def remove(who: User, other: User) -> int:
+        client = world.client(who)
+        both.wait()
+        try:
+            return int(send(client, "DELETE", world.url(f"/members/{other.pk}")).status_code)
+        finally:
+            connection.close()
+
+    for _ in range(10):
+        with ThreadPoolExecutor(2) as pool:
+            replies = [pool.submit(remove, world.owner, otto), pool.submit(remove, otto, world.owner)]
+            [reply.result() for reply in replies]
+        assert Membership.objects.filter(role="owner").count() == 1
+        for person in (world.owner, otto):
+            Membership.objects.get_or_create(project=world.project, user=person, defaults={"role": "owner"})
+
+
 def test_a_reviewer_may_leave(world: World) -> None:
     rita = world.member("Rita", "reviewer")
     assert send(world.client(rita), "DELETE", world.url(f"/members/{rita.pk}")).status_code == 204
@@ -313,8 +340,16 @@ def test_every_change_leaves_a_record(world: World, filled: dict[str, str], meth
     world.member("Otto", "owner")
     before = Change.objects.count()
     reply = ask(world.client(world.owner), method, path, filled)
-    if reply.status_code < 300 and not path.endswith("/open"):
+    if reply.status_code < 300:
         assert Change.objects.count() == before + 1
+
+
+@pytest.mark.promise("B11")
+def test_joining_a_project_is_recorded(world: World, visitor: Client) -> None:
+    url = f"/api/studio/invitations/{invite(world, 'rita@example.org')}"
+    send(visitor, "POST", url, {"name": "Rita", "password": PASSWORD})
+    [latest, *_] = world.client(world.owner).get(world.url("/changes")).json()["items"]
+    assert (latest["person"], latest["action"]) == ("Rita", "member.joined")
 
 
 def invite(world: World, email: str, role: str = "reviewer") -> str:

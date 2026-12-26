@@ -35,20 +35,15 @@ export function App({ address, services, onReady }: AppProps) {
 
   const load = useCallback(() => {
     if (!address) return
-    openSurvey(services.api, address.survey).then(setState, () => {
+    openSurvey(services.api, address.survey, language.slice(0, 2)).then(setState, () => {
       setState({ kind: 'failed' })
     })
-  }, [address, services.api])
+  }, [address, language, services.api])
   useEffect(load, [load])
 
   if (state.kind === 'open' && address)
     return <SurveyScreen {...{ address, services, onReady }} survey={state.survey} others={state.others} />
-  if (state.kind === 'closed')
-    return (
-      <Message title={state.title[language.slice(0, 2)] ?? Object.values(state.title)[0]}>
-        {words.closed}
-      </Message>
-    )
+  if (state.kind === 'closed') return <Message title={state.title}>{words.closed}</Message>
   if (state.kind === 'missing') return <Message>{words.notFound}</Message>
   if (state.kind === 'failed')
     return (

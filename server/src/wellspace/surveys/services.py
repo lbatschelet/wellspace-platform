@@ -34,9 +34,10 @@ PUBLISHED = Count("versions")
 class ClosedError(NotFoundError):
     """The survey was published, but is over."""
 
-    def __init__(self, title: dict[str, str]) -> None:
+    def __init__(self, document: SurveyDocument) -> None:
         super().__init__("closed")
-        self.title = title
+        self.title = document.title
+        self.default_language = document.default_language
 
 
 def of_project(who: Access) -> QuerySet[Survey]:
@@ -187,7 +188,7 @@ def for_participants(key: str) -> SurveyVersion:
     if version is None:
         raise NotFoundError
     if not version.survey.open:
-        raise ClosedError(read(version).title)
+        raise ClosedError(read(version))
     return version
 
 

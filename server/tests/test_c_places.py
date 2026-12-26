@@ -2,6 +2,7 @@
 
 import io
 import json
+import shutil
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -196,6 +197,35 @@ def test_a_place_can_be_used_only_once_complete(client: Client, world: World, pl
     collected(version)
     assert codes(client.get(url)) == set()
     assert fetch(client, f"/places/{version.pk}/place.json")[1] == json.loads(json.dumps(PLACE))
+
+
+@pytest.mark.promise("C4")
+def test_a_copy_that_was_cut_off_is_made_again(
+    client: Client, world: World, place: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    version = start_area(client, world, place)
+    finish(version)
+
+    def cut_off(_source: Path, target: Path) -> None:
+        target.mkdir()
+        (target / "tileset.json").write_text("{}")
+        raise OSError("no space left")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, "copytree", cut_off)
+        with pytest.raises(OSError, match="no space left"):
+            services.collect_results()
+    assert collected(version).state == "ready"
+    assert fetch(client, f"/places/{version.pk}/place.json")[0] == 200
+
+
+@pytest.mark.promise("C9")
+def test_the_studio_shows_the_report(client: Client, world: World, place: UUID) -> None:
+    version = start_area(client, world, place)
+    finish(version, report={"triangles": 12, "dimensions_m": [20, 10, 9], "reference_error_m": 0.2})
+    collected(version)
+    [shown] = client.get(world.url(f"/places/{place}")).json()["versions"]
+    assert shown["report"] == {"triangles": 12, "dimensions_m": [20, 10, 9], "reference_error_m": 0.2}
 
 
 @pytest.mark.promise("C5")

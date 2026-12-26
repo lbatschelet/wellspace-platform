@@ -112,7 +112,7 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
     if saved:
         return saved
     if not surveys.accepts_answers(visit.survey_version.survey):
-        raise surveys.ClosedError(surveys.read(visit.survey_version).title)
+        raise surveys.ClosedError(surveys.read(visit.survey_version))
     rows = _checked(visit, new)
     try:
         return _save(visit, submission_id, new.position, rows)

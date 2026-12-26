@@ -1,11 +1,13 @@
 """Contract C: what the worker promises the application."""
 
 import json
+import os
 import shutil
 import socket
 import subprocess
 import sys
 from pathlib import Path
+from threading import Timer
 from typing import Any
 
 import pytest
@@ -210,6 +212,27 @@ def test_a_job_that_takes_too_much_is_stopped_and_the_worker_goes_on(tmp_path: P
     assert result["outcome"] == "refused"
     assert result["problems"][0]["code"] in {"too_much_work", "too_much_memory"}
     assert result_of(job(tmp_path / "b", as_glb(house())))["outcome"] == "finished"
+
+
+@pytest.mark.promise("C8")
+def test_a_job_that_only_waits_is_stopped_too(tmp_path: Path) -> None:
+    """Waiting uses no processor time, so only the clock can stop it."""
+    folder = job(tmp_path, as_glb(house()))
+    model = folder / "input" / "model.glb"
+    model.unlink()
+    os.mkfifo(model)
+    # Without a limit the job would wait for ever. This ends it, but with another result.
+    writer = Timer(15, lambda: os.close(os.open(model, os.O_RDWR)))
+    writer.start()
+    assert result_of(folder, Limits(seconds=5))["problems"][0]["code"] == "too_much_work"
+    writer.cancel()
+
+
+@pytest.mark.promise("C8")
+def test_an_import_lets_surveys_go_first() -> None:
+    code = "import os; from wellspace_worker.one_job import limit; limit(1000, 10); print(os.nice(0))"
+    done = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)  # noqa: S603
+    assert int(done.stdout) == os.nice(0) + 10
 
 
 @pytest.mark.promise("C9")

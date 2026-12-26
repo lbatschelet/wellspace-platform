@@ -18,6 +18,7 @@ from wellspace.answers.models import Answer, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common import limits
 from wellspace.common.models import Attempts
+from wellspace.config import maintenance
 from wellspace.projects import services as projects
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
@@ -84,6 +85,14 @@ def test_closed_and_unpublished_surveys(world: World, visitor: Client) -> None:
     closed = visitor.get("/api/survey/hitze")
     assert closed.status_code == 410
     assert closed.json()["title"]["de"] == "Hitze im Quartier"
+
+
+@pytest.mark.promise("A3")
+def test_a_closed_survey_names_its_default_language(world: World, visitor: Client) -> None:
+    draft = world.draft(default_language="en")
+    surveys.publish(world.access, draft.pk, draft.revision)
+    surveys.set_open(world.access, draft.pk, is_open=False)
+    assert visitor.get("/api/survey/hitze").json()["default_language"] == "en"
 
 
 @pytest.mark.promise("A5")
@@ -251,6 +260,26 @@ def test_the_internet_address_is_not_kept(world: World, visitor: Client) -> None
 
 
 @pytest.mark.promise("A13")
+def test_the_daily_work_forgets_addresses_after_a_day(world: World) -> None:
+    limits.count(limits.Limit("test", 5, timedelta(hours=1)), "10.0.0.1")
+    Attempts.objects.update(period=timezone.now() - timedelta(hours=23))
+    maintenance.daily()
+    assert Attempts.objects.count() == 1
+    Attempts.objects.update(period=timezone.now() - timedelta(days=1, minutes=1))
+    maintenance.daily()
+    assert not Attempts.objects.exists()
+
+
+@pytest.mark.promise("A13")
+def test_an_address_cannot_be_guessed_without_the_secret(world: World, settings: Settings) -> None:
+    """There are few enough addresses to try them all, so a fingerprint must depend on our secret."""
+    for secret in ("first", "second"):
+        settings.SECRET_KEY = secret
+        limits.count(limits.Limit("test", 5, timedelta(hours=1)), "10.0.0.1")
+    assert Attempts.objects.count() == 2
+
+
+@pytest.mark.promise("A13")
 def test_too_many_attempts_are_stopped(world: World, visitor: Client, settings: Settings) -> None:
     settings.TRUSTED_PROXIES = 1
     body = json.dumps({"email": "olga@example.org", "password": "wrong"})
@@ -336,3 +365,22 @@ def test_only_the_count_of_attempts_does_not_wait_for_the_disk() -> None:
     with connection.cursor() as cursor:
         cursor.execute("SHOW synchronous_commit")
         assert cursor.fetchone() == ("on",)
+
+
+@pytest.mark.promise("A9")
+@pytest.mark.django_db(transaction=True)
+def test_an_answer_is_on_the_disk_before_it_is_confirmed(visitor: Client) -> None:
+    World().published()
+    visit = Visit(visitor)
+    waits: list[str] = []
+
+    def watch(execute: Any, sql: str, parameters: Any, many: bool, context: Any) -> Any:
+        result = execute(sql, parameters, many, context)
+        if str(sql).startswith('INSERT INTO "answers_'):
+            with connection.connection.cursor() as cursor:
+                waits.append(cursor.execute("SHOW synchronous_commit").fetchone()[0])
+        return result
+
+    with connection.execute_wrapper(watch):
+        assert visit.submit().status_code == 200
+    assert waits == ["on", "on"]
