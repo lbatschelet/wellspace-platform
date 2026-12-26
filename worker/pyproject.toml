@@ -5,6 +5,7 @@ description = "Turns uploaded models and official map areas into finished places
 requires-python = ">=3.13,<3.14"
 license = "AGPL-3.0-only"
 dependencies = [
+  "av>=19",
   "dracopy>=2.2",
   "httpx>=0.29",
   "jsonschema>=4.25",

@@ -264,3 +264,11 @@
   change: 'setPerson({ number: person.number + 1, services })'
   to: 'setPerson({ number: person.number - 1, services })'
   because: The number only has to be another one for every person.
+- file: worker/src/wellspace_worker/files/one_recording.py
+  change: 'with source.open("rb") as file, av.open(file, "r", format=_reader(file)) as recording:'
+  to: 'with source.open("rb") as file, av.open(file, None, format=_reader(file)) as recording:'
+  because: Reading is what happens by default. It stands there so that the type check knows it.
+- file: worker/src/wellspace_worker/files/one_recording.py
+  change: 'with source.open("rb") as file, av.open(file, "r", format=_reader(file)) as recording:'
+  to: 'with source.open("rb") as file, av.open(file, format=_reader(file)) as recording:'
+  because: Reading is what happens by default. It stands there so that the type check knows it.
