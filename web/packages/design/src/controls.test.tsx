@@ -15,6 +15,7 @@ import {
   LanguagePicker,
   Navigation,
   Notice,
+  LoadingBar,
   Progress,
   RatedChoice,
   Scale,
@@ -307,4 +308,11 @@ it('names a project of one word, a column that is not sorted, and an empty list'
   expect(icon('No places yet')).toBeNull()
   expect(icon('No people yet')).toBeInTheDocument()
   expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'none')
+})
+
+it('shows how much has been loaded', () => {
+  render(<LoadingBar label="Loading the place" part={0.426} />)
+  const bar = screen.getByRole('progressbar', { name: 'Loading the place' })
+  expect(bar).toHaveAttribute('aria-valuenow', '43')
+  expect(bar.firstElementChild).toHaveStyle({ width: '42.6%' })
 })

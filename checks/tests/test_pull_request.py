@@ -91,16 +91,6 @@ def test_400_changed_lines_are_fine_and_one_more_is_too_much(repository: Write) 
     ]
 
 
-def test_a_picture_among_the_tests_can_be_compared(repository: Write) -> None:
-    repository(code="x = 2\n")
-    picture = pull_request.ROOT / "server/tests/face.jpg"
-    picture.parent.mkdir()
-    picture.write_bytes(b"\xff\xd8")
-    repository()
-    assert pull_request.content("work", "server/tests/face.jpg")
-    assert pull_request.Change("main").problems() == []
-
-
 def test_rules_are_changed_alone(repository: Write) -> None:
     repository(rules="LIMIT = 9\n")
     change = pull_request.Change("main")
@@ -140,6 +130,18 @@ def test_the_commands_of_the_web_part_are_rules(repository: Write) -> None:
     subprocess.run(["git", "branch", "-f", "main", "work"], cwd=pull_request.ROOT, check=True)
     repository(commands='{"scripts": {"check:lint": "true"}, "dependencies": {"a": "2"}}')
     assert pull_request.Change("main").rules() == []
+
+
+def test_files_that_are_no_text_are_passed_over(repository: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pull_request, "all_pass", lambda *_: False)
+    for number in range(2):
+        for name in ("house.glb", "server/tests/house.glb"):
+            path = pull_request.ROOT / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"glTF" + bytes([0xA0 + number]))
+        repository(code=f"x = {number}\n", test=f"t = {number}\n")
+    commit = pull_request.commits("main")[-1]
+    assert (commit.rules(), commit.tests_came_first()) == ([], [])
 
 
 @pytest.mark.parametrize("file", ["contracts/promises.yaml", "contracts/modules.yaml"])

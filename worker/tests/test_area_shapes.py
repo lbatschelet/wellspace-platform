@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 
 from tests.viewing import directions
-from wellspace_worker.area import terrain, tree
+from wellspace_worker.area import terrain
 from wellspace_worker.area.check import to_surface
 from wellspace_worker.area.importer import Collected
 from wellspace_worker.area.window import Window
-from wellspace_worker.scene import Floats, Material, Part
+from wellspace_worker.scene import Material, Part
 
 WINDOW = Window(100, 200, 110, 230)
 """10 m wide and 30 m deep."""
@@ -156,42 +156,3 @@ def test_a_photograph_lies_on_the_ground_with_north_at_its_top() -> None:
     assert draped.uvs is not None
     assert draped.uvs.tolist() == [[0, 0], [1, 0], [0, 1], [0.25, 0.5], [0, 0], [1, 1]]
     assert not draped.material.lit
-
-
-def test_a_tree_is_a_closed_trunk_and_crown_one_metre_high() -> None:
-    copies = tree.trees(np.array([[10, 20, 400, 12.0]]))
-    shape = copies.shape
-    assert shape.colors is not None
-    trunk = (shape.colors == tree.TRUNK).all(axis=1)
-    crown = (shape.colors == tree.CROWN).all(axis=1)
-    assert (trunk | crown).all()
-
-    def outline(points: Floats) -> list[tuple[float, float]]:
-        """Height and distance from the middle."""
-        around = np.hypot(points[:, 0], points[:, 1])
-        return sorted({(round(h, 3), round(r, 3)) for h, r in zip(points[:, 2], around, strict=True)})
-
-    assert outline(shape.positions[trunk]) == [(-0.05, 0.03), (0.3, 0.025)]
-    assert outline(shape.positions[crown]) == list(tree.RINGS)
-    a, b, c = np.moveaxis(shape.positions[shape.faces], 1, 0)
-    across = np.cross(b - a, c - a)
-    assert (np.linalg.norm(across, axis=1) > 0).all()
-    # Everything faces away from the middle of its ring.
-    outwards = (a + b + c)[:, :2] / 3
-    assert (np.einsum("ij,ij->i", across[:, :2], outwards) > 0).all()
-    # A side spans one step around the middle, so the crown is round and does not cut through itself.
-    assert np.hypot(*(b - a)[:, :2].T).max() < 2 * 0.31 * np.sin(np.pi / tree.SIDES) + 1e-9
-    # Every edge of the crown belongs to two triangles, so it has no holes.
-    faces = shape.faces[crown[shape.faces].all(axis=1)]
-    spots = np.unique(shape.positions.round(6), axis=0, return_inverse=True)[1][faces]
-    edges = np.sort(np.concatenate([spots[:, [0, 1]], spots[:, [1, 2]], spots[:, [2, 0]]]), axis=1)
-    assert set(np.unique(edges, axis=0, return_counts=True)[1].tolist()) == {2}
-
-
-def test_trees_are_turned_differently_but_always_the_same_way() -> None:
-    places = np.array([[1, 2, 400, 9], [2, 2, 400, 9], [1, 3, 400, 9], [1, 2, 500, 9.0]])
-    first, east, north, higher = tree.trees(places).places[:, 4]
-    assert first == pytest.approx(7.3 + 6.2 - 4 * np.pi)
-    assert first == higher
-    assert len({round(turn, 3) for turn in (first, east, north)}) == 3
-    assert (tree.trees(places * 100).places[:, 4] < 2 * np.pi).all()

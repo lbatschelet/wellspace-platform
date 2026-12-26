@@ -30,7 +30,7 @@ const from = (e: number, n: number, h: number): Position => ({
   n: house.n + n,
   h: house.h + h,
 })
-const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn() }
+const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn(), onProgress: vi.fn() }
 let element: HTMLElement
 let viewer: PlaceViewer
 
@@ -73,6 +73,48 @@ beforeEach(async () => {
   viewer = createSceneViewer(element, events)
   await viewer.load('/house/place.json')
   await frame()
+})
+
+it('[D4] fetches the coarse view of the whole place before any detail', async () => {
+  const serve = fetch
+  const asked: string[] = []
+  const connection = { slow: true }
+  vi.stubGlobal('fetch', async (input: string | URL) => {
+    asked.push(String(input).replace(/.*\//, ''))
+    const coarse = asked.at(-1) === 'first.glb'
+    while (coarse && connection.slow) await frame()
+    return serve(input)
+  })
+  let ready = false
+  const loading = viewer.load('/house/place.json').then(() => (ready = true))
+  await vi.waitFor(() => {
+    expect(asked).toContain('first.glb')
+  })
+  for (let pictures = 0; pictures < 20; pictures++) await frame()
+  expect(asked).toEqual(['place.json', 'tileset.json', 'first.glb'])
+  expect(ready).toBe(false)
+
+  connection.slow = false
+  await loading
+  await vi.waitFor(() => {
+    expect(asked).toContain('piece-1-1.glb')
+  })
+})
+
+it('tells how much of the coarse view has arrived, and stays at all of it while details follow', async () => {
+  await vi.waitFor(() => {
+    expect(meshes().length).toBeGreaterThan(3)
+  })
+  const parts = events.onProgress.mock.calls.map(([part]) => part as number)
+  expect(parts.length).toBeGreaterThan(1)
+  expect(parts[0]).toBeLessThan(0.5)
+  expect(parts).toEqual([...parts].sort((a, b) => a - b))
+  expect(parts.at(-1)).toBe(1)
+})
+
+it('shows the place also where nobody listens', async () => {
+  viewer = createSceneViewer(element, {})
+  await expect(viewer.load('/house/place.json')).resolves.toMatchObject({ format: 1 })
 })
 
 it('[D3] gives the Swiss coordinates of the point one taps, within 10 cm', async () => {

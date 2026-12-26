@@ -2,6 +2,9 @@ import { fetchPlace } from './fetchPlace'
 import { createPlanViewer } from './plan'
 import type { CreateViewer, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
 
+/** How much of the wait is over once the code of the 3D view is here: it is about a third of the first files. */
+const CODE_PART = 0.3
+
 function draws3d(): boolean {
   return document.createElement('canvas').getContext('webgl2') !== null
 }
@@ -34,7 +37,12 @@ class ChoosingViewer implements PlaceViewer {
     const create = await choose(place)
     if (this.gone) return place
     this.viewer?.dispose()
-    this.viewer = create(this.element, this.events)
+    const { onProgress } = this.events
+    onProgress?.(CODE_PART)
+    this.viewer = create(this.element, {
+      ...this.events,
+      onProgress: (part) => onProgress?.(CODE_PART + (1 - CODE_PART) * part),
+    })
     this.viewer.setPlacing(this.placing)
     const loaded = await this.viewer.load(url)
     this.viewer.setMarkers(this.markers)

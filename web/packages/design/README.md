@@ -38,6 +38,7 @@ for the project's colour first. Propose the first one; the owner may choose anot
 | Influence question             | one `RatedChoice` per item                                                                |
 | Text question                  | `TextArea`, with the note about names as the field's `help`                               |
 | Above the 3D place             | `ProjectName`, `Tray`, `LanguagePicker`, `Segments` for floors, `Scale` as legend         |
+| Waiting for the place          | `LoadingBar` on the project's colour                                                      |
 | Answering                      | `Dialog position="beside"` with `Progress` and the buttons in `footer`                    |
 | Showing questions as a preview | `Sheet` with the project's scheme                                                         |
 | Before something is lost       | `ConfirmDialog`                                                                           |

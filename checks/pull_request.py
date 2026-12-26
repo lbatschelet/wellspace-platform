@@ -59,15 +59,16 @@ def kind(name: str) -> str:
 
 
 def git(*words: str) -> str:
-    """What git says. Pictures become nonsense, but whether they are there can still be told."""
-    done = subprocess.run(["git", *words], cwd=ROOT, check=True, capture_output=True)
-    return done.stdout.decode(errors="replace")
+    return subprocess.run(["git", *words], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def exists(version: str, name: str) -> bool:
+    return bool(git("ls-tree", "--name-only", version, "--", name))
 
 
 def content(version: str, name: str) -> str:
     """The file in this version. Empty if there is none."""
-    there = git("ls-tree", "--name-only", version, "--", name)
-    return git("show", f"{version}:{name}") if there else ""
+    return git("show", f"{version}:{name}") if exists(version, name) else ""
 
 
 def commits(base: str) -> "list[Change]":
@@ -126,11 +127,10 @@ class Change:
             then, now = (tomllib.loads(text).get("tool", {}) for text in (self._then(name), self._now(name)))
             added = _exceptions(now) - _exceptions(then)
             return bool(added) or then != now
-
-        def read(text: str) -> object:
-            return json.loads(text or "{}").get("scripts") if name.endswith("/package.json") else None
-
-        return read(self._then(name)) != read(self._now(name))
+        if not name.endswith("/package.json"):
+            return False
+        then, now = (json.loads(text or "{}").get("scripts") for text in (self._then(name), self._now(name)))
+        return bool(then != now)
 
     def problems(self) -> list[str]:
         """What is wrong with it as one commit."""
@@ -162,7 +162,9 @@ class Change:
             code, tests = (
                 [n for n in self.of(kind) if n.startswith(f"{part}/")] for kind in ("code", "test")
             )
-            changed = [n.removeprefix(f"{part}/") for n in tests if A_TEST.fullmatch(n) and self._now(n)]
+            changed = [
+                n.removeprefix(f"{part}/") for n in tests if A_TEST.fullmatch(n) and exists(self.end, n)
+            ]
             if code and changed and self._pass_on_old_code(part, tests, changed):
                 problems.append(
                     f"{part}: the changed tests also pass without the change, so they do not test it"
@@ -171,7 +173,7 @@ class Change:
 
     def _pass_on_old_code(self, part: str, tests: list[str], changed: list[str]) -> bool:
         with old_code(self.base) as old:
-            there = [name for name in tests if self._now(name)]
+            there = [name for name in tests if exists(self.end, name)]
             git("-C", str(old), "checkout", git("rev-parse", self.end).strip(), "--", *there)
             return all_pass(part, changed, old)
 
