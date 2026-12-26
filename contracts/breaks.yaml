@@ -627,6 +627,10 @@ D4:
   file: worker/src/wellspace_worker/place_write.py
   change: '    if len(pieces) == 1 and len(pieces[0]) < FIRST_VIEW_LIMIT / 2:'
   to: '    if True:'
+- what: Detail is fetched together with the coarse view
+  file: web/packages/viewer/src/model.ts
+  change: this.tiles.errorTarget = Infinity
+  to: this.tiles.errorTarget = ERROR_PX
 D5:
 - what: A finished place can be changed
   file: server/src/wellspace/places/migrations/0001_initial.py
