@@ -30,8 +30,9 @@ keep() {
 # Starts the images that are there. $1 is the version from before, to see what changed.
 start() {
   docker compose up --detach --no-build --remove-orphans || return 1
+  # Not `grep -q`: it stops listening early, docker then ends with an error, and `pipefail` makes that a no.
   # A running proxy keeps the old Caddyfile, because git puts a new file in its place.
-  if ! git diff --quiet "$1" HEAD -- Caddyfile && docker compose config --services | grep -qx proxy; then
+  if ! git diff --quiet "$1" HEAD -- Caddyfile && docker compose config --services | grep -x proxy > /dev/null; then
     docker compose up --detach --no-build --no-deps --force-recreate proxy || return 1
   fi
   local end=$((SECONDS + ${WELLSPACE_PATIENCE_S:-120}))
@@ -46,7 +47,7 @@ well() {
   local expected running
   expected=$(docker compose config --services | grep -vx migrate | sort)
   running=$(docker compose ps --services --status running | grep -vx migrate | sort)
-  [ "$expected" = "$running" ] && docker compose ps server | grep -q '(healthy)'
+  [ "$expected" = "$running" ] && docker compose ps server | grep '(healthy)' > /dev/null
 }
 
 go_back() {

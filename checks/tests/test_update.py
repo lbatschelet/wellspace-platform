@@ -13,7 +13,8 @@ DOCKER = """#!/bin/bash
 echo "$*" >> "$STAGE/calls"
 case "$*" in
   "compose config --images") printf 'wellspace-server\\nwellspace-worker\\npostgres:17-alpine\\n' ;;
-  "compose config --services") printf 'server\\nmigrate\\nproxy\\n' ;;
+  # As the real one, it fails if nobody listens to the end.
+  "compose config --services") printf 'proxy\\n'; /bin/sleep 0.05; printf 'server\\nmigrate\\n' || exit 255 ;;
   "compose ps --services --status running") printf 'proxy\\nserver\\n' ;;
   "compose ps server") [ -e broken ] && echo 'server Restarting' || echo 'server Up (healthy)' ;;
   "compose build"*)
@@ -39,7 +40,7 @@ class Stage:
             **os.environ,
             "PATH": f"{tools}:{os.environ['PATH']}",
             "STAGE": str(folder),
-            "WELLSPACE_PATIENCE_S": "1",
+            "WELLSPACE_PATIENCE_S": "3",
             "GIT_CONFIG_GLOBAL": os.devnull,
         }
         self.git("init", "--quiet", "--initial-branch=main")
@@ -54,8 +55,10 @@ class Stage:
     def git(self, *command: str) -> str:
         who = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
         done = subprocess.run(
-            ["git", *who, *command], cwd=self.github, check=True, capture_output=True, text=True
-        )
+            # Without the settings of whoever runs this, who may have to confirm every commit.
+            ["git", *who, *command], cwd=self.github, env=self.environment,
+            check=True, capture_output=True, text=True,
+        )  # fmt: skip
         return done.stdout.strip()
 
     def release(self, name: str, *files: str) -> str:
