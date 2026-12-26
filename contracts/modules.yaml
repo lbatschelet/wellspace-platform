@@ -15,6 +15,9 @@ questiontypes:
     BaseQuestion.retired: {text: Kept for old answers and no longer asked}
     BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does"}
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
+    BaseQuestion.takes: {text: "Which kind of file it takes, or nothing"}
+    BaseQuestion.files: {text: The numbers of the files that an answer names}
+    BaseQuestion.for_others: {text: "What other participants may see of an answer, or nothing"}
     BaseQuestion.texts: {text: "Every text that participants read, with its place"}
     BaseQuestion.problems: {text: What has to be fixed before publishing}
     BaseQuestion.search: {text: Where a word may be found in its answers}
@@ -155,10 +158,13 @@ files:
     sweep: {text: "Deletes files whose answer never came, and what a crash left"}
   promises:
     K1: {text: "The same file sent twice is stored once and never answers to another visit. The same number with another content is refused"}
+    K2: {text: "A file is accepted only for a question that was shown to this visit and takes files, and only while the survey is open"}
     K3: {text: "An answer gets all the files it names or none. If one is missing, the phone is told to send it again"}
     K9: {text: Taking back a submission deletes its files from the disk}
     K10: {text: A file whose answer does not come is deleted 24 hours after it arrived}
+    K11: {text: "Participants never see the files of others, not even their number"}
     K12: {text: "If a visit, a project or the server has no more room, files are refused with a reason"}
+    K13: {text: "Nobody has to send a file: an answer in words is always enough"}
     K14: {text: Erasing a project leaves none of its files behind. Those of others stay}
 places:
   offers:
@@ -352,6 +358,7 @@ answers:
     Approval: {text: "Waiting, approved or rejected"}
     Shelf: {text: "What to look at: all, one kind of approval, or what was set aside"}
     start_visit: {text: Somebody opens a survey}
+    receive: {text: "Stores a file for a question of a visit, before the marker is sent"}
     submit: {text: Saves a marker with its answers}
     withdraw: {text: A participant takes a marker back}
     withdrawn: {text: Every marker that was ever taken back}
