@@ -9,8 +9,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, StringConstraints
 
-from wellspace.answers import review
-from wellspace.answers.review import Shelf
+from wellspace.answers.contract import Approval, Shelf
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
@@ -18,8 +17,10 @@ from wellspace.places import contract as places
 from wellspace.surveys.contract import SurveyDocument
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from wellspace.accounts.contract import Person
-    from wellspace.answers.models import Submission
+    from wellspace.answers.contract import Submission
     from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.contract import Survey
 
@@ -318,25 +319,23 @@ class SubmissionOut(Strict):
     survey_version: int
     language: str
     station: str
-    approval: Literal["waiting", "approved", "rejected"]
+    approval: Approval
     set_aside: str | None
     answers: list[AnswerOut]
 
     @classmethod
-    def of(cls, submission: Submission) -> Self:
-        note = review.note(submission)
+    def of(cls, submission: Submission, numbers: Mapping[UUID, int]) -> Self:
+        """`numbers` says which publication each version is."""
         return cls(
-            id=submission.pk,
+            id=submission.id,
             created_at=submission.created_at,
-            position=position_of(submission),
-            survey_version=submission.visit.survey_version.number,
-            language=submission.visit.language,
-            station=submission.visit.station,
+            position=submission.position,
+            survey_version=numbers[submission.version],
+            language=submission.language,
+            station=submission.station,
             approval=submission.approval,
-            set_aside=note.reason if note else None,
-            answers=[
-                AnswerOut(question=a.question, state=a.state, value=a.value) for a in submission.answers.all()
-            ],
+            set_aside=submission.set_aside,
+            answers=[AnswerOut(**asdict(answer)) for answer in submission.answers],
         )
 
 
@@ -350,7 +349,7 @@ class SelectionIn(Strict):
 
 
 class ApprovalIn(SelectionIn):
-    approval: Literal["waiting", "approved", "rejected"]
+    approval: Approval
 
 
 class SetAsideIn(SelectionIn):
@@ -359,10 +358,6 @@ class SetAsideIn(SelectionIn):
 
 def place_url(version: UUID) -> str:
     return f"/places/{version}/place.json"
-
-
-def position_of(submission: Submission) -> Position:
-    return Position.model_validate({"e": submission.e, "n": submission.n, "h": submission.h})
 
 
 class Page(Strict):

@@ -17,15 +17,14 @@ if TYPE_CHECKING:
 
     from wellspace.answers.models import Submission
     from wellspace.questiontypes.contract import Holds
-    from wellspace.surveys.contract import Survey, SurveyDocument
+    from wellspace.surveys.contract import SurveyDocument
 
 MOST_WORDS = 10
 
 
-def containing(found: QuerySet[Submission], survey: Survey, text: str) -> QuerySet[Submission]:
+def containing(found: QuerySet[Submission], document: SurveyDocument, text: str) -> QuerySet[Submission]:
     """Submissions in which every word appears: in the answers, the station or the reason for leaving out."""
     # The draft has everything that was ever published: nothing with answers can be deleted from it.
-    document = survey.document
     for word in text.split()[:MOST_WORDS]:
         stations = [station.key for station in document.stations if says(station.name, word)]
         reasons = SetAside.objects.filter(submission=OuterRef("pk"), undone_at=None, reason__icontains=word)

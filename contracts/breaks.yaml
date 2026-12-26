@@ -22,10 +22,8 @@ A2:
   to: slot.choices()[:slot.drawn()]
 - what: Drawn again when read
   file: server/src/wellspace/answers/services.py
-  change: '    return [Shown.model_validate(entry) for entry in visit.shown]'
-  to: |2-
-        q = surveys.read(visit.survey_version).questionnaire(visit.questionnaire)
-        return _draw(q) if q else []
+  change: '{entry["question"]: entry["required"] for entry in visit.shown}'
+  to: '{entry.question: entry.required for entry in _draw(_questionnaire(version.document, visit.station))}'
 - what: A new draw after a reload
   file: web/apps/survey/src/main.tsx
   change: 'session: kiosk ? forgetful() : lasting(prefix, window.sessionStorage)'
@@ -78,8 +76,8 @@ A6:
 - what: Shown although the owner does not allow it
   file: server/src/wellspace/answers/services.py
   change: |2
-        if not document.others_answers.shown:
-            submissions = submissions.none()
+        if not wishes.shown:
+            return []
   to: ''
 - what: Shown before approval
   file: server/src/wellspace/answers/services.py
@@ -90,9 +88,9 @@ A6:
   change: ).exclude(set_aside__in=ACTIVE_NOTES)
   to: )
 - what: Questions the owner did not choose are shown
-  file: server/src/wellspace/web/survey_api.py
-  change: if a.question in visible and
-  to: if
+  file: server/src/wellspace/answers/services.py
+  change: 'if answer.question in visible and '
+  to: 'if '
 A7:
 - what: Saved in two steps
   file: server/src/wellspace/answers/services.py
@@ -105,7 +103,7 @@ A8:
   file: server/src/wellspace/answers/services.py
   change: |2
         if saved:
-            return saved
+            return _confirmed(saved)
   to: |2
         if saved:
             raise NotFoundError
@@ -762,7 +760,7 @@ F3:
 - what: The station is missing
   file: server/src/wellspace/export/download.py
   change: |2
-                visit.station,
+                submission.station,
   to: |2
                 "",
 - what: The place version is missing
@@ -775,15 +773,15 @@ F4:
 - what: East and north swapped
   file: server/src/wellspace/export/download.py
   change: |2-
-                submission.e,
-                submission.n,
+                submission.position.e,
+                submission.position.n,
   to: |2-
-                submission.n,
-                submission.e,
+                submission.position.n,
+                submission.position.e,
 - what: No height
   file: server/src/wellspace/export/download.py
   change: |2
-                submission.h,
+                submission.position.h,
   to: |2
                 None,
 F5:
@@ -801,7 +799,7 @@ F6:
         notes = Prefetch(
 - what: The reason is missing
   file: server/src/wellspace/export/download.py
-  change: '            note.reason if note else "",'
+  change: '            submission.set_aside or "",'
   to: '            "",'
 F7:
 - what: Only the newest version is in the codebook
@@ -814,9 +812,9 @@ F7:
   to: '    for language in sorted(text)[:1]:'
 F8:
 - what: The order is up to chance
-  file: server/src/wellspace/export/download.py
-  change: 'key=lambda s: (s.created_at, s.pk))'
-  to: 'key=lambda s: __import__("random").random())'
+  file: server/src/wellspace/answers/review.py
+  change: .order_by("created_at", "pk")
+  to: .order_by("?")
 - what: The time of the download is in the file
   file: server/src/wellspace/export/download.py
   change: '"{name}-{file}.csv", _NO_TIME)'
@@ -1294,3 +1292,97 @@ S10:
   to: |2-
         [_newest(row) for row in rows]
         return [Summary(*row) for row in rows.annotate
+N1:
+- what: Consent is not needed
+  file: server/src/wellspace/answers/services.py
+  change: '    if needs_consent and not consent:'
+  to: '    if False:'
+- what: An unknown station shows the default questionnaire
+  file: server/src/wellspace/answers/services.py
+  change: |2-
+            if station is None:
+                raise NotFoundError
+            key = station.questionnaire or key
+  to: '        key = (station and station.questionnaire) or key'
+N2:
+- what: Only the first mistake is named
+  file: server/src/wellspace/answers/services.py
+  change: '            found.append(Problem('
+  to: '            raise RefusedError([Problem('
+N3:
+- what: Confirmed to anybody
+  file: server/src/wellspace/answers/services.py
+  change: '    saved = Submission.objects.filter(pk=submission_id, visit=visit).first()'
+  to: '    saved = Submission.objects.filter(pk=submission_id).first()'
+N4:
+- what: Still on the lists of the studio
+  file: server/src/wellspace/answers/review.py
+  change: |-
+    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
+        if shelf
+  to: |-
+    found = models.Submission.objects.filter(survey_id=survey.id)
+        if shelf
+- what: Still counted
+  file: server/src/wellspace/answers/review.py
+  change: filter(survey_id__in=ids, withdrawn_at=None)
+  to: filter(survey_id__in=ids)
+N5:
+- what: Shown before approval
+  file: server/src/wellspace/answers/services.py
+  change: approval=Submission.Approval.APPROVED, withdrawn_at=None
+  to: withdrawn_at=None
+- what: Skipped answers are shown
+  file: server/src/wellspace/answers/services.py
+  change: ' and answer.state == Answer.State.ANSWERED'
+  to: ''
+N6:
+- what: Reviewers decide
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        who.require_owner()
+  to: ''
+N7:
+- what: What does not belong is passed over
+  file: server/src/wellspace/answers/review.py
+  change: |2
+        if found.count() != len(set(ids)):
+            raise NotFoundError
+  to: ''
+- what: One named twice is an error
+  file: server/src/wellspace/answers/review.py
+  change: len(set(ids))
+  to: len(ids)
+N8:
+- what: The second reason is an error
+  file: server/src/wellspace/answers/review.py
+  change: bulk_create(notes, ignore_conflicts=True)
+  to: bulk_create(notes)
+N9:
+- what: One word is enough
+  file: server/src/wellspace/answers/search.py
+  change: |2-
+            found = found.filter(
+                Exists
+  to: |2-
+            found = found | found.filter(
+                Exists
+- what: Reasons are not searched
+  file: server/src/wellspace/answers/search.py
+  change: ' | Exists(reasons)'
+  to: ''
+N10:
+- what: One question per submission
+  file: server/src/wellspace/answers/review.py
+  change: .select_related("visit")
+  to: ''
+N11:
+- what: Everything goes
+  file: server/src/wellspace/surveys/published.py
+  change: SurveyVersion.objects.filter(survey__project_id=project_id)
+  to: SurveyVersion.objects.all()
+- what: Visits without an answer stay
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        Visit.objects.filter(survey_version_id__in=versions).delete()
+  to: ''

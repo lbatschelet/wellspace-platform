@@ -1,6 +1,6 @@
 """Work that nobody clicks for."""
 
-from wellspace.answers import services as answers
+from wellspace.answers import contract as answers
 from wellspace.common import limits
 from wellspace.common.database import erasing
 from wellspace.places import contract as places

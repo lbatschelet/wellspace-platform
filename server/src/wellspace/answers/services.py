@@ -11,7 +11,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from pydantic import JsonValue
 
-from wellspace.answers.models import ACTIVE_NOTES, Answer, Submission, Visit
+from wellspace.answers.models import ACTIVE_NOTES, Answer, Submission, Visit, position_of
 from wellspace.common import geometry
 from wellspace.common.database import erasing
 from wellspace.common.errors import NotFoundError, Problem, RefusedError, refuse
@@ -22,11 +22,13 @@ from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
-    from django.db.models import QuerySet
+    from datetime import datetime
 
+    from wellspace.questiontypes.contract import Question
     from wellspace.surveys.contract import Questionnaire, SurveyDocument, Version
 
 _random = random.SystemRandom()
+MOST_OTHERS = 5000
 
 
 class Shown(Strict):
@@ -48,6 +50,22 @@ class GivenAnswer(Strict):
     question: str
     state: Literal["answered", "skipped", "untouched"]
     value: JsonValue = None
+
+
+@dataclass(frozen=True, slots=True)
+class Saved:
+    id: UUID
+    at: datetime
+    waits_for_approval: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Other:
+    """What participants see of somebody else's submission."""
+
+    id: UUID
+    position: Position
+    answers: dict[str, JsonValue]
 
 
 class NewSubmission(Strict):
@@ -84,10 +102,8 @@ def _questionnaire(document: SurveyDocument, station_key: str | None) -> Questio
         if station is None:
             raise NotFoundError
         key = station.questionnaire or key
-    questionnaire = document.questionnaire(key)
-    if questionnaire is None:
-        raise NotFoundError
-    return questionnaire
+    # Only surveys whose questionnaires exist can be published.
+    return next(entry for entry in document.questionnaires if entry.key == key)
 
 
 def _draw(questionnaire: Questionnaire) -> list[Shown]:
@@ -98,10 +114,6 @@ def _draw(questionnaire: Questionnaire) -> list[Shown]:
     return shown
 
 
-def shown_in(visit: Visit) -> list[Shown]:
-    return [Shown.model_validate(entry) for entry in visit.shown]
-
-
 def _visit(key: str, visit_id: UUID) -> tuple[Visit, Version]:
     surveys.unlock(key)
     visit = Visit.objects.filter(pk=visit_id).first()
@@ -110,23 +122,27 @@ def _visit(key: str, visit_id: UUID) -> tuple[Visit, Version]:
     return visit, surveys.version(key, visit.survey_version_id)
 
 
-def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
+def submit(key: str, submission_id: UUID, new: NewSubmission) -> Saved:
     """Saves everything or nothing. Sending the same submission again changes nothing."""
     visit, version = _visit(key, new.visit)
     saved = Submission.objects.filter(pk=submission_id, visit=visit).first()
     if saved:
-        return saved
+        return _confirmed(saved)
     if not version.takes_answers:
         raise surveys.ClosedError(version.document)
     rows = _checked(visit, version, new)
     try:
-        return _save(visit, version, submission_id, new.position, rows)
+        return _confirmed(_save(visit, version, submission_id, new.position, rows))
     except IntegrityError:
         # The same submission arrived twice at the same moment, and the other one was faster.
         twin = Submission.objects.filter(pk=submission_id, visit=visit).first()
         if twin is None:
             raise NotFoundError from None
-        return twin
+        return _confirmed(twin)
+
+
+def _confirmed(saved: Submission) -> Saved:
+    return Saved(saved.pk, saved.created_at, saved.approval == Submission.Approval.WAITING)
 
 
 @transaction.atomic
@@ -152,15 +168,16 @@ def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]
     boundary = places.boundary(version.place)
     if not geometry.contains(boundary, (new.position.e, new.position.n)):
         raise refuse("outside", "This spot lies outside the area of the survey.", "position")
-    shown = {entry.question: entry.required for entry in shown_in(visit)}
+    shown = {entry["question"]: entry["required"] for entry in visit.shown}
     given = {answer.question: answer for answer in new.answers}
     if len(given) != len(new.answers) or given.keys() - shown.keys():
         raise refuse("not_shown", "There are answers to questions that were not shown.", "answers")
+    questions = {question.key: question for question in version.document.questions}
     rows, found = [], []
     for key, required in shown.items():
         answer = given.get(key, GivenAnswer(question=key, state="skipped"))
         try:
-            rows.append(_row(version.document, answer, required=required))
+            rows.append(_row(questions[key], answer, required=required))
         except InvalidAnswerError as error:
             found.append(Problem("invalid_answer", str(error), f"answers.{key}"))
     if found:
@@ -168,10 +185,7 @@ def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]
     return rows
 
 
-def _row(document: SurveyDocument, answer: GivenAnswer, *, required: bool) -> Answer:
-    question = document.question(answer.question)
-    if question is None:
-        raise InvalidAnswerError(f"{answer.question}: unknown question")
+def _row(question: Question, answer: GivenAnswer, *, required: bool) -> Answer:
     if answer.state == "answered":
         return Answer(question=answer.question, state=answer.state, value=question.check(answer.value))
     if required:
@@ -193,17 +207,30 @@ def withdraw(key: str, submission_id: UUID, visit_id: UUID) -> None:
             Submission.objects.filter(pk=found.pk).update(withdrawn_at=timezone.now(), e=None, n=None, h=None)
 
 
-def visible_to_participants(
-    version: Version, limit: int = 5000
-) -> tuple[SurveyDocument, QuerySet[Submission]]:
-    """Approved answers, newest first, if the owner shows them at all."""
-    document = version.document
-    submissions = Submission.objects.filter(
+def others(version: Version) -> list[Other]:
+    """The newest first, if the owner shows them at all.
+
+    Of each only the chosen questions, and the one that colours the markers.
+    """
+    wishes = version.document.others_answers
+    if not wishes.shown:
+        return []
+    visible = {*wishes.questions, version.document.marker_question}
+    rows = Submission.objects.filter(
         survey_id=version.survey, approval=Submission.Approval.APPROVED, withdrawn_at=None
     ).exclude(set_aside__in=ACTIVE_NOTES)
-    if not document.others_answers.shown:
-        submissions = submissions.none()
-    return document, submissions.prefetch_related("answers").order_by("-created_at")[:limit]
+    return [
+        Other(
+            id=row.pk,
+            position=position_of(row),
+            answers={
+                answer.question: answer.value
+                for answer in row.answers.all()
+                if answer.question in visible and answer.state == Answer.State.ANSWERED
+            },
+        )
+        for row in rows.prefetch_related("answers").order_by("-created_at", "pk")[:MOST_OTHERS]
+    ]
 
 
 def erase(project_id: UUID) -> None:

@@ -10,14 +10,14 @@ from uuid import UUID
 from django.http import HttpRequest
 from ninja import Router, Status
 
-from wellspace.answers import services as answers
+from wellspace.answers import contract as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
 from wellspace.questiontypes.contract import Question
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.contract import Palette
 from wellspace.web import guard
-from wellspace.web.schemas import ProjectLook, place_url, position_of
+from wellspace.web.schemas import ProjectLook, place_url
 
 if TYPE_CHECKING:
     from wellspace.surveys.contract import SurveyDocument, Version
@@ -133,7 +133,7 @@ def start_visit(request: HttpRequest, key: str, body: VisitIn) -> Status[VisitOu
 def submit(request: HttpRequest, key: str, submission: UUID, body: answers.NewSubmission) -> SavedOut:
     guard.limit(request, guard.SUBMISSIONS)
     saved = answers.submit(key, submission, body)
-    return SavedOut(id=saved.pk, saved_at=saved.created_at, waits_for_approval=saved.approval == "waiting")
+    return SavedOut(id=saved.id, saved_at=saved.at, waits_for_approval=saved.waits_for_approval)
 
 
 @router.delete("/{key}/submissions/{submission}", response={204: None})
@@ -145,17 +145,5 @@ def withdraw(request: HttpRequest, key: str, submission: UUID, visit: UUID) -> S
 
 @router.get("/{key}/answers", response=list[OthersAnswer])
 def others_answers(request: HttpRequest, key: str) -> list[OthersAnswer]:
-    document, submissions = answers.visible_to_participants(surveys.for_participants(key))
-    visible = {*document.others_answers.questions, document.marker_question}
-    return [
-        OthersAnswer(
-            id=submission.pk,
-            position=position_of(submission),
-            answers={
-                a.question: a.value
-                for a in submission.answers.all()
-                if a.question in visible and a.state == "answered"
-            },
-        )
-        for submission in submissions
-    ]
+    found = answers.others(surveys.for_participants(key))
+    return [OthersAnswer(id=other.id, position=other.position, answers=other.answers) for other in found]

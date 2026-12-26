@@ -11,7 +11,7 @@ import pytest
 from django.test import Client
 
 from tests.world import INSIDE, Visit, World, document, fixed
-from wellspace.answers import review
+from wellspace.answers import contract as answers
 from wellspace.answers.models import Submission
 from wellspace.common.database import erasing
 from wellspace.common.errors import NotAllowedError
@@ -22,7 +22,7 @@ from wellspace.surveys import contract as surveys
 Rows = list[dict[str, str]]
 
 
-def unpack(world: World, survey: UUID, shelf: review.Shelf = "all") -> dict[str, Rows]:
+def unpack(world: World, survey: UUID, shelf: answers.Shelf = "all") -> dict[str, Rows]:
     _, content = download(world.access, survey, shelf)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         return {
@@ -120,7 +120,7 @@ def test_times_in_utc_and_swiss_time(world: World, survey: UUID) -> None:
 def test_answers_set_aside_are_marked(world: World, survey: UUID, visitor: Client) -> None:
     Visit(visitor).submit()
     first = Submission.objects.order_by("created_at")[0]
-    review.set_aside(world.access, survey, [first.pk], "Testlauf")
+    answers.set_aside(world.access, survey, [first.pk], "Testlauf")
     rows = unpack(world, survey)["submissions"]
     assert [(row["set_aside"], row["set_aside_reason"]) for row in rows] == [("1", "Testlauf"), ("0", "")]
 
@@ -189,7 +189,7 @@ def test_a_filtered_download_says_so(world: World, survey: UUID, visitor: Client
     name, _ = download(world.access, survey, "approved")
     assert name == "wellspace-hitze-only-approved.zip"
     assert unpack(world, survey, "approved")["submissions"] == []
-    review.decide(world.access, survey, [Submission.objects.get().pk], "approved")
+    answers.decide(world.access, survey, [Submission.objects.get().pk], "approved")
     Visit(visitor).submit()
     [row] = unpack(world, survey, "approved")["submissions"]
     assert row["selection"] == "approved"

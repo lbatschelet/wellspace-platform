@@ -174,10 +174,6 @@ name = "Only answers touches the tables of answers"
 type = "protected"
 protected_modules = ["wellspace.answers.models"]
 allowed_importers = ["wellspace.answers"]
-ignored_imports = [
-  "wellspace.export.download -> wellspace.answers.models",
-  "wellspace.web.schemas -> wellspace.answers.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "circles"

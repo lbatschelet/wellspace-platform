@@ -11,7 +11,7 @@ from django.utils import timezone
 from pytest_django.fixtures import Settings
 
 from tests.world import ANSWERS, INSIDE, Visit, World, codes, document, fixed, send
-from wellspace.answers import review
+from wellspace.answers import contract as answers
 from wellspace.answers.models import Answer, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common import limits
@@ -107,12 +107,12 @@ def test_others_answers_need_permission_and_approval(world: World, visitor: Clie
         visit.submit()
         url = f"/api/survey/{version.key}/answers"
         assert visitor.get(url).json() == []
-        review.decide(world.access, version.survey, [visit.last], "approved")
+        answers.decide(world.access, version.survey, [visit.last], "approved")
     assert visitor.get("/api/survey/hidden/answers").json() == []
     [other] = visitor.get("/api/survey/shown/answers").json()
     # The colour question and the chosen one, but not the free text.
     assert other["answers"] == {"mood": 80.0, "why": {"options": ["shade"], "other": None}}
-    review.set_aside(world.access, shown.survey, [Submission.objects.get(survey_id=shown.survey).pk], "Test")
+    answers.set_aside(world.access, shown.survey, [Submission.objects.get(survey_id=shown.survey).pk], "Test")
     assert visitor.get("/api/survey/shown/answers").json() == []
 
 

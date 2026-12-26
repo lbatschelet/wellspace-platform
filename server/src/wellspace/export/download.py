@@ -9,8 +9,7 @@ from datetime import UTC, datetime, tzinfo
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from wellspace.answers import review
-from wellspace.answers import services as answers
+from wellspace.answers import contract as answers
 from wellspace.common.errors import NotAllowedError
 from wellspace.export import codebook, table
 from wellspace.places import contract as places
@@ -20,7 +19,7 @@ from wellspace.surveys import contract as surveys
 if TYPE_CHECKING:
     from uuid import UUID
 
-    from wellspace.answers.models import Answer, Submission
+    from wellspace.answers.contract import Answer, Shelf, Submission
     from wellspace.projects.contract import Access
     from wellspace.questiontypes.contract import Cell, Question
     from wellspace.surveys.contract import Survey, SurveyDocument, Version
@@ -75,13 +74,12 @@ class _Column:
 
 
 class _Export:
-    def __init__(self, who: Access, survey: Survey, shelf: review.Shelf) -> None:
+    def __init__(self, who: Access, survey: Survey, shelf: Shelf) -> None:
         self.survey = survey
         self.shelf = shelf
         self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
         self.places = places.versions({version.place for version in self.versions.values()})
-        found = review.submissions(who, survey.id, shelf)
-        self.submissions = sorted(found, key=lambda s: (s.created_at, s.pk))
+        self.submissions = answers.submissions(who, survey.id, shelf)
         self.questions = self._questions()
 
     def _questions(self) -> dict[str, list[str]]:
@@ -94,32 +92,32 @@ class _Export:
         return found
 
     def version(self, submission: Submission) -> Version:
-        return self.versions[submission.visit.survey_version_id]
+        return self.versions[submission.version]
 
     def document(self, submission: Submission) -> SurveyDocument:
         return self.version(submission).document
 
     def base(self, submission: Submission) -> list[Cell]:
-        visit, version, note = submission.visit, self.version(submission), review.note(submission)
+        version = self.version(submission)
         return [
             FORMAT,
             self.shelf,
-            str(submission.pk),
-            str(visit.pk),
+            str(submission.id),
+            str(submission.visit),
             self.survey.key,
             version.number,
             self.places[version.place].number,
-            visit.language,
-            visit.station,
-            visit.questionnaire,
-            submission.e,
-            submission.n,
-            submission.h,
+            submission.language,
+            submission.station,
+            submission.questionnaire,
+            submission.position.e,
+            submission.position.n,
+            submission.position.h,
             _time(submission.created_at, UTC),
             _time(submission.created_at, SWISS_TIME),
             submission.approval,
-            int(note is not None),
-            note.reason if note else "",
+            int(submission.set_aside is not None),
+            submission.set_aside or "",
         ]
 
     def per_submission(self) -> bytes:
@@ -133,7 +131,7 @@ class _Export:
         return [f"answer__{key}__state", *(column.name for column in columns if column.question == key)]
 
     def _wide(self, submission: Submission) -> list[Cell]:
-        given = {answer.question: answer for answer in submission.answers.all()}
+        given = {answer.question: answer for answer in submission.answers}
         cells: list[Cell] = []
         for key, parts in self.questions.items():
             answer = given.get(key)
@@ -147,9 +145,9 @@ class _Export:
 
     def _long(self, submission: Submission) -> list[list[Cell]]:
         document, base = self.document(submission), self.base(submission)
-        given = {answer.question: answer for answer in submission.answers.all()}
+        given = {answer.question: answer for answer in submission.answers}
         rows: list[list[Cell]] = []
-        for position, shown in enumerate(answers.shown_in(submission.visit), start=1):
+        for position, shown in enumerate(submission.shown, start=1):
             question, answer = document.question(shown.question), given.get(shown.question)
             if question is None or answer is None:
                 continue
@@ -182,7 +180,7 @@ def _parts(question: Question | None, answer: Answer | None) -> dict[str, Cell]:
     return dict(zip(question.columns(), question.cells(answer.value), strict=True))
 
 
-def download(who: Access, survey_id: UUID, shelf: review.Shelf = "all") -> tuple[str, bytes]:
+def download(who: Access, survey_id: UUID, shelf: Shelf = "all") -> tuple[str, bytes]:
     """File name and content. A download of only part of the answers says so in both."""
     if not who.may_download:
         raise NotAllowedError

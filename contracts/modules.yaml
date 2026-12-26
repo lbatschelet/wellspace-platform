@@ -286,7 +286,6 @@ surveys:
     S9: {text: A place is public exactly as long as participants can take part in a survey that shows it}
     S10: {text: "Lists take the same number of questions to the database, however long they are"}
 answers:
-  open: comes next
   offers:
     Shown: {text: A question that a visit was shown}
     Shown.question: {text: Its key}

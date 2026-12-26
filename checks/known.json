@@ -19,8 +19,6 @@
   "uncovered": {
     "server/src/wellspace/accounts/models.py": 2,
     "server/src/wellspace/answers/models.py": 4,
-    "server/src/wellspace/answers/review.py": 2,
-    "server/src/wellspace/answers/services.py": 4,
     "server/src/wellspace/common/models.py": 1,
     "server/src/wellspace/config/management/commands/caretaker.py": 3,
     "server/src/wellspace/config/management/commands/create_administrator.py": 3,
