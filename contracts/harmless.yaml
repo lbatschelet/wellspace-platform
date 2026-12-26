@@ -280,3 +280,11 @@
   change: 'post_migrate.connect(put_in_place, sender=self)'
   to: 'post_migrate.connect(put_in_place, )'
   because: The texts are then put in place once for every module instead of once. Doing it again changes nothing.
+- file: web/packages/questions/src/voice/view.tsx
+  change: 'const gone = useRef(false)'
+  to: 'const gone = useRef(true)'
+  because: It is set as soon as the question is on the page, before anybody can record.
+- file: web/packages/questions/src/file/useFile.ts
+  change: 'const latest = useRef({ value, onChange })'
+  to: 'const latest = useRef({})'
+  because: It is filled as soon as the question is on the page. The first value is only there for the compiler.
