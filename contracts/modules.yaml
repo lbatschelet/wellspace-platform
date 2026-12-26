@@ -303,7 +303,6 @@ surveys:
     Questionnaire: {text: Questions that are shown together}
     Questionnaire.key: {text: Its name in the download}
     Questionnaire.name: {text: Its name for the owner. Participants never see it}
-    Questionnaire.display: {text: "All on one page, or one after the other"}
     Questionnaire.slots: {text: Its steps. Each says which questions it may show and how many are drawn}
     Questionnaire.retired: {text: Kept for old answers and no longer shown}
     Questionnaire.questions: {text: Every question it may show}
@@ -386,7 +385,6 @@ answers:
     Begun: {text: A visit that just began}
     Begun.id: {text: "A random number, nothing about the person"}
     Begun.version: {text: Which publication of the survey it shows}
-    Begun.display: {text: "All questions on one page, or one after the other"}
     Begun.shown: {text: The questions that were drawn for it}
     NewSubmission: {text: "A marker with its answers, as a phone sends it"}
     NewSubmission.visit: {text: The visit it belongs to}
