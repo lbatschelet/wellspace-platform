@@ -102,7 +102,7 @@ forbidden_modules = ["wellspace", "django", "psycopg"]
 id = "uploads-offline"
 name = "Code that opens uploads cannot reach the internet"
 type = "forbidden"
-source_modules = ["wellspace_worker.model", "wellspace_worker.photos"]
+source_modules = ["wellspace_worker.model", "wellspace_worker.files"]
 forbidden_modules = ["httpx", "wellspace_worker.area"]
 
 [[tool.importlinter.contracts]]
