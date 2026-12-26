@@ -95,9 +95,7 @@ def _unpack(packed: dict[str, Any], data: bytes) -> bytes:
         )
     count, stride = packed["count"], packed["byteStride"]
     if packed["mode"] == "ATTRIBUTES":
-        # The decoder fills one item of this type per corner, so the type has to be as wide as the row.
-        row = np.dtype((np.void, stride))
-        return bytes(meshoptimizer.decode_vertex_buffer(count, stride, data, row).tobytes())
+        return bytes(meshoptimizer.decode_vertex_buffer(count, stride, data).tobytes())
     triangles = packed["mode"] == "TRIANGLES"
     decode = meshoptimizer.decode_index_buffer if triangles else meshoptimizer.decode_index_sequence
     indices = decode(count, np.dtype(np.uint32).itemsize, data)

@@ -32,7 +32,7 @@ def import_model(task: dict[str, Any], folder: Path) -> Imported:
     # A GLB always counts as y up while its nodes are applied; "z" means the author drew it lying on its side.
     turn = FROM_Y_UP if task["up_axis"] == "y" else np.eye(4)
     parts = [mesh.part.moved(turn) for mesh in read_glb(data)]
-    model = np.array([point["model"] for point in task["reference_points"]], dtype=np.float64)
+    model = np.array([point["model"] for point in task["reference_points"]])
     real = np.array([[p["position"][key] for key in "enh"] for p in task["reference_points"]])
     origin = np.floor(real.mean(axis=0))
 

@@ -36,7 +36,7 @@ class Box:
     def around(cls, window: Window, height: float) -> "Box":
         middle = np.array([[*window.middle, height]])
         half = np.hypot(window.east - window.west, window.north - window.south) / 2
-        corners = np.radians(swiss.to_degrees(window.corners)[:, :2])
+        corners = np.radians(swiss.to_degrees(window.corners))
         return cls(
             swiss.to_globe(middle)[0], float(half), np.array([corners.min(axis=0), corners.max(axis=0)])
         )
@@ -47,7 +47,7 @@ class Box:
             (w, s), (e, n) = self.lonlat
             return bool(west <= e and w <= east and south <= n and s <= north)
         if "box" in volume:
-            numbers = np.array(volume["box"], dtype=float)
+            numbers = np.array(volume["box"])
             axes = numbers[3:].reshape(3, 3)
             lengths = np.linalg.norm(axes, axis=1)
             along = np.abs(axes @ (self.centre - numbers[:3])) / np.maximum(lengths, 1e-9)

@@ -35,7 +35,7 @@ def read_terrain(fetcher: Fetcher, address: str, zoom: int, window: Window) -> P
 
 def _tiles(window: Window, zoom: int) -> list[tuple[int, int]]:
     width = 180 / 2**zoom
-    degrees = swiss.to_degrees(window.corners)[:, :2] - WORLD_CORNER
+    degrees = swiss.to_degrees(window.corners) - WORLD_CORNER
     first = np.floor(degrees.min(axis=0) / width).astype(int)
     last = np.floor(degrees.max(axis=0) / width).astype(int)
     return [(int(x), int(y)) for x in range(first[0], last[0] + 1) for y in range(first[1], last[1] + 1)]
