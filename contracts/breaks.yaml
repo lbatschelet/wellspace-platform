@@ -89,8 +89,8 @@ A6:
   to: )
 - what: Questions the owner did not choose are shown
   file: server/src/wellspace/answers/services.py
-  change: 'if answer.question in visible and '
-  to: 'if '
+  change: ' if answer.question in visible]'
+  to: ']'
 A7:
 - what: Saved in two steps
   file: server/src/wellspace/answers/services.py
@@ -1507,8 +1507,13 @@ N5:
   to: withdrawn_at=None
 - what: Skipped answers are shown
   file: server/src/wellspace/answers/services.py
-  change: ' and answer.state == Answer.State.ANSWERED'
-  to: ''
+  change: |2-
+            if answer.state == Answer.State.ANSWERED
+        }
+        return {key: value for key, value in seen.items() if value is not None}
+  to: |2-
+        }
+        return seen
 N6:
 - what: Reviewers decide
   file: server/src/wellspace/answers/review.py
@@ -1578,7 +1583,7 @@ X1:
 - what: Nobody learns of it
   file: server/src/wellspace/export/download.py
   change: |2
-        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
+        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "photos": with_photos})
   to: ''
 X2:
 - what: Versions are read before the answers
