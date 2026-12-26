@@ -33,14 +33,14 @@ enforces every rule it can; the last column says which check does.
 
 ## Tests
 
-| Rule                                                                                            | Checked by               |
-| ----------------------------------------------------------------------------------------------- | ------------------------ |
-| Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open | `tests/test_promises.py` |
-| Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it        | `make breaks`, CI        |
-| A bug fix starts with a test that fails                                                         | review                   |
-| Tests use a real PostgreSQL, not a stand-in                                                     | CI                       |
-| At least 90 % of server lines are covered. This is a floor, not a goal                          | CI                       |
-| Tests never use the internet                                                                    | CI                       |
+| Rule                                                                                            | Checked by                                                    |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open | `tests/test_promises.py`                                      |
+| Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it        | `make breaks`, CI                                             |
+| A bug fix starts with a test that fails                                                         | review                                                        |
+| Tests use a real PostgreSQL, not a stand-in                                                     | CI                                                            |
+| At least 90 % of server lines are covered. This is a floor, not a goal                          | CI                                                            |
+| Tests never use the internet: every connection to another computer is refused                   | pytest-socket, `web/tests/offline.ts`, the browser's settings |
 
 In Python a promise is named with `@pytest.mark.promise("A7")`, in TypeScript by putting `[A7]` in the
 test's name.

@@ -25,6 +25,7 @@ dev = [
   "mypy>=1.18",
   "pytest>=9",
   "pytest-cov>=7.1",
+  "pytest-socket>=0.8.1",
   "ruff>=0.17",
   "types-jsonschema",
 ]
@@ -67,7 +68,7 @@ follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -ra"
+addopts = "--strict-markers --strict-config -ra --allow-hosts=127.0.0.1,::1"
 markers = ["promise(id): the test proves this promise from contracts/promises.yaml"]
 filterwarnings = ["error"]
 
