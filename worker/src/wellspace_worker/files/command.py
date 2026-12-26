@@ -1,4 +1,4 @@
-"""The command `wellspace-photos`: waits for photos and leaves a clean copy of each.
+"""The command `wellspace-files`: waits for photos and leaves a clean copy of each.
 
 incoming/<number>             as it came, written by the application
 cleaned/<number>.jpg          the copy
@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from wellspace_worker.jobs import Limits, run_alone
-from wellspace_worker.photos.one_photo import UNREADABLE
+from wellspace_worker.files.one_photo import UNREADABLE
 
 PAUSE_S = 1.0
 MOST_ATTEMPTS = 3
@@ -42,7 +42,7 @@ class Cleaner:
 
     def _in_own_process(self, photo: Path) -> int | None:
         copy = self.cleaned / f"{photo.name}.jpg"
-        return run_alone("wellspace_worker.photos.one_photo", photo, copy, limits=self.limits)
+        return run_alone("wellspace_worker.files.one_photo", photo, copy, limits=self.limits)
 
 
 def _arrived(photo: Path) -> float:
@@ -54,7 +54,7 @@ def _arrived(photo: Path) -> float:
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="wellspace-photos", description="Cleans photos of participants.")
+    parser = argparse.ArgumentParser(prog="wellspace-files", description="Cleans photos of participants.")
     parser.add_argument("exchange", type=Path, help="the folder shared with the application")
     parser.add_argument("--once", action="store_true", help="stop when nothing is waiting")
     parser.add_argument("--memory-mb", type=int, default=2500, help="most memory for one photo")

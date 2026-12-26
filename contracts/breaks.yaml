@@ -1432,12 +1432,12 @@ K3:
   to: ', question=question)'
 K4:
 - what: The helper that opens photos reaches the internet
-  file: worker/src/wellspace_worker/photos/one_photo.py
+  file: worker/src/wellspace_worker/files/one_photo.py
   change: '    forbid_internet()'
   to: ''
 K5:
 - what: The colour profile goes over, and with it whatever somebody hid there
-  file: worker/src/wellspace_worker/photos/one_photo.py
+  file: worker/src/wellspace_worker/files/one_photo.py
   change: '"JPEG", quality=QUALITY)'
   to: '"JPEG", quality=QUALITY, icc_profile=Image.open(source).info.get("icc_profile"))'
 K6:
@@ -1455,7 +1455,7 @@ K7:
   change: 'if not disk.has_arrived(row.pk)]'
   to: 'if False]'
 - what: A photo that crashes the helper is tried again without end
-  file: worker/src/wellspace_worker/photos/command.py
+  file: worker/src/wellspace_worker/files/command.py
   change: 'if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:'
   to: 'if ended == UNREADABLE:'
 K8:

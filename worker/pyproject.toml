@@ -19,7 +19,7 @@ dependencies = [
 
 [project.scripts]
 wellspace-worker = "wellspace_worker.command:main"
-wellspace-photos = "wellspace_worker.photos.command:main"
+wellspace-files = "wellspace_worker.files.command:main"
 
 [dependency-groups]
 dev = [

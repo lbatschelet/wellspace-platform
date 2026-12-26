@@ -81,5 +81,5 @@ Both scripts are tested with every change: `checks/whole_platform.py` loses ever
 | Is everything running? | `docker compose ps` |
 | What did the application say? | `docker compose logs server --tail 100` |
 | An import is stuck | `docker compose logs worker-models worker-areas caretaker --tail 100` |
-| Photos stay “being prepared” | `docker compose logs photos caretaker --tail 100` |
+| Photos stay “being prepared” | `docker compose logs files caretaker --tail 100` |
 | Does a map source still deliver? | `docker compose run --rm worker-areas --check-source swisstopo` |

@@ -13,10 +13,9 @@ import pytest
 from PIL import Image, PngImagePlugin
 from PIL.JpegImagePlugin import JpegImageFile
 
-from wellspace_worker.files import faces
 from wellspace_worker.jobs import Limits
-from wellspace_worker.photos import command, one_photo
-from wellspace_worker.photos.command import Cleaner
+from wellspace_worker.files import command, faces, one_photo
+from wellspace_worker.files.command import Cleaner
 
 # Eileen Collins, photographed by NASA, which put the picture into the public domain.
 PORTRAIT = Path(__file__).parent / "recorded" / "collins.jpg"
@@ -280,7 +279,7 @@ def test_a_photo_that_always_crashes_is_given_up_after_three_times(tmp_path: Pat
         cleaner.clean(first)
     assert cleaner.waiting() == [second]
     assert (tmp_path / "cleaned" / "b.unreadable").exists()
-    module = ["-m", "wellspace_worker.photos.one_photo"]
+    module = ["-m", "wellspace_worker.files.one_photo"]
     files = [str(first), str(tmp_path / "cleaned" / "b.jpg")]
     assert asked == [([*module, *files, "700", "9"], {"check": False, "timeout": 9})] * 3
 
@@ -305,7 +304,7 @@ def test_the_command_explains_itself(capsys: pytest.CaptureFixture[str]) -> None
     with pytest.raises(SystemExit):
         command.main(["--help"])
     words = " ".join(capsys.readouterr().out.split())
-    assert words.startswith("usage: wellspace-photos [-h]")
+    assert words.startswith("usage: wellspace-files [-h]")
     for explanation in (
         "Cleans photos of participants.",
         "exchange the folder shared with the application",
