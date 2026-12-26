@@ -9,6 +9,9 @@ export const A_TO_M = {
     'Ein Projekt enthält deine Umfragen, Orte und Antworten. Lege unten das erste an.',
   'A station is a spot with its own link and QR code, for example on a poster. The survey then opens looking at that spot.':
     'Eine Station ist eine Stelle mit eigenem Link und QR-Code, zum Beispiel auf einem Plakat. Die Umfrage öffnet sich dann mit Blick auf diese Stelle.',
+  'About the person': 'Zur Person',
+  'About the person: asked only once, with the first spot':
+    'Zur Person: nur einmal gefragt, bei der ersten Stelle',
   Actions: 'Aktionen',
   'Add a question': 'Frage hinzufügen',
   'Add a question …': 'Frage hinzufügen …',

@@ -4,7 +4,7 @@ import { LocalText, QUESTION_TYPES, toKey } from '@wellspace/questions/editors'
 import { useState } from 'react'
 
 import { NameForm } from '../ui/parts'
-import { keysOf, nameOf, replaced, withoutQuestion, withQuestion } from './document'
+import { keysOf, nameOf, withChanged, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
 import type { SectionProps } from './section'
 import { t } from '../words'
@@ -42,6 +42,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
               {titleOf(entry)}
             </button>
             <Badge>{QUESTION_TYPES[entry.type].name}</Badge>
+            {entry.about_person && <Badge>{t('About the person')}</Badge>}
             {entry.retired && <Badge kind="warning">{t('Retired')}</Badge>}
           </div>
         ))}
@@ -87,7 +88,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
           writing={writing}
           title={titleOf(question)}
           onChange={(changed) => {
-            onChange({ ...survey, questions: replaced(survey.questions, changed) })
+            onChange(withChanged(survey, changed))
           }}
           onDelete={() => {
             onChange(withoutQuestion(survey, question.key))
@@ -142,6 +143,13 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
         }}
       />
       <Editor question={question} onChange={onChange} writing={writing} />
+      <Switch
+        label={t('About the person: asked only once, with the first spot')}
+        checked={question.about_person}
+        onChange={(about_person) => {
+          onChange({ ...question, about_person })
+        }}
+      />
       <Switch
         label={t('Retired: no longer asked, answers stay')}
         checked={question.retired}

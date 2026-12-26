@@ -1,5 +1,6 @@
 import type { Question, Questionnaire, Slot, SurveyDocument } from '@wellspace/api'
 import {
+  Badge,
   Button,
   Card,
   Choice,
@@ -65,12 +66,15 @@ function QuestionnaireCard({ survey, questionnaire, writing, onChange, onDefault
   const { slots, display, retired, key } = questionnaire
   const isDefault = survey.default_questionnaire === key
   const find = (question: string) => survey.questions.find((entry) => entry.key === question)
-  const shown = slots.flatMap((slot) =>
-    slotQuestions(slot)
-      .slice(0, slot.kind === 'pool' ? slot.draw : 1)
-      .flatMap((question) => find(question) ?? [])
-      .map((question) => ({ question, required: slot.required })),
-  )
+  const shown = slots
+    .flatMap((slot) =>
+      slotQuestions(slot)
+        .slice(0, slot.kind === 'pool' ? slot.draw : 1)
+        .flatMap((question) => find(question) ?? [])
+        .map((question) => ({ question, required: slot.required })),
+    )
+    // The server puts them last too.
+    .sort((a, b) => Number(a.question.about_person) - Number(b.question.about_person))
   return (
     <Card
       title={questionnaire.name || key}
@@ -148,6 +152,7 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
         <div className="slot">
           <div className="line">
             <span className="line-main">{name}</span>
+            {own.some((question) => question.about_person) && <Badge>{t('About the person')}</Badge>}
             <Switch
               label={t('Required')}
               checked={slot.required}
