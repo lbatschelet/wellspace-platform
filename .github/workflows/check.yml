@@ -156,6 +156,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }
+      # The application takes no photos if less than 10 GB are free. These programs of GitHub's are not needed.
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc && df -h /
       - run: make platform
   # Servers that update themselves follow the branch `tested`. Only a green version of `main` moves it.
   tested:
