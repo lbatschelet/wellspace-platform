@@ -52,14 +52,22 @@ public half on GitHub under Settings, Deploy keys, without write access. What ha
 
 ## Backups
 
-`scripts/backup.sh <file>` copies accounts, surveys, answers and places into one file while everything keeps
-running. Let the server do it every night, and copy the file to **another** place: a backup on the same server
-is lost together with it. The file contains the answers, so it needs the same care as the answers themselves.
+`scripts/backup.sh backups/<date>` copies accounts, surveys, answers and places into a folder while everything
+keeps running. Every folder is a whole backup. Still, a file that the backup before already has takes no space
+again: both folders name the same file on the disk. The folders contain the answers, so they need the same care
+as the answers themselves.
+
+Let the server do it every night, and copy the folders to **another** place, since a backup on the same server
+is lost together with it. `--hard-links` keeps files single there too:
+
+    rsync --archive --hard-links --delete backups/ <other computer>:wellspace-backups/
 
 People may withdraw their answers. Delete backups after 30 days, so that withdrawn answers disappear there too.
+Deleting one folder never harms the others.
 
-`scripts/restore.sh <file>` puts a backup into a new, empty platform. After a restore, answers withdrawn since
-that backup are back: look at the time of the backup, and delete them again if you know of any.
+`scripts/restore.sh backups/<date>` puts a backup into a new, empty platform. After a restore, answers withdrawn
+since that backup are back: look at the time of the backup, and delete them again if you know of any. A backup
+that is a single `.tar` file is older, and needs the scripts of the version that made it.
 
 Both scripts are tested with every change: `checks/whole_platform.py` loses everything and brings it back.
 

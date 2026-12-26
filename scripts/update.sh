@@ -75,8 +75,8 @@ main() {
   if git merge-base --is-ancestor "$new" "$old" || [ "$new" = "$(cat "$REFUSED" 2> /dev/null)" ]; then exit 0; fi
 
   echo "Updating from $old to $new"
-  find backups -name 'before-*.tar' -mtime +7 -delete
-  scripts/backup.sh "backups/before-${new:0:12}.tar"
+  find backups -maxdepth 1 -name 'before-*' -mtime +7 -exec rm -rf {} +
+  scripts/backup.sh "backups/before-${new:0:12}"
   keep "$old"
   # Every image is built once: several services share one, and building it twice at a time fails.
   if ! { git checkout --quiet --detach "$new" && docker compose build server worker-models; }; then
