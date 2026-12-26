@@ -7,7 +7,8 @@ and the components exported from `src/index.ts`.
 
 - **One field of colour per project.** The question sheet is filled with it, and everything on the sheet uses
   only the two colours of the scheme: what is chosen becomes the reverse of the sheet.
-- **The place is grey**, and the page around it black and white. Other colours belong to the answers.
+- **The place looks like a light map**, with pale streets, roofs and trees, and the page around it is black and
+  white. The strong colours belong to the answers, whose dots have a white ring and a thin black line.
 - **The sheet never changes colour with an answer.** That could influence what people say.
 - **One typeface, very different widths.** Special Gothic is very wide for questions and figures and normal to
   read and press. The wide cut has one weight, so never set it bold.

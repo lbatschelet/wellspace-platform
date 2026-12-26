@@ -18,8 +18,9 @@ import {
 import { credits } from './credits'
 import { fetchPlace } from './fetchPlace'
 import { Gestures } from './gestures'
-import { Look, PAPER } from './look'
+import { Look } from './look'
 import { Model } from './model'
+import { SKY } from './paint'
 import { type Cluster, Pins } from './pins'
 import { type Pixel, Rig } from './rig'
 import { contains } from './ring'
@@ -52,7 +53,7 @@ class SceneViewer implements PlaceViewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, SHARPEST))
     const canvas = this.renderer.domElement
     canvas.tabIndex = 0
-    this.scene.background = new Color(PAPER)
+    this.scene.background = new Color(SKY)
     this.scene.add(new HemisphereLight('#ffffff', '#d9d4ca', 2.3), sun())
     this.pins = new Pins(this.rig, (marker) => this.toScene(marker.position), this.onCluster)
     this.gestures = new Gestures(canvas, this.rig, { onChange: this.draw, onTap: this.onTap })
