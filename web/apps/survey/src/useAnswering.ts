@@ -3,6 +3,7 @@ import type { Position } from '@wellspace/viewer'
 import { useState } from 'react'
 
 import type { Address } from './address'
+import type { Attached } from './files'
 import type { Services } from './services'
 import type { Outbox } from './outbox'
 import { needsConsent, rememberedVisit, rememberVisit, startVisit } from './survey'
@@ -69,9 +70,9 @@ export function useAnswering({ address, services, survey, outbox, language, word
       else if (needsConsent(survey)) setMode({ kind: 'consent', position })
       else void begin(position, false)
     },
-    send: async (position: Position, visit: Visit, answers: GivenAnswer[]) => {
+    send: async (position: Position, visit: Visit, answers: GivenAnswer[], files: Attached[]) => {
       look(words.saving)
-      const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, position, answers })
+      const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, position, answers }, files)
       const waits = survey.others_shown && survey.others_need_approval
       const saved = waits ? words.savedWaiting : words.saved
       setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])

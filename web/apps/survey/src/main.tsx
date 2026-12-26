@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 
 import { readAddress } from './address'
 import { App } from './App'
+import { kept, passing } from './files'
 import { startKiosk } from './kiosk'
 import { forgetful, lasting } from './memory'
 
@@ -20,6 +21,7 @@ if (root) {
     api: createApi(),
     createViewer,
     device: kiosk ? forgetful() : lasting(prefix, window.localStorage),
+    files: kiosk ? passing() : kept(prefix),
     session: kiosk ? forgetful() : lasting(prefix, window.sessionStorage),
   }
   createRoot(root).render(

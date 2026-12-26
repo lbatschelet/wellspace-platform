@@ -1,5 +1,6 @@
 import { ApiError, type NewSubmission } from '@wellspace/api'
 
+import type { Attached, FileStore } from './files'
 import type { Memory } from './memory'
 
 export type SendState = 'waiting' | 'saved' | 'refused'
@@ -10,18 +11,32 @@ export interface Sent {
   state: SendState
   body: NewSubmission
   needsApproval: boolean
+  /** To be sent before the answer. Their content lies in the file store. */
+  files?: readonly Waiting[]
 }
+
+type Waiting = Omit<Attached, 'content'>
 
 export interface Post {
   send: (id: string, body: NewSubmission) => Promise<{ waits_for_approval: boolean }>
+  sendFile: (visit: string, file: Omit<Attached, 'without'>) => Promise<unknown>
   withdraw: (id: string, visit: string) => Promise<unknown>
 }
+
+type Letter = Pick<Sent, 'id' | 'body' | 'files'>
 
 /** How long to wait before trying again, and from then on. */
 const PAUSES_S = [2, 5, 15, 30]
 const LONGEST_PAUSE_S = 60
 
 const isSent = (item: Partial<Sent> | null): item is Sent => Boolean(item?.id && item.body)
+
+function withoutFile(body: NewSubmission, { question, without }: Waiting): NewSubmission {
+  const answers = body.answers.map((answer) =>
+    answer.question === question ? { ...answer, value: without } : answer,
+  )
+  return { ...body, answers }
+}
 
 /** What is written down may come from an older version of the app, or be damaged. */
 function writtenDown(memory: Memory): readonly Sent[] {
@@ -44,6 +59,7 @@ export class Outbox {
   constructor(
     private readonly memory: Memory,
     private readonly post: Post,
+    private readonly store: FileStore,
   ) {
     this.items = writtenDown(memory)
   }
@@ -59,9 +75,11 @@ export class Outbox {
     return this.items.some((item) => item.state === 'waiting')
   }
 
-  async add(id: string, body: NewSubmission): Promise<SendState> {
-    this.change((items) => [...items, { id, body, state: 'waiting', needsApproval: false }])
-    return this.attempt({ id, body })
+  async add(id: string, body: NewSubmission, attached: readonly Attached[] = []): Promise<SendState> {
+    const files = attached.map(({ number, question, without }) => ({ number, question, without }))
+    this.change((items) => [...items, { id, body, files, state: 'waiting', needsApproval: false }])
+    const stored = Promise.all(attached.map(({ number, content }) => this.store.put(number, content)))
+    return this.attempt({ id, body, files }, stored)
   }
 
   /** Tries everything that has not arrived. Called at the start and when the connection returns. */
@@ -81,30 +99,61 @@ export class Outbox {
       if (!(error instanceof ApiError && error.status === 404)) throw error
     })
     this.change((items) => items.filter((entry) => entry.id !== id))
+    await this.forget(item)
   }
 
-  private attempt({ id, body }: Pick<Sent, 'id' | 'body'>): Promise<SendState> {
+  private attempt(item: Letter, stored?: Promise<unknown>): Promise<SendState> {
+    const { id } = item
     const running = this.sending.get(id)
     if (running) return running
-    const attempt = this.send(id, body).finally(() => this.sending.delete(id))
+    const attempt = this.send(item, stored).finally(() => this.sending.delete(id))
     this.sending.set(id, attempt)
     return attempt
   }
 
-  private async send(id: string, body: NewSubmission): Promise<SendState> {
+  private async send(item: Letter, stored?: Promise<unknown>): Promise<SendState> {
+    const { id } = item
     try {
-      const reply = await this.post.send(id, body)
+      await stored
+      const reply = await this.post.send(id, await this.sendFiles(item))
       this.failures = 0
       this.update(id, { state: 'saved', needsApproval: reply.waits_for_approval })
+      await this.forget(item)
       return 'saved'
     } catch (error) {
       if (error instanceof ApiError && !error.temporary) {
         this.update(id, { state: 'refused' })
+        await this.forget(item)
         return 'refused'
       }
       this.tryLater()
       return 'waiting'
     }
+  }
+
+  /** The answer as it can be sent: without the files that are gone or that the server does not take. */
+  private async sendFiles({ body, files = [] }: Letter): Promise<NewSubmission> {
+    let sent = body
+    for (const file of files) {
+      const content = await this.store.get(file.number)
+      const arrived = content !== null && (await this.sendFile(body.visit, { ...file, content }))
+      if (!arrived) sent = withoutFile(sent, file)
+    }
+    return sent
+  }
+
+  private async sendFile(visit: string, { number, question, content }: Attached): Promise<boolean> {
+    try {
+      await this.post.sendFile(visit, { number, question, content })
+      return true
+    } catch (error) {
+      if (error instanceof ApiError && !error.temporary) return false
+      throw error
+    }
+  }
+
+  private async forget({ files = [] }: Letter): Promise<void> {
+    await this.store.remove(files.map(({ number }) => number))
   }
 
   private tryLater(): void {

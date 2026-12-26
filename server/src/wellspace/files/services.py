@@ -80,7 +80,7 @@ def _is_there(number: UUID, purpose: Purpose, fingerprint: str) -> bool:
 
 def _check_size(size: int, kind: Kind) -> None:
     if not 0 < size <= LARGEST[kind]:
-        raise refuse("file_too_large", f"The file must not be larger than {LARGEST[kind] // MB} MB.")
+        raise refuse("upload_too_large", f"The file must not be larger than {LARGEST[kind] // MB} MB.")
 
 
 def _check_space(purpose: Purpose, size: int) -> None:

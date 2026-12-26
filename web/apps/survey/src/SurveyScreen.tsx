@@ -43,7 +43,7 @@ function look({ project }: Survey): CSSProperties {
 export function SurveyScreen(props: SurveyScreenProps) {
   const { address, services, survey, others, onReady } = props
   const { language, setLanguage, words, say } = useLanguage(props)
-  const { outbox, sent } = useOutbox(services.api, address.survey, services.device, onReady)
+  const { outbox, sent } = useOutbox(services, address.survey, onReady)
   const answering = useAnswering({ address, services, survey, outbox, language, words })
   const { mode, status } = answering
   const [floor, setFloor] = useState<number | null>(null)
@@ -85,7 +85,7 @@ export function SurveyScreen(props: SurveyScreenProps) {
           answering.look()
         }}
       />
-      <Dialogs {...{ survey, words, say, answering, outbox, sent, others }} links={!address.kiosk} />
+      <Dialogs {...{ survey, words, say, answering, outbox, sent, others }} kiosk={address.kiosk} />
     </main>
   )
 }
@@ -98,17 +98,17 @@ interface DialogsProps {
   outbox: Outbox
   sent: readonly Sent[]
   others: OthersAnswer[]
-  links: boolean
+  kiosk: boolean
 }
 
-function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsProps) {
+function Dialogs({ answering, outbox, sent, others, kiosk, ...shared }: DialogsProps) {
   const { mode, look } = answering
   const close = () => {
     look()
   }
   switch (mode.kind) {
     case 'info':
-      return <InfoDialog {...shared} links={links} onClose={answering.closeInfo} />
+      return <InfoDialog {...shared} links={!kiosk} onClose={answering.closeInfo} />
     case 'consent':
       return (
         <ConsentDialog
@@ -123,7 +123,8 @@ function Dialogs({ answering, outbox, sent, others, links, ...shared }: DialogsP
           {...shared}
           visit={mode.visit}
           onCancel={close}
-          onSend={(answers) => void answering.send(mode.position, mode.visit, answers)}
+          textOnly={kiosk}
+          onSend={(answers, files) => void answering.send(mode.position, mode.visit, answers, files)}
         />
       )
     case 'reading':

@@ -8,6 +8,7 @@ import { type Reply, serve } from './server'
 
 import type { Address } from '../apps/survey/src/address'
 import { App } from '../apps/survey/src/App'
+import { passing } from '../apps/survey/src/files'
 import { forgetful } from '../apps/survey/src/memory'
 import { wordsFor } from '../apps/survey/src/words'
 
@@ -110,6 +111,7 @@ export function open(setup: Setup = {}) {
       'GET /answers': () => setup.others ?? [],
       'POST /visits': () => ({ ...VISIT, ...setup.visit }),
       'PUT /submissions/.*': () => ({ id: 'x', saved_at: '', waits_for_approval: false }),
+      'POST /files/.*': () => null,
       'DELETE /submissions/.*': () => null,
       ...setup.replies,
     },
@@ -118,14 +120,15 @@ export function open(setup: Setup = {}) {
   const viewer = fakeViewer(setup.place)
   const device = forgetful()
   const session = forgetful()
+  const files = passing()
   const api = createApi(home)
   const address =
     setup.address === null ? null : { survey: 'heat', station: null, kiosk: false, ...setup.address }
   const show = (at: Address | null = address, createViewer = viewer.create) =>
-    render(<App address={at} services={{ api, createViewer, device, session }} />)
+    render(<App address={at} services={{ api, createViewer, device, session, files }} />)
   const view = show()
   return {
-    ...{ asked, viewer, device, session, view, address, show, user: userEvent.setup() },
+    ...{ asked, viewer, device, session, files, view, address, show, user: userEvent.setup() },
     /** What a person does in the 3D view. */
     tap: (event: keyof ViewerEvents, what?: unknown) => {
       act(() => (viewer.events[event] as ((given: unknown) => void) | undefined)?.(what))

@@ -2,6 +2,7 @@ import { ApiError, type NewSubmission } from '@wellspace/api'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { later } from '../../../tests/later'
+import { type Attached, passing } from './files'
 import { lasting } from './memory'
 import { Outbox, type Post } from './outbox'
 
@@ -11,13 +12,20 @@ const body: NewSubmission = {
   answers: [{ question: 'mood', state: 'answered', value: 80 }],
 }
 const offline = new ApiError(0, null)
-const post = { send: vi.fn<Post['send']>(), withdraw: vi.fn<Post['withdraw']>() }
+const post = {
+  send: vi.fn<Post['send']>(),
+  sendFile: vi.fn<Post['sendFile']>(),
+  withdraw: vi.fn<Post['withdraw']>(),
+}
+let store = passing()
 
-const open = () => new Outbox(lasting('test:', localStorage), post)
+const open = () => new Outbox(lasting('test:', localStorage), post, store)
 
 beforeEach(() => {
   vi.useFakeTimers()
   localStorage.clear()
+  store = passing()
+  post.sendFile.mockReset().mockResolvedValue(undefined)
   post.send.mockReset().mockResolvedValue({ waits_for_approval: true })
   post.withdraw.mockReset().mockResolvedValue(undefined)
 })
@@ -157,4 +165,64 @@ it('tells listeners about changes until they leave', async () => {
   leave()
   await outbox.withdraw('a')
   expect(listener).toHaveBeenCalledTimes(2)
+})
+
+const content = new Blob(['photo'])
+const file: Attached = { question: 'view', number: 'n1', content, without: { photo: null, lost: true } }
+const withPhoto: NewSubmission = {
+  ...body,
+  answers: [...body.answers, { question: 'view', state: 'answered', value: { photo: 'n1', lost: false } }],
+}
+const lost: NewSubmission = {
+  ...body,
+  answers: [...body.answers, { question: 'view', state: 'answered', value: file.without }],
+}
+
+it('sends a photo before the answer that names it, and then forgets it', async () => {
+  const order: string[] = []
+  post.sendFile.mockImplementation(() => Promise.resolve(order.push('file')))
+  post.send.mockImplementation(() => {
+    order.push('answer')
+    return Promise.resolve({ waits_for_approval: false })
+  })
+  await expect(open().add('a', withPhoto, [file])).resolves.toBe('saved')
+  expect(order).toEqual(['file', 'answer'])
+  expect(post.sendFile).toHaveBeenCalledWith('v', { question: 'view', number: 'n1', content })
+  expect(post.send).toHaveBeenCalledWith('a', withPhoto)
+  await expect(store.get('n1')).resolves.toBeNull()
+})
+
+it('[A15] keeps a photo that could not be sent, also after the page was closed', async () => {
+  post.sendFile.mockRejectedValueOnce(offline)
+  await expect(open().add('a', withPhoto, [file])).resolves.toBe('waiting')
+  expect(post.send).not.toHaveBeenCalled()
+  await open().flush()
+  expect(post.sendFile).toHaveBeenCalledTimes(2)
+  expect(post.send).toHaveBeenCalledWith('a', withPhoto)
+})
+
+it('[K12] sends the answer without its photo if the server has no room for it', async () => {
+  post.sendFile.mockRejectedValue(new ApiError(422, { problems: [] }))
+  await expect(open().add('a', withPhoto, [file])).resolves.toBe('saved')
+  expect(post.send).toHaveBeenCalledWith('a', lost)
+})
+
+it('[A15] sends the answer also if the browser has deleted its photo', async () => {
+  post.sendFile.mockRejectedValueOnce(offline)
+  await open().add('a', withPhoto, [file])
+  store = passing()
+  await open().flush()
+  expect(post.send).toHaveBeenCalledWith('a', lost)
+})
+
+it('forgets the photo of an answer that is refused or taken back', async () => {
+  post.send.mockRejectedValueOnce(new ApiError(422, { problems: [] }))
+  await open().add('a', withPhoto, [file])
+  await expect(store.get('n1')).resolves.toBeNull()
+  post.sendFile.mockRejectedValue(offline)
+  const outbox = open()
+  await outbox.add('b', withPhoto, [file])
+  await expect(store.get('n1')).resolves.toBe(content)
+  await outbox.withdraw('b')
+  await expect(store.get('n1')).resolves.toBeNull()
 })

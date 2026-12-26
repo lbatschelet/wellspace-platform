@@ -72,6 +72,11 @@ def _questions() -> list[dict[str, object]]:
             "other": {"label": _both("Etwas anderes", "Something else")},
         },
         {
+            "key": "view",
+            "type": "photo",
+            "label": _both("Was prägt diese Stelle?", "What shapes this spot?"),
+        },
+        {
             "key": "wish",
             "type": "text",
             "label": _both("Was würdest du ändern?", "What would you change?"),
@@ -113,6 +118,7 @@ def document(place: UUID) -> SurveyDocument:
                         {"kind": "fixed", "question": "heat"},
                         {"kind": "fixed", "question": "reasons"},
                         {"kind": "fixed", "question": "activity"},
+                        {"kind": "fixed", "question": "view"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},
                     ],
                 }

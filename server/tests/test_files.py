@@ -202,7 +202,7 @@ def test_what_a_crash_left_is_deleted_after_a_day(world: World) -> None:
 @pytest.mark.parametrize(
     ("limit", "value", "code"),
     [
-        ("LARGEST", {files.Kind.PHOTO: 5}, "file_too_large"),
+        ("LARGEST", {files.Kind.PHOTO: 5}, "upload_too_large"),
         ("MOST_PER_VISIT", 1, "too_many_files"),
         ("MOST_BYTES_PER_VISIT", 11, "too_many_files"),
         ("MOST_BYTES_WAITING", 11, "no_space"),
@@ -235,7 +235,7 @@ def test_exactly_the_limit_still_fits(world: World, monkeypatch: pytest.MonkeyPa
 
 @pytest.mark.promise("K12")
 def test_an_empty_file_is_refused(world: World) -> None:
-    assert refusal(lambda: send(world, b"")) == "file_too_large"
+    assert refusal(lambda: send(world, b"")) == "upload_too_large"
 
 
 @pytest.mark.promise("K14")
