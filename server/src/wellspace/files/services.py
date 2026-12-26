@@ -98,7 +98,7 @@ def _check_space(purpose: Purpose, size: int) -> None:
 
 
 def _bytes(project: UUID) -> int:
-    total: int = File.objects.filter(project=project).aggregate(bytes=Sum("bytes", default=0))["bytes"]
+    total: int = File.objects.filter(project_id=project).aggregate(bytes=Sum("bytes", default=0))["bytes"]
     return total
 
 
@@ -117,7 +117,7 @@ def forget(submissions: Iterable[UUID]) -> None:
 
 def erase(project: UUID) -> None:
     """Removes the files of a deleted project."""
-    _delete(project=project)
+    _delete(project_id=project)
 
 
 def sweep() -> None:

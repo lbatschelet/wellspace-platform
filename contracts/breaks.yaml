@@ -1387,7 +1387,7 @@ K12:
 K14:
 - what: The files of all projects go
   file: server/src/wellspace/files/services.py
-  change: '_delete(project=project)'
+  change: '_delete(project_id=project)'
   to: '_delete()'
 N1:
 - what: Consent is not needed
