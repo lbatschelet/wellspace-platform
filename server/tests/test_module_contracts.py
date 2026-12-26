@@ -54,9 +54,11 @@ def offered_by_worker(file: Path) -> set[str]:
     """What stands in the file's `__all__`. Only read, because the server never loads code of the worker."""
     if not file.exists():
         return set()
-    source = file.read_text()
-    names = listed(source)
-    return names.union(*(written_in(source, name, name) for name in names))
+    names = listed(file.read_text())
+    # A folder's contract.py passes on classes from the files beside it.
+    files = file.parent.glob("*.py") if file.name == "contract.py" else [file]
+    sources = [path.read_text() for path in files]
+    return names.union(*(written_in(source, name, name) for source in sources for name in names))
 
 
 def listed(source: str) -> set[str]:
@@ -124,7 +126,8 @@ def not_allowed(folder: Path, source: str) -> set[str]:
             continue
         ready = "open" not in CONTRACTS[whole]
         entrance = "/" not in module or module.endswith("/contract")
-        if ready and not (entrance and name in CONTRACTS[whole]["offers"]):
+        offers = {"contract", *CONTRACTS[whole]["offers"]}
+        if ready and not (entrance and name in offers):
             found.add(f"{module}.{name}")
     return found
 
@@ -138,6 +141,7 @@ def test_what_a_module_of_the_worker_keeps_to_itself_is_noticed(monkeypatch: pyt
     monkeypatch.setitem(CONTRACTS, "worker/area", {"offers": {"import_area": {}}})
     entrance = "from wellspace_worker.area.contract import import_area"
     assert not_allowed(WORKER, entrance) == set()
+    assert not_allowed(WORKER, "from wellspace_worker.area import contract as area") == set()
     assert not_allowed(WORKER, entrance.replace("import_area", "photo")) == {"area/contract.photo"}
     around = "def f():\n    from wellspace_worker.area.photo import read_photo"
     assert not_allowed(WORKER, around) == {"area/photo.read_photo"}
@@ -155,3 +159,6 @@ def test_the_list_of_a_worker_file_is_read_without_running_it(tmp_path: Path) ->
         'import never\n__all__ = ["A", "f"]\nclass A:\n    b: int\n    _c: int\nclass B:\n    d: int'
     )
     assert offered_by_worker(file) == {"A", "A.b", "f"}
+    entrance = tmp_path / "contract.py"
+    entrance.write_text('from part import A\n__all__ = ["A"]\n')
+    assert offered_by_worker(entrance) == {"A", "A.b"}
