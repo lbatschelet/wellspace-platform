@@ -114,7 +114,7 @@ def flat(height: float, west: float = 60, south: float = 160) -> Part:
 def test_the_layers_are_joined_around_the_middle() -> None:
     window = Window(80.5, 180.5, 120.0, 230.0)
     house = block((100, 200, 30), (105, 206, 40))
-    trees = np.array([[101.0, 202, 31, 8]])
+    trees = np.array([[101.0, 202, 31, 5, 8]])
     collected = Collected(window, ground=flat(30.7), buildings=[house], trees=trees)
     origin, scene = importer._assemble(collected)
     assert origin.tolist() == [100, 205, 30]
@@ -126,8 +126,7 @@ def test_the_layers_are_joined_around_the_middle() -> None:
     assert walls.positions.min(axis=0) == pytest.approx([-19.5, -24.5, 0.7 - 6])
     assert built.positions.tolist() == (house.positions - origin).tolist()
     assert built.material == house.material
-    [copies] = scene.copies
-    assert copies.places[0, :4].tolist() == [1, -3, 1, 8]
+    assert [copies.places[0, :5].tolist() for copies in scene.copies] == [[1, -3, 1, 5, 8]] * 2
 
 
 def test_the_photograph_covers_the_ground_exactly() -> None:

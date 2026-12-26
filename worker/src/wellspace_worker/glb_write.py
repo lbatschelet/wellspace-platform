@@ -6,13 +6,14 @@ glTF wants y up, so x east, y north, z up becomes x, z, -y. A 3D Tiles viewer tu
 import io
 import json
 import struct
+from dataclasses import replace
 from typing import Any
 
 import meshoptimizer
 import numpy as np
 from PIL import Image
 
-from wellspace_worker.scene import Copies, Floats, Ints, Material, Part, Scene
+from wellspace_worker.scene import WHITE, Copies, Floats, Ints, Material, Part, Scene
 
 __all__ = ["write_glb"]
 
@@ -38,6 +39,11 @@ def write_glb(scene: Scene) -> bytes:
     for copies in scene.copies:
         writer.add_copies(copies)
     return writer.finish()
+
+
+def _look(part: Part) -> Material:
+    """Where the corners have colours, these take the place of the material's own."""
+    return part.material if part.colors is None else replace(part.material, color=WHITE)
 
 
 class _Writer:
@@ -132,7 +138,7 @@ class _Writer:
         primitive = {
             "attributes": attributes,
             "indices": self._indices(part.faces, len(part.positions)),
-            "material": self._material(part.material if part.colors is None else Material()),
+            "material": self._material(_look(part)),
         }
         self.json["meshes"].append({"primitives": [primitive]})
         return len(self.json["meshes"]) - 1

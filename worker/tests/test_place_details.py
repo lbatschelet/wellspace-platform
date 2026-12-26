@@ -150,6 +150,18 @@ def test_trees_are_in_the_coarse_view_and_in_the_pieces(tmp_path: Path) -> None:
     assert found.triangles > 24
 
 
+@pytest.mark.promise("D4")
+def test_the_coarse_view_draws_the_simpler_shape_of_a_tree(tmp_path: Path) -> None:
+    place = np.array([[20, 20, 0, 30, 30, 0.0]])
+    trees = Copies(block((-1, -1, 0), (1, 1, 1)), place, from_afar=block((-1, -1, 0), (1, 1, 2)))
+    write_place(Scene([bumpy(200)], [trees]), Description(SPOT, RING, CREDITS), tmp_path)
+    highest = [
+        max(part.positions[:, 2].max() for part in pieces(tmp_path, finest=finest))
+        for finest in (True, False)
+    ]
+    assert highest == pytest.approx([H + 30, H + 60], abs=0.1)
+
+
 def test_the_coarse_view_leaves_out_edges_and_directions() -> None:
     rough = bumpy(50)
     ground = Part(rough.positions, rough.faces, normals=np.tile([0, 0, 1.0], (len(rough.positions), 1)))

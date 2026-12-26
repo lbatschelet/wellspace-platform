@@ -16,7 +16,7 @@ from wellspace_worker.area.window import Window
 from wellspace_worker.model import Imported
 from wellspace_worker.place_write import Description
 from wellspace_worker.problems import Failed, Refused
-from wellspace_worker.scene import Copies, Floats, Material, Part, Scene
+from wellspace_worker.scene import Floats, Material, Part, Scene
 
 EDITION = re.compile(r"/(\d{4})(\d{2})(\d{2})/")
 
@@ -30,7 +30,7 @@ class Collected:
     ground: Part | None = None
     photo: Material | None = None
     buildings: list[Part] = field(default_factory=list)
-    trees: Floats = field(default_factory=lambda: np.zeros((0, 4)))
+    trees: Floats = field(default_factory=lambda: np.zeros((0, 5)))
     contributions: list["Contribution"] = field(default_factory=list)
 
     def wants(self, building: Floats) -> bool:
@@ -83,10 +83,7 @@ def _assemble(collected: Collected) -> tuple[Floats, Scene]:
     parts = [terrain.base(ground, at_origin, Material(tiles3d.from_hex("#d9d2c5")))]
     parts.append(terrain.drape(ground, at_origin, collected.photo) if collected.photo else ground)
     parts += [replace(part, positions=part.positions - origin) for part in collected.buildings]
-    copies: list[Copies] = []
-    if len(collected.trees):
-        copies.append(trees(collected.trees - [*origin, 0]))
-    return origin, Scene(parts, copies)
+    return origin, Scene(parts, trees(collected.trees - [*origin, 0, 0]))
 
 
 def _shifted(window: Window, origin: Floats) -> Window:

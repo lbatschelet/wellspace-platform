@@ -1,5 +1,6 @@
 """What is written has to come back the same."""
 
+import json
 from dataclasses import replace
 
 import numpy as np
@@ -76,6 +77,20 @@ def test_colours_directions_and_pictures_come_back() -> None:
 def test_a_plain_material_comes_back(material: Material) -> None:
     (read,) = back(Scene([block((0, 0, 0), (1, 1, 1), material)]))
     assert read.material == material
+
+
+def test_corners_keep_their_colours_beside_a_picture() -> None:
+    """The colours of the corners take the place of the material's, its picture stays. We draw our own leaves
+    that way, but do not read it from uploads."""
+    papered = Material(color=(0.5, 0.5, 0.5, 1), texture=picture(16), cutout=True)
+    part = replace(block((0, 0, 0), (1, 1, 1), papered), uvs=np.zeros((8, 2)), colors=np.ones((8, 4)))
+    data = as_glb(Scene([part]))
+    written = json.loads(data[20 : 20 + int.from_bytes(data[12:16], "little")])
+    (mesh,), (material,) = written["meshes"], written["materials"]
+    assert "COLOR_0" in mesh["primitives"][0]["attributes"]
+    assert material["alphaMode"] == "MASK"
+    assert material["pbrMetallicRoughness"]["baseColorTexture"] == {"index": 0}
+    assert material["pbrMetallicRoughness"]["baseColorFactor"] == [1, 1, 1, 1]
 
 
 @pytest.mark.promise("R5")

@@ -77,6 +77,8 @@ class Copies:
 
     shape: Part
     places: Floats
+    from_afar: Part | None = None
+    """A simpler shape for the coarse view. Without one, the shape itself."""
 
 
 @dataclass(frozen=True)

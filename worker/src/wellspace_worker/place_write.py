@@ -13,7 +13,7 @@ from PIL import Image
 from wellspace_worker import contracts
 from wellspace_worker.glb_write import write_glb
 from wellspace_worker.problems import Refused
-from wellspace_worker.scene import Copies, Floats, Part, Scene, merge
+from wellspace_worker.scene import Floats, Part, Scene, merge
 from wellspace_worker.simplify import simplify, weld, without_needless_normals
 
 __all__ = ["Description", "Written", "write_place"]
@@ -127,7 +127,7 @@ def _pieces(scene: Scene) -> Iterator[tuple[tuple[int, int], Scene]]:
             if (cells == number).any()
         ]
         copies = [
-            Copies(group.shape, group.places[cells == number])
+            replace(group, places=group.places[cells == number])
             for group, cells in zip(scene.copies, copy_cells, strict=True)
             if (cells == number).any()
         ]
@@ -166,7 +166,8 @@ def _coarse(scene: Scene, error: float, triangles: int) -> Scene:
         simplify(part, error, min(triangles * len(part.faces) // total, len(part.faces)), keep_edges=False)
         for part in flat
     ]
-    return Scene(merge(part for part in parts if len(part.faces)), scene.copies)
+    copies = [replace(group, shape=group.from_afar or group.shape) for group in scene.copies]
+    return Scene(merge(part for part in parts if len(part.faces)), copies)
 
 
 def _dot_size(scene: Scene, picture: int) -> float:

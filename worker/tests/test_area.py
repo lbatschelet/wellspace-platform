@@ -190,7 +190,7 @@ def test_trees_stand_on_the_ground_and_have_sensible_sizes() -> None:
     trees = trees_in(recorded("trees.i3dm"))
     assert len(trees) > 10
     assert ((trees[:, 2] > 395) & (trees[:, 2] < 420)).all()
-    assert ((trees[:, 3] > 1) & (trees[:, 3] < 40)).all()
+    assert ((trees[:, 4] > 1) & (trees[:, 4] < 40)).all()
 
 
 def test_files_packed_into_one_are_all_read(coarse_ground: None) -> None:

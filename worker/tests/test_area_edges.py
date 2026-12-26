@@ -89,7 +89,7 @@ def test_without_a_centre_numbers_count_from_the_middle_of_the_earth() -> None:
     }
     numbers = np.array([*globe, 7], "<f4").tobytes()
     [tree] = tiles3d.trees_in(tile_of(b"i3dm", features, numbers, b""))
-    assert tree == pytest.approx([*swiss.from_globe(globe[None].astype(float))[0], 7], abs=1e-3)
+    assert tree == pytest.approx([*swiss.from_globe(globe[None].astype(float))[0], 4.34, 7], abs=1e-3)
     [part] = tiles3d.buildings_in(buildings_file(np.zeros(3), shared=False, numbered=False), {})[0]
     assert part.positions[0] == pytest.approx(tree[:3], abs=1e-3)
 
