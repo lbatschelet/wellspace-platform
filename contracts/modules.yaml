@@ -353,7 +353,6 @@ answers:
     N10: {text: "Lists take the same number of questions to the database, however long they are"}
     N11: {text: Erasing removes all answers of one project and none of any other}
 export:
-  open: comes next
   offers:
     File: {text: A file for the browser}
     File.name: {text: "Names the survey, and the selection if there is one"}

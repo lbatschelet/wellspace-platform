@@ -64,6 +64,12 @@ QUESTION_COLUMNS = {
 
 
 @dataclass(frozen=True, slots=True)
+class File:
+    name: str
+    content: bytes
+
+
+@dataclass(frozen=True, slots=True)
 class _Column:
     question: str
     part: str
@@ -77,9 +83,10 @@ class _Export:
     def __init__(self, who: Access, survey: Survey, shelf: Shelf) -> None:
         self.survey = survey
         self.shelf = shelf
+        # Answers first: if somebody publishes meanwhile, their version is read as well.
+        self.submissions = answers.submissions(who, survey.id, shelf)
         self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
         self.places = places.versions({version.place for version in self.versions.values()})
-        self.submissions = answers.submissions(who, survey.id, shelf)
         self.questions = self._questions()
 
     def _questions(self) -> dict[str, list[str]]:
@@ -145,12 +152,11 @@ class _Export:
 
     def _long(self, submission: Submission) -> list[list[Cell]]:
         document, base = self.document(submission), self.base(submission)
+        questions = {question.key: question for question in document.questions}
         given = {answer.question: answer for answer in submission.answers}
         rows: list[list[Cell]] = []
         for position, shown in enumerate(submission.shown, start=1):
-            question, answer = document.question(shown.question), given.get(shown.question)
-            if question is None or answer is None:
-                continue
+            question, answer = questions[shown.question], given[shown.question]
             wording = question.label.get(document.default_language, "")
             values: dict[str, Cell] = {p: v for p, v in _parts(question, answer).items() if v is not None}
             for part, value in (values or _NO_VALUE).items():
@@ -180,8 +186,8 @@ def _parts(question: Question | None, answer: Answer | None) -> dict[str, Cell]:
     return dict(zip(question.columns(), question.cells(answer.value), strict=True))
 
 
-def download(who: Access, survey_id: UUID, shelf: Shelf = "all") -> tuple[str, bytes]:
-    """File name and content. A download of only part of the answers says so in both."""
+def download(who: Access, survey_id: UUID, shelf: Shelf = "all") -> File:
+    """A download of only part of the answers says so in its name and in every row."""
     if not who.may_download:
         raise NotAllowedError
     survey = surveys.get(who, survey_id)
@@ -196,4 +202,4 @@ def download(who: Access, survey_id: UUID, shelf: Shelf = "all") -> tuple[str, b
         ):
             archive.writestr(zipfile.ZipInfo(f"{name}-{file}.csv", _NO_TIME), content, zipfile.ZIP_DEFLATED)
     projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
-    return f"{name}.zip", buffer.getvalue()
+    return File(f"{name}.zip", buffer.getvalue())

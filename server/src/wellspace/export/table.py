@@ -6,8 +6,9 @@ from collections.abc import Iterable
 
 from wellspace.questiontypes.contract import Cell
 
-# Excel runs a cell that starts like this as a formula. A leading apostrophe stops it.
-_RISKY = ("=", "+", "-", "@", "\t", "\r")
+# Excel runs a cell that starts like this as a formula, also with the wide signs of East Asian keyboards.
+# A leading apostrophe stops it.
+_RISKY = ("=", "+", "-", "@", "\t", "\r", "\uff1d", "\uff0b", "\uff0d", "\uff20")
 
 
 def _safe(cell: Cell) -> Cell:

@@ -15,7 +15,7 @@ from wellspace.answers import contract as answers
 from wellspace.answers.models import Submission
 from wellspace.common.database import erasing
 from wellspace.common.errors import NotAllowedError
-from wellspace.export.download import download
+from wellspace.export.contract import download
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
 
@@ -23,7 +23,7 @@ Rows = list[dict[str, str]]
 
 
 def unpack(world: World, survey: UUID, shelf: answers.Shelf = "all") -> dict[str, Rows]:
-    _, content = download(world.access, survey, shelf)
+    content = download(world.access, survey, shelf).content
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         return {
             name.rsplit("-", 1)[1].removesuffix(".csv"): list(
@@ -163,30 +163,30 @@ def test_the_codebook_explains_every_column(world: World, survey: UUID) -> None:
 def test_the_same_data_gives_the_same_file(world: World, survey: UUID, visitor: Client) -> None:
     for _ in range(10):
         Visit(visitor).submit()
-    name, content = download(world.access, survey)
-    assert download(world.access, survey) == (name, content)
+    file = download(world.access, survey)
+    assert download(world.access, survey) == file
     # The time of the download would show only if a second passed in between.
-    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+    with zipfile.ZipFile(io.BytesIO(file.content)) as archive:
         assert {entry.date_time for entry in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
 
 
 @pytest.mark.promise("F9")
-@pytest.mark.parametrize("text", ["=1+1", "+41 79", "-3", "@SUM(A1)", "Zürich, „schön“\n=x"])
+@pytest.mark.parametrize("text", ["=1+1", "+41 79", "-3", "@SUM(A1)", "\uff1d1+1", "Zürich, „schön“\n=x"])
 def test_no_answer_runs_as_a_formula(world: World, visitor: Client, text: str) -> None:
     survey = world.published(**fixed("note")).survey
     Visit(visitor).submit(note={"state": "answered", "value": text})
-    _, content = download(world.access, survey)
+    content = download(world.access, survey).content
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         raw = archive.read("wellspace-hitze-submissions.csv")
     assert raw.startswith(b"\xef\xbb\xbf")
     [row] = unpack(world, survey)["submissions"]
     assert row["answer__note"].removeprefix("'") == text
-    assert row["answer__note"][0] not in "=+-@"
+    assert row["answer__note"][0] not in "=+-@\uff1d"
 
 
 @pytest.mark.promise("F10")
 def test_a_filtered_download_says_so(world: World, survey: UUID, visitor: Client) -> None:
-    name, _ = download(world.access, survey, "approved")
+    name = download(world.access, survey, "approved").name
     assert name == "wellspace-hitze-only-approved.zip"
     assert unpack(world, survey, "approved")["submissions"] == []
     answers.decide(world.access, survey, [Submission.objects.get().pk], "approved")
@@ -202,15 +202,18 @@ def test_withdrawn_answers_are_gone(world: World, survey: UUID, visitor: Client)
     assert len(unpack(world, survey)["submissions"]) == 1
 
 
-@pytest.mark.promise("B3")
+@pytest.mark.promise("B3", "X1")
 def test_reviewers_download_unless_switched_off(world: World, survey: UUID) -> None:
     rita = world.member("Rita", "reviewer")
     download(projects.access(rita, world.project.id), survey)
+    recorded, _ = projects.changes(world.access, slice(0, 1))
+    assert [(change.person, change.action) for change in recorded] == [("Rita", "answers.downloaded")]
     projects.change(world.access, name="x", reviewers_may_download=False, look=world.project.look)
     with pytest.raises(NotAllowedError):
         download(projects.access(rita, world.project.id), survey)
 
 
+@pytest.mark.promise("X3")
 def test_a_download_asks_the_database_a_fixed_number_of_times(
     world: World, survey: UUID, visitor: Client, django_assert_max_num_queries: Any
 ) -> None:
@@ -218,3 +221,20 @@ def test_a_download_asks_the_database_a_fixed_number_of_times(
         Visit(visitor).submit()
     with django_assert_max_num_queries(10):
         download(world.access, survey)
+
+
+@pytest.mark.promise("X2")
+def test_a_download_is_whole_although_somebody_publishes_meanwhile(
+    world: World, survey: UUID, visitor: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def meanwhile(who: projects.Access, survey_id: UUID) -> list[surveys.Version]:
+        found = versions(who, survey_id)
+        monkeypatch.setattr(surveys, "versions", versions)
+        surveys.publish(who, survey_id, 1)
+        Visit(visitor).submit()
+        return found
+
+    versions = surveys.versions
+    monkeypatch.setattr(surveys, "versions", meanwhile)
+    assert [row["survey_version"] for row in unpack(world, survey)["submissions"]] == ["1"]
+    assert [row["survey_version"] for row in unpack(world, survey)["submissions"]] == ["1", "2"]

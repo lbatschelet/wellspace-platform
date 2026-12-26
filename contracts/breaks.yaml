@@ -1386,3 +1386,29 @@ N11:
   change: |2
         Visit.objects.filter(survey_version_id__in=versions).delete()
   to: ''
+X1:
+- what: Everybody gets a file
+  file: server/src/wellspace/export/download.py
+  change: |2
+        if not who.may_download:
+            raise NotAllowedError
+  to: ''
+- what: Nobody learns of it
+  file: server/src/wellspace/export/download.py
+  change: |2
+        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
+  to: ''
+X2:
+- what: Versions are read before the answers
+  file: server/src/wellspace/export/download.py
+  change: |2
+            self.submissions = answers.submissions(who, survey.id, shelf)
+            self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
+  to: |2
+            self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
+            self.submissions = answers.submissions(who, survey.id, shelf)
+X3:
+- what: Looks up the survey for every row
+  file: server/src/wellspace/export/download.py
+  change: '        rows = (self.base(s) + self._wide(s) for s in self.submissions)'
+  to: '        rows = (self.base(s) + self._wide(s) for s in self.submissions if surveys.for_participants(self.survey.key))'

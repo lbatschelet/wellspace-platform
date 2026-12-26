@@ -9,7 +9,7 @@ from ninja import Query, Router, Status
 
 from wellspace.answers import contract as answers
 from wellspace.answers.contract import Shelf
-from wellspace.export.download import download
+from wellspace.export import contract as export
 from wellspace.surveys import contract as surveys
 from wellspace.web import guard
 from wellspace.web import schemas as s
@@ -103,9 +103,9 @@ def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.Selecti
 @router.get(SURVEY + "/download")
 def download_answers(request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all") -> HttpResponse:
     who = guard.enter(request, project)
-    name, content = download(who, survey, shelf)
+    file = export.download(who, survey, shelf)
     return HttpResponse(
-        content,
+        file.content,
         content_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"},
+        headers={"Content-Disposition": f'attachment; filename="{file.name}"', "Cache-Control": "no-store"},
     )

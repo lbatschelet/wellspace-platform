@@ -25,7 +25,6 @@
     "server/src/wellspace/config/management/commands/describe_api.py": 1,
     "server/src/wellspace/config/settings.py": 2,
     "server/src/wellspace/config/wsgi.py": 18,
-    "server/src/wellspace/export/download.py": 2,
     "server/src/wellspace/places/models.py": 2,
     "server/src/wellspace/projects/models.py": 4,
     "server/src/wellspace/surveys/checks.py": 2,
