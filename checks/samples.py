@@ -101,17 +101,21 @@ def survey(place: str) -> dict[str, Any]:
                 "high": {"en": "very"},
             },
             {"key": "wish", "type": "text", "label": {"en": "What would you change?"}},
+            {"key": "view", "type": "photo", "label": {"en": "What do you see?"}},
         ],
         "questionnaires": [
-            {"key": "main", "slots": [{"kind": "fixed", "question": key} for key in ("comfort", "wish")]}
+            {
+                "key": "main",
+                "slots": [{"kind": "fixed", "question": key} for key in ("comfort", "wish", "view")],
+            }
         ],
         "default_questionnaire": "main",
         "marker_question": "comfort",
     }  # fmt: skip
 
 
-def answers(visit: str) -> dict[str, Any]:
-    given = [("comfort", 80), ("wish", "More trees, please")]
+def answers(visit: str, photo: str | None = None) -> dict[str, Any]:
+    given = [("comfort", 80), ("wish", "More trees, please"), ("view", {"photo": photo, "words": None})]
     return {
         "visit": visit,
         "position": SPOT,

@@ -22,6 +22,8 @@ ADDRESS = os.environ.get("WELLSPACE_PUBLIC_URL", "http://localhost:8080")
 EMAIL, PASSWORD = "check@example.org", uuid.uuid4().hex
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = "wellspace-check"
+PORTRAIT = REPOSITORY / "worker" / "tests" / "recorded" / "collins.jpg"
+"""A photo with a face, from NASA."""
 
 
 def compose(*command: str, given: str = "") -> str:
@@ -80,8 +82,26 @@ def take_part() -> Any:
     phone.send("GET", seen["place"].replace("place.json", place["tileset"]))
     visit = phone.send("POST", "/api/survey/check/visits", {"language": "en"})["id"]
     submission = f"/api/survey/check/submissions/{uuid.uuid4()}"
-    phone.send("PUT", submission, answers(visit))
+    photo = str(uuid.uuid4())
+    address = f"/api/survey/check/visits/{visit}/questions/view/files/{photo}"
+    phone.send("POST", address, form={"file": PORTRAIT.read_bytes()})
+    phone.send("PUT", submission, answers(visit, photo))
     return lambda: phone.send("DELETE", f"{submission}?visit={visit}")
+
+
+def wait_for_photo(owner: Browser, project: str, answered: str) -> bytes:
+    """The clean copy of the only photo there is."""
+
+    def number() -> Any:
+        [answer] = owner.send("GET", answered)["items"]
+        [file] = answer["files"]
+        assert file["state"] in {"arrived", "ready"}, file
+        return file["state"] == "ready" and file["id"]
+
+    copy = owner.send("GET", f"{project}/files/{wait_for('the clean copy of a photo', 60, number)}")
+    assert copy.startswith(b"\xff\xd8"), "This is no JPEG"
+    assert copy != PORTRAIT.read_bytes()
+    return bytes(copy)
 
 
 def main() -> None:
@@ -112,9 +132,10 @@ def main() -> None:
     owner.send("POST", f"{project}/surveys/{draft['id']}/publish", {"revision": draft["revision"]})
     take_part()
     answered = f"{project}/surveys/{draft['id']}/submissions?shelf=all"
+    photo = wait_for_photo(owner, project, answered)
     before = owner.send("GET", answered)
     assert before["total"] == 1, before
-    step("Someone takes part")
+    step("Someone takes part and sends a photo, which the helper without internet access cleans")
 
     with tempfile.TemporaryDirectory() as folder:
         backup = Path(folder, "monday")
@@ -130,6 +151,7 @@ def main() -> None:
     owner = Browser(ADDRESS)
     owner.sign_in(EMAIL, PASSWORD)
     assert owner.send("GET", answered) == before
+    assert wait_for_photo(owner, project, answered) == photo
     take_part()
     assert owner.send("GET", answered)["total"] == 2
     step("After losing everything, the backup brings it all back, but nothing that was taken back later")
