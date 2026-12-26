@@ -17,6 +17,7 @@ from wellspace.projects.look import Look, check
 from wellspace.projects.models import Membership, Role
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
     from uuid import UUID
 
@@ -168,6 +169,18 @@ def expired() -> list[UUID]:
     """Projects deleted so long ago that they have to be erased."""
     gone = models.Project.objects.filter(deleted_at__lte=timezone.now() - RECOVERABLE)
     return list(gone.values_list("pk", flat=True))
+
+
+def all_deleted() -> dict[UUID, datetime]:
+    """For the list that goes into every backup."""
+    rows = models.Project.objects.order_by("pk").values_list("pk", "deleted_at")
+    return {project: at for project, at in rows if at is not None}
+
+
+def delete_again(gone: Mapping[UUID, datetime]) -> None:
+    """After a backup was restored that is older than these deletions. The 30 days do not start again."""
+    for project, at in gone.items():
+        models.Project.objects.filter(pk=project).update(deleted_at=at)
 
 
 def erase(project_id: UUID) -> None:

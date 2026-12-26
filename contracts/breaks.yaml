@@ -1158,6 +1158,11 @@ H9:
   file: server/src/wellspace/projects/services.py
   change: people = accounts.people(set(roles)).values()
   to: people = [accounts.people({one})[one] for one in roles]
+H10:
+- what: Restored projects are deleted as of today
+  file: server/src/wellspace/projects/services.py
+  change: models.Project.objects.filter(pk=project).update(deleted_at=at)
+  to: models.Project.objects.filter(pk=project).update(deleted_at=timezone.now())
 L1:
 - what: Places of other projects can be reached
   file: server/src/wellspace/places/services.py
@@ -1434,6 +1439,15 @@ N11:
   change: |2
         Visit.objects.filter(survey_version_id__in=versions).delete()
   to: ''
+N12:
+- what: Only the answers go again, not the place
+  file: server/src/wellspace/answers/services.py
+  change: withdrawn_at=timezone.now(), e=None, n=None, h=None
+  to: withdrawn_at=timezone.now()
+- what: The answers of everybody go
+  file: server/src/wellspace/answers/services.py
+  change: Answer.objects.filter(submission_id__in=ids).delete()
+  to: Answer.objects.all().delete()
 X1:
 - what: Everybody gets a file
   file: server/src/wellspace/export/download.py
