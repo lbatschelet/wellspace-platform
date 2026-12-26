@@ -170,11 +170,8 @@ allowed_importers = ["wellspace.surveys"]
 ignored_imports = [
   "wellspace.answers.review -> wellspace.surveys.models",
   "wellspace.answers.search -> wellspace.surveys.models",
-  "wellspace.answers.services -> wellspace.surveys.models",
-  "wellspace.export.codebook -> wellspace.surveys.models",
   "wellspace.export.download -> wellspace.surveys.models",
   "wellspace.web.schemas -> wellspace.surveys.models",
-  "wellspace.web.survey_api -> wellspace.surveys.models",
 ]
 
 [[tool.importlinter.contracts]]

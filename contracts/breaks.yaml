@@ -9,8 +9,8 @@ A1:
   to: ''
 - what: Participants get the draft instead of the version
   file: server/src/wellspace/surveys/published.py
-  change: '    return SurveyDocument.model_validate(version.document)'
-  to: '    return SurveyDocument.model_validate(version.survey.draft)'
+  change: SurveyDocument.model_validate(row.document)
+  to: SurveyDocument.model_validate(row.survey.draft)
 A2:
 - what: Every question of a pool is shown, nothing drawn
   file: server/src/wellspace/answers/services.py
@@ -51,22 +51,16 @@ A3:
 A4:
 - what: A closed survey looks as if it did not exist
   file: server/src/wellspace/surveys/published.py
-  change: |2-
-            raise ClosedError(read(version))
-        return version
-  to: |2-
-            raise NotFoundError
-        return version
+  change: '        raise ClosedError(found.document)'
+  to: '        raise NotFoundError'
 - what: An unpublished survey says that it is closed
   file: server/src/wellspace/surveys/published.py
   change: |2-
-        if version is None:
+        if newest is None:
             raise NotFoundError
-        if not
   to: |2-
-        if version is None:
-            raise ClosedError({})
-        if not
+        if newest is None:
+            raise ClosedError(SurveyDocument())
 - what: Answers are taken for ever after closing
   file: server/src/wellspace/surveys/published.py
   change: '    return survey.open or ('
@@ -78,8 +72,8 @@ A5:
   to: ']'
 - what: The survey app gets the project number and who published
   file: server/src/wellspace/web/survey_api.py
-  change: project=ProjectForParticipants(name=project.name,
-  to: project=ProjectForParticipants(name=f"{project.name} {version.published_by.email}",
+  change: ProjectForParticipants(name=version.project.name,
+  to: ProjectForParticipants(name=f"{version.project.name} {version.project.id}",
 A6:
 - what: Shown although the owner does not allow it
   file: server/src/wellspace/answers/services.py
@@ -136,14 +130,11 @@ A9:
         return
 - what: The database confirms before it has written to disk
   file: server/src/wellspace/answers/services.py
-  change: |2-
-        document = published.read(visit.survey_version)
-        submission = Submission
+  change: '    submission = Submission.objects.create('
   to: |2-
         from django.db import connection
         connection.cursor().execute("SET LOCAL synchronous_commit = off")
-        document = published.read(visit.survey_version)
-        submission = Submission
+        submission = Submission.objects.create(
 A10:
 - what: Required questions are not checked
   file: server/src/wellspace/answers/services.py
@@ -341,13 +332,13 @@ B5:
   to: '    document'
 B6:
 - what: A saved draft is visible at once
-  file: server/src/wellspace/web/survey_api.py
-  change: |2-
-        document = published.read(version)
-        used = _used(document)
-  to: |2-
-        document = SurveyDocument.model_validate(version.survey.draft)
-        used = _used(document)
+  file: server/src/wellspace/surveys/services.py
+  change: |2
+        survey.save(update_fields=["draft", "revision"])
+  to: |2
+        survey.save(update_fields=["draft", "revision"])
+        if old := latest(survey):
+            SurveyVersion.objects.create(survey=survey, number=99, document=survey.draft, place_version_id=old.place_version_id)
 B7:
 - what: Publishing replaces the last version's number
   file: server/src/wellspace/surveys/services.py
@@ -646,9 +637,9 @@ D6:
   change: '        **position.model_dump(),'
   to: '        **{axis: round(value) for axis, value in position.model_dump().items()},'
 - what: Participants see a new version of the place before the survey is published again
-  file: server/src/wellspace/web/survey_api.py
-  change: '        place=place_url(version.place_version_id),'
-  to: '        place=place_url(version.place_version.place.versions.latest("number").pk),'
+  file: server/src/wellspace/surveys/published.py
+  change: place=row.place_version_id,
+  to: place=row.place_version.place.versions.latest("number").pk,
 D7:
 - what: The worker forgets the credit
   file: worker/src/wellspace_worker/place_write.py
@@ -781,7 +772,7 @@ F3:
 - what: The place version is missing
   file: server/src/wellspace/export/download.py
   change: |2
-                self.places[visit.survey_version.place_version_id].number,
+                self.places[version.place].number,
   to: |2
                 None,
 F4:
@@ -819,8 +810,8 @@ F6:
 F7:
 - what: Only the newest version is in the codebook
   file: server/src/wellspace/export/download.py
-  change: codebook.write(columns, self.versions, self.places)
-  to: codebook.write(columns, self.versions[-1:], self.places)
+  change: list(self.versions.values())
+  to: list(self.versions.values())[-1:]
 - what: Only the default language is in the codebook
   file: server/src/wellspace/export/codebook.py
   change: '    for language in sorted(text):'

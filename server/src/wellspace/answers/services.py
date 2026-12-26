@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
@@ -18,13 +19,13 @@ from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
 from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
-from wellspace.surveys import published
-from wellspace.surveys.document import Questionnaire, SurveyDocument
+from wellspace.surveys import published as surveys
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
 
-    from wellspace.surveys.models import SurveyVersion
+    from wellspace.surveys.document import Questionnaire, SurveyDocument
+    from wellspace.surveys.published import Version
 
 _random = random.SystemRandom()
 
@@ -32,6 +33,16 @@ _random = random.SystemRandom()
 class Shown(Strict):
     question: str
     required: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Begun:
+    """A visit that just began."""
+
+    id: UUID
+    version: int
+    display: str
+    shown: list[Shown]
 
 
 class GivenAnswer(Strict):
@@ -46,22 +57,24 @@ class NewSubmission(Strict):
     answers: list[GivenAnswer]
 
 
-def start_visit(key: str, *, language: str, station: str | None, consent: bool) -> Visit:
+def start_visit(key: str, *, language: str, station: str | None, consent: bool) -> Begun:
     """Draws the questions once. They stay the same for the whole visit."""
-    version = published.for_participants(key)
-    document = published.read(version)
+    version = surveys.for_participants(key)
+    document = version.document
     needs_consent = any(text.strip() for text in document.consent.values())
     if needs_consent and not consent:
         raise refuse("consent_missing", "Taking part needs your consent.", "consent")
     questionnaire = _questionnaire(document, station)
-    return Visit.objects.create(
-        survey_version=version,
+    shown = _draw(questionnaire)
+    visit = Visit.objects.create(
+        survey_version_id=version.id,
         language=language if language in document.languages else document.default_language,
         station=station or "",
         questionnaire=questionnaire.key,
-        shown=[entry.model_dump() for entry in _draw(questionnaire)],
+        shown=[entry.model_dump() for entry in shown],
         consented_at=timezone.now() if needs_consent else None,
     )
+    return Begun(visit.pk, version.number, questionnaire.display, shown)
 
 
 def _questionnaire(document: SurveyDocument, station_key: str | None) -> Questionnaire:
@@ -90,31 +103,25 @@ def shown_in(visit: Visit) -> list[Shown]:
     return [Shown.model_validate(entry) for entry in visit.shown]
 
 
-def _visit(key: str, visit_id: UUID) -> Visit:
-    published.unlock(key)
-    visit = (
-        Visit.objects.select_related("survey_version__survey")
-        .filter(
-            pk=visit_id, survey_version__survey__key=key, survey_version__survey__project__deleted_at=None
-        )
-        .first()
-    )
+def _visit(key: str, visit_id: UUID) -> tuple[Visit, Version]:
+    surveys.unlock(key)
+    visit = Visit.objects.filter(pk=visit_id).first()
     if visit is None:
         raise NotFoundError
-    return visit
+    return visit, surveys.version(key, visit.survey_version_id)
 
 
 def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
     """Saves everything or nothing. Sending the same submission again changes nothing."""
-    visit = _visit(key, new.visit)
+    visit, version = _visit(key, new.visit)
     saved = Submission.objects.filter(pk=submission_id, visit=visit).first()
     if saved:
         return saved
-    if not published.accepts_answers(visit.survey_version.survey):
-        raise published.ClosedError(published.read(visit.survey_version))
-    rows = _checked(visit, new)
+    if not version.takes_answers:
+        raise surveys.ClosedError(version.document)
+    rows = _checked(visit, version, new)
     try:
-        return _save(visit, submission_id, new.position, rows)
+        return _save(visit, version, submission_id, new.position, rows)
     except IntegrityError:
         # The same submission arrived twice at the same moment, and the other one was faster.
         twin = Submission.objects.filter(pk=submission_id, visit=visit).first()
@@ -124,14 +131,15 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Submission:
 
 
 @transaction.atomic
-def _save(visit: Visit, submission_id: UUID, position: Position, rows: list[Answer]) -> Submission:
-    document = published.read(visit.survey_version)
+def _save(
+    visit: Visit, version: Version, submission_id: UUID, position: Position, rows: list[Answer]
+) -> Submission:
     submission = Submission.objects.create(
         id=submission_id,
         visit=visit,
-        survey=visit.survey_version.survey,
+        survey_id=version.survey,
         approval=Submission.Approval.WAITING
-        if document.others_answers.approval
+        if version.document.others_answers.approval
         else Submission.Approval.APPROVED,
         **position.model_dump(),
     )
@@ -141,20 +149,19 @@ def _save(visit: Visit, submission_id: UUID, position: Position, rows: list[Answ
     return submission
 
 
-def _checked(visit: Visit, new: NewSubmission) -> list[Answer]:
-    boundary = places.boundary(visit.survey_version.place_version_id)
+def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]:
+    boundary = places.boundary(version.place)
     if not geometry.contains(boundary, (new.position.e, new.position.n)):
         raise refuse("outside", "This spot lies outside the area of the survey.", "position")
     shown = {entry.question: entry.required for entry in shown_in(visit)}
     given = {answer.question: answer for answer in new.answers}
     if len(given) != len(new.answers) or given.keys() - shown.keys():
         raise refuse("not_shown", "There are answers to questions that were not shown.", "answers")
-    document = published.read(visit.survey_version)
     rows, found = [], []
     for key, required in shown.items():
         answer = given.get(key, GivenAnswer(question=key, state="skipped"))
         try:
-            rows.append(_row(document, answer, required=required))
+            rows.append(_row(version.document, answer, required=required))
         except InvalidAnswerError as error:
             found.append(Problem("invalid_answer", str(error), f"answers.{key}"))
     if found:
@@ -177,7 +184,7 @@ def _row(document: SurveyDocument, answer: GivenAnswer, *, required: bool) -> An
 
 def withdraw(key: str, submission_id: UUID, visit_id: UUID) -> None:
     """The participant takes the answer back: its content goes, only the fact remains."""
-    visit = _visit(key, visit_id)
+    visit, _ = _visit(key, visit_id)
     with erasing():
         found = Submission.objects.select_for_update().filter(pk=submission_id, visit=visit).first()
         if found is None:
@@ -188,12 +195,12 @@ def withdraw(key: str, submission_id: UUID, visit_id: UUID) -> None:
 
 
 def visible_to_participants(
-    version: SurveyVersion, limit: int = 5000
+    version: Version, limit: int = 5000
 ) -> tuple[SurveyDocument, QuerySet[Submission]]:
     """Approved answers, newest first, if the owner shows them at all."""
-    document = published.read(version)
+    document = version.document
     submissions = Submission.objects.filter(
-        survey=version.survey, approval=Submission.Approval.APPROVED, withdrawn_at=None
+        survey_id=version.survey, approval=Submission.Approval.APPROVED, withdrawn_at=None
     ).exclude(set_aside__in=SetAside.objects.filter(undone_at=None))
     if not document.others_answers.shown:
         submissions = submissions.none()

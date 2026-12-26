@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from wellspace.questiontypes.contract import Cell, Question
     from wellspace.surveys.document import SurveyDocument
     from wellspace.surveys.models import Survey
+    from wellspace.surveys.published import Version
 
 # Goes up when a column is renamed, removed or changes its meaning.
 FORMAT = 1
@@ -80,9 +81,8 @@ class _Export:
     def __init__(self, who: Access, survey: Survey, shelf: review.Shelf) -> None:
         self.survey = survey
         self.shelf = shelf
-        self.versions = [(version, published.read(version)) for version in published.versions(survey)]
-        self.places = places.versions({version.place_version_id for version, _ in self.versions})
-        self.documents = {version.pk: document for version, document in self.versions}
+        self.versions = {version.id: version for version in published.versions(who, survey.pk)}
+        self.places = places.versions({version.place for version in self.versions.values()})
         found = review.submissions(who, survey.pk, shelf)
         self.submissions = sorted(found, key=lambda s: (s.created_at, s.pk))
         self.questions = self._questions()
@@ -90,25 +90,28 @@ class _Export:
     def _questions(self) -> dict[str, list[str]]:
         """Every question ever published with all parts it ever had, in order of first appearance."""
         found: dict[str, list[str]] = {}
-        for _, document in self.versions:
-            for question in document.questions:
+        for version in self.versions.values():
+            for question in version.document.questions:
                 parts = found.setdefault(question.key, [])
                 parts += [part for part in question.columns() if part not in parts]
         return found
 
+    def version(self, submission: Submission) -> Version:
+        return self.versions[submission.visit.survey_version_id]
+
     def document(self, submission: Submission) -> SurveyDocument:
-        return self.documents[submission.visit.survey_version_id]
+        return self.version(submission).document
 
     def base(self, submission: Submission) -> list[Cell]:
-        visit, note = submission.visit, review.note(submission)
+        visit, version, note = submission.visit, self.version(submission), review.note(submission)
         return [
             FORMAT,
             self.shelf,
             str(submission.pk),
             str(visit.pk),
             self.survey.key,
-            visit.survey_version.number,
-            self.places[visit.survey_version.place_version_id].number,
+            version.number,
+            self.places[version.place].number,
             visit.language,
             visit.station,
             visit.questionnaire,
@@ -169,7 +172,7 @@ class _Export:
                 columns[_Column(key, part).name] = f"Question “{key}”: the answer" + (
                     f", part “{part}”" if part else ""
                 )
-        return codebook.write(columns, self.versions, self.places)
+        return codebook.write(columns, list(self.versions.values()), self.places)
 
 
 def _time(moment: datetime, zone: tzinfo) -> str:

@@ -98,7 +98,7 @@ class SurveyDocument(Strict):
     palette: Palette = "default"
 
     @model_validator(mode="after")
-    def keys_are_unique(self) -> Self:
+    def _keys_are_unique(self) -> Self:
         for name, entries in (
             ("questions", self.questions),
             ("questionnaires", self.questionnaires),

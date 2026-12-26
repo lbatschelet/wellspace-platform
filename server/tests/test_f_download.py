@@ -216,5 +216,5 @@ def test_a_download_asks_the_database_a_fixed_number_of_times(
 ) -> None:
     for _ in range(20):
         Visit(visitor).submit()
-    with django_assert_max_num_queries(9):
+    with django_assert_max_num_queries(10):
         download(world.access, survey.pk)

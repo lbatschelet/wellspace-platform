@@ -10,11 +10,12 @@ import pytest
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.test import Client
 
-from tests.world import OUTSIDE, Visit, World, codes
+from tests.world import OUTSIDE, Visit, World, codes, fetch
 from wellspace.answers import services as answers
 from wellspace.answers.models import Answer, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common import limits
+from wellspace.projects import contract as projects
 
 
 @pytest.mark.promise("A7", "A9")
@@ -175,3 +176,27 @@ def test_an_answer_is_on_the_disk_before_it_is_confirmed(visitor: Client) -> Non
     with connection.execute_wrapper(watch):
         assert visit.submit().status_code == 200
     assert waits == ["on", "on"]
+
+
+def test_a_visit_that_never_began_cannot_answer(world: World, visitor: Client) -> None:
+    world.published()
+    visit = Visit(visitor)
+    visit.data["id"] = str(uuid4())
+    assert visit.submit().status_code == 404
+    assert not Submission.objects.exists()
+
+
+def test_a_visit_counts_only_for_its_own_survey(world: World, visitor: Client) -> None:
+    world.published("hitze")
+    world.published("laerm")
+    visit = Visit(visitor, "hitze")
+    visit.key = "laerm"
+    assert visit.submit().status_code == 404
+    assert not Submission.objects.exists()
+
+
+def test_a_deleted_project_takes_its_places_offline(world: World, visitor: Client) -> None:
+    place = f"/places/{world.published().place_version_id}/place.json"
+    assert fetch(visitor, place)[0] == 200
+    projects.delete(world.access)
+    assert visitor.get(place).status_code == 404

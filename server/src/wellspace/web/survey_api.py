@@ -13,15 +13,15 @@ from ninja import Router, Status
 from wellspace.answers import services as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
-from wellspace.projects import contract as projects
 from wellspace.questiontypes.contract import Question
-from wellspace.surveys import published
-from wellspace.surveys.document import Palette, SurveyDocument
+from wellspace.surveys import published as surveys
+from wellspace.surveys.document import Palette
 from wellspace.web import guard
 from wellspace.web.schemas import ProjectLook, place_url, position_of
 
 if TYPE_CHECKING:
-    from wellspace.surveys.models import SurveyVersion
+    from wellspace.surveys.document import SurveyDocument
+    from wellspace.surveys.published import Version
 
 router = Router(tags=["survey"])
 
@@ -85,10 +85,9 @@ def _used(document: SurveyDocument) -> set[str]:
     return {key for entry in active for key in entry.questions()}
 
 
-def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
-    document = published.read(version)
+def _for_participants(version: Version) -> SurveyForParticipants:
+    document = version.document
     used = _used(document)
-    project = projects.find(version.survey.project_id)
     return SurveyForParticipants(
         version=version.number,
         title=document.title,
@@ -96,7 +95,7 @@ def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
         default_language=document.default_language,
         info=document.info,
         consent=document.consent,
-        place=place_url(version.place_version_id),
+        place=place_url(version.place),
         questions=[question for question in document.questions if question.key in used],
         stations=[
             StationOut(key=s.key, name=s.name, position=s.position, view=s.view)
@@ -107,27 +106,26 @@ def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
         others_need_approval=document.others_answers.approval,
         marker_question=document.marker_question,
         palette=document.palette,
-        project=ProjectForParticipants(name=project.name, **asdict(project.look)),
+        project=ProjectForParticipants(name=version.project.name, **asdict(version.project.look)),
     )
 
 
 @router.get("/{key}", response=SurveyForParticipants)
 def open_survey(request: HttpRequest, key: str) -> SurveyForParticipants:
-    return _for_participants(published.for_participants(key))
+    return _for_participants(surveys.for_participants(key))
 
 
 @router.post("/{key}/visits", response={201: VisitOut})
 def start_visit(request: HttpRequest, key: str, body: VisitIn) -> Status[VisitOut]:
     guard.limit(request, guard.VISITS)
     visit = answers.start_visit(key, language=body.language, station=body.station, consent=body.consent)
-    questionnaire = published.read(visit.survey_version).questionnaire(visit.questionnaire)
     return Status(
         201,
         VisitOut(
-            id=visit.pk,
-            version=visit.survey_version.number,
-            display=questionnaire.display if questionnaire else "scroll",
-            shown=answers.shown_in(visit),
+            id=visit.id,
+            version=visit.version,
+            display=visit.display,
+            shown=visit.shown,
         ),
     )
 
@@ -148,7 +146,7 @@ def withdraw(request: HttpRequest, key: str, submission: UUID, visit: UUID) -> S
 
 @router.get("/{key}/answers", response=list[OthersAnswer])
 def others_answers(request: HttpRequest, key: str) -> list[OthersAnswer]:
-    document, submissions = answers.visible_to_participants(published.for_participants(key))
+    document, submissions = answers.visible_to_participants(surveys.for_participants(key))
     visible = {*document.others_answers.questions, document.marker_question}
     return [
         OthersAnswer(

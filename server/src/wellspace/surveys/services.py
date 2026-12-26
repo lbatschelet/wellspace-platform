@@ -14,7 +14,6 @@ from wellspace.projects import contract as projects
 from wellspace.surveys import checks
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import Survey, SurveyVersion
-from wellspace.surveys.published import latest, read
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -81,7 +80,7 @@ def _lost(survey: Survey, new: SurveyDocument) -> list[Problem]:
     old = latest(survey)
     if old is None:
         return []
-    before = read(old)
+    before = SurveyDocument.model_validate(old.document)
     found = []
     for name, entries, kept in (
         ("questions", before.questions, {q.key for q in new.questions}),
@@ -148,6 +147,14 @@ def set_open(who: Access, survey_id: UUID, *, is_open: bool) -> Survey:
         survey.save(update_fields=["open", "closed_at"])
         projects.record(who, "survey.opened" if is_open else "survey.closed", survey.key)
     return survey
+
+
+def versions(survey: Survey) -> QuerySet[SurveyVersion]:
+    return SurveyVersion.objects.filter(survey=survey).order_by("number")
+
+
+def latest(survey: Survey) -> SurveyVersion | None:
+    return versions(survey).last()
 
 
 def erase(project_id: UUID) -> None:

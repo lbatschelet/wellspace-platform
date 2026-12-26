@@ -12,27 +12,24 @@ if TYPE_CHECKING:
 
     from wellspace.places.contract import Version
     from wellspace.questiontypes.contract import Cell
-    from wellspace.surveys.document import SurveyDocument
-    from wellspace.surveys.models import SurveyVersion
+    from wellspace.surveys import published as surveys
 
 COLUMNS = ["survey_version", "item", "part", "language", "text"]
 
 
 def write(
     columns: dict[str, str],
-    versions: list[tuple[SurveyVersion, SurveyDocument]],
+    versions: list[surveys.Version],
     places: Mapping[UUID, Version],
 ) -> bytes:
     rows: list[list[Cell]] = [["", f"column {name}", "", "en", text] for name, text in columns.items()]
-    for version, document in versions:
-        rows += [
-            [version.number, *row]
-            for row in _version(version, document, places[version.place_version_id].number)
-        ]
+    for version in versions:
+        rows += [[version.number, *row] for row in _version(version, places[version.place].number)]
     return table.write(COLUMNS, rows)
 
 
-def _version(version: SurveyVersion, document: SurveyDocument, place: int) -> Iterator[list[Cell]]:
+def _version(version: surveys.Version, place: int) -> Iterator[list[Cell]]:
+    document = version.document
     yield ["published_at_utc", "", "", version.published_at.isoformat(timespec="seconds")]
     yield ["place_version", "", "", str(place)]
     yield from _wording("title", "", document.title)
