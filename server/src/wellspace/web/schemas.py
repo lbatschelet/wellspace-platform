@@ -15,7 +15,6 @@ from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
 from wellspace.places import services as places
-from wellspace.projects import services as projects
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
@@ -23,8 +22,7 @@ if TYPE_CHECKING:
     from wellspace.accounts.contract import Person
     from wellspace.answers.models import Submission
     from wellspace.places.models import Place, PlaceVersion
-    from wellspace.projects.models import Change, Invitation, Membership
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.models import Survey
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
@@ -123,12 +121,12 @@ class ProjectOut(Strict):
     @classmethod
     def of(cls, who: Access) -> Self:
         return cls(
-            id=who.project.pk,
+            id=who.project.id,
             name=who.project.name,
             role=who.role.value,
             reviewers_may_download=who.project.reviewers_may_download,
             may_download=who.may_download,
-            look=ProjectLook(**asdict(projects.look_of(who.project))),
+            look=ProjectLook(**asdict(who.project.look)),
         )
 
 
@@ -145,8 +143,9 @@ class MemberOut(Strict):
     role: Role
 
     @classmethod
-    def of(cls, member: Membership) -> Self:
-        return cls(id=member.user.pk, name=member.user.name, email=member.user.email, role=member.role)
+    def of(cls, member: Member) -> Self:
+        person = member.person
+        return cls(id=person.id, name=person.name, email=person.email, role=member.role.value)
 
 
 class RoleIn(Strict):
@@ -170,7 +169,10 @@ class InvitationOut(Strict):
     @classmethod
     def of(cls, invitation: Invitation) -> Self:
         return cls(
-            id=invitation.pk, email=invitation.email, role=invitation.role, expires_at=invitation.expires_at
+            id=invitation.id,
+            email=invitation.email,
+            role=invitation.role.value,
+            expires_at=invitation.expires_at,
         )
 
 
@@ -190,13 +192,7 @@ class ChangeOut(Strict):
 
     @classmethod
     def of(cls, change: Change) -> Self:
-        return cls(
-            at=change.at,
-            person=change.user.name if change.user else "",
-            action=change.action,
-            subject=change.subject,
-            details=change.details,
-        )
+        return cls(**asdict(change))
 
 
 class ChangesOut(Strict):

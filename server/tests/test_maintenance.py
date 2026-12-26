@@ -15,7 +15,7 @@ from wellspace.accounts import contract as accounts
 from wellspace.config.management.commands.describe_api import description
 from wellspace.places import files
 from wellspace.places.models import PlaceVersion
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.projects.models import Project
 
 STAYS = {"User", "Attempts"}

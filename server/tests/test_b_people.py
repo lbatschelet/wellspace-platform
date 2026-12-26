@@ -46,7 +46,7 @@ def test_two_owners_cannot_remove_each_other_at_the_same_moment() -> None:
         assert Membership.objects.filter(role="owner").count() == 1
         for person in (world.owner, otto):
             Membership.objects.get_or_create(
-                project=world.project, user_id=person.id, defaults={"role": "owner"}
+                project_id=world.project.id, user_id=person.id, defaults={"role": "owner"}
             )
 
 

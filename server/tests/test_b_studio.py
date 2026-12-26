@@ -46,7 +46,7 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
         world.url("/invitations"), {"email": "a@b.ch", "role": "reviewer"}, "application/json"
     )
     return {
-        "project": str(world.project.pk),
+        "project": str(world.project.id),
         "survey": str(version.survey_id),
         "place": str(version.document["place"]),
         "member": str(world.owner.id),

@@ -13,12 +13,12 @@ from wellspace.answers import review
 from wellspace.answers import services as answers
 from wellspace.common.errors import NotAllowedError
 from wellspace.export import codebook, table
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 
 if TYPE_CHECKING:
     from wellspace.answers.models import Answer, Submission
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access
     from wellspace.questiontypes.contract import Cell, Question
     from wellspace.surveys.document import SurveyDocument
     from wellspace.surveys.models import Survey

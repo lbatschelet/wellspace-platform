@@ -322,8 +322,8 @@ B4:
   to: '    if False:'
 - what: Two owners remove each other at the same moment
   file: server/src/wellspace/projects/services.py
-  change: Membership.objects.select_for_update().filter(project=who.project)
-  to: Membership.objects.filter(project=who.project)
+  change: Membership.objects.select_for_update().filter(project_id=who.project.id)
+  to: Membership.objects.filter(project_id=who.project.id)
 B5:
 - what: The later one wins silently
   file: server/src/wellspace/surveys/services.py
@@ -421,7 +421,7 @@ B11:
 - what: A new member is not recorded
   file: server/src/wellspace/projects/services.py
   change: |2
-        record(Access(project, person, role), "member.joined", person.name, {"role": role})
+        record(Access(_project(project), person, role), "member.joined", person.name, {"role": role})
   to: ''
 - what: A changed role is not recorded
   file: server/src/wellspace/projects/services.py
@@ -456,8 +456,8 @@ B12:
   to: ''
 - what: Never expires
   file: server/src/wellspace/projects/invitations.py
-  change: return Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
-  to: return Invitation.objects.filter(used_at=None).exclude(
+  change: return models.Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
+  to: return models.Invitation.objects.filter(used_at=None).exclude(
 - what: Another person's account can be entered without password
   file: server/src/wellspace/projects/invitations.py
   change: |2-
@@ -1045,3 +1045,85 @@ G7:
   file: server/src/wellspace/accounts/services.py
   change: return _give(person, can_create_projects=True)
   to: return _give(person, is_administrator=True, can_create_projects=True)
+H1:
+- what: Anybody may start projects
+  file: server/src/wellspace/projects/services.py
+  change: '    if not person.can_create_projects:'
+  to: '    if False:'
+H2:
+- what: Reviewers see and withdraw invitations
+  file: server/src/wellspace/projects/invitations.py
+  change: |
+    def invitations(who: Access) -> list[Invitation]:
+        who.require_owner()
+  to: |
+    def invitations(who: Access) -> list[Invitation]:
+- what: Reviewers make themselves owner
+  file: server/src/wellspace/projects/services.py
+  change: '    if person_id != who.person.id or role is not None:'
+  to: '    if person_id != who.person.id:'
+- what: Reviewers always download
+  file: server/src/wellspace/projects/services.py
+  change: return self.role is Role.OWNER or self.project.reviewers_may_download
+  to: return True
+H3:
+- what: Whoever leaves last leaves an empty project
+  file: server/src/wellspace/projects/services.py
+  change: '    if role is not Role.OWNER and not others:'
+  to: '    if role is Role.REVIEWER and not others:'
+H4:
+- what: Reviewers bring a project back
+  file: server/src/wellspace/projects/services.py
+  change: 'memberships__role=Role.OWNER, '
+  to: ''
+- what: A project that is not deleted can be erased
+  file: server/src/wellspace/projects/services.py
+  change: ', deleted_at__isnull=False).delete()'
+  to: ).delete()
+- what: Participants still find a deleted project
+  file: server/src/wellspace/projects/services.py
+  change: models.Project.objects.filter(pk=project_id, deleted_at=None)
+  to: models.Project.objects.filter(pk=project_id)
+H5:
+- what: Grey on white that is just too light
+  file: server/src/wellspace/projects/look.py
+  change: READABLE = 4.5
+  to: READABLE = 4.4
+- what: The whole name may be slanted
+  file: server/src/wellspace/projects/look.py
+  change: ' or name == look.slanted:'
+  to: ':'
+H6:
+- what: The record tells what the person last saw
+  file: server/src/wellspace/projects/services.py
+  change: |-
+    project = models.Project.objects.select_for_update().get(pk=who.project.id)
+        after = {"name": name, "reviewers_may_download": reviewers_may_download, **asdict(look)}
+        before = {key: getattr(project, key) for key in after}
+  to: |-
+    project = models.Project.objects.select_for_update().get(pk=who.project.id)
+        after = {"name": name, "reviewers_may_download": reviewers_may_download, **asdict(look)}
+        before = asdict(who.project) | asdict(who.project.look)
+H7:
+- what: The secret is stored
+  file: server/src/wellspace/projects/invitations.py
+  change: '    return hashlib.sha256(secret.encode()).hexdigest()'
+  to: '    return secret'
+- what: Works for a month
+  file: server/src/wellspace/projects/invitations.py
+  change: VALID = timedelta(days=7)
+  to: VALID = timedelta(days=30)
+H8:
+- what: Joining replaces the role
+  file: server/src/wellspace/projects/services.py
+  change: Membership.objects.get_or_create(project=project, user_id=person.id, defaults=
+  to: Membership.objects.update_or_create(project=project, user_id=person.id, defaults=
+- what: Everybody invited may start projects
+  file: server/src/wellspace/projects/invitations.py
+  change: can_create_projects=to_the_platform
+  to: can_create_projects=True
+H9:
+- what: Every member is looked up alone
+  file: server/src/wellspace/projects/services.py
+  change: people = accounts.people(set(roles)).values()
+  to: people = [accounts.people({one})[one] for one in roles]

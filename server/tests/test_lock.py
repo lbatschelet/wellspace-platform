@@ -14,7 +14,7 @@ from wellspace.answers.models import Answer, SetAside, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common.lock import OneProjectPerRequest
 from wellspace.places.models import Place, PlaceVersion
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.projects.models import Change
 from wellspace.surveys import services as surveys
 from wellspace.surveys.models import Survey, SurveyVersion
@@ -97,7 +97,7 @@ def test_a_request_sees_nothing_before_a_project_is_open(two: World) -> None:
 @pytest.mark.promise("B2")
 def test_a_request_sees_only_the_open_project_even_without_a_filter(two: World) -> None:
     def work() -> tuple[list[int], set[Any]]:
-        projects.access(two.owner, two.project.pk)
+        projects.access(two.owner, two.project.id)
         return counts(), set(Survey.objects.values_list("key", flat=True))
 
     seen, keys = in_request(work)
@@ -119,7 +119,7 @@ def test_other_projects_cannot_be_written_to(two: World) -> None:
     other = Survey.objects.get(key="hitze")
 
     def change() -> int:
-        projects.access(two.owner, two.project.pk)
+        projects.access(two.owner, two.project.id)
         return Survey.objects.all().update(revision=99)
 
     assert in_request(change) == 1
@@ -127,9 +127,9 @@ def test_other_projects_cannot_be_written_to(two: World) -> None:
     assert other.revision != 99
 
     def add() -> None:
-        projects.access(two.owner, two.project.pk)
+        projects.access(two.owner, two.project.id)
         with transaction.atomic():
-            Place.objects.create(project=other.project, name="Smuggled")
+            Place.objects.create(project_id=other.project.id, name="Smuggled")
 
     with pytest.raises(ProgrammingError, match="row-level security"):
         in_request(add)
@@ -147,6 +147,6 @@ def test_a_request_cannot_take_the_lock_away(world: World) -> None:
 
 @pytest.mark.promise("B2")
 def test_the_next_request_starts_closed(two: World) -> None:
-    in_request(lambda: projects.access(two.owner, two.project.pk))
+    in_request(lambda: projects.access(two.owner, two.project.id))
     assert not any(in_request(counts))
     assert all(counts()), "outside of requests, housekeeping sees everything"

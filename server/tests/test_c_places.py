@@ -97,7 +97,7 @@ def test_a_job_follows_the_contract_and_names_nobody(client: Client, world: Worl
     for current in (version, start_area(client, world, place)):
         text = (files.job(current.pk) / "job.json").read_text()
         assert contracts.broken_rules("job", json.loads(text)) == []
-        for private in ("Olga", "Zürich", str(world.owner.id), str(world.project.pk)):
+        for private in ("Olga", "Zürich", str(world.owner.id), str(world.project.id)):
             assert private not in text
 
 

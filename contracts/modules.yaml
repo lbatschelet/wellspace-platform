@@ -65,7 +65,6 @@ accounts:
     G6: {text: "Others learn who somebody is, never anything about the password"}
     G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
 projects:
-  open: comes next
   offers:
     Project: {text: What people work on together}
     Project.id: {text: A random number that never changes}

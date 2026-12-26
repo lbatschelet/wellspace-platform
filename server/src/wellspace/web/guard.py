@@ -13,11 +13,11 @@ from ninja.utils import check_csrf
 
 from wellspace.accounts import contract as accounts
 from wellspace.common.limits import Limit, count
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 
 if TYPE_CHECKING:
     from wellspace.accounts.contract import Person
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access
 
 # Generous, because a whole class may answer from one university network.
 VISITS = Limit("visits", 1000, timedelta(hours=1))

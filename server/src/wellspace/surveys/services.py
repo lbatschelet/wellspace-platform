@@ -12,7 +12,7 @@ from django.utils import timezone
 from wellspace.common.errors import ConflictError, NotFoundError, Problem, RefusedError, refuse
 from wellspace.common.lock import open_project_of
 from wellspace.places import services as places
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.surveys import checks
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import Survey, SurveyVersion
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from django.db.models import QuerySet
 
     from wellspace.places.models import PlaceVersion
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access
 
 # Someone may be in the middle of answering when the survey closes.
 GRACE = timedelta(hours=1)
@@ -41,7 +41,7 @@ class ClosedError(NotFoundError):
 
 
 def of_project(who: Access) -> QuerySet[Survey]:
-    return Survey.objects.filter(project=who.project).order_by("created_at")
+    return Survey.objects.filter(project_id=who.project.id).order_by("created_at")
 
 
 def get(who: Access, survey_id: UUID) -> Survey:
@@ -57,7 +57,7 @@ def create(who: Access, key: str, document: SurveyDocument) -> Survey:
     try:
         with transaction.atomic():
             survey = Survey.objects.create(
-                project=who.project, key=key, draft=document.model_dump(mode="json")
+                project_id=who.project.id, key=key, draft=document.model_dump(mode="json")
             )
     except IntegrityError as error:
         raise refuse("address_taken", "This web address is already in use.", "key") from error
@@ -83,7 +83,7 @@ def save_draft(who: Access, survey_id: UUID, revision: int, document: SurveyDocu
 
 
 def _locked(who: Access, survey_id: UUID) -> Survey:
-    survey = Survey.objects.select_for_update().filter(pk=survey_id, project=who.project).first()
+    survey = Survey.objects.select_for_update().filter(pk=survey_id, project_id=who.project.id).first()
     if survey is None:
         raise NotFoundError
     return survey
@@ -114,7 +114,7 @@ def _lost(survey: Survey, new: SurveyDocument) -> list[Problem]:
 
 
 def _place_version(who: Access, document: SurveyDocument) -> PlaceVersion | None:
-    return places.newest_ready(document.place, who.project.pk) if document.place else None
+    return places.newest_ready(document.place, who.project.id) if document.place else None
 
 
 def missing(who: Access, survey_id: UUID) -> list[Problem]:

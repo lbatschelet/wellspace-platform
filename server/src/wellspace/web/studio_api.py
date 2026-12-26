@@ -15,13 +15,12 @@ from wellspace.accounts import contract as accounts
 from wellspace.common.errors import Problem, RefusedError, refuse
 from wellspace.common.limits import count
 from wellspace.places import services as places
-from wellspace.projects import invitations
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.web import guard
 from wellspace.web import schemas as s
 
 if TYPE_CHECKING:
-    from wellspace.projects.invitations import Issued
+    from wellspace.projects.contract import Issued
 
 entrance = Router(tags=["entrance"], auth=guard.same_site)
 router = Router(tags=["studio"], auth=guard.signed_in)
@@ -55,11 +54,11 @@ def logout(request: HttpRequest) -> Status[None]:
 @entrance.get("/invitations/{secret}", response=s.InvitedOut)
 def see_invitation(request: HttpRequest, secret: str) -> s.InvitedOut:
     guard.limit(request, guard.SECRETS)
-    invitation = invitations.find(secret)
+    invitation = projects.invited(secret)
     return s.InvitedOut(
         email=invitation.email,
-        project=invitation.project.name if invitation.project else None,
-        invited_by=invitation.invited_by.name if invitation.invited_by else None,
+        project=invitation.project,
+        invited_by=invitation.invited_by,
         has_account=accounts.find(invitation.email) is not None,
     )
 
@@ -67,7 +66,7 @@ def see_invitation(request: HttpRequest, secret: str) -> s.InvitedOut:
 @entrance.post("/invitations/{secret}", response=s.SessionOut)
 def accept_invitation(request: HttpRequest, secret: str, body: s.AcceptIn) -> s.SessionOut:
     guard.limit(request, guard.SECRETS)
-    person = invitations.accept(secret, name=body.name, password=body.password)
+    person = projects.accept(secret, name=body.name, password=body.password)
     accounts.sign_in(request, person)
     return s.SessionOut(person=s.PersonOut.of(person))
 
@@ -82,12 +81,12 @@ def change_password(request: HttpRequest, body: s.PasswordIn) -> Status[None]:
 
 def _issued(issued: Issued) -> s.IssuedOut:
     link = f"{settings.PUBLIC_URL}/studio/invitation/{issued.secret}"
-    return s.IssuedOut(link=link, expires_at=issued.invitation.expires_at)
+    return s.IssuedOut(link=link, expires_at=issued.expires_at)
 
 
 @router.post("/invitations", response={201: s.IssuedOut})
 def invite_to_platform(request: HttpRequest, body: s.InviteIn) -> Status[s.IssuedOut]:
-    return Status(201, _issued(invitations.to_platform(guard.person(request), body.email)))
+    return Status(201, _issued(projects.invite_to_platform(guard.person(request), body.email)))
 
 
 @router.get("/projects", response=list[s.ProjectOut])
@@ -103,7 +102,7 @@ def create_project(request: HttpRequest, body: s.ProjectIn) -> Status[s.ProjectO
 @router.get("/deleted-projects", response=list[s.DeletedProjectOut])
 def deleted_projects(request: HttpRequest) -> list[s.DeletedProjectOut]:
     gone = projects.deleted(guard.person(request))
-    return [s.DeletedProjectOut(id=p.pk, name=p.name, deleted_at=p.deleted_at) for p in gone if p.deleted_at]
+    return [s.DeletedProjectOut(id=p.id, name=p.name, deleted_at=p.at) for p in gone]
 
 
 @router.post("/deleted-projects/{project}/restore", response=s.ProjectOut)
@@ -120,7 +119,7 @@ def get_project(request: HttpRequest, project: UUID) -> s.ProjectOut:
 def change_project(request: HttpRequest, project: UUID, body: s.ProjectChangeIn) -> s.ProjectOut:
     who = guard.enter(request, project)
     look = projects.Look(**body.look.model_dump())
-    projects.change(who, name=body.name, reviewers_may_download=body.reviewers_may_download, look=look)
+    who = projects.change(who, name=body.name, reviewers_may_download=body.reviewers_may_download, look=look)
     return s.ProjectOut.of(who)
 
 
@@ -149,27 +148,25 @@ def remove_member(request: HttpRequest, project: UUID, member: UUID) -> Status[N
 
 @router.get("/projects/{project}/invitations", response=list[s.InvitationOut])
 def list_invitations(request: HttpRequest, project: UUID) -> list[s.InvitationOut]:
-    return [s.InvitationOut.of(i) for i in invitations.of_project(guard.enter(request, project))]
+    return [s.InvitationOut.of(i) for i in projects.invitations(guard.enter(request, project))]
 
 
 @router.post("/projects/{project}/invitations", response={201: s.IssuedOut})
 def invite_member(request: HttpRequest, project: UUID, body: s.InviteMemberIn) -> Status[s.IssuedOut]:
     who = guard.enter(request, project)
-    return Status(201, _issued(invitations.to_project(who, body.email, projects.Role(body.role))))
+    return Status(201, _issued(projects.invite(who, body.email, projects.Role(body.role))))
 
 
 @router.delete("/projects/{project}/invitations/{invitation}", response={204: None})
 def withdraw_invitation(request: HttpRequest, project: UUID, invitation: UUID) -> Status[None]:
-    invitations.withdraw(guard.enter(request, project), invitation)
+    projects.withdraw(guard.enter(request, project), invitation)
     return Status(204, None)
 
 
 @router.get("/projects/{project}/changes", response=s.ChangesOut)
 def list_changes(request: HttpRequest, project: UUID, page: Query[s.Page]) -> s.ChangesOut:
-    changes = projects.changes(guard.enter(request, project))
-    return s.ChangesOut(
-        total=changes.count(), items=[s.ChangeOut.of(change) for change in changes[page.cut()]]
-    )
+    changes, total = projects.changes(guard.enter(request, project), page.cut())
+    return s.ChangesOut(total=total, items=[s.ChangeOut.of(change) for change in changes])
 
 
 @router.get("/projects/{project}/places", response=list[s.PlaceOut])

@@ -153,9 +153,6 @@ name = "Only projects touches the tables of projects"
 type = "protected"
 protected_modules = ["wellspace.projects.models"]
 allowed_importers = ["wellspace.projects"]
-ignored_imports = [
-  "wellspace.web.schemas -> wellspace.projects.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-places"

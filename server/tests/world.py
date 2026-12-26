@@ -10,7 +10,8 @@ from django.test import Client
 from wellspace.accounts import contract as accounts
 from wellspace.accounts.models import User
 from wellspace.places import services as places
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
+from wellspace.projects.models import Membership
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import Survey, SurveyVersion
@@ -95,7 +96,7 @@ class World:
 
     def member(self, name: str, role: str) -> accounts.Person:
         user = self.person(name)
-        projects.join(self.project, user, projects.Role(role))
+        Membership.objects.create(project_id=self.project.id, user_id=user.id, role=role)
         return user
 
     @staticmethod
@@ -127,7 +128,7 @@ class World:
         return surveys.publish(self.access, survey.pk, survey.revision)
 
     def url(self, path: str = "") -> str:
-        return f"/api/studio/projects/{self.project.pk}{path}"
+        return f"/api/studio/projects/{self.project.id}{path}"
 
 
 def send(client: Client, method: str, url: str, body: Any = None) -> Any:

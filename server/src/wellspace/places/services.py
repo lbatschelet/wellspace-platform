@@ -22,7 +22,7 @@ from wellspace.common.lock import open_project_of
 from wellspace.common.schema import Strict
 from wellspace.places import files
 from wellspace.places.models import Place, PlaceVersion, State
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from django.db.models import QuerySet
 
     from wellspace.accounts.contract import Person
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access
 
 log = logging.getLogger(__name__)
 
@@ -78,7 +78,7 @@ Task = Annotated[ModelTask | AreaTask | PlainTask, Field(discriminator="kind")]
 
 
 def of_project(who: Access) -> QuerySet[Place]:
-    return Place.objects.filter(project=who.project).prefetch_related("versions").order_by("created_at")
+    return Place.objects.filter(project_id=who.project.id).prefetch_related("versions").order_by("created_at")
 
 
 def get(who: Access, place_id: UUID) -> Place:
@@ -91,7 +91,7 @@ def get(who: Access, place_id: UUID) -> Place:
 @transaction.atomic
 def create(who: Access, name: str) -> Place:
     who.require_owner()
-    place = Place.objects.create(project=who.project, name=name)
+    place = Place.objects.create(project_id=who.project.id, name=name)
     projects.record(who, "place.created", name)
     return place
 

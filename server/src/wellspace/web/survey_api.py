@@ -13,7 +13,7 @@ from ninja import Router, Status
 from wellspace.answers import services as answers
 from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.questiontypes.contract import Question
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import Palette, SurveyDocument
@@ -88,7 +88,7 @@ def _used(document: SurveyDocument) -> set[str]:
 def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
     document = surveys.read(version)
     used = _used(document)
-    project = version.survey.project
+    project = projects.find(version.survey.project_id)
     return SurveyForParticipants(
         version=version.number,
         title=document.title,
@@ -107,7 +107,7 @@ def _for_participants(version: SurveyVersion) -> SurveyForParticipants:
         others_need_approval=document.others_answers.approval,
         marker_question=document.marker_question,
         palette=document.palette,
-        project=ProjectForParticipants(name=project.name, **asdict(projects.look_of(project))),
+        project=ProjectForParticipants(name=project.name, **asdict(project.look)),
     )
 
 

@@ -10,14 +10,14 @@ from django.utils import timezone
 
 from wellspace.answers.models import SetAside, Submission
 from wellspace.common.errors import NotFoundError, refuse
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 
 if TYPE_CHECKING:
     from uuid import UUID
 
     from django.db.models import QuerySet
 
-    from wellspace.projects.services import Access
+    from wellspace.projects.contract import Access
     from wellspace.surveys.models import Survey
 
 Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
@@ -29,7 +29,7 @@ ACTIVE_NOTES = SetAside.objects.filter(undone_at=None)
 
 def submissions(who: Access, survey: Survey, shelf: Shelf = "all") -> QuerySet[Submission]:
     """Newest first, everything loaded that a list or a download needs."""
-    found = Submission.objects.filter(survey=survey, survey__project=who.project, withdrawn_at=None)
+    found = Submission.objects.filter(survey=survey, survey__project_id=who.project.id, withdrawn_at=None)
     if shelf == "set_aside":
         found = found.filter(set_aside__in=ACTIVE_NOTES)
     elif shelf != "all":
@@ -51,7 +51,7 @@ def note(submission: Submission) -> SetAside | None:
 def counts(who: Access) -> dict[UUID, dict[str, int]]:
     """Per survey: how many answers there are, and how many wait for approval."""
     rows = (
-        Submission.objects.filter(survey__project=who.project, withdrawn_at=None)
+        Submission.objects.filter(survey__project_id=who.project.id, withdrawn_at=None)
         .values("survey")
         .annotate(total=Count("pk"), waiting=Count("pk", filter=Q(approval="waiting")))
     )
@@ -61,7 +61,7 @@ def counts(who: Access) -> dict[UUID, dict[str, int]]:
 def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[Submission]:
     who.require_owner()
     found = Submission.objects.filter(
-        survey=survey, survey__project=who.project, withdrawn_at=None, pk__in=ids
+        survey=survey, survey__project_id=who.project.id, withdrawn_at=None, pk__in=ids
     )
     if found.count() != len(set(ids)):
         raise NotFoundError

@@ -17,7 +17,7 @@ from wellspace.answers.models import Visit as VisitRow
 from wellspace.common import limits
 from wellspace.common.models import Attempts
 from wellspace.config import maintenance
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import Survey, SurveyVersion
@@ -94,7 +94,7 @@ def test_participants_learn_nothing_about_the_owner(world: World, visitor: Clien
     unused = {"key": "later", "type": "text", "label": {"de": "Noch in Arbeit"}}
     world.published(questions=[*document()["questions"], unused])
     text = visitor.get("/api/survey/hitze").content.decode()
-    for private in ("Noch in Arbeit", "Olga", "olga@", "Zürich", str(world.project.pk), "Interner Name"):
+    for private in ("Noch in Arbeit", "Olga", "olga@", "Zürich", str(world.project.id), "Interner Name"):
         assert private not in text
 
 

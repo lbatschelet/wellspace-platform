@@ -15,7 +15,7 @@ from wellspace.answers.models import Submission
 from wellspace.common.database import erasing
 from wellspace.common.errors import NotAllowedError
 from wellspace.export.download import download
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 from wellspace.surveys.models import Survey
@@ -204,12 +204,10 @@ def test_withdrawn_answers_are_gone(world: World, survey: Survey, visitor: Clien
 @pytest.mark.promise("B3")
 def test_reviewers_download_unless_switched_off(world: World, survey: Survey) -> None:
     rita = world.member("Rita", "reviewer")
-    download(projects.access(rita, world.project.pk), survey)
-    projects.change(
-        world.access, name="x", reviewers_may_download=False, look=projects.look_of(world.project)
-    )
+    download(projects.access(rita, world.project.id), survey)
+    projects.change(world.access, name="x", reviewers_may_download=False, look=world.project.look)
     with pytest.raises(NotAllowedError):
-        download(projects.access(rita, world.project.pk), survey)
+        download(projects.access(rita, world.project.id), survey)
 
 
 def test_a_download_asks_the_database_a_fixed_number_of_times(

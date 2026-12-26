@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand, CommandError
 from wellspace.accounts import contract as accounts
 from wellspace.config.demo_survey import BOUNDARY, document
 from wellspace.places import services as places
-from wellspace.projects import services as projects
+from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 
 EMAIL = "demo@example.org"
