@@ -42,6 +42,7 @@ C: # Application and 3D worker
   C7: {text: The worker has no access to answers or accounts}
   C8: {text: "A job that takes too much is stopped, and surveys do not notice"}
   C9: {text: "The result reports size, dimensions and how well the reference points fit"}
+  C10: {text: "On a small server imports take turns, so that only one needs its memory at a time", open: comes next}
 D: # Finished place
   D1: {text: "A finished place has the same form, whatever it was made from"}
   D2: {text: "Units are metres, and up is up"}
