@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from wellspace_worker.confined import forbid_internet, limit
-from wellspace_worker.photos.faces import Pixels, cover
+from wellspace_worker.files.faces import Pixels, cover
 
 MOST_PIXELS = 12_000_000
 QUALITY = 85

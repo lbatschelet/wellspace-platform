@@ -13,8 +13,9 @@ import pytest
 from PIL import Image, PngImagePlugin
 from PIL.JpegImagePlugin import JpegImageFile
 
+from wellspace_worker.files import faces
 from wellspace_worker.jobs import Limits
-from wellspace_worker.photos import command, faces, one_photo
+from wellspace_worker.photos import command, one_photo
 from wellspace_worker.photos.command import Cleaner
 
 # Eileen Collins, photographed by NASA, which put the picture into the public domain.
