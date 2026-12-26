@@ -43,6 +43,21 @@
         }
       }
     },
+    "shade_map": {
+      "description": "How high houses and crowns stand, to compute shade. Only there if the area was scanned by laser. The file holds three grids one after the other, packed with zlib: the highest solid thing (ground or house), the lowest and the highest leaf. A grid goes row by row from the south, each row from the west. A height is two bytes, the lower one first: decimetres above `lowest`. 65535 means no leaves.",
+      "type": "object", "additionalProperties": false,
+      "required": ["file", "west", "south", "columns", "rows", "cell", "lowest", "scanned"],
+      "properties": {
+        "file": {"type": "string", "pattern": "^[A-Za-z0-9_-]+\\.bin$"},
+        "west": {"description": "LV95", "type": "number"},
+        "south": {"description": "LV95", "type": "number"},
+        "columns": {"type": "integer", "minimum": 1, "maximum": 4000},
+        "rows": {"type": "integer", "minimum": 1, "maximum": 4000},
+        "cell": {"description": "Side of a cell in metres", "type": "number", "exclusiveMinimum": 0},
+        "lowest": {"description": "LN02", "type": "number"},
+        "scanned": {"description": "Year of the laser scan", "type": "string", "pattern": "^[0-9]{4}$"}
+      }
+    },
     "size": {
       "type": "object", "additionalProperties": false, "required": ["first_view_bytes", "total_bytes"],
       "properties": {

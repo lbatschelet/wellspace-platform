@@ -12,6 +12,7 @@ from wellspace_worker import place_write
 from wellspace_worker.place_write import Description, write_place
 from wellspace_worker.problems import Refused
 from wellspace_worker.scene import Copies, Floats, Material, Part, Scene
+from wellspace_worker.shade_map import ShadeMap
 
 E, N, H = SPOT.tolist()
 RING = [(E, N), (E + 100.12345, N), (E + 100.12345, N + 60)]
@@ -228,3 +229,19 @@ def test_parts_that_share_a_picture_still_do_when_it_is_small() -> None:
     assert first is second
     assert first is not None
     assert first.size == (100, 50)
+
+
+@pytest.mark.promise("E9")
+def test_heights_for_shade_go_along_with_a_place(tmp_path: Path) -> None:
+    grid = np.full((2, 3), 400.0)
+    heights = ShadeMap(E, N, 0.5, grid, grid, grid + 1, "2024")
+    description = Description(SPOT, RING, CREDITS, shade_map=heights)
+    place = write_place(house(), description, tmp_path / "with").place
+    assert place["shade_map"] == heights.entry()
+    assert (tmp_path / "with" / "shade.bin").read_bytes() == heights.packed()
+    # Phones do not load it.
+    assert (
+        place["size"]
+        == write_place(house(), Description(SPOT, RING, CREDITS), tmp_path / "without").place["size"]
+    )
+    assert not (tmp_path / "without" / "shade.bin").exists()
