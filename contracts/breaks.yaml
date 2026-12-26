@@ -752,6 +752,19 @@ E7:
             for layer in sheet.layers:
                 READERS[layer.reader](fetcher, layer, collected)
         check_size(sheet, boundary)
+E8:
+- what: The list of trees is used although there is a scan
+  file: worker/src/wellspace_worker/area/importer.py
+  change: '    if collected.trees is not None:'
+  to: '    if False:'
+- what: All trees get the same height
+  file: worker/src/wellspace_worker/area/crowns.py
+  change: 'np.quantile(heights, TOP)'
+  to: '10.0'
+- what: An older scan is taken
+  file: worker/src/wellspace_worker/area/scans.py
+  change: 'newest[tile] = max(newest.get(tile, ("", "")), (year, files[0]))'
+  to: 'newest[tile] = (year, files[0])'
 F1:
 - what: A column gets another name
   file: server/src/wellspace/export/download.py

@@ -20,7 +20,7 @@ def write() -> None:
     meadow = block((-50, -50, -1), (50, 50, 0), Material(color=(0.6, 0.7, 0.5, 1)))
     house = block((0, 0, 0), (20, 10, 6), Material(color=(0.8, 0.3, 0.2, 1)))
     attic = block((16, 6, 6), (20, 10, 9))
-    wood = trees(np.array([[-20.0, -20, 0, 8], [-30, 10, 0, 10]]))
+    wood = trees(np.array([[-20.0, -20, 0, 5, 8], [-30, 10, 0, 6, 10]]))
     corners = ((-40, -40), (40, -40), (40, 40), (-40, 40))
     description = place_write.Description(
         SPOT,
@@ -32,8 +32,8 @@ def write() -> None:
         ],
     )
     # Small limits, so that even this little place is cut into pieces.
-    with patch.multiple(place_write, PIECE_TRIANGLES=20, FIRST_VIEW_LIMIT=6000):
-        place_write.write_place(Scene([meadow, house, attic], [wood]), description, FOLDER)
+    with patch.multiple(place_write, PIECE_TRIANGLES=60, FIRST_VIEW_LIMIT=40_000):
+        place_write.write_place(Scene([meadow, house, attic], wood), description, FOLDER)
 
 
 if __name__ == "__main__":

@@ -109,7 +109,7 @@ def test_a_refusal_says_what_to_do(monkeypatch: pytest.MonkeyPatch) -> None:
     assert needed.message.startswith("The file uses KHR_a, KHR_b, which Wellspace cannot read. Switch it off")
     monkeypatch.setattr(glb_read, "MOST_TRIANGLES", 1)
     assert "Reduce it in your 3D program" in refusal(glb(square(), CORNERS.tobytes())).message
-    three = as_glb(Scene([], [Copies(block((0, 0, 0), (1, 1, 1)), np.ones((3, 5)))]))
+    three = as_glb(Scene([], [Copies(block((0, 0, 0), (1, 1, 1)), np.ones((3, 6)))]))
     monkeypatch.setattr(glb_read, "MOST_TRIANGLES", 99)
     monkeypatch.setattr(glb_read, "MOST_NODES", 3)
     assert len(read_glb(three)) == 3
