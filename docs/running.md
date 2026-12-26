@@ -62,6 +62,9 @@ is lost together with it. `--hard-links` keeps files single there too:
 
     rsync --archive --hard-links --delete backups/ <other computer>:wellspace-backups/
 
+A backup that fails says so and ends with an error, also if it does not get on for an hour. It leaves nothing
+behind that looks like a backup. Look now and then whether the newest folder is from last night.
+
 Photos that arrived in the last moments are missing in it: they are never copied before they were cleaned.
 
 People may withdraw their answers. Delete backups after 30 days, so that withdrawn answers disappear there too.

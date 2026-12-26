@@ -22,8 +22,11 @@ docker compose run --rm -T --no-deps migrate
 mapfile -t lists < <(find "$(dirname "$source")" -mindepth 2 -maxdepth 2 -name gone.list ! -path '*.part/*' \
   -printf '%T@ %p\n' | sort -n | cut -d ' ' -f 2-)
 if [ "${#lists[@]}" -gt 0 ]; then
-  { sed -n -E '/^(submission|file) /p' "${lists[@]}" | sort -u; sed -n '/^project /p' "${lists[-1]}"; } \
-    | docker compose run --rm -T --no-deps server python manage.py gone --delete-again
+  gone=$(sed -n -E '/^(submission|file) /p' "${lists[@]}" | sort -u; sed -n '/^project /p' "${lists[-1]}")
+  # Docker sometimes does not pass on that an empty list has ended, and the server would wait for ever.
+  if [ -n "$gone" ]; then
+    docker compose run --rm -T --no-deps server python manage.py gone --delete-again <<< "$gone"
+  fi
 fi
 docker compose start server caretaker
 echo "Restored."
