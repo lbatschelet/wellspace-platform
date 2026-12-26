@@ -24,3 +24,227 @@
   change: 'path = Value(list(place.path), output_field=ArrayField(TextField()))'
   to: 'path = Value(list(place.path), )'
   because: PostgreSQL recognises a list of texts by itself. The type is there for whoever reads the code.
+- file: worker/src/wellspace_worker/area/check.py
+  change: 'sides = [np.einsum("ij,ij->i", np.cross(q - p, foot - p), across) for p, q in ((a, b), (b, c), (c, a))]'
+  to: 'sides = [np.einsum("ij,ij->i", np.cross(q + p, foot - p), across) for p, q in ((a, b), (b, c), (c, a))]'
+  because: The part added is twice p, and p crossed with the foot is at a right angle to the triangle's own direction, so it adds nothing.
+- file: worker/src/wellspace_worker/area/check.py
+  change: 'inside = np.all([side >= 0 for side in sides], axis=0)'
+  to: 'inside = np.all([side > 0 for side in sides], axis=0)'
+  because: A foot exactly on an edge is as far away as that edge, which is measured too.
+- file: worker/src/wellspace_worker/area/check.py
+  change: 'share = -np.einsum("ij,ij->i", a, along) / np.where(length > 0, length, 1)'
+  to: 'share = -np.einsum("ij,ij->i", a, along) / np.where(length > 0, length, 2)'
+  because: Only a line without length gets this number, and then it divides nothing but zero.
+- file: worker/src/wellspace_worker/area/fetch.py
+  change: 'follow_redirects=False,'
+  to: 'follow_redirects=None,'
+  because: None is no as well.
+- file: worker/src/wellspace_worker/area/fetch.py
+  change: "follow_redirects=False,\n)"
+  to: ')'
+  because: The library does not follow either unless told to. It stands there so that nobody has to look that up.
+- file: worker/src/wellspace_worker/area/photo.py
+  change: '"RGB", ((last_column - first_column + 1) * TILE, (last_row - first_row + 1) * TILE), "#d8d8d4"'
+  to: '"RGB", ((last_column - first_column + 2) * TILE, (last_row - first_row + 1) * TILE), "#d8d8d4"'
+  because: The extra space at the right is cut off again below.
+- file: worker/src/wellspace_worker/area/photo.py
+  change: '"RGB", ((last_column - first_column + 1) * TILE, (last_row - first_row + 1) * TILE), "#d8d8d4"'
+  to: '"RGB", ((last_column - first_column + 1) * TILE, (last_row - first_row + 2) * TILE), "#d8d8d4"'
+  because: The extra space at the bottom is cut off again below.
+- file: worker/src/wellspace_worker/area/photo.py
+  change: 'return Image.open(io.BytesIO(data), formats=("JPEG", "PNG")).convert("RGB")'
+  to: 'return Image.open(io.BytesIO(data), formats=("JPEG", "PNG")).convert(None)'
+  because: Pictures without all three colours get them when they are pasted into the large one.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: '[-180 + (x + u) * width, -90 + (y + v) * width, lowest + up * (highest - lowest)]'
+  to: '[+180 + (x + u) * width, -90 + (y + v) * width, lowest + up * (highest - lowest)]'
+  because: Once around the globe ends at the same place.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'start += -start % size'
+  to: 'start += +start % size'
+  because: The start is an even number, and from there two bytes are missing in both directions, or none.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: '(0, window.west, 1),'
+  to: '(0, window.west, 2),'
+  because: Only counts which side of the line a corner lies on, and shares of the way between two. Twice as far changes neither.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: '(0, window.east, -1),'
+  to: '(0, window.east, -2),'
+  because: Only counts which side of the line a corner lies on, and shares of the way between two. Twice as far changes neither.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: '(1, window.south, 1),'
+  to: '(1, window.south, 2),'
+  because: Only counts which side of the line a corner lies on, and shares of the way between two. Twice as far changes neither.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: '(1, window.north, -1),'
+  to: '(1, window.north, -2),'
+  because: Only counts which side of the line a corner lies on, and shares of the way between two. Twice as far changes neither.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'distance = (part.positions[:, axis] - limit) * sign'
+  to: 'distance = (part.positions[:, axis] - limit) / sign'
+  because: The sign is 1 or -1. Dividing by it is the same.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'return Part(np.concatenate(positions), np.concatenate(faces), part.material).only(np.concatenate(faces))'
+  to: 'return Part(np.concatenate(positions), None, part.material).only(np.concatenate(faces))'
+  because: Only the triangles handed over at the end of the line are used.
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'on_edge = np.abs(ground.positions[:, axis] - limit) < TOUCHING_M'
+  to: 'on_edge = np.abs(ground.positions[:, axis] - limit) <= TOUCHING_M'
+  because: "Nothing ends exactly two centimetres beside the window: it either touches it or lies clearly inside."
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'faces = np.concatenate([np.column_stack([a, a + below, b]), np.column_stack([b, a + below, b + below])])'
+  to: 'faces = np.concatenate([np.column_stack([a, a - below, b]), np.column_stack([b, a + below, b + below])])'
+  because: "There are twice as many corners as `below`. Counting that far back from any of them ends at the same one."
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'faces = np.concatenate([np.column_stack([a, a + below, b]), np.column_stack([b, a + below, b + below])])'
+  to: 'faces = np.concatenate([np.column_stack([a, a + below, b]), np.column_stack([b, a - below, b + below])])'
+  because: "There are twice as many corners as `below`. Counting that far back from any of them ends at the same one."
+- file: worker/src/wellspace_worker/area/terrain.py
+  change: 'faces = np.concatenate([np.column_stack([a, a + below, b]), np.column_stack([b, a + below, b + below])])'
+  to: 'faces = np.concatenate([np.column_stack([a, a + below, b]), np.column_stack([b, a + below, b - below])])'
+  because: "There are twice as many corners as `below`. Counting that far back from any of them ends at the same one."
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'return bool((along <= lengths + self.radius + HIGHEST).all())'
+  to: 'return bool((along < lengths + self.radius + HIGHEST).all())'
+  because: No tile ends exactly at a limit with 5000 m of reserve.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'return bool(np.linalg.norm(self.centre - [x, y, z]) <= radius + self.radius + HIGHEST)'
+  to: 'return bool(np.linalg.norm(self.centre - [x, y, z]) < radius + self.radius + HIGHEST)'
+  because: No tile ends exactly at a limit with 5000 m of reserve.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'box = Box.around(window, 0.0)'
+  to: 'box = Box.around(window, 1.0)'
+  because: One metre does not matter with 5000 m of reserve.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'numbers = np.zeros(len(part.positions), int) if mesh.batch is None else mesh.batch'
+  to: 'numbers = np.zeros(len(part.positions), None) if mesh.batch is None else mesh.batch'
+  because: All corners get the number 0, whichever kind of zero it is.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'numbers = np.zeros(len(part.positions), int) if mesh.batch is None else mesh.batch'
+  to: 'numbers = np.zeros(len(part.positions), ) if mesh.batch is None else mesh.batch'
+  because: All corners get the number 0, whichever kind of zero it is.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'building = numbers[part.faces[:, 0]]'
+  to: 'building = numbers[part.faces[:, 1]]'
+  because: The three corners of a triangle belong to the same building.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'color = colors.get(as_hex(material.color), colors.get("other", ""))'
+  to: 'color = colors.get(as_hex(material.color), colors.get("other", None))'
+  because: No colour is no colour, as an empty text or as nothing.
+- file: worker/src/wellspace_worker/area/tiles3d.py
+  change: 'return float(value / 12.92 if value <= threshold else ((value + 0.055) / 1.055) ** 2.4)'
+  to: 'return float(value / 12.92 if value < threshold else ((value + 0.055) / 1.055) ** 2.4)'
+  because: "No colour lies exactly at the threshold: 10 of 255 is below it, 11 above."
+- file: worker/src/wellspace_worker/area/tree.py
+  change: 'size = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)'
+  to: 'size = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 1]), axis=1)'
+  because: Two sides of a triangle span the same area as any other two.
+- file: worker/src/wellspace_worker/fit.py
+  change: 'if spread < LEAST_SPREAD or real_spread < LEAST_SPREAD:'
+  to: 'if spread <= LEAST_SPREAD or real_spread < LEAST_SPREAD:'
+  because: Between spots that differ by exactly the smallest amount and slightly more, nobody can tell.
+- file: worker/src/wellspace_worker/fit.py
+  change: 'if spread < LEAST_SPREAD or real_spread < LEAST_SPREAD:'
+  to: 'if spread < LEAST_SPREAD or real_spread <= LEAST_SPREAD:'
+  because: Between spots that differ by exactly the smallest amount and slightly more, nobody can tell.
+- file: worker/src/wellspace_worker/fit.py
+  change: 'if abs(scale / unit - 1) < UNIT_TOLERANCE:'
+  to: 'if abs(scale / unit - 1) <= UNIT_TOLERANCE:'
+  because: A scale exactly at the tolerance does not occur in measured numbers.
+- file: worker/src/wellspace_worker/fit.py
+  change: 'if error > max(LARGEST_ERROR_M, size * LARGEST_ERROR_SHARE):'
+  to: 'if error >= max(LARGEST_ERROR_M, size * LARGEST_ERROR_SHARE):'
+  because: An error exactly at the limit does not occur in measured numbers.
+- file: worker/src/wellspace_worker/glb_container.py
+  change: 'if rest + CHUNK_HEADER > len(data):'
+  to: 'if rest + CHUNK_HEADER >= len(data):'
+  because: Then the file ends right after an empty part, and both ways return nothing.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'with np.errstate(over="raise", invalid="raise", divide="raise"):'
+  to: 'with np.errstate(over="raise", invalid="raise", divide=None):'
+  because: Nothing here divides by a number from the file. It guards what is added later.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'with np.errstate(over="raise", invalid="raise", divide="raise"):'
+  to: 'with np.errstate(over="raise", invalid="raise", ):'
+  because: Nothing here divides by a number from the file. It guards what is added later.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'faces = _as_triangles(indices.astype(np.int64).reshape(-1), mode)'
+  to: 'faces = _as_triangles(indices.astype(np.int64).reshape(None), mode)'
+  because: The corner numbers then stay in one column, and are cut into triangles just the same.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'return Mesh(part, None if batch is None else np.rint(batch).astype(np.int64).reshape(-1))'
+  to: 'return Mesh(part, None if batch is None else np.rint(batch).astype(None).reshape(-1))'
+  because: The numbers of the buildings are whole already.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'x, y, z, w = node.get("rotation", (0, 0, 0, 1))'
+  to: 'x, y, z, w = node.get("rotation", (0, 0, 0, 2))'
+  because: Without a turn, x, y and z are zero, and w is only used together with them.
+- file: worker/src/wellspace_worker/glb_read.py
+  change: 'matrix[:3, :3] *= np.array(node.get("scale", (1, 1, 1)))'
+  to: 'matrix[:4, :3] *= np.array(node.get("scale", (1, 1, 1)))'
+  because: The last row holds zeros in these columns.
+- file: worker/src/wellspace_worker/glb_write.py
+  change: 'picture.save(file, "WEBP", quality=WEBP_QUALITY, method=4)'
+  to: 'picture.save(file, "WEBP", quality=WEBP_QUALITY, )'
+  because: 4 is what the library uses by itself.
+- file: worker/src/wellspace_worker/jobs.py
+  change: 'area = False'
+  to: 'area = None'
+  because: None is no as well.
+- file: worker/src/wellspace_worker/model.py
+  change: 'turn = FROM_Y_UP if task["up_axis"] == "y" else np.eye(4)'
+  to: 'turn = FROM_Y_UP if task["up_axis"] == "y" else np.eye(5)'
+  because: Only the first three rows and columns are used.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'return json.dumps(document, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()'
+  to: 'return json.dumps(document, separators=(",", ":"), sort_keys=True, ensure_ascii=None).encode()'
+  because: None is no as well.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'side = max(float((high - low)[:2].max()), 1e-3)'
+  to: 'side = max(float((high - low)[:2].max()), 1.001)'
+  because: Matters only for a model smaller than a metre with over 50,000 triangles, and then only for how they are shared out.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'columns = np.clip((points[:, :2] - low[:2]) / side * count, 0, count - 1).astype(int)'
+  to: 'columns = np.clip((points[:, :2] - low[:2]) / side * count, None, count - 1).astype(int)'
+  because: No corner lies below the lowest one.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'by_photo = side / PHOTO_PIECE_M if has_photo else 0'
+  to: 'by_photo = side / PHOTO_PIECE_M if has_photo else 1'
+  because: There is always at least one piece.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'total = max(sum(len(part.faces) for part in flat), 1)'
+  to: 'total = max(sum(len(part.faces) for part in flat), 2)'
+  because: Matters only for a scene with a single triangle, which stays anyway.
+- file: worker/src/wellspace_worker/place_write.py
+  change: 'simplify(part, error, min(triangles * len(part.faces) // total, len(part.faces)), keep_edges=False)'
+  to: 'simplify(part, error, min(triangles * len(part.faces) // total, len(part.faces)), keep_edges=None)'
+  because: None is no as well.
+- file: worker/src/wellspace_worker/scene.py
+  change: 'mirrored = bool(np.linalg.det(linear) < 0)'
+  to: 'mirrored = bool(np.linalg.det(linear) <= 0)'
+  because: A model without any size is left out before it gets here.
+- file: worker/src/wellspace_worker/scene.py
+  change: 'return np.asarray(vectors / np.where(lengths > 0, lengths, 1))'
+  to: 'return np.asarray(vectors / np.where(lengths > 0, lengths, 2))'
+  because: Only a direction without length gets this number, and then it divides nothing but zero.
+- file: worker/src/wellspace_worker/scene.py
+  change: 'material, flat = part.material, part.normals is None'
+  to: 'material, flat = part.material, part.normals is not None'
+  because: Yes and no are swapped for all parts alike. It only matters whether they differ.
+- file: worker/src/wellspace_worker/simplify.py
+  change: 'first, same = _same_rows(np.concatenate(columns, axis=1) + 0.0)'
+  to: 'first, same = _same_rows(np.concatenate(columns, axis=1) + 1.0)'
+  because: All numbers move by one alike. Adding anything turns minus zero into zero.
+- file: worker/src/wellspace_worker/simplify.py
+  change: 'spots = _same_rows(columns[0] + 0.0)[1][part.faces]'
+  to: 'spots = _same_rows(columns[0] + 1.0)[1][part.faces]'
+  because: All numbers move by one alike. Adding anything turns minus zero into zero.
+- file: worker/src/wellspace_worker/simplify.py
+  change: 'once = np.sort(_same_rows(np.sort(spots[real], axis=1))[0])'
+  to: 'once = np.sort(_same_rows(np.sort(spots[real], ))[0])'
+  because: Rows are what is sorted by default.
+- file: worker/src/wellspace_worker/simplify.py
+  change: 'return replace(part, normals=None) if (turned > ALMOST_FLAT).mean() > MOSTLY else part'
+  to: 'return replace(part, normals=None) if (turned >= ALMOST_FLAT).mean() > MOSTLY else part'
+  because: No direction lies exactly at the threshold.

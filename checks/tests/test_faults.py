@@ -102,6 +102,21 @@ def test_a_missing_explanation_is_no_fault_but_a_missing_name_is() -> None:
     assert not faults.Fault("a.py", 'x = y.get("nodes", [])', "x = y.get(None, [])").in_a_text
 
 
+def test_other_words_for_the_same_are_no_fault() -> None:
+    def same(change: str, to: str) -> bool:
+        return faults.Fault("a.py", change, to).in_a_text
+
+    assert same("zip(a, b, strict=True)", "zip(a, b, strict=None)")
+    assert same("zip(a, b, strict=True)", "zip(a, b, )")
+    assert same("a.reshape(-1, 3)", "a.reshape(-2, 3)")
+    assert same("a.reshape(count, -1)", "a.reshape(count, -2)")
+    assert same("a.astype(np.float64)", "a.astype(None)")
+    assert not same("zip(a, b, strict=True)", "zip(a, strict=True)")
+    assert not same("a.reshape(-1, 3)", "a.reshape(-1, 4)")
+    assert not same("a.reshape(-1, 3)", "a.reshape(+1, 3)")
+    assert not same("a.astype(int)", "a.astype(None)")
+
+
 def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:
     for fault, because in faults.harmless().items():
         rows = {row.strip() for row in (faults.REPOSITORY / fault.file).read_text().splitlines()}

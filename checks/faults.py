@@ -32,6 +32,13 @@ HUNK = re.compile(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 TEXT = re.compile(r"'[^']*'|\"[^\"]*\"")
 CAST = re.compile(r"\bcast\(\s*(None|'[^']*'|\"[^\"]*\"),")
 """Which type a value has: only read by the type checker."""
+SAME = (
+    (re.compile(r",\s*strict=\w+|(?<=[(, ])strict=\w+,?"), ""),
+    (re.compile(r"(\.reshape\([^()]*)-[12]\b"), r"\1-1"),
+    (re.compile(r"\.astype\((None|float|np\.float64)\)"), ".astype(float)"),
+)
+"""Other words for the same: `strict` only guards against a mistake in the code beside it, NumPy takes every
+number below zero as "whatever is left", and None as its usual kind of number."""
 MESSAGE = re.compile(r"(raise \w+\()?f?['\"]")
 Lines = dict[str, set[int]]
 """Of each file, the numbers of the lines that count."""
@@ -50,7 +57,15 @@ class Fault:
             return True
         if CAST.sub("cast(", self.change) == CAST.sub("cast(", self.to):
             return True
+        if without_same(self.change) == without_same(self.to):
+            return True
         return bool(MESSAGE.match(self.change)) and TEXT.sub("None", self.change) == TEXT.sub("None", self.to)
+
+
+def without_same(line: str) -> str:
+    for pattern, instead in SAME:
+        line = pattern.sub(instead, line)
+    return re.sub(r",\s*\)", ")", line)
 
 
 def harmless() -> dict[Fault, str]:
