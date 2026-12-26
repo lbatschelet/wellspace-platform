@@ -138,7 +138,6 @@ projects:
     H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
 places:
-  open: comes next
   offers:
     Place: {text: A place that surveys can use}
     Place.id: {text: A random number that never changes}

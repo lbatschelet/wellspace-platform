@@ -15,7 +15,7 @@ from django.utils import timezone
 from wellspace.common import contracts, geometry
 from wellspace.places import files
 from wellspace.places.models import Place, PlaceVersion, State
-from wellspace.places.services import get
+from wellspace.places.services import Version, as_version, row
 from wellspace.places.tasks import ModelTask, PlainTask, Task, check_boundary, check_model
 from wellspace.projects import contract as projects
 
@@ -31,9 +31,9 @@ log = logging.getLogger(__name__)
 PATIENCE = timedelta(minutes=30)
 
 
-def import_version(
+def start_import(
     who: Access, place_id: UUID, task: Task, upload: UploadedFile[bytes] | None = None
-) -> PlaceVersion:
+) -> Version:
     """Starts an import, or returns the one that was started before with exactly the same task."""
     who.require_owner()
     check_boundary(task.boundary)
@@ -41,13 +41,13 @@ def import_version(
     if isinstance(task, ModelTask):
         document |= {"file": files.MODEL, "sha256": check_model(upload)}
     with transaction.atomic():
-        place = get(who, place_id)
+        place = row(who, place_id)
         # Locked, so that two identical requests at the same moment do not both start an import.
         Place.objects.select_for_update().get(pk=place.pk)
         version, created = _same_or_new(who, place, document)
     if created:
         _start(version, task, upload)
-    return version
+    return as_version(version)
 
 
 def _same_or_new(who: Access, place: Place, task: dict[str, Any]) -> tuple[PlaceVersion, bool]:

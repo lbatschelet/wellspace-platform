@@ -18,9 +18,9 @@ from tests.world import BOUNDARY, INSIDE, Visit, World, document, fetch, send
 from wellspace.answers.models import Submission
 from wellspace.common import contracts
 from wellspace.common.errors import RefusedError
-from wellspace.places import files, imports, services
+from wellspace.places import contract as places
+from wellspace.places import files
 from wellspace.places.models import PlaceVersion
-from wellspace.places.tasks import ModelTask
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
@@ -58,7 +58,7 @@ def client(world: World) -> Client:
 
 @pytest.fixture
 def place(world: World) -> UUID:
-    return services.create(world.access, "Haus").pk
+    return places.create(world.access, "Haus").id
 
 
 def start_area(client: Client, world: World, place: UUID) -> PlaceVersion:
@@ -88,7 +88,7 @@ def report(version: PlaceVersion, outcome: str, **changes: Any) -> None:
 
 
 def collected(version: PlaceVersion) -> PlaceVersion:
-    assert imports.collect_results() == 1
+    assert places.collect_results() == 1
     version.refresh_from_db()
     return version
 
@@ -118,8 +118,8 @@ def test_a_job_that_did_not_work_says_why(client: Client, world: World, place: U
 @pytest.mark.promise("C1")
 def test_a_job_without_a_result_ends_too(client: Client, world: World, place: UUID) -> None:
     version = start_area(client, world, place)
-    assert imports.collect_results() == 0
-    PlaceVersion.objects.update(created_at=timezone.now() - imports.PATIENCE - timedelta(seconds=1))
+    assert places.collect_results() == 0
+    PlaceVersion.objects.update(created_at=timezone.now() - timedelta(minutes=30))
     assert collected(version).problems[0]["code"] == "timed_out"
 
 
@@ -161,7 +161,7 @@ def test_the_same_job_twice_gives_one_result(client: Client, world: World, place
     finish(version)
     assert collected(version).state == "ready"
     assert start_area(client, world, place) == version
-    assert imports.collect_results() == 0
+    assert places.collect_results() == 0
     first, second = (upload(client, world, place).json()["id"] for _ in range(2))
     assert first == second
     assert PlaceVersion.objects.count() == 2
@@ -216,7 +216,7 @@ def test_a_copy_that_was_cut_off_is_made_again(
     with monkeypatch.context() as patch:
         patch.setattr(shutil, "copytree", cut_off)
         with pytest.raises(OSError, match="no space left"):
-            imports.collect_results()
+            places.collect_results()
     assert collected(version).state == "ready"
     assert fetch(client, f"/places/{version.pk}/place.json")[0] == 200
 
@@ -242,7 +242,8 @@ def test_the_original_upload_is_kept(client: Client, world: World, place: UUID) 
 
 @pytest.mark.promise("D1", "D7")
 def test_a_plain_place_has_the_same_form_as_any_other(world: World) -> None:
-    manifest = services.get(world.access, world.place()).versions.get().manifest
+    world.place()
+    manifest = PlaceVersion.objects.get().manifest
     assert contracts.broken_rules("place", manifest) == []
     assert manifest
     assert manifest["credits"] == [{"text": "Test"}]
@@ -305,6 +306,6 @@ def test_places_can_be_renamed_and_retired(client: Client, world: World, place: 
 
 @pytest.mark.promise("C3")
 def test_a_model_without_a_file_is_refused(world: World, place: UUID) -> None:
-    task = ModelTask.model_validate(MODEL_TASK)
+    task = places.ModelTask.model_validate(MODEL_TASK)
     with pytest.raises(RefusedError, match="Choose a model file"):
-        imports.import_version(world.access, place, task)
+        places.start_import(world.access, place, task)

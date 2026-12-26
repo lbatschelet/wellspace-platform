@@ -14,14 +14,13 @@ from wellspace.answers.review import Shelf
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
-from wellspace.places.tasks import AreaTask, PlainTask
+from wellspace.places import contract as places
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import SurveyDocument
 
 if TYPE_CHECKING:
     from wellspace.accounts.contract import Person
     from wellspace.answers.models import Submission
-    from wellspace.places.models import Place, PlaceVersion
     from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.models import Survey
 
@@ -209,7 +208,7 @@ class PlaceChangeIn(PlaceIn):
 
 
 class ImportIn(Strict):
-    task: Annotated[AreaTask | PlainTask, Field(discriminator="kind")]
+    task: Annotated[places.AreaTask | places.PlainTask, Field(discriminator="kind")]
 
 
 class PlaceVersionOut(Strict):
@@ -223,14 +222,14 @@ class PlaceVersionOut(Strict):
     created_at: datetime
 
     @classmethod
-    def of(cls, version: PlaceVersion) -> Self:
+    def of(cls, version: places.Version) -> Self:
         return cls(
-            id=version.pk,
+            id=version.id,
             number=version.number,
-            state=version.state,
-            kind=version.task["kind"],
-            url=place_url(version.pk) if version.manifest else None,
-            problems=version.problems,
+            state=version.state.value,
+            kind=version.kind,
+            url=place_url(version.id) if version.state is places.State.READY else None,
+            problems=[ImportProblemOut(code=p.code, message=p.message) for p in version.problems],
             report=version.report,
             created_at=version.created_at,
         )
@@ -243,13 +242,12 @@ class PlaceOut(Strict):
     versions: list[PlaceVersionOut]
 
     @classmethod
-    def of(cls, place: Place) -> Self:
-        versions = sorted(place.versions.all(), key=lambda version: version.number)
+    def of(cls, place: places.Place) -> Self:
         return cls(
-            id=place.pk,
+            id=place.id,
             name=place.name,
             retired=place.retired,
-            versions=[PlaceVersionOut.of(version) for version in versions],
+            versions=[PlaceVersionOut.of(version) for version in place.versions],
         )
 
 

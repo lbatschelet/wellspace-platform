@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand, CommandParser
 from django.db import close_old_connections
 
 from wellspace.config import maintenance
-from wellspace.places import imports
+from wellspace.places import contract as places
 
 HOUR = timedelta(hours=1).total_seconds()
 
@@ -21,7 +21,7 @@ class Command(BaseCommand):
         next_cleaning = 0.0
         while True:
             close_old_connections()
-            imports.collect_results()
+            places.collect_results()
             if time.monotonic() >= next_cleaning:
                 maintenance.daily()
                 next_cleaning = time.monotonic() + HOUR

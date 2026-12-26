@@ -3,7 +3,7 @@
 from wellspace.answers import services as answers
 from wellspace.common import limits
 from wellspace.common.database import erasing
-from wellspace.places import services as places
+from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 

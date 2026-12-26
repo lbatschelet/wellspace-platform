@@ -16,7 +16,7 @@ from wellspace.common.database import erasing
 from wellspace.common.errors import NotFoundError, Problem, RefusedError, refuse
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
-from wellspace.places import services as places
+from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import services as surveys
 from wellspace.surveys.document import FixedSlot, Questionnaire, SurveyDocument
@@ -93,7 +93,7 @@ def shown_in(visit: Visit) -> list[Shown]:
 def _visit(key: str, visit_id: UUID) -> Visit:
     surveys.unlock(key)
     visit = (
-        Visit.objects.select_related("survey_version__survey", "survey_version__place_version")
+        Visit.objects.select_related("survey_version__survey")
         .filter(
             pk=visit_id, survey_version__survey__key=key, survey_version__survey__project__deleted_at=None
         )
@@ -142,7 +142,7 @@ def _save(visit: Visit, submission_id: UUID, position: Position, rows: list[Answ
 
 
 def _checked(visit: Visit, new: NewSubmission) -> list[Answer]:
-    boundary = places.boundary(visit.survey_version.place_version)
+    boundary = places.boundary(visit.survey_version.place_version_id)
     if not geometry.contains(boundary, (new.position.e, new.position.n)):
         raise refuse("outside", "This spot lies outside the area of the survey.", "position")
     shown = {entry.question: entry.required for entry in shown_in(visit)}

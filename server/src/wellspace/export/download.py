@@ -13,6 +13,7 @@ from wellspace.answers import review
 from wellspace.answers import services as answers
 from wellspace.common.errors import NotAllowedError
 from wellspace.export import codebook, table
+from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import services as surveys
 
@@ -77,6 +78,7 @@ class _Export:
         self.survey = survey
         self.shelf = shelf
         self.versions = [(version, surveys.read(version)) for version in surveys.versions(survey)]
+        self.places = places.versions({version.place_version_id for version, _ in self.versions})
         self.documents = {version.pk: document for version, document in self.versions}
         self.submissions = sorted(review.submissions(who, survey, shelf), key=lambda s: (s.created_at, s.pk))
         self.questions = self._questions()
@@ -102,7 +104,7 @@ class _Export:
             str(visit.pk),
             self.survey.key,
             visit.survey_version.number,
-            visit.survey_version.place_version.number,
+            self.places[visit.survey_version.place_version_id].number,
             visit.language,
             visit.station,
             visit.questionnaire,
@@ -163,7 +165,7 @@ class _Export:
                 columns[_Column(key, part).name] = f"Question “{key}”: the answer" + (
                     f", part “{part}”" if part else ""
                 )
-        return codebook.write(columns, self.versions)
+        return codebook.write(columns, self.versions, self.places)
 
 
 def _time(moment: datetime, zone: tzinfo) -> str:

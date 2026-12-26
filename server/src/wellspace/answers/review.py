@@ -36,7 +36,7 @@ def submissions(who: Access, survey: Survey, shelf: Shelf = "all") -> QuerySet[S
         found = found.filter(approval=shelf).exclude(set_aside__in=ACTIVE_NOTES)
     notes = Prefetch("set_aside", ACTIVE_NOTES.select_related("by"), to_attr="active_notes")
     return (
-        found.select_related("visit__survey_version__place_version", "approval_by")
+        found.select_related("visit__survey_version", "approval_by")
         .prefetch_related("answers", notes)
         .order_by("-created_at", "pk")
     )

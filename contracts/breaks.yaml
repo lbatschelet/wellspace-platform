@@ -673,8 +673,8 @@ D7:
 D8:
 - what: Everybody may see places that are not published
   file: server/src/wellspace/web/pages.py
-  change: '    if not (public or (person and places.belongs_to(version, person))):'
-  to: '    if False:'
+  change: '        if not public:'
+  to: '        if False:'
 E1:
 - what: A sheet without a licence is taken
   file: worker/src/wellspace_worker/area/sheets.py
@@ -781,7 +781,7 @@ F3:
 - what: The place version is missing
   file: server/src/wellspace/export/download.py
   change: |2
-                visit.survey_version.place_version.number,
+                self.places[visit.survey_version.place_version_id].number,
   to: |2
                 None,
 F4:
@@ -819,8 +819,8 @@ F6:
 F7:
 - what: Only the newest version is in the codebook
   file: server/src/wellspace/export/download.py
-  change: codebook.write(columns, self.versions)
-  to: codebook.write(columns, self.versions[-1:])
+  change: codebook.write(columns, self.versions, self.places)
+  to: codebook.write(columns, self.versions[-1:], self.places)
 - what: Only the default language is in the codebook
   file: server/src/wellspace/export/codebook.py
   change: '    for language in sorted(text):'
@@ -1127,3 +1127,90 @@ H9:
   file: server/src/wellspace/projects/services.py
   change: people = accounts.people(set(roles)).values()
   to: people = [accounts.people({one})[one] for one in roles]
+L1:
+- what: Places of other projects can be reached
+  file: server/src/wellspace/places/services.py
+  change: models.Place.objects.filter(project_id=who.project.id)
+  to: models.Place.objects.filter()
+- what: Reviewers rename places
+  file: server/src/wellspace/places/services.py
+  change: |
+    retired: bool) -> Place:
+        who.require_owner()
+  to: |
+    retired: bool) -> Place:
+L2:
+- what: Areas as large as a city are taken
+  file: server/src/wellspace/places/tasks.py
+  change: LARGEST_AREA_M2 = 4_000_000
+  to: LARGEST_AREA_M2 = 40_000_000
+- what: Any file is taken for a model
+  file: server/src/wellspace/places/tasks.py
+  change: '    if first != b"glTF":'
+  to: '    if False:'
+L3:
+- what: Two requests at the same moment start two imports
+  file: server/src/wellspace/places/imports.py
+  change: |2
+            Place.objects.select_for_update().get(pk=place.pk)
+  to: ''
+- what: What failed once stays failed
+  file: server/src/wellspace/places/imports.py
+  change: ', state__in=[State.WORKING, State.READY]'
+  to: ''
+L4:
+- what: Waits for a whole day
+  file: server/src/wellspace/places/imports.py
+  change: PATIENCE = timedelta(minutes=30)
+  to: PATIENCE = timedelta(days=1)
+- what: Without the files everything stops
+  file: server/src/wellspace/places/files.py
+  change: '    except (OSError, ValueError):'
+  to: '    except ValueError:'
+- what: Files that are already there are in the way
+  file: server/src/wellspace/places/files.py
+  change: |2
+        if target.exists():
+            return
+  to: ''
+L5:
+- what: Surveys get the first version
+  file: server/src/wellspace/places/services.py
+  change: ready.order_by("-number")
+  to: ready.order_by("number")
+- what: Surveys use places of other projects
+  file: server/src/wellspace/places/services.py
+  change: PlaceVersion.objects.filter(place_id=place_id, place__project_id=project_id, state
+  to: PlaceVersion.objects.filter(place_id=place_id, state
+L6:
+- what: Names can lead out of the folder
+  file: server/src/wellspace/places/files.py
+  change: part in {"..", "/"} or part.startswith(".")
+  to: part == ".hidden"
+- what: Hidden files can be read
+  file: server/src/wellspace/places/files.py
+  change: ' or part.startswith(".") for'
+  to: ' for'
+L7:
+- what: Files that do not exist are not noticed
+  file: server/src/wellspace/places/services.py
+  change: |2
+        if project is None:
+            raise NotFoundError
+        return project
+  to: |2
+        return project or version_id
+L8:
+- what: Files go although the database changed its mind
+  file: server/src/wellspace/places/services.py
+  change: transaction.on_commit(partial(files.erase, version))
+  to: partial(files.erase, version)()
+- what: The original stays
+  file: server/src/wellspace/places/files.py
+  change: (job(version), original(version), finished(version))
+  to: (job(version), finished(version))
+L9:
+- what: Every place asks for its versions
+  file: server/src/wellspace/places/services.py
+  change: '    return found.prefetch_related(Prefetch("versions", versions))'
+  to: '    return found'

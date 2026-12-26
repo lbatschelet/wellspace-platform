@@ -160,10 +160,6 @@ name = "Only places touches the tables of places"
 type = "protected"
 protected_modules = ["wellspace.places.models"]
 allowed_importers = ["wellspace.places"]
-ignored_imports = [
-  "wellspace.surveys.services -> wellspace.places.models",
-  "wellspace.web.schemas -> wellspace.places.models",
-]
 
 [[tool.importlinter.contracts]]
 id = "tables-surveys"

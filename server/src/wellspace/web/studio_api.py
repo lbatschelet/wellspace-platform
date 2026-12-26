@@ -14,9 +14,7 @@ from pydantic import ValidationError
 from wellspace.accounts import contract as accounts
 from wellspace.common.errors import Problem, RefusedError, refuse
 from wellspace.common.limits import count
-from wellspace.places import imports
-from wellspace.places import services as places
-from wellspace.places.tasks import ModelTask
+from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.web import guard
 from wellspace.web import schemas as s
@@ -197,7 +195,7 @@ def import_area(
     request: HttpRequest, project: UUID, place: UUID, body: s.ImportIn
 ) -> Status[s.PlaceVersionOut]:
     who = guard.enter(request, project)
-    return Status(202, s.PlaceVersionOut.of(imports.import_version(who, place, body.task)))
+    return Status(202, s.PlaceVersionOut.of(places.start_import(who, place, body.task)))
 
 
 @router.post("/projects/{project}/places/{place}/models", response={202: s.PlaceVersionOut})
@@ -207,9 +205,9 @@ def import_model(
     """`task` is a ModelTask as JSON, `file` the GLB model."""
     who = guard.enter(request, project)
     try:
-        parsed = ModelTask.model_validate_json(task)
+        parsed = places.ModelTask.model_validate_json(task)
     except ValidationError as error:
         raise RefusedError(
             [Problem("invalid", e["msg"], ".".join(map(str, e["loc"]))) for e in error.errors()]
         ) from error
-    return Status(202, s.PlaceVersionOut.of(imports.import_version(who, place, parsed, file)))
+    return Status(202, s.PlaceVersionOut.of(places.start_import(who, place, parsed, file)))

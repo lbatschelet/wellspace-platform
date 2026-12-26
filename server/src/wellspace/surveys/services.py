@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from wellspace.common.errors import ConflictError, NotFoundError, Problem, RefusedError, refuse
 from wellspace.common.lock import open_project_of
-from wellspace.places import services as places
+from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import checks
 from wellspace.surveys.document import SurveyDocument
@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 
     from django.db.models import QuerySet
 
-    from wellspace.places.models import PlaceVersion
     from wellspace.projects.contract import Access
 
 # Someone may be in the middle of answering when the survey closes.
@@ -113,7 +112,7 @@ def _lost(survey: Survey, new: SurveyDocument) -> list[Problem]:
     return found
 
 
-def _place_version(who: Access, document: SurveyDocument) -> PlaceVersion | None:
+def _place_version(who: Access, document: SurveyDocument) -> places.Version | None:
     return places.newest_ready(document.place, who.project.id) if document.place else None
 
 
@@ -121,7 +120,7 @@ def missing(who: Access, survey_id: UUID) -> list[Problem]:
     """What keeps the current draft from being published."""
     document = SurveyDocument.model_validate(get(who, survey_id).draft)
     place = _place_version(who, document)
-    return checks.problems(document, places.boundary(place) if place else None)
+    return checks.problems(document, places.boundary(place.id) if place else None)
 
 
 @transaction.atomic
@@ -133,7 +132,7 @@ def publish(who: Access, survey_id: UUID, revision: int) -> SurveyVersion:
         raise ConflictError
     document = SurveyDocument.model_validate(survey.draft)
     place = _place_version(who, document)
-    found = checks.problems(document, places.boundary(place) if place else None)
+    found = checks.problems(document, places.boundary(place.id) if place else None)
     if found or place is None:
         raise RefusedError(found)
     number = (survey.versions.aggregate(last=Max("number"))["last"] or 0) + 1
@@ -141,7 +140,7 @@ def publish(who: Access, survey_id: UUID, revision: int) -> SurveyVersion:
         survey=survey,
         number=number,
         document=survey.draft,
-        place_version=place,
+        place_version_id=place.id,
         published_by_id=who.person.id,
     )
     survey.open, survey.closed_at = True, None
@@ -164,7 +163,7 @@ def set_open(who: Access, survey_id: UUID, *, is_open: bool) -> Survey:
 
 
 def versions(survey: Survey) -> QuerySet[SurveyVersion]:
-    return SurveyVersion.objects.filter(survey=survey).select_related("place_version").order_by("number")
+    return SurveyVersion.objects.filter(survey=survey).order_by("number")
 
 
 def latest(survey: Survey) -> SurveyVersion | None:
@@ -184,7 +183,7 @@ def for_participants(key: str) -> SurveyVersion:
     """The version a new visitor gets. Unpublished and unknown surveys cannot be told apart."""
     unlock(key)
     version = (
-        SurveyVersion.objects.select_related("survey__project", "place_version")
+        SurveyVersion.objects.select_related("survey__project")
         .filter(survey__key=key, survey__project__deleted_at=None)
         .order_by("-number")
         .first()
