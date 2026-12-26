@@ -5,7 +5,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandParser
 from django.db import close_old_connections
 
-from wellspace.config import maintenance
+from wellspace.config import examples, maintenance
 from wellspace.files import contract as files
 from wellspace.places import contract as places
 
@@ -20,9 +20,13 @@ class Command(BaseCommand):
 
     def handle(self, *_args: Any, **options: Any) -> None:
         next_cleaning = 0.0
+        starting = True
         while True:
             close_old_connections()
-            places.collect_results()
+            # Every update starts the caretaker anew. Examples also wait for their place.
+            if places.collect_results() or starting:
+                examples.renew()
+                starting = False
             files.collect_results()
             if time.monotonic() >= next_cleaning:
                 maintenance.daily()
