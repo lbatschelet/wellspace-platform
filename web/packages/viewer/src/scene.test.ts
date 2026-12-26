@@ -75,6 +75,32 @@ beforeEach(async () => {
   await frame()
 })
 
+it('[D4] fetches the coarse view of the whole place before any detail', async () => {
+  const serve = fetch
+  const asked: string[] = []
+  const connection = { slow: true }
+  vi.stubGlobal('fetch', async (input: string | URL) => {
+    asked.push(String(input).replace(/.*\//, ''))
+    const coarse = asked.at(-1) === 'first.glb'
+    while (coarse && connection.slow) await frame()
+    return serve(input)
+  })
+  let ready = false
+  const loading = viewer.load('/house/place.json').then(() => (ready = true))
+  await vi.waitFor(() => {
+    expect(asked).toContain('first.glb')
+  })
+  for (let pictures = 0; pictures < 20; pictures++) await frame()
+  expect(asked).toEqual(['place.json', 'tileset.json', 'first.glb'])
+  expect(ready).toBe(false)
+
+  connection.slow = false
+  await loading
+  await vi.waitFor(() => {
+    expect(asked).toContain('piece-1-1.glb')
+  })
+})
+
 it('[D3] gives the Swiss coordinates of the point one taps, within 10 cm', async () => {
   const known = {
     'middle of the flat roof': from(8, 5, 6),

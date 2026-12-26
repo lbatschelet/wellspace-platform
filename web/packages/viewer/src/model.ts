@@ -25,7 +25,8 @@ export class Model {
     onChange: () => void,
   ) {
     this.tiles = new TilesRenderer(url)
-    this.tiles.errorTarget = ERROR_PX
+    // Detail would share the connection with the coarse view, which is what people are waiting for.
+    this.tiles.errorTarget = Infinity
     this.tiles.lruCache.maxBytesSize = MOST_MEMORY_BYTES
     const loader = new GLTFLoader(this.tiles.manager).setMeshoptDecoder(MeshoptDecoder)
     this.tiles.manager.addHandler(/\.glb$/, loader)
@@ -39,6 +40,7 @@ export class Model {
     this.recognisable = new Promise((resolve, reject) => {
       this.tiles.addEventListener('load-model', ({ scene }) => {
         this.look.dress(scene)
+        this.tiles.errorTarget = ERROR_PX
         onChange()
         resolve()
       })
