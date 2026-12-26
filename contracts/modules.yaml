@@ -141,6 +141,25 @@ projects:
     H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
     H10: {text: "A project that a backup brought back is deleted again as of the day it was first deleted"}
+files:
+  offers:
+    Kind: {text: What a file is}
+    Purpose: {text: "The question a file is meant for, and the visit that was shown it"}
+    Purpose.project: {text: The project of the survey}
+    Purpose.visit: {text: The visit}
+    Purpose.question: {text: The key of the question}
+    receive: {text: "Stores a file that a phone sent, before its answer arrives"}
+    claim: {text: Ties files to the answer that names them}
+    forget: {text: Deletes the files of answers that were taken back}
+    erase: {text: Removes the files of a deleted project}
+    sweep: {text: "Deletes files whose answer never came, and what a crash left"}
+  promises:
+    K1: {text: "The same file sent twice is stored once and never answers to another visit. The same number with another content is refused"}
+    K3: {text: "An answer gets all the files it names or none. If one is missing, the phone is told to send it again"}
+    K9: {text: Taking back a submission deletes its files from the disk}
+    K10: {text: A file whose answer does not come is deleted 24 hours after it arrived}
+    K12: {text: "If a visit, a project or the server has no more room, files are refused with a reason"}
+    K14: {text: Erasing a project leaves none of its files behind. Those of others stay}
 places:
   offers:
     Place: {text: A place that surveys can use}
