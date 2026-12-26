@@ -39,7 +39,7 @@ enforces every rule it can; the last column says which check does.
 | Rule                                                                                                                                      | Checked by                                                    |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Every promise in `contracts/promises.yaml` has a test that names it, or is listed there as open                                           | `tests/test_promises.py`                                      |
-| Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it                                                  | `make breaks`, CI                                             |
+| Every promise has a deliberate break in `contracts/breaks.yaml`, and its tests notice it                                                  | `make breaks`, CI: touched ones before, all after merging     |
 | Tests come first: where code and tests change together, a changed test fails on the old code                                              | `make pull-request`, CI                                       |
 | Tests use a real PostgreSQL, not a stand-in                                                                                               | CI                                                            |
 | Tests run every line and branch. New files start complete. What old files lack stands in `checks/known.json`, and those numbers only fall | `checks/limits.py`                                            |

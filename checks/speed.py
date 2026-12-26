@@ -25,8 +25,9 @@ from samples import answers
 
 PEOPLE = 200
 SECONDS = 15
-PAUSE = (1.0, 3.0)
-"""Seconds between two answers of one person. Real people are ten times slower."""
+PAUSE = (2.0, 6.0)
+"""Seconds between two answers of one person. Real people are five times slower. With even shorter pauses,
+the two processors of a slow computer at GitHub are full, and the measurement says nothing about us."""
 LIMIT_S = 0.3
 TRIES = 3
 PORT = 4500
