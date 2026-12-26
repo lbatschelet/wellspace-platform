@@ -2,8 +2,8 @@
 # For a real server, add compose.production.yaml. See docs/running.md.
 name: wellspace
 
+# Several services share an image. Only one of them builds it: two at once get in each other's way.
 x-server: &server
-  build: { context: ., target: server }
   image: wellspace-server
   restart: unless-stopped
   environment: &settings
@@ -15,7 +15,6 @@ x-server: &server
   networks: [inside]
 
 x-worker: &worker
-  build: { context: ., target: worker }
   image: wellspace-worker
   restart: unless-stopped
   # Only the jobs: no accounts, no answers, not even the finished places.
@@ -49,6 +48,7 @@ services:
 
   server:
     <<: *server
+    build: { context: ., target: server }
     depends_on: { migrate: { condition: service_completed_successfully } }
     ports: ["127.0.0.1:8080:8000"]
     networks: [inside, outside]
@@ -63,6 +63,7 @@ services:
   # Opens files that strangers may have made, so it has no network at all.
   worker-models:
     <<: *worker
+    build: { context: ., target: worker }
     command: ["--only", "model", "--memory-mb", "3000"]
     network_mode: none
 
