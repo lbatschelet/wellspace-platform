@@ -52,3 +52,20 @@ def test_spots_that_say_nothing_or_contradict_each_other_are_refused() -> None:
     assert advice(SPOTS, wanted[[1, 0, 2, 3]]) == "reference_points_do_not_fit"
     lying = SPOTS[:, [0, 2, 1]]
     assert advice(lying, wanted) == "reference_points_do_not_fit"
+
+
+@pytest.mark.promise("T5")
+@pytest.mark.parametrize("far", [0.0, 2_600_000.0])
+def test_real_spots_on_top_of_each_other_are_refused_wherever_they_are(far: float) -> None:
+    assert advice(SPOTS, np.array([[far, far, n] for n in range(4)])) == "no_scale"
+
+
+@pytest.mark.promise("T5")
+@pytest.mark.parametrize(("size", "allowed"), [(30, 2.0), (200, 10.0)])
+def test_large_places_may_be_off_by_a_twentieth_small_ones_by_two_metres(size: float, allowed: float) -> None:
+    square = np.array([[0.0, 0, 0], [size, 0, 0], [size, size, 0], [0, size, 0]])
+    # Two opposite corners up and two down: the error is exactly this, and no turn or scale helps.
+    bent = square + np.array([[0, 0, 1], [0, 0, -1], [0, 0, 1], [0, 0, -1]]) * allowed
+    assert fit(square, bent * [1, 1, 0.99]).error == pytest.approx(allowed * 0.99)
+    # Heights far above the sea make a place no larger.
+    assert advice(square, bent * [1, 1, 1.01] + [0, 0, 2_000]) == "reference_points_do_not_fit"

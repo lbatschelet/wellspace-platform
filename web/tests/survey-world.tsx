@@ -68,6 +68,9 @@ export const PLACE: Place = {
   size: { first_view_bytes: 1, total_bytes: 1 },
 }
 
+/** Every app has a server of its own. */
+let opened = 0
+
 /** `replies` maps "METHOD end-of-path" to what the server says. */
 export interface Setup {
   survey?: Partial<Survey>
@@ -100,18 +103,22 @@ export function open(setup: Setup = {}) {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-CH')
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH'])
   const survey = { ...SURVEY, ...setup.survey }
-  const asked = serve({
-    'GET /heat': () => survey,
-    'GET /answers': () => setup.others ?? [],
-    'POST /visits': () => ({ ...VISIT, ...setup.visit }),
-    'PUT /submissions/.*': () => ({ id: 'x', saved_at: '', waits_for_approval: false }),
-    'DELETE /submissions/.*': () => null,
-    ...setup.replies,
-  })
+  const home = `http://app-${++opened}`
+  const asked = serve(
+    {
+      'GET /heat': () => survey,
+      'GET /answers': () => setup.others ?? [],
+      'POST /visits': () => ({ ...VISIT, ...setup.visit }),
+      'PUT /submissions/.*': () => ({ id: 'x', saved_at: '', waits_for_approval: false }),
+      'DELETE /submissions/.*': () => null,
+      ...setup.replies,
+    },
+    home,
+  )
   const viewer = fakeViewer(setup.place)
   const device = forgetful()
   const session = forgetful()
-  const api = createApi('http://test')
+  const api = createApi(home)
   const address =
     setup.address === null ? null : { survey: 'heat', station: null, kiosk: false, ...setup.address }
   const show = (at: Address | null = address, createViewer = viewer.create) =>

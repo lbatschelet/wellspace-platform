@@ -26,7 +26,7 @@ afterEach(() => vi.useRealTimers())
 it('reports an answer as saved only once the server confirmed it', async () => {
   const outbox = open()
   const adding = outbox.add('a', body)
-  expect(outbox.list()[0]?.state).toBe('waiting')
+  expect(outbox.list()[0]).toMatchObject({ state: 'waiting', needsApproval: false })
   await expect(adding).resolves.toBe('saved')
   expect(outbox.list()[0]).toMatchObject({ state: 'saved', needsApproval: true })
 })
@@ -59,18 +59,20 @@ it('does not keep trying what the server refuses', async () => {
   post.send.mockRejectedValue(new ApiError(422, { problems: [] }))
   const outbox = open()
   await expect(outbox.add('a', body)).resolves.toBe('refused')
+  expect(outbox.list()[0]?.state).toBe('refused')
   await vi.advanceTimersByTimeAsync(600_000)
   expect(post.send).toHaveBeenCalledOnce()
 })
 
 it('takes an answer back only once the server has done so', async () => {
   const outbox = open()
+  await outbox.add('b', body)
   await outbox.add('a', body)
   post.withdraw.mockRejectedValueOnce(offline)
   await expect(outbox.withdraw('a')).rejects.toBe(offline)
-  expect(outbox.list()).toHaveLength(1)
+  expect(outbox.list()).toHaveLength(2)
   await outbox.withdraw('a')
-  expect(outbox.list()).toHaveLength(0)
+  expect(outbox.list().map(({ id }) => id)).toEqual(['b'])
 })
 
 it('[A15] forgets no answer that another tab has written down', async () => {
@@ -93,7 +95,19 @@ it('[A15] sends an answer once, however often it is asked to', async () => {
   const outbox = open()
   const adding = outbox.add('a', body)
   await Promise.all([outbox.flush(), outbox.flush(), adding])
+  await outbox.flush()
   expect(post.send).toHaveBeenCalledOnce()
+})
+
+it('[A15] tries again for all answers together, not for each one', async () => {
+  post.send.mockRejectedValue(offline)
+  const outbox = open()
+  await outbox.add('a', body)
+  await outbox.add('b', body)
+  await vi.advanceTimersByTimeAsync(4_900)
+  expect(post.send).toHaveBeenCalledTimes(2)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(post.send).toHaveBeenCalledTimes(4)
 })
 
 it('[A15] tries again every minute in the end', async () => {
