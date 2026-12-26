@@ -363,7 +363,6 @@ export:
     X2: {text: "A file is whole, also if somebody publishes or answers while it is made"}
     X3: {text: "A download takes the same number of questions to the database, however many answers there are"}
 worker/glb_read:
-  open: comes next
   offers:
     read_glb: {text: "All triangles of a GLB file, where the file puts them"}
     Mesh: {text: What belongs to one drawing step of the file}

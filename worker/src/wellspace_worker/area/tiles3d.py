@@ -12,11 +12,10 @@ import numpy as np
 from wellspace_worker.area import swiss
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.window import Window
-from wellspace_worker.glb_read import read_glb
+from wellspace_worker.glb_read import FROM_Y_UP, read_glb
 from wellspace_worker.problems import Failed
 from wellspace_worker.scene import WHITE, Floats, Material, Part
 
-Y_UP_TO_Z_UP = np.array([[1.0, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
 HEADER = "<4sIIIIII"
 HEADER_BYTES = 28
 COMPOSITE_HEADER_BYTES = 16
@@ -154,7 +153,7 @@ def buildings_in(data: bytes, colors: dict[str, str]) -> list[list[Part]]:
     for mesh in read_glb(tile.model):
         # Corners first go to their place on the globe and only then to Swiss coordinates. Directions are
         # left out: walls and roofs are flat, and the globe's axes mean nothing here.
-        part = replace(mesh.part.moved(Y_UP_TO_Z_UP), normals=None)
+        part = replace(mesh.part.moved(FROM_Y_UP), normals=None)
         part = replace(
             part,
             positions=swiss.from_globe(part.positions + centre),

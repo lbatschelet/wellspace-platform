@@ -8,12 +8,11 @@ from typing import Any
 import numpy as np
 
 from wellspace_worker.fit import fit
-from wellspace_worker.glb_read import read_glb
+from wellspace_worker.glb_read import FROM_Y_UP, read_glb
 from wellspace_worker.place_write import Description
 from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import Floats, Scene
 
-FROM_Y_UP = np.array([[1.0, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
 MOST_BYTES = 300_000_000
 MOST_OUTLINE_POINTS = 500
 

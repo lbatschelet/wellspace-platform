@@ -6,8 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from wellspace_worker.glb_read import read_glb
-from wellspace_worker.model import FROM_Y_UP
+from wellspace_worker.glb_read import FROM_Y_UP, read_glb
 from wellspace_worker.scene import Floats, Part
 
 

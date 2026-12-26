@@ -1,43 +1,18 @@
 """Reading files as other programs write them."""
 
 import io
-import json
-import struct
-from typing import Any
 
 import DracoPy
+import meshoptimizer
 import numpy as np
 import pytest
+from PIL import Image
 
 from tests.builders import CUBE_FACES, as_glb, block, picture
+from tests.glbs import CORNERS, added, glb, packed, square, with_picture
 from wellspace_worker.glb_read import read_glb
 from wellspace_worker.problems import Refused
-from wellspace_worker.scene import Material, Part, Scene
-
-CORNERS = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], dtype="<f4")
-
-
-def glb(document: dict[str, Any], binary: bytes = b"") -> bytes:
-    text = json.dumps({"asset": {"version": "2.0"}, **document}).encode()
-    text += b" " * (-len(text) % 4)
-    chunks = (
-        struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(binary), b"BIN\0") + binary
-    )
-    return struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks
-
-
-def square(**changes: Any) -> dict[str, Any]:
-    """A square of four corners, drawn as asked."""
-    primitive = {"attributes": {"POSITION": 0}, "mode": changes.pop("mode", 5)}
-    primitive |= changes.pop("primitive", {})
-    return {
-        "nodes": [{"mesh": 0}],
-        "meshes": [{"primitives": [primitive]}],
-        "accessors": [{"bufferView": 0, "componentType": 5126, "type": "VEC3", "count": 4}],
-        "bufferViews": [{"buffer": 0, "byteLength": 48}],
-        "buffers": [{"byteLength": 48}],
-        **changes,
-    }
+from wellspace_worker.scene import Copies, Part, Scene
 
 
 def surface(part: Part) -> float:
@@ -45,11 +20,13 @@ def surface(part: Part) -> float:
     return float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2)
 
 
+@pytest.mark.promise("R1")
 def test_a_fan_covers_the_square() -> None:
     (mesh,) = read_glb(glb(square(mode=6), CORNERS.tobytes()))
     assert surface(mesh.part) == pytest.approx(1)
 
 
+@pytest.mark.promise("R1")
 def test_a_strip_covers_the_square() -> None:
     (mesh,) = read_glb(glb(square(), CORNERS[[0, 1, 3, 2]].tobytes()))
     assert surface(mesh.part) == pytest.approx(1)
@@ -57,6 +34,7 @@ def test_a_strip_covers_the_square() -> None:
     assert (np.cross(b - a, c - a)[:, 2] > 0).all()
 
 
+@pytest.mark.promise("R1")
 def test_nodes_move_turn_and_stretch_what_is_inside_them() -> None:
     half = np.sqrt(0.5)
     nodes = [
@@ -77,6 +55,7 @@ def test_lines_are_left_out() -> None:
         read_glb(glb(square(mode=1), CORNERS.tobytes()))
 
 
+@pytest.mark.promise("R1")
 def test_draco_files_are_read() -> None:
     points = block((0, 0, 0), (2, 3, 4)).positions.astype(np.float32)
     packed = DracoPy.encode(points, np.array(CUBE_FACES, dtype=np.uint32), quantization_bits=16)
@@ -121,53 +100,98 @@ def test_a_moved_picture_ends_up_where_the_file_says() -> None:
     assert mesh.part.material.texture.size == (8, 8)
 
 
-OUTSIDE = [
-    square(buffers=[{"byteLength": 48, "uri": "https://example.com/spy.bin"}]),
-    square(
-        primitive={"material": 0},
-        materials=[{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}],
+@pytest.mark.promise("R1")
+@pytest.mark.parametrize("indices", ["", "<u1", "<u2", "<u4", "sequence"])
+def test_a_list_of_triangles_covers_the_square(indices: str) -> None:
+    order = np.array([0, 1, 2, 0, 2, 3])
+    binary = (CORNERS if indices else CORNERS[order]).tobytes()
+    document = square(mode=4)
+    document["bufferViews"][0]["byteLength"] = len(binary)
+    document["accessors"][0]["count"] = len(binary) // 12
+    if indices:
+        extensions = {}
+        data = b"" if indices == "sequence" else order.astype(indices).tobytes()
+        if indices == "sequence":
+            data = meshoptimizer.encode_index_sequence(order.astype(np.uint32), 6, 4)
+            place = {"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)}
+            extensions = {
+                "EXT_meshopt_compression": {**place, "byteStride": 2, "count": 6, "mode": "INDICES"}
+            }
+        view, binary = added(document, binary, data, extensions=extensions)
+        kind = {"<u1": 5121, "<u4": 5125}.get(indices, 5123)
+        accessor = {"bufferView": view, "componentType": kind, "type": "SCALAR", "count": 6}
+        document["accessors"].append(accessor)
+        document["meshes"][0]["primitives"][0]["indices"] = 1
+    (mesh,) = read_glb(glb(document, binary))
+    assert mesh.part.positions[mesh.part.faces].reshape(-1, 3) == pytest.approx(CORNERS[order])
+
+
+@pytest.mark.promise("R1")
+def test_columns_that_share_their_rows_are_told_apart() -> None:
+    """Corner, colour and the number of the building stand side by side, as small whole numbers."""
+    row = np.dtype([("place", "<i2", 4), ("color", "u1", 4), ("house", "<f4")])
+    rows = np.zeros(4, row)
+    rows["place"][:, :3] = CORNERS * 32767
+    rows["color"] = [255, 0, 51, 255]
+    rows["house"] = [7, 7, 8, 8]
+    columns = ((5122, "VEC3", 0, True), (5121, "VEC4", 8, True), (5126, "SCALAR", 12, False))
+    document = square(
+        mode=6,
+        primitive={"attributes": {"POSITION": 0, "COLOR_0": 1, "_BATCHID": 2}},
+        bufferViews=[{"buffer": 0, "byteLength": rows.nbytes, "byteStride": row.itemsize}],
+        accessors=[
+            {"bufferView": 0, "byteOffset": start, "componentType": kind, "type": shape, "count": 4}
+            | ({"normalized": True} if share else {})
+            for kind, shape, start, share in columns
+        ],
+    )
+    (mesh,) = read_glb(glb(document, rows.tobytes()))
+    assert mesh.part.positions == pytest.approx(CORNERS)
+    assert mesh.part.colors == pytest.approx(np.tile([1, 0, 0.2, 1], (4, 1)))
+    assert mesh.batch is not None
+    assert mesh.batch.tolist() == [7, 7, 8, 8]
+
+
+@pytest.mark.promise("R1")
+def test_copies_stand_where_the_file_puts_them() -> None:
+    places = np.array([[0, 0, 0, 1, 0], [10, 5, 1, 2, np.pi / 2]])
+    found = read_glb(as_glb(Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), places)])))
+    boxes = np.array([[m.part.positions.min(axis=0), m.part.positions.max(axis=0)] for m in found])
+    # The file has y up: north is -z.
+    expected = np.array([[[0, 0, -2], [1, 3, 0]], [[6, 1, -7], [10, 7, -5]]])
+    assert boxes == pytest.approx(expected, abs=1e-5)
+
+
+def test_an_object_without_size_is_left_out() -> None:
+    nodes = [{"mesh": 0}, {"mesh": 0, "scale": [0, 0, 0]}]
+    assert len(read_glb(glb(square(mode=6, nodes=nodes), CORNERS.tobytes()))) == 1
+
+
+def test_a_material_says_how_its_picture_is_drawn() -> None:
+    see_through = packed(Image.new("RGBA", (4, 4), (1, 2, 3, 0)), "WEBP")
+    webp = {"extensions": {"EXT_texture_webp": {"source": 0}}}
+    (mesh,) = read_glb(with_picture(see_through, webp, alphaMode="MASK"))
+    material = mesh.part.material
+    assert (material.cutout, material.transparent, material.lit) == (True, False, True)
+    assert material.texture is not None
+    assert material.texture.mode == "RGBA"
+    (plain,) = read_glb(with_picture(b"", {}, alphaMode="BLEND"))
+    assert plain.part.material.texture is None
+    assert plain.part.material.transparent
+
+
+def test_parts_with_the_same_picture_share_it() -> None:
+    document = square(
+        mode=6,
+        materials=[
+            {"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "baseColorFactor": [n, 1, 1, 1]}}
+            for n in (0, 1)
+        ],
         textures=[{"source": 0}],
-        images=[{"uri": "file:///etc/passwd"}],
-    ),
-]
-
-
-@pytest.mark.promise("C3", "C6")
-@pytest.mark.parametrize("document", OUTSIDE, ids=["shape", "picture"])
-def test_a_file_may_not_point_outside_itself(document: dict[str, Any]) -> None:
-    with pytest.raises(Refused, match="one single GLB file") as refusal:
-        read_glb(glb(document, CORNERS.tobytes()))
-    assert refusal.value.code == "files_missing"
-
-
-BROKEN = {
-    "too short": square(bufferViews=[{"buffer": 0, "byteLength": 4800}]),
-    "missing corner": square(primitive={"indices": 1}, mode=4),
-    "wrong kind": square(accessors=[{"bufferView": 0, "componentType": 1, "type": "VEC3", "count": 4}]),
-    "too many corners": square(
-        accessors=[{"bufferView": 0, "componentType": 5126, "type": "VEC3", "count": 9}]
-    ),
-    "sparse": square(accessors=[{"componentType": 5126, "type": "VEC3", "count": 4, "sparse": {}}]),
-}
-
-
-@pytest.mark.parametrize("name", BROKEN)
-def test_a_damaged_file_is_refused_and_never_crashes(name: str) -> None:
-    with pytest.raises(Refused, match="could not be read"):
-        read_glb(glb(BROKEN[name], CORNERS.tobytes()))
-
-
-def test_a_corner_that_does_not_exist_is_refused() -> None:
-    document = square(mode=4, primitive={"indices": 1})
-    document["accessors"].append({"bufferView": 1, "componentType": 5123, "type": "SCALAR", "count": 3})
-    document["bufferViews"].append({"buffer": 0, "byteOffset": 48, "byteLength": 6})
-    binary = CORNERS.tobytes() + np.array([0, 1, 99, 0], dtype="<u2").tobytes()
-    with pytest.raises(Refused, match="could not be read"):
-        read_glb(glb(document, binary))
-
-
-@pytest.mark.parametrize("cut", [0, 10, 20, 200, 900])
-def test_a_file_cut_short_is_refused(cut: int) -> None:
-    whole = as_glb(Scene([block((0, 0, 0), (1, 1, 1), Material(texture=None))]))
-    with pytest.raises(Refused):
-        read_glb(whole[:cut])
+        images=[{"bufferView": 1}],
+    )
+    (drawn,) = document["meshes"][0]["primitives"]
+    document["meshes"][0]["primitives"] = [{**drawn, "material": 0}, {**drawn, "material": 1}]
+    _, binary = added(document, CORNERS.tobytes(), packed(picture(8)))
+    first, second = (mesh.part.material.texture for mesh in read_glb(glb(document, binary)))
+    assert first is second is not None

@@ -1412,3 +1412,46 @@ X3:
   file: server/src/wellspace/export/download.py
   change: '        rows = (self.base(s) + self._wide(s) for s in self.submissions)'
   to: '        rows = (self.base(s) + self._wide(s) for s in self.submissions if surveys.for_participants(self.survey.key))'
+R1:
+- what: A strip shows every second triangle from behind
+  file: worker/src/wellspace_worker/glb_read.py
+  change: |2
+        faces[1::2] = faces[1::2, ::-1]
+  to: ''
+- what: Rows that hold several columns are misread
+  file: worker/src/wellspace_worker/glb_container.py
+  change: stride = view.get("byteStride", width * kind.itemsize)
+  to: stride = width * kind.itemsize
+- what: Copies all stand in one place
+  file: worker/src/wellspace_worker/glb_read.py
+  change: matrix @ copy) for copy
+  to: matrix) for copy
+R2:
+- what: Pictures elsewhere are passed over
+  file: worker/src/wellspace_worker/glb_looks.py
+  change: |2
+            if "uri" in image:
+                raise outside()
+  to: ''
+R3:
+- what: A wrong kind of value is a fault of ours
+  file: worker/src/wellspace_worker/glb_read.py
+  change: '*(AttributeError, KeyError,'
+  to: '*(KeyError,'
+- what: Impossible numbers go on
+  file: worker/src/wellspace_worker/glb_read.py
+  change: '*(FloatingPointError, OSError,'
+  to: '*(OSError,'
+R4:
+- what: A huge picture is a fault of ours
+  file: worker/src/wellspace_worker/glb_looks.py
+  change: except Image.DecompressionBombError
+  to: except ZeroDivisionError
+- what: What comes after too many objects is left out in silence
+  file: worker/src/wellspace_worker/glb_read.py
+  change: |2
+                if visited > MOST_NODES:
+                    raise _too_many()
+  to: |2
+                if visited > MOST_NODES:
+                    return
