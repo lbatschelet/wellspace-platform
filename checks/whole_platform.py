@@ -114,7 +114,7 @@ def main() -> None:
     step("Someone takes part")
 
     with tempfile.TemporaryDirectory() as folder:
-        backup = Path(folder, "backup.tar")
+        backup = Path(folder, "backup")
         subprocess.run([REPOSITORY / "scripts/backup.sh", backup], check=True)
         compose("down", "--volumes")
         compose("up", "--detach", "--no-build")
