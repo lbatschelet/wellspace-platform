@@ -60,6 +60,7 @@ E: # Map source and worker
   E5: {text: A source that is unreachable or has changed leads to a clear stop}
   E6: {text: Places already imported keep working when a source goes away}
   E7: {text: An area that is too large is refused before the import starts}
+  E8: {text: "Trees stand where the newest laser scan shows them, as high and wide as measured. Where there is no scan, the source's own list of trees is used", open: The scan is not read yet}
 F: # Download
   F1: {text: "Columns keep their names and order, and the format has a number"}
   F2: {text: "Not shown, shown but not answered, answered, and slider not touched can be told apart"}
