@@ -71,7 +71,9 @@ class Part:
 
 @dataclass(frozen=True)
 class Copies:
-    """One shape drawn many times, such as trees. Each row: x, y, z, size, turn in radians."""
+    """One shape drawn many times, such as trees. Each row: x, y, z, width, height, turn in radians.
+
+    Width and height multiply those of the shape."""
 
     shape: Part
     places: Floats
@@ -90,11 +92,15 @@ class Scene:
         """Lowest and highest corner of everything."""
         points = [part.positions for part in self.parts if len(part.positions)]
         for copies in self.copies:
-            size = copies.places[:, 3:4]
+            width, height = copies.places[:, 3], copies.places[:, 4]
             low, high = copies.shape.positions.min(axis=0), copies.shape.positions.max(axis=0)
             reach = max(np.abs([low[:2], high[:2]]).max() * np.sqrt(2), 0)
-            points.append(copies.places[:, :3] + size * [-reach, -reach, low[2]])
-            points.append(copies.places[:, :3] + size * [reach, reach, high[2]])
+            points.append(
+                copies.places[:, :3] + np.column_stack([-reach * width, -reach * width, low[2] * height])
+            )
+            points.append(
+                copies.places[:, :3] + np.column_stack([reach * width, reach * width, high[2] * height])
+            )
         everything = np.concatenate(points)
         return everything.min(axis=0), everything.max(axis=0)
 

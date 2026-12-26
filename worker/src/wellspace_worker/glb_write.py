@@ -57,13 +57,13 @@ class _Writer:
     def add_copies(self, copies: Copies) -> None:
         if not len(copies.places):
             return
-        x, y, z, size, turn = copies.places.T
+        x, y, z, width, height, turn = copies.places.T
         zeros = np.zeros_like(turn)
         rotation = np.column_stack([zeros, np.sin(turn / 2), zeros, np.cos(turn / 2)])
         attributes = {
             "TRANSLATION": self._floats(y_up(np.column_stack([x, y, z])), "VEC3"),
             "ROTATION": self._floats(rotation, "VEC4"),
-            "SCALE": self._floats(np.column_stack([size, size, size]), "VEC3"),
+            "SCALE": self._floats(np.column_stack([width, height, width]), "VEC3"),
         }
         self._use("EXT_mesh_gpu_instancing")
         # Not rounded to a grid: the grid would be part of the node, which here belongs to the copies.

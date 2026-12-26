@@ -83,7 +83,7 @@ def test_large_meshes_and_what_is_empty_come_back() -> None:
     """Above 65,535 corners the numbers of the corners need more room."""
     large = bumpy(260)
     nothing = Part(np.zeros((0, 3)), np.zeros((0, 3), int))
-    empty = Copies(block((0, 0, 0), (1, 1, 1)), np.zeros((0, 5)))
+    empty = Copies(block((0, 0, 0), (1, 1, 1)), np.zeros((0, 6)))
     (read,) = back(Scene([large, nothing], [empty]))
     assert len(read.positions) == len(large.positions) > 65_535
     assert np.sort(read.faces).sum(axis=0).tolist() == np.sort(large.faces).sum(axis=0).tolist()
@@ -94,6 +94,6 @@ def test_the_same_scene_gives_the_same_bytes() -> None:
     def scene() -> Scene:
         cube = block((0, 0, 0), (1, 2, 3), Material(texture=picture(16)))
         papered = replace(cube, uvs=np.zeros((8, 2)))
-        return Scene([papered, block((5, 5, 0), (6, 6, 1))], [Copies(cube, np.ones((3, 5)))])
+        return Scene([papered, block((5, 5, 0), (6, 6, 1))], [Copies(cube, np.ones((3, 6)))])
 
     assert as_glb(scene()) == as_glb(scene())

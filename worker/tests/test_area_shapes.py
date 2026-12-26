@@ -190,8 +190,8 @@ def test_a_tree_is_a_closed_trunk_and_crown_one_metre_high() -> None:
 
 def test_trees_are_turned_differently_but_always_the_same_way() -> None:
     places = np.array([[1, 2, 400, 9], [2, 2, 400, 9], [1, 3, 400, 9], [1, 2, 500, 9.0]])
-    first, east, north, higher = tree.trees(places).places[:, 4]
+    first, east, north, higher = tree.trees(places).places[:, 5]
     assert first == pytest.approx(7.3 + 6.2 - 4 * np.pi)
     assert first == higher
     assert len({round(turn, 3) for turn in (first, east, north)}) == 3
-    assert (tree.trees(places * 100).places[:, 4] < 2 * np.pi).all()
+    assert (tree.trees(places * 100).places[:, 5] < 2 * np.pi).all()

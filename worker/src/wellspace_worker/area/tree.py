@@ -13,7 +13,7 @@ RINGS = ((0.22, 0.0), (0.34, 0.25), (0.6, 0.31), (0.85, 0.2), (1.0, 0.0))
 def trees(places: Floats) -> Copies:
     """`places`: x, y, z and size. The turn follows from the position, so that a repeat gives the same."""
     turns = (places[:, 0] * 7.3 + places[:, 1] * 3.1) % (2 * np.pi)
-    return Copies(_shape(), np.column_stack([places, turns]))
+    return Copies(_shape(), np.column_stack([places, places[:, 3], turns]))
 
 
 def _shape() -> Part:
