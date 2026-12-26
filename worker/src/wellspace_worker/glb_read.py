@@ -187,7 +187,7 @@ def _too_many() -> Refused:
 
 def _node_matrix(node: dict[str, Any]) -> Floats:
     if "matrix" in node:
-        return np.array(node["matrix"], dtype=np.float64).reshape(4, 4).T
+        return np.array(node["matrix"]).reshape(4, 4).T
     x, y, z, w = node.get("rotation", (0, 0, 0, 1))
     matrix = np.eye(4)
     matrix[:3, :3] = [

@@ -101,7 +101,7 @@ class Scene:
 
 def unit(vectors: Floats) -> Floats:
     lengths = np.linalg.norm(vectors, axis=1, keepdims=True)
-    return np.divide(vectors, lengths, out=np.zeros_like(vectors), where=lengths > 0)
+    return np.asarray(vectors / np.where(lengths > 0, lengths, 1))
 
 
 def _look(part: Part) -> tuple[object, ...]:

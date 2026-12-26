@@ -62,5 +62,5 @@ def _to_segment(a: Floats, b: Floats) -> Floats:
     """From zero to the line between each a and b."""
     along = b - a
     length = np.einsum("ij,ij->i", along, along)
-    share = np.divide(-np.einsum("ij,ij->i", a, along), length, out=np.zeros_like(length), where=length > 0)
+    share = -np.einsum("ij,ij->i", a, along) / np.where(length > 0, length, 1)
     return np.asarray(np.linalg.norm(a + along * np.clip(share, 0, 1)[:, None], axis=1))

@@ -78,9 +78,9 @@ def simplify(part: Part, error: float, triangles: int = 0, *, keep_edges: bool =
     count = meshoptimizer.simplify(
         result,
         indices,
-        np.ascontiguousarray(part.positions, dtype=np.float32),
+        np.ascontiguousarray(part.positions),
         target_index_count=triangles * 3,
         target_error=error,
         options=FINE if keep_edges else COARSE,
     )
-    return part.only(result[:count].reshape(-1, 3).astype(np.int64))
+    return part.only(result[:count].astype(np.int64))

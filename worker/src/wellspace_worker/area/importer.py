@@ -45,7 +45,7 @@ class Collected:
 
 def import_area(task: dict[str, Any], transport: httpx.BaseTransport | None = None) -> Imported:
     sheet = sheets.find(task["source"])
-    boundary = np.array(task["boundary"], dtype=np.float64)
+    boundary = np.array(task["boundary"])
     check_size(sheet, boundary)
     collected = Collected(Window.around(boundary))
     with Fetcher({layer.host for layer in sheet.layers}, transport) as fetcher:

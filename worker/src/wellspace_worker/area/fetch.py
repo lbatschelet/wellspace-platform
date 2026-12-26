@@ -34,7 +34,7 @@ class Fetcher:
     def __exit__(
         self, kind: type[BaseException] | None, error: BaseException | None, trace: TracebackType | None
     ) -> None:
-        self.pool.shutdown(cancel_futures=True)
+        self.pool.shutdown()
         self.client.close()
 
     def get(self, url: str, **headers: str) -> bytes:

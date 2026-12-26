@@ -206,8 +206,8 @@ def _shrunk(picture: Image.Image, longest: int) -> Image.Image:
 def _cropped(part: Part, picture: Image.Image, uvs: Floats, longest: int) -> Part:
     """Keeps only the piece of a photograph that these triangles show."""
     size = np.array(picture.size)
-    low = np.maximum(np.floor(uvs.min(axis=0) * size), 0).astype(int)
-    high = np.minimum(np.ceil(uvs.max(axis=0) * size), size).astype(int)
+    low = np.maximum(np.floor(uvs.min(axis=0) * size), 0)
+    high = np.minimum(np.ceil(uvs.max(axis=0) * size), size)
     piece = _shrunk(picture.crop((low[0], low[1], high[0], high[1])), longest)
     return replace(
         part,
@@ -251,7 +251,7 @@ def _place(scene: Scene, description: Description, size: dict[str, int]) -> dict
     ring = np.array(description.boundary)
     middle = (ring.min(axis=0) + ring.max(axis=0)) / 2 - description.origin[:2]
     reach = float(np.ptp(ring, axis=0).max())
-    target = np.array([*middle, _ground(scene, middle, low[2])])
+    target = np.array([*middle, _ground(scene, middle)])
     return {
         "format": 1,
         "origin": position(np.zeros(3)),
@@ -265,9 +265,8 @@ def _place(scene: Scene, description: Description, size: dict[str, int]) -> dict
     }
 
 
-def _ground(scene: Scene, middle: Floats, otherwise: float) -> float:
+def _ground(scene: Scene, middle: Floats) -> float:
     """About the height of the ground there: low down among everything nearby."""
     points = np.concatenate([part.positions for part in scene.parts])
     distance = np.hypot(*(points[:, :2] - middle).T)
-    near = points[distance <= max(float(np.quantile(distance, 0.1)), 1e-6), 2]
-    return float(np.quantile(near, 0.1)) if len(near) else otherwise
+    return float(np.quantile(points[distance <= np.quantile(distance, 0.1), 2], 0.1))

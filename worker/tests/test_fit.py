@@ -28,6 +28,8 @@ def test_a_model_is_turned_scaled_and_moved_into_place(angle: float, scale: floa
     assert found.error < 0.031 * 40 * scale
     assert found.matrix[2, :2].tolist() == found.matrix[:2, 2].tolist() == [0, 0]
     assert found.matrix[2, 2] > 0
+    assert found.matrix.shape == (4, 4)
+    assert found.matrix[3].tolist() == [0, 0, 0, 1]
 
 
 @pytest.mark.promise("T4")
