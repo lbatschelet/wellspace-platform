@@ -57,11 +57,11 @@ def offered(module: str) -> set[str]:
 @pytest.mark.parametrize("module", CONTRACTS)
 def test_a_module_offers_what_its_contract_lists(module: str) -> None:
     listed = CONTRACTS[module]["offers"]
-    ready = set() if "open" in CONTRACTS[module] else listed.keys()
+    ready = {name for name in listed if "open" not in listed[name] | CONTRACTS[module]}
     now = offered(module)
     assert not now - listed.keys(), f"Not in contracts/modules.yaml: {sorted(now - listed.keys())}"
     assert not ready - now, f"Promised in contracts/modules.yaml, but missing: {sorted(ready - now)}"
-    assert not now - ready, f"Remove `open` from {module}, it offers {sorted(now - ready)}"
+    assert not now - ready, f"Remove `open`, {module} offers these already: {sorted(now - ready)}"
 
 
 def test_members_are_read_from_the_class_itself() -> None:
