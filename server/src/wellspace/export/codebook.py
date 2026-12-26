@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from wellspace.surveys import contract as surveys
 
 COLUMNS = ["survey_version", "item", "part", "language", "text"]
+ABOUT_PERSON = "Asked once per visit. The answer is repeated for every spot of the visit."
 
 
 def write(
@@ -40,6 +41,8 @@ def _version(version: surveys.Version, place: int) -> Iterator[list[Cell]]:
         yield [item, "type", "", question.type]
         yield from _wording(item, "label", question.label)
         yield from _wording(item, "help", question.help)
+        if question.about_person:
+            yield [item, "about_person", "", ABOUT_PERSON]
         for part, meaning in _flat(question.meaning()):
             if isinstance(meaning, dict):
                 yield from _wording(item, part, meaning)

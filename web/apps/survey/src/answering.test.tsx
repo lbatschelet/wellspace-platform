@@ -223,7 +223,15 @@ it('[U3] asks one question after the other if the visit wants that', async () =>
 it('[U3] wants to know what "something else" is, also where the answer is voluntary', async () => {
   Element.prototype.scrollIntoView = vi.fn()
   const other: Question = {
-    ...{ key: 'why', type: 'choice', multiple: false, label: { de: 'Warum' }, help: {}, retired: false },
+    ...{
+      key: 'why',
+      type: 'choice',
+      multiple: false,
+      label: { de: 'Warum' },
+      help: {},
+      about_person: false,
+      retired: false,
+    },
     options: [{ key: 'sun', label: { de: 'Sonne' }, retired: false }],
     other: { label: { de: 'Anderes' }, max_length: 50 },
   }

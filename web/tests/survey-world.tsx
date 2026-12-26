@@ -16,7 +16,7 @@ import { wordsFor } from '../apps/survey/src/words'
 export const words = wordsFor('de')
 export const SPOT: Position = { e: 2_681_250, n: 1_249_250, h: 402 }
 
-const base = { help: {}, retired: false }
+const base = { help: {}, about_person: false, retired: false }
 
 export const SURVEY: Survey = {
   version: 1,

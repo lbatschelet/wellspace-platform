@@ -47,6 +47,8 @@ class BaseQuestion(Strict, ABC):
     key: Key
     label: Text = {}
     help: Text = {}
+    # Asked once per visit. The survey app sends the answer again with every further spot.
+    about_person: bool = False
     # Kept for old answers, no longer usable in questionnaires.
     retired: bool = False
 

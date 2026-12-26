@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 
 import { describe, QuestionField, scaleOf, typeOf } from '.'
 
-const base = { key: 'q', label: { de: 'Frage' }, help: {}, retired: false }
+const base = { key: 'q', label: { de: 'Frage' }, help: {}, about_person: false, retired: false }
 const ends = { low: { de: 'schlecht' }, high: { de: 'gut' } }
 const options = [
   { key: 'shade', label: { de: 'Schatten' }, retired: false },
