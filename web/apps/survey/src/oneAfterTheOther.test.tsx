@@ -30,6 +30,7 @@ it('[U3] asks one question after the other', async () => {
   Element.prototype.scrollIntoView = vi.fn()
   const app = await answering()
   expect(screen.getByText('Frage 1 von 2')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toHaveValue(1)
   expect(screen.queryByRole('button', { name: words.back })).toBeNull()
   expect(screen.queryByRole('textbox')).toBeNull()
   await app.user.click(button(words.next))
