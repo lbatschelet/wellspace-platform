@@ -300,3 +300,22 @@ def test_long_lists_of_surveys_ask_the_database_as_often_as_short_ones(
         *(surveys.Summary(ids[n], f"survey-{n}", title, open=True, published=1) for n in range(3)),
         surveys.Summary(found[3].id, "draft", title, open=False, published=0),
     ]
+
+
+def test_a_key_is_used_only_once() -> None:
+    twice = [{"key": "a", "slots": []}, {"key": "a", "slots": []}]
+    with pytest.raises(ValueError, match="questionnaires: every key may be used only once"):
+        written(questionnaires=twice, default_questionnaire="a")
+
+
+@pytest.mark.promise("S4")
+def test_a_question_nobody_sees_may_stay_unfinished(world: World) -> None:
+    questions = document()["questions"]
+    questions[3]["label"] = {"de": ""}
+    survey = world.draft(questions=questions, **fixed("mood"))
+    assert surveys.missing(world.access, survey.id) == []
+    questions[1]["options"][1]["key"] = "shade"
+    seen = world.draft("seen", questions=questions, **fixed("why"))
+    assert problems(lambda: surveys.publish(world.access, seen.id, 1)) >= {
+        ("duplicate_option", "questions.why.options")
+    }
