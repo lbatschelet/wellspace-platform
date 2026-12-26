@@ -181,6 +181,34 @@ def test_only_code_or_only_tests_need_no_comparison(
     assert pull_request.Change("main").tests_came_first() == []
 
 
+@pytest.mark.parametrize(
+    ("migrates", "works", "problem"),
+    [
+        (True, True, None),
+        (True, False, "The version before does not work with the new migrations"),
+        (False, False, "The new migrations do not run"),
+    ],
+)
+def test_the_version_before_has_to_work_with_new_migrations(
+    repository: Write, monkeypatch: pytest.MonkeyPatch, migrates: bool, works: bool, problem: str | None
+) -> None:
+    monkeypatch.setitem(NAMES, "migration", "server/src/wellspace/places/migrations/0003_more.py")
+    ran: list[tuple[str, bool]] = []
+
+    def run(_part: str, words: list[str], folder: Path) -> bool:
+        ran.append(((folder / NAMES["code"]).read_text(), "--create-db" in words))
+        assert "--reuse-db" in words
+        return migrates if folder == pull_request.ROOT else works
+
+    monkeypatch.setattr(pull_request, "all_pass", run)
+    repository(code="x = 2\n")
+    assert pull_request.Change("main").can_go_back() == ran == []
+    repository(migration="add\n")
+    problems = pull_request.Change("main").can_go_back()
+    assert ran == [("x = 2\n", True), ("x = 1\n", False)][: 1 + migrates]
+    assert [text.startswith(problem or "never") for text in problems] == [True] * bool(problem)
+
+
 def test_each_commit_is_looked_at_alone(repository: Write) -> None:
     repository(rules="LIMIT = 9\n")
     repository(code="x = 1\n" + "y = 2\n" * 300)

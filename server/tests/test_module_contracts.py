@@ -3,9 +3,11 @@
 import ast
 import importlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+import grimp
 import pytest
 import yaml
 
@@ -104,6 +106,40 @@ def test_members_are_read_from_the_class_itself() -> None:
 def test_exports_are_read_from_typescript() -> None:
     source = "export { a, type B } from './c'\nexport type { D } from './d'\nexport {\n  e,\n} from './e'\n"
     assert exported(source) == {"a", "B", "D", "e"}
+
+
+def around_the_entrance(imports: Iterable[tuple[str, str]]) -> set[str]:
+    """Where a file takes something from inside another module of the server."""
+    found = set()
+    for user, used in imports:
+        mine, other = user.split(".")[1], used.split(".")[1]
+        # `common` is open to all, and `config` puts the pages of `web` together.
+        free = other in {mine, "common"} or (mine, other) == ("config", "web")
+        if not free and used != f"wellspace.{other}.contract":
+            found.add(f"{user} uses {used}")
+    return found
+
+
+def test_a_module_of_the_server_is_used_only_through_its_contract() -> None:
+    graph = grimp.build_graph("wellspace", cache_dir=None)
+    files = graph.modules - {"wellspace"}
+    imports = {(file, used) for file in files for used in graph.find_modules_directly_imported_by(file)}
+    assert ("wellspace.web.guard", "wellspace.accounts.contract") in imports
+    assert around_the_entrance(imports) == set()
+
+
+def test_a_way_around_the_entrance_is_noticed() -> None:
+    def used(user: str, other: str) -> bool:
+        return bool(around_the_entrance([(f"wellspace.{user}", f"wellspace.{other}")]))
+
+    assert used("answers.services", "projects.models")
+    assert used("export.table", "questiontypes.steps")
+    assert used("config.maintenance", "answers.services")
+    assert used("answers.services", "projects")
+    assert not used("answers.services", "projects.contract")
+    assert not used("answers.services", "answers.models")
+    assert not used("answers.services", "common.lock")
+    assert not used("config.urls", "web.pages")
 
 
 def imported(source: str) -> set[tuple[str, str]]:

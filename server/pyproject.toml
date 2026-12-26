@@ -126,58 +126,6 @@ layers = [
 exhaustive = true
 
 [[tool.importlinter.contracts]]
-id = "entrance-questiontypes"
-name = "Question types are used only through their contract"
-type = "protected"
-protected_modules = [
-  "wellspace.questiontypes.base",
-  "wellspace.questiontypes.registry",
-  "wellspace.questiontypes.choice",
-  "wellspace.questiontypes.influence",
-  "wellspace.questiontypes.slider",
-  "wellspace.questiontypes.steps",
-  "wellspace.questiontypes.text",
-]
-allowed_importers = ["wellspace.questiontypes"]
-
-# `ignored_imports` below lists where a table of another module is still named as a type. Each module's list goes
-# when its contract is written. Nothing is added: the check fails as soon as an entry is no longer needed.
-[[tool.importlinter.contracts]]
-id = "tables-accounts"
-name = "Only accounts touches the tables of accounts"
-type = "protected"
-protected_modules = ["wellspace.accounts.models"]
-allowed_importers = ["wellspace.accounts"]
-
-[[tool.importlinter.contracts]]
-id = "tables-projects"
-name = "Only projects touches the tables of projects"
-type = "protected"
-protected_modules = ["wellspace.projects.models"]
-allowed_importers = ["wellspace.projects"]
-
-[[tool.importlinter.contracts]]
-id = "tables-places"
-name = "Only places touches the tables of places"
-type = "protected"
-protected_modules = ["wellspace.places.models"]
-allowed_importers = ["wellspace.places"]
-
-[[tool.importlinter.contracts]]
-id = "tables-surveys"
-name = "Only surveys touches the tables of surveys"
-type = "protected"
-protected_modules = ["wellspace.surveys.models"]
-allowed_importers = ["wellspace.surveys"]
-
-[[tool.importlinter.contracts]]
-id = "tables-answers"
-name = "Only answers touches the tables of answers"
-type = "protected"
-protected_modules = ["wellspace.answers.models"]
-allowed_importers = ["wellspace.answers"]
-
-[[tool.importlinter.contracts]]
 id = "circles"
 name = "No two files need each other"
 type = "acyclic_siblings"

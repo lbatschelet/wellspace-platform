@@ -8,7 +8,7 @@ enforces every rule it can; the last column says which check does.
 | Rule                                                                                                                                                                                                           | Checked by                                |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common`              | import-linter                             |
-| A module is used through its `contract.py`, or its `services.py` until it has one. Nobody else touches its tables (`models.py`), not even for types; the exceptions left are listed in `server/pyproject.toml` | import-linter                             |
+| A module is used through its `contract.py` and nothing else, not even for types. That holds for its tables (`models.py`) above all. Only `common` is open to all, and `config` puts `web` together             | `tests/test_module_contracts.py`          |
 | What a module offers to others stands in `contracts/modules.yaml`, with its promises                                                                                                                           | `tests/test_module_contracts.py`          |
 | `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                                   | review                                    |
 | A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                                           | `tests/test_new_question_type.py`, eslint |
@@ -61,7 +61,7 @@ test's name.
 
 - Published surveys, finished places and saved answers never change. The database refuses it too.
 - A database change is a migration that works while the previous version still runs: add first, remove
-  in a later release.
+  in a later release. `make pull-request` runs the tests of the previous version on the changed database.
 
 ## Pull requests
 
