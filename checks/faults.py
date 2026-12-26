@@ -40,6 +40,8 @@ SAME = (
 """Other words for the same: `strict` only guards against a mistake in the code beside it, NumPy takes every
 number below zero as "whatever is left", and None as its usual kind of number."""
 MESSAGE = re.compile(r"(raise \w+\()?f?['\"]")
+MOST_MEMORY_KB = 3_000_000
+"""For each process. Our tests need about a third of it."""
 Lines = dict[str, set[int]]
 """Of each file, the numbers of the lines that count."""
 
@@ -172,9 +174,10 @@ def touches(fault: Fault, numbers: set[int]) -> bool:
 def mutmut(project: Path, *words: str) -> subprocess.CompletedProcess[str]:
     program = REPOSITORY / project.name / ".venv" / "bin" / "mutmut"
     environment = {**os.environ, "WELLSPACE_DEBUG": "1", "WELLSPACE_DB_NAME": "wellspace_faults"}
-    return subprocess.run(
-        [program, *words], cwd=project, env=environment, capture_output=True, text=True, check=False
-    )
+    # A fault can make code ask for as much memory as there is, which would end the whole machine on GitHub.
+    # With a limit only the test with that fault fails, and so notices it. `-S`: tests may set another one.
+    limited = ["sh", "-c", f'ulimit -S -v {MOST_MEMORY_KB} 2>/dev/null; exec "$@"', "sh", program, *words]
+    return subprocess.run(limited, cwd=project, env=environment, capture_output=True, text=True, check=False)
 
 
 def ranges(numbers: Iterable[int]) -> Iterator[tuple[int, int]]:

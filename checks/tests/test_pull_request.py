@@ -132,6 +132,18 @@ def test_the_commands_of_the_web_part_are_rules(repository: Write) -> None:
     assert pull_request.Change("main").rules() == []
 
 
+def test_files_that_are_no_text_are_passed_over(repository: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pull_request, "all_pass", lambda *_: False)
+    for number in range(2):
+        for name in ("house.glb", "server/tests/house.glb"):
+            path = pull_request.ROOT / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"glTF" + bytes([0xA0 + number]))
+        repository(code=f"x = {number}\n", test=f"t = {number}\n")
+    commit = pull_request.commits("main")[-1]
+    assert (commit.rules(), commit.tests_came_first()) == ([], [])
+
+
 @pytest.mark.parametrize("file", ["contracts/promises.yaml", "contracts/modules.yaml"])
 def test_a_promise_that_gets_its_test_is_no_change_of_rules(
     repository: Write, monkeypatch: pytest.MonkeyPatch, file: str

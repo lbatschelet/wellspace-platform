@@ -38,6 +38,16 @@ credit = "© swisstopo"
 credit_url = "https://www.swisstopo.admin.ch"
 colors = { "#cf3f3f" = "#c9a596", "#e2d990" = "#f6f3ec", other = "#ebe7de" }
 
+# Where the newest scan is not there in a form that can be read in pieces (2026: much of the country), the next
+# layer fills in.
+[[layers]]
+name = "trees"
+reader = "laser-scan-trees"
+address = "https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swisssurface3d/items"
+credit = "© swisstopo"
+credit_url = "https://www.swisstopo.admin.ch"
+metres_per_point = 0.5
+
 [[layers]]
 name = "trees"
 reader = "3d-tiles-trees"

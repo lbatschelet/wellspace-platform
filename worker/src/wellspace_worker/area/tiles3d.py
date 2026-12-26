@@ -20,6 +20,8 @@ HEADER = "<4sIIIIII"
 HEADER_BYTES = 28
 COMPOSITE_HEADER_BYTES = 16
 MOST_DIRECTORIES = 400
+WIDTH_OF_HEIGHT = 0.62
+"""These services say only how high a tree is."""
 LOWEST, HIGHEST = -200.0, 5000.0
 """Heights between which anything in Switzerland lies."""
 
@@ -195,9 +197,9 @@ def _light(value: float) -> float:
 
 
 def read_trees(fetcher: Fetcher, urls: list[str]) -> Floats:
-    """East, north, height of the foot and size in metres of every tree."""
+    """East, north, height of the foot, width and height of every tree, in metres."""
     found = [trees_in(tile) for data in fetcher.get_all(urls) for tile in _inner_tiles(data)]
-    return np.concatenate(found) if found else np.zeros((0, 4))
+    return np.concatenate(found) if found else np.zeros((0, 5))
 
 
 def trees_in(data: bytes) -> Floats:
@@ -209,4 +211,5 @@ def trees_in(data: bytes) -> Floats:
         sizes = np.frombuffer(tile.numbers, "<f4", count, tile.features["SCALE"]["byteOffset"])
     except (KeyError, TypeError, ValueError) as error:
         raise changed("the trees are described differently") from error
-    return np.column_stack([swiss.from_globe(points.reshape(-1, 3).astype(float) + centre), sizes])
+    feet = swiss.from_globe(points.reshape(-1, 3).astype(float) + centre)
+    return np.column_stack([feet, sizes * WIDTH_OF_HEIGHT, sizes])

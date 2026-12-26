@@ -13,7 +13,8 @@ from PIL import Image
 from wellspace_worker import contracts
 from wellspace_worker.glb_write import write_glb
 from wellspace_worker.problems import Refused
-from wellspace_worker.scene import Copies, Floats, Part, Scene, merge
+from wellspace_worker.scene import Floats, Part, Scene, merge
+from wellspace_worker.shade_map import FILE, ShadeMap
 from wellspace_worker.simplify import simplify, weld, without_needless_normals
 
 __all__ = ["Description", "Written", "write_place"]
@@ -44,6 +45,7 @@ class Description:
     boundary: Sequence[tuple[float, float]]
     credits: Sequence[dict[str, str]]
     floors: Sequence[dict[str, Any]] = field(default_factory=list)
+    shade_map: ShadeMap | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,8 @@ def write_place(scene: Scene, description: Description, folder: Path) -> Written
     warnings = _judge(size["total_bytes"])
     place = _place(fine, description, size)
     contracts.check("place", place)
+    if description.shade_map:
+        (folder / FILE).write_bytes(description.shade_map.packed())
     (folder / "place.json").write_bytes(_encode(place))
     low, high = fine.box()
     return Written(place, fine.triangles(), (high - low).round(2).tolist(), warnings)
@@ -127,7 +131,7 @@ def _pieces(scene: Scene) -> Iterator[tuple[tuple[int, int], Scene]]:
             if (cells == number).any()
         ]
         copies = [
-            Copies(group.shape, group.places[cells == number])
+            replace(group, places=group.places[cells == number])
             for group, cells in zip(scene.copies, copy_cells, strict=True)
             if (cells == number).any()
         ]
@@ -166,7 +170,8 @@ def _coarse(scene: Scene, error: float, triangles: int) -> Scene:
         simplify(part, error, min(triangles * len(part.faces) // total, len(part.faces)), keep_edges=False)
         for part in flat
     ]
-    return Scene(merge(part for part in parts if len(part.faces)), scene.copies)
+    copies = [replace(group, shape=group.from_afar or group.shape) for group in scene.copies]
+    return Scene(merge(part for part in parts if len(part.faces)), copies)
 
 
 def _dot_size(scene: Scene, picture: int) -> float:
@@ -262,6 +267,7 @@ def _place(scene: Scene, description: Description, size: dict[str, int]) -> dict
         "start_view": {"target": position(target), "distance": round(max(reach * 1.3, 5), 1), "bearing": 0},
         "floors": list(description.floors),
         "size": size,
+        **({"shade_map": description.shade_map.entry()} if description.shade_map else {}),
     }
 
 

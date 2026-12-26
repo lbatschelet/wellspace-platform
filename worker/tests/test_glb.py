@@ -154,11 +154,11 @@ def test_columns_that_share_their_rows_are_told_apart() -> None:
 
 @pytest.mark.promise("R1")
 def test_copies_stand_where_the_file_puts_them() -> None:
-    places = np.array([[0, 0, 0, 1, 0], [10, 5, 1, 2, np.pi / 2]])
+    places = np.array([[0, 0, 0, 1, 1, 0], [10, 5, 1, 2, 3, np.pi / 2]])
     found = read_glb(as_glb(Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), places)])))
     boxes = np.array([[m.part.positions.min(axis=0), m.part.positions.max(axis=0)] for m in found])
     # The file has y up: north is -z.
-    expected = np.array([[[0, 0, -2], [1, 3, 0]], [[6, 1, -7], [10, 7, -5]]])
+    expected = np.array([[[0, 0, -2], [1, 3, 0]], [[6, 1, -7], [10, 10, -5]]])
     assert boxes == pytest.approx(expected, abs=1e-5)
 
 

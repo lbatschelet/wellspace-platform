@@ -1,5 +1,6 @@
 """Only faults in changed code count, and each is described the way a person would write it down."""
 
+import sys
 from pathlib import Path
 
 import faults
@@ -138,3 +139,15 @@ def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:
 def test_the_name_of_a_type_in_a_cast_is_no_fault_but_its_value_is() -> None:
     assert faults.Fault("a.py", 'x = cast("State", a.state)', "x = cast(None, a.state)").in_a_text
     assert not faults.Fault("a.py", 'x = cast("State", a.state)', 'x = cast("State", None)').in_a_text
+
+
+def test_a_fault_that_wants_all_memory_does_not_get_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    program = tmp_path / "worker" / ".venv" / "bin" / "mutmut"
+    program.parent.mkdir(parents=True)
+    program.write_text(f"#!{sys.executable}\nimport sys\nbytearray(int(sys.argv[1]) << 20)\nprint('fine')\n")
+    program.chmod(0o755)
+    monkeypatch.setattr(faults, "REPOSITORY", tmp_path)
+    assert faults.mutmut(tmp_path / "worker", "500").stdout == "fine\n"
+    assert "MemoryError" in faults.mutmut(tmp_path / "worker", "4000").stderr

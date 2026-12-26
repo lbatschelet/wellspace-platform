@@ -95,7 +95,7 @@ def test_too_much_is_refused_with_its_own_advice(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(glb_read, "MOST_TRIANGLES", 1)
     assert refused(glb(square(), CORNERS.tobytes())) == "model_too_detailed"
     monkeypatch.setattr(glb_read, "MOST_NODES", 1)
-    many = Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), np.ones((2, 5)))])
+    many = Scene([], [Copies(block((0, 0, 0), (1, 2, 3)), np.ones((2, 6)))])
     assert refused(as_glb(many)) == "too_many_objects"
 
 
@@ -126,7 +126,7 @@ def with_everything() -> tuple[dict[str, Any], bytes]:
     """A file with a picture, directions and copies: its description, and the rest."""
     cube = block((0, 0, 0), (1, 1, 1), Material(texture=picture(8)))
     whole = replace(cube, normals=np.eye(3)[np.zeros(8, int)], uvs=np.zeros((8, 2)))
-    data = as_glb(Scene([whole], [Copies(block((0, 0, 0), (1, 1, 1)), np.ones((2, 5)))]))
+    data = as_glb(Scene([whole], [Copies(block((0, 0, 0), (1, 1, 1)), np.ones((2, 6)))]))
     (length,) = struct.unpack_from("<I", data, 12)
     return json.loads(data[20 : 20 + length]), data[28 + length :]
 

@@ -12,6 +12,7 @@ from wellspace_worker import place_write
 from wellspace_worker.place_write import Description, write_place
 from wellspace_worker.problems import Refused
 from wellspace_worker.scene import Copies, Floats, Material, Part, Scene
+from wellspace_worker.shade_map import ShadeMap
 
 E, N, H = SPOT.tolist()
 RING = [(E, N), (E + 100.12345, N), (E + 100.12345, N + 60)]
@@ -119,7 +120,9 @@ def test_every_triangle_and_tree_goes_into_the_piece_it_stands_in(monkeypatch: p
     monkeypatch.setattr(place_write, "_pieces_per_side", lambda *_: 2)
     fields = [field(-100, 300, 0), field(-40, 310, 0), field(-90, 360, 0), field(-10, 390, 0)]
     edge = np.array([[0, 320, 0], [0, 321, 0], [0, 320, 500.0]])
-    trees = Copies(block((-1, -1, 0), (1, 1, 1)), np.array([[-80, 320, 0, 1, 0], [-20, 320, 0, 1, 0.0]]))
+    trees = Copies(
+        block((-1, -1, 0), (1, 1, 1)), np.array([[-80, 320, 0, 1, 1, 0], [-20, 320, 0, 1, 1, 0.0]])
+    )
     shown = {
         cell: (
             sorted(part.positions[0, :2].tolist() for part in piece.parts),
@@ -137,13 +140,27 @@ def test_every_triangle_and_tree_goes_into_the_piece_it_stands_in(monkeypatch: p
 
 @pytest.mark.promise("D4")
 def test_trees_are_in_the_coarse_view_and_in_the_pieces(tmp_path: Path) -> None:
-    trees = Copies(block((-1, -1, 0), (1, 1, 1)), np.array([[20, 20, 0, 30, 0], [80, 80, 0, 30, 0.0]]))
+    trees = Copies(
+        block((-1, -1, 0), (1, 1, 1)), np.array([[20, 20, 0, 30, 30, 0], [80, 80, 0, 30, 30, 0.0]])
+    )
     found = write_place(Scene([bumpy(200)], [trees]), Description(SPOT, RING, CREDITS), tmp_path)
     assert document(tmp_path, "tileset.json")["root"]["content"] == {"uri": "first.glb"}
     for finest in (True, False):
         highest = max(part.positions[:, 2].max() for part in pieces(tmp_path, finest=finest))
         assert highest == pytest.approx(H + 30, abs=0.1)
     assert found.triangles > 24
+
+
+@pytest.mark.promise("D4")
+def test_the_coarse_view_draws_the_simpler_shape_of_a_tree(tmp_path: Path) -> None:
+    place = np.array([[20, 20, 0, 30, 30, 0.0]])
+    trees = Copies(block((-1, -1, 0), (1, 1, 1)), place, from_afar=block((-1, -1, 0), (1, 1, 2)))
+    write_place(Scene([bumpy(200)], [trees]), Description(SPOT, RING, CREDITS), tmp_path)
+    highest = [
+        max(part.positions[:, 2].max() for part in pieces(tmp_path, finest=finest))
+        for finest in (True, False)
+    ]
+    assert highest == pytest.approx([H + 30, H + 60], abs=0.1)
 
 
 def test_the_coarse_view_leaves_out_edges_and_directions() -> None:
@@ -212,3 +229,19 @@ def test_parts_that_share_a_picture_still_do_when_it_is_small() -> None:
     assert first is second
     assert first is not None
     assert first.size == (100, 50)
+
+
+@pytest.mark.promise("E9")
+def test_heights_for_shade_go_along_with_a_place(tmp_path: Path) -> None:
+    grid = np.full((2, 3), 400.0)
+    heights = ShadeMap(E, N, 0.5, grid, grid, grid + 1, "2024")
+    description = Description(SPOT, RING, CREDITS, shade_map=heights)
+    place = write_place(house(), description, tmp_path / "with").place
+    assert place["shade_map"] == heights.entry()
+    assert (tmp_path / "with" / "shade.bin").read_bytes() == heights.packed()
+    # Phones do not load it.
+    assert (
+        place["size"]
+        == write_place(house(), Description(SPOT, RING, CREDITS), tmp_path / "without").place["size"]
+    )
+    assert not (tmp_path / "without" / "shade.bin").exists()

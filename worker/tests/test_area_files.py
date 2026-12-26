@@ -198,12 +198,14 @@ def test_trees_are_read_with_their_place_and_size() -> None:
         "POSITION": {"byteOffset": 16},
     }
     file = tile_of(b"i3dm", features, b"\0" * 4 + sizes + points, b"")
-    assert tiles3d.trees_in(file) == pytest.approx(np.column_stack([feet, [4, 5, 6.5]]), abs=0.01)
+    assert tiles3d.trees_in(file) == pytest.approx(
+        np.column_stack([feet, [2.48, 3.1, 4.03], [4, 5, 6.5]]), abs=0.01
+    )
 
 
 def test_where_no_trees_stand_there_are_none() -> None:
     with Fetcher({"official.ch"}, Service()) as fetcher:
-        assert tiles3d.read_trees(fetcher, []).shape == (0, 4)
+        assert tiles3d.read_trees(fetcher, []).shape == (0, 5)
 
 
 # Directories
