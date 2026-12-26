@@ -1343,6 +1343,52 @@ S10:
   to: |2-
         [_newest(row) for row in rows]
         return [Summary(*row) for row in rows.annotate
+K1:
+- what: Another file under the same number is taken as the same
+  file: server/src/wellspace/files/services.py
+  change: '(known.question, known.fingerprint) != (purpose.question, fingerprint)'
+  to: 'known.question != purpose.question'
+- what: Another visit learns that the number exists
+  file: server/src/wellspace/files/services.py
+  change: 'if known.visit != purpose.visit:'
+  to: 'if False:'
+K3:
+- what: A missing file is not noticed
+  file: server/src/wellspace/files/services.py
+  change: 'if waiting.update(submission=submission) != len(wanted):'
+  to: 'if waiting.update(submission=submission) > len(wanted):'
+- what: A file can move to another answer
+  file: server/src/wellspace/files/services.py
+  change: ', question=question, submission=None)'
+  to: ', question=question)'
+K9:
+- what: The file stays on the disk
+  file: server/src/wellspace/files/services.py
+  change: '        transaction.on_commit(partial(disk.delete, number))'
+  to: '        pass'
+K10:
+- what: Files with an answer are deleted too
+  file: server/src/wellspace/files/services.py
+  change: '_delete(submission=None, created_at__lt=limit)'
+  to: '_delete(created_at__lt=limit)'
+- what: They stay for a week
+  file: server/src/wellspace/files/services.py
+  change: 'UNUSED = timedelta(hours=24)'
+  to: 'UNUSED = timedelta(hours=168)'
+K12:
+- what: The disk may fill up
+  file: server/src/wellspace/files/services.py
+  change: 'disk.free() - size < KEPT_FREE'
+  to: 'disk.free() < 0'
+- what: A visit may send as much as it likes
+  file: server/src/wellspace/files/services.py
+  change: 'of_visit["count"] >= MOST_PER_VISIT'
+  to: 'of_visit["count"] < 0'
+K14:
+- what: The files of all projects go
+  file: server/src/wellspace/files/services.py
+  change: '_delete(project=project)'
+  to: '_delete()'
 N1:
 - what: Consent is not needed
   file: server/src/wellspace/answers/services.py

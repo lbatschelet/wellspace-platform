@@ -1,10 +1,12 @@
 """Work that nobody clicks for, and the files other parts are made from."""
 
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from django.apps import apps
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
 from django.test import Client
 from django.utils import timezone
@@ -13,6 +15,8 @@ from pytest_django.fixtures import Settings
 from tests.world import PASSWORD, Visit, World
 from wellspace.accounts import contract as accounts
 from wellspace.config.management.commands.describe_api import description
+from wellspace.files import contract as participants_files
+from wellspace.files import disk
 from wellspace.places import files
 from wellspace.places.models import PlaceVersion
 from wellspace.projects import contract as projects
@@ -27,11 +31,18 @@ def rows_of_projects() -> dict[str, int]:
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_deleted_project_is_erased_completely_after_30_days(visitor: Client) -> None:
+def test_a_deleted_project_is_erased_completely_after_30_days(
+    visitor: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
     world = World()
     world.published()
     Visit(visitor).submit()
     version = PlaceVersion.objects.get().pk
+    number = uuid4()
+    purpose = participants_files.Purpose(world.project.id, uuid4(), "look")
+    upload = SimpleUploadedFile("x", b"photo")
+    monkeypatch.setattr(disk, "free", lambda: 2**40)
+    participants_files.receive(number, purpose, participants_files.Kind.PHOTO, upload)
     projects.delete(world.access)
     call_command("caretaker", "--once")
     assert Project.objects.exists()
@@ -39,6 +50,7 @@ def test_a_deleted_project_is_erased_completely_after_30_days(visitor: Client) -
     call_command("caretaker", "--once")
     assert set(rows_of_projects().values()) == {0}
     assert not files.finished(version).exists()
+    assert not (disk.incoming() / str(number)).exists()
 
 
 @pytest.mark.django_db
