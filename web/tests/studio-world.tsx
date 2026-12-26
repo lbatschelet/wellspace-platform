@@ -25,7 +25,7 @@ export const SURVEY: StudioSurvey = {
   document: newSurvey('Hitze'),
 }
 
-const PLACE: StudioPlace = {
+export const PLACE: StudioPlace = {
   ...{ id: 'place-1', name: 'Turbinenplatz', retired: false },
   versions: [
     {

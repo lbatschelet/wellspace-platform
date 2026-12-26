@@ -31,8 +31,10 @@ export const RESOLUTIONS = [
   { zoom: 27, metres: 0.25 },
 ] as const
 
+const resolution = (window: Window) => RESOLUTIONS[window.level] ?? RESOLUTIONS[0]
+
 export function metresPerPixel(window: Window): number {
-  return RESOLUTIONS[window.level]?.metres ?? 1
+  return resolution(window).metres
 }
 
 export interface Size {
@@ -61,7 +63,7 @@ export interface Tile {
 
 /** The pictures that fill the window, with their place in it. */
 export function tilesFor(window: Window, size: Size): Tile[] {
-  const { zoom, metres } = RESOLUTIONS[window.level] ?? RESOLUTIONS[0]
+  const { zoom, metres } = resolution(window)
   const span = TILE_PX * metres
   const [left, top] = toCorner(window, size, 0, 0)
   const firstColumn = Math.floor((left - ORIGIN[0]) / span)
@@ -81,10 +83,14 @@ export function tilesFor(window: Window, size: Size): Tile[] {
 
 /** Square metres. */
 export function area(ring: readonly Corner[]): number {
-  const [e0, n0] = ring[0] ?? [0, 0]
-  const doubled = ring.reduce((sum, [e1, n1], index) => {
-    const [e2, n2] = ring[(index + 1) % ring.length] ?? [e1, n1]
-    return sum + (e1 - e0) * (n2 - n0) - (e2 - e0) * (n1 - n0)
-  }, 0)
+  const [e0, n0] = ring.at(-1) ?? [0, 0]
+  // From the last corner, so that the numbers stay small enough to be exact.
+  let [e1, n1] = [0, 0]
+  let doubled = 0
+  for (const [e, n] of ring) {
+    const [e2, n2] = [e - e0, n - n0]
+    doubled += e1 * n2 - e2 * n1
+    ;[e1, n1] = [e2, n2]
+  }
   return Math.abs(doubled) / 2
 }

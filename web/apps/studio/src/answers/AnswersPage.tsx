@@ -11,23 +11,20 @@ import { Actions } from './Actions'
 import { AnswerSearch } from './AnswerSearch'
 import { t } from '../words'
 
-const SHELVES: { value: Shelf; label: string }[] = [
-  { value: 'all', label: t('All') },
-  { value: 'waiting', label: t('Waiting') },
-  { value: 'approved', label: t('Approved') },
-  { value: 'rejected', label: t('Rejected') },
-  { value: 'set_aside', label: t('Set aside') },
-]
+const SHELVES: Record<Shelf, string> = {
+  all: t('All'),
+  waiting: t('Waiting'),
+  approved: t('Approved'),
+  rejected: t('Rejected'),
+  set_aside: t('Set aside'),
+}
+const SHELF_OPTIONS = Object.entries(SHELVES).map(([value, label]) => ({ value: value as Shelf, label }))
 const APPROVAL = {
   waiting: { kind: 'neutral', label: t('Waiting') },
   approved: { kind: 'success', label: t('Approved') },
   rejected: { kind: 'warning', label: t('Rejected') },
 } as const
 const STATES = { answered: t('Answered'), skipped: t('Not answered'), untouched: t('Not touched') }
-
-function labelOf(shelf: Shelf): string {
-  return SHELVES.find(({ value }) => value === shelf)?.label ?? shelf
-}
 
 export function AnswersPage() {
   const project = useProject()
@@ -50,14 +47,14 @@ export function AnswersPage() {
       actions={
         project.may_download && (
           <a className="button-link" href={download}>
-            {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: labelOf(shelf) })}
+            {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
           </a>
         )
       }
     >
       <Segments
         label={t('Which answers')}
-        options={SHELVES}
+        options={SHELF_OPTIONS}
         value={shelf}
         onChange={(next) => {
           show(next, 0)
@@ -75,7 +72,9 @@ export function AnswersPage() {
           survey={id}
           chosen={[...chosen]}
           onDone={() => {
-            setChosen(new Set())
+            // They may all have moved to another list, which leaves nothing on this page.
+            const emptied = shelf !== 'all' && chosen.size === data.items.length
+            show(shelf, emptied ? Math.max(0, offset - PAGE) : offset)
           }}
         />
       )}

@@ -101,7 +101,7 @@ function StationCard({ survey, station, writing, address, onChange, onDelete }: 
       {locating && place && (
         <SpotDialog
           place={place.url}
-          start={position}
+          start={station}
           onClose={() => {
             setLocating(false)
           }}

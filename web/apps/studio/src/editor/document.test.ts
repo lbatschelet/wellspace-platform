@@ -20,9 +20,13 @@ test('a new question is asked at once, and the first slider colours the markers'
     { kind: 'fixed', question: 'wish', required: false },
   ])
   expect(survey.marker_question).toBe('comfort')
+  expect(withQuestion(newSurvey('Hitze'), wish).marker_question).toBeNull()
+  const short = newQuestionnaire(survey, 'Kurz')
+  const both = { ...newSurvey('Hitze'), questionnaires: [...newSurvey('Hitze').questionnaires, short] }
+  expect(withQuestion(both, wish).questionnaires[1]).toEqual(short)
 })
 
-test('a deleted question disappears everywhere', () => {
+test('[V5] a deleted question disappears everywhere, and nothing else does', () => {
   const used = {
     ...survey,
     others_answers: { shown: true, approval: true, questions: ['comfort', 'wish'] },
@@ -34,8 +38,24 @@ test('a deleted question disappears everywhere', () => {
       ],
     })),
   }
-  expect(JSON.stringify(withoutQuestion(used, 'comfort'))).not.toContain('comfort')
-  expect(withoutQuestion(used, 'comfort').questionnaires[0]?.slots).toHaveLength(2)
+  const pool = { kind: 'pool', draw: 1, required: false }
+  expect(withoutQuestion(used, 'comfort')).toEqual({
+    ...used,
+    questions: [wish],
+    marker_question: null,
+    others_answers: { shown: true, approval: true, questions: ['wish'] },
+    questionnaires: [
+      {
+        ...survey.questionnaires[0],
+        slots: [
+          { kind: 'fixed', question: 'wish', required: false },
+          { ...pool, questions: ['wish'] },
+        ],
+      },
+    ],
+  })
+  expect(withoutQuestion(used, 'wish').marker_question).toBe('comfort')
+  expect(withoutQuestion({ ...used, marker_question: null }, 'wish').marker_question).toBeNull()
 })
 
 test('two stations or questionnaires of the same name get different keys', () => {

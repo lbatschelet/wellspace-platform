@@ -19,7 +19,8 @@ export type Reply = ((asked: Asked) => unknown) | number | Response | null
  */
 export function serve(replies: Record<string, Reply>): Asked[] {
   const asked: Asked[] = []
-  vi.stubGlobal('fetch', async (request: Request) => {
+  vi.stubGlobal('fetch', async (question: Request | string) => {
+    const request = new Request(question)
     const { pathname: path, searchParams } = new URL(request.url)
     const text = await request.text()
     const isJson = request.headers.get('Content-Type') === 'application/json'

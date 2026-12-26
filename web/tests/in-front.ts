@@ -13,3 +13,10 @@ export function around(element: HTMLElement, part: 'section' | 'tr' | 'li') {
   if (!whole) throw new Error(`There is no ${part} around this`)
   return within(whole)
 }
+
+/** One of several, counted from 0. */
+export function nth<Item>(items: readonly Item[], index: number): Item {
+  const item = items[index]
+  if (item === undefined) throw new Error(`There are only ${items.length}`)
+  return item
+}

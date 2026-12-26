@@ -1651,3 +1651,57 @@ V4:
   file: web/apps/studio/src/editor/useDraft.ts
   change: saved.revision > survey.revision
   to: saved.revision < survey.revision
+V5:
+- what: Deletes the other questions
+  file: web/apps/studio/src/editor/document.ts
+  change: 'questions: survey.questions.filter((question) => question.key !== key),'
+  to: 'questions: survey.questions.filter((question) => question.key === key),'
+- what: Still in the questionnaires
+  file: web/apps/studio/src/editor/document.ts
+  change: 'slots: withoutSlots(entry.slots, key),'
+  to: 'slots: entry.slots,'
+- what: Others still see answers to it
+  file: web/apps/studio/src/editor/document.ts
+  change: 'questions: survey.others_answers.questions.filter((other) => other !== key),'
+  to: 'questions: survey.others_answers.questions,'
+V6:
+- what: East and north are swapped on the map
+  file: web/apps/studio/src/places/BoundaryMap.tsx
+  change: onChange([...boundary, toCorner(window, SIZE, x, y)])
+  to: onChange([...boundary, toCorner(window, SIZE, y, x)])
+- what: Dragging the map moves it twice
+  file: web/apps/studio/src/places/BoundaryMap.tsx
+  change: 'e: drag.from.e - (x - drag.x) * metres,'
+  to: 'e: window.e - (x - drag.x) * metres,'
+- what: Ignores which way is up
+  file: web/apps/studio/src/places/ModelForm.tsx
+  change: 'up_axis: upAxis'
+  to: 'up_axis: ''y'''
+V7:
+- what: Always starts from the whole place
+  file: web/apps/studio/src/editor/SpotDialog.tsx
+  change: if (start.view) current.show(start.view)
+  to: if (!start.view) current.show()
+- what: Takes a view of nothing
+  file: web/apps/studio/src/editor/SpotDialog.tsx
+  change: |2
+            showStart(current)
+            setLoaded(current)
+  to: |2
+            showStart(current)
+            setLoaded(null)
+V8:
+- what: Carries the choice over
+  file: web/apps/studio/src/answers/AnswersPage.tsx
+  change: |2
+        setChosen(new Set())
+  to: |2
+        setChosen(new Set(chosen))
+- what: Stays on an empty page
+  file: web/apps/studio/src/answers/AnswersPage.tsx
+  change: 'emptied ? Math.max(0, offset - PAGE) : offset'
+  to: offset
+- what: Searches for every letter
+  file: web/apps/studio/src/answers/AnswerSearch.tsx
+  change: const PAUSE_MS = 300
+  to: const PAUSE_MS = 0

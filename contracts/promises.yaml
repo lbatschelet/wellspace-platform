@@ -83,7 +83,7 @@ V: # Studio
   V2: {text: "Who may only look sees everything, and nothing that would change it"}
   V3: {text: "What goes wrong is said in words, where it happened"}
   V4: {text: "After a change every page shows the new state"}
-  V5: {text: "What is taken out of a survey disappears everywhere it was used", open: comes next}
-  V6: {text: "A place comes from the official map, an own model or an outline, and is sent as it was drawn", open: comes next}
-  V7: {text: "A station keeps the spot and the view that were chosen for it", open: comes next}
-  V8: {text: "Answers can be searched, sorted out and put back, and only those that are chosen and shown", open: comes next}
+  V5: {text: "What is taken out of a survey disappears everywhere it was used"}
+  V6: {text: "A place comes from the official map, an own model or an outline, and is sent as it was drawn"}
+  V7: {text: "A station keeps the spot and the view that were chosen for it"}
+  V8: {text: "Answers can be searched, sorted out and put back, and only those that are chosen and shown"}

@@ -1,7 +1,7 @@
 import { unwrap } from '@wellspace/api'
 import { Button, Navigation } from '@wellspace/design'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Suspense } from 'react'
+import { createContext, Suspense, useContext } from 'react'
 import { Link, type LinkProps, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { api, read } from './data'
@@ -10,11 +10,10 @@ import { useProject } from './ui/parts'
 import { useAction } from './ui/useAction'
 import { t } from './words'
 
-export function usePerson() {
-  const { person } = useSuspenseQuery(read.session()).data
-  if (!person) throw new Error('Signed out')
-  return person
-}
+/** Who is signed in. Outside of the studio's frame that is nobody, who may do nothing. */
+const Person = createContext({ id: '', name: '', is_administrator: false, can_create_projects: false })
+
+export const usePerson = () => useContext(Person)
 
 /** Around every page for people who are signed in. */
 export function StudioFrame() {
@@ -37,7 +36,7 @@ function SignedIn() {
   })
   if (!person) return <Navigate to="/studio/login" replace />
   return (
-    <>
+    <Person value={person}>
       <header className="top">
         <Link to="/studio" className="brand">
           Wellspace
@@ -59,7 +58,7 @@ function SignedIn() {
           <Outlet />
         </Suspense>
       </main>
-    </>
+    </Person>
   )
 }
 
