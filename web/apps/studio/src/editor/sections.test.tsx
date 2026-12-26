@@ -146,6 +146,13 @@ it('draws questions at random from those that were ticked', async () => {
   expect(screen.getByRole('textbox', { name: 'Warum' })).toBeVisible()
 })
 
+it('shows a photo question as participants see it', async () => {
+  const view = QUESTION_TYPES.photo.create('view', { de: 'Aussicht' })
+  await part('Questionnaires', withQuestion(newSurvey('Hitze'), view))
+  expect(screen.getByLabelText('Take a photo')).toBeInTheDocument()
+  expect(screen.getByText(/Please show no faces and write no names/)).toBeVisible()
+})
+
 it('copes with a questionnaire that has no name and asks for something unknown', async () => {
   await part('Questionnaires', {
     ...FULL,

@@ -4,18 +4,20 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from django.http import HttpRequest, StreamingHttpResponse
+from django.http import FileResponse, HttpRequest, StreamingHttpResponse
 from ninja import Query, Router, Status
 
 from wellspace.answers import contract as answers
 from wellspace.answers.contract import Shelf
 from wellspace.export import contract as export
+from wellspace.files import contract as files
 from wellspace.surveys import contract as surveys
 from wellspace.web import guard
 from wellspace.web import schemas as s
 
 router = Router(tags=["surveys"], auth=guard.signed_in)
 SURVEYS = "/projects/{project}/surveys"
+FILE = "/projects/{project}/files/{file}"
 SURVEY = SURVEYS + "/{survey}"
 
 
@@ -76,7 +78,10 @@ def list_submissions(
     who = guard.enter(request, project)
     found, total = answers.page(who, survey, shelf=page.shelf, search=page.search, cut=page.cut())
     numbers = {version.id: version.number for version in surveys.versions(who, survey)}
-    return s.SubmissionsOut(total=total, items=[s.SubmissionOut.of(entry, numbers) for entry in found])
+    stored = files.of([entry.id for entry in found])
+    return s.SubmissionsOut(
+        total=total, items=[s.SubmissionOut.of(entry, numbers, stored) for entry in found]
+    )
 
 
 @router.post(SURVEY + "/submissions/approval", response={204: None})
@@ -100,12 +105,25 @@ def take_back(request: HttpRequest, project: UUID, survey: UUID, body: s.Selecti
     return Status(204, None)
 
 
+@router.get(FILE)
+def see_file(request: HttpRequest, project: UUID, file: UUID) -> FileResponse:
+    path = files.locate(guard.enter(request, project), file)
+    # Never kept by the browser: an owner may remove it at any time.
+    return FileResponse(path.open("rb"), content_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post(FILE + "/removal", response={204: None})
+def remove_file(request: HttpRequest, project: UUID, file: UUID, body: s.RemoveIn) -> Status[None]:
+    files.remove(guard.enter(request, project), file, body.reason)
+    return Status(204, None)
+
+
 @router.get(SURVEY + "/download")
 def download_answers(
-    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all"
+    request: HttpRequest, project: UUID, survey: UUID, shelf: Shelf = "all", *, photos: bool = False
 ) -> StreamingHttpResponse:
     who = guard.enter(request, project)
-    file = export.download(who, survey, shelf)
+    file = export.download(who, survey, shelf, with_photos=photos)
     return StreamingHttpResponse(
         file.content,
         content_type="application/zip",

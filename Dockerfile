@@ -1,4 +1,4 @@
-# One file for both programs: `server` (application and web apps) and `worker` (3D imports).
+# One file for both programs: `server` (application and web apps) and `worker` (3D imports and photos).
 
 FROM node:22-slim AS web
 WORKDIR /build/web
@@ -28,7 +28,8 @@ COPY worker/ ./
 RUN uv sync --locked --no-dev
 
 FROM python:3.13-slim-bookworm AS base
-RUN useradd --uid 10001 --create-home wellspace && install -d -o wellspace /data /data/jobs /data/originals /data/places
+RUN useradd --uid 10001 --create-home wellspace && install -d -o wellspace \
+  /data /data/jobs /data/originals /data/places /data/exchange /data/exchange/incoming /data/exchange/cleaned /data/files
 COPY contracts/ /app/contracts/
 ENV PYTHONUNBUFFERED=1 WELLSPACE_CONTRACTS=/app/contracts WELLSPACE_DATA=/data
 

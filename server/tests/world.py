@@ -5,10 +5,13 @@ import json
 from typing import Any
 from uuid import UUID, uuid4
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
 from wellspace.accounts import contract as accounts
 from wellspace.accounts.models import User
+from wellspace.files import disk
+from wellspace.files.models import File, Kind, State
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Membership
@@ -137,11 +140,28 @@ def send(client: Client, method: str, url: str, body: Any = None) -> Any:
 def fetch(client: Client, url: str) -> tuple[int, Any, str]:
     """Status, content and caching rule of a file, with the file closed again."""
     reply: Any = client.get(url)
+    content = read_to_the_end(reply)
+    return reply.status_code, json.loads(content or "null"), reply.get("Cache-Control", "")
+
+
+def clean_photo(world: World, submission: UUID) -> UUID:
+    """A photo that came with these answers and was cleaned already."""
+    row = File.objects.create(
+        project_id=world.project.id, visit=uuid4(), question="view", kind=Kind.PHOTO, bytes=1,
+        id=uuid4(), state=State.READY, submission=submission,
+    )  # fmt: skip
+    disk.kept(row.pk).parent.mkdir(parents=True, exist_ok=True)
+    disk.kept(row.pk).write_bytes(b"clean")
+    return row.pk
+
+
+def read_to_the_end(reply: Any) -> bytes:
+    """The content of any reply, with its file closed again."""
     content = b"".join(reply.streaming_content) if reply.streaming else reply.content
     # Not reply.close(): that would also close the test's database connection.
     for close in reply._resource_closers:
         close()
-    return reply.status_code, json.loads(content or "null"), reply.get("Cache-Control", "")
+    return bytes(content)
 
 
 def _json(body: Any) -> str:
@@ -179,6 +199,11 @@ class Visit:
         }
         self.last = submission or uuid4()
         return send(self.client, "PUT", f"/api/survey/{self.key}/submissions/{self.last}", body)
+
+    def file(self, question: str, number: UUID, content: bytes = b"photo") -> Any:
+        """Sends a file for a question, before the answer that names it."""
+        url = f"/api/survey/{self.key}/visits/{self.data['id']}/questions/{question}/files/{number}"
+        return self.client.post(url, {"file": SimpleUploadedFile("x", content)})
 
     def withdraw(self) -> Any:
         url = f"/api/survey/{self.key}/submissions/{self.last}?visit={self.data['id']}"

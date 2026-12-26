@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from django.apps import apps
@@ -13,6 +14,7 @@ from tests.world import INSIDE, Visit, World
 from wellspace.answers.models import Answer, SetAside, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common.lock import OneProjectPerRequest
+from wellspace.files.models import File
 from wellspace.places.models import Place, PlaceVersion
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Change
@@ -29,6 +31,7 @@ LOCKED: list[Any] = [
     Answer,
     SetAside,
     Change,
+    File,
 ]
 # People belong to several projects, and an invitation is found by its secret alone.
 OPEN = {
@@ -70,6 +73,9 @@ def two(world: World, visitor: Client) -> World:
         world.published(key)
         visit = Visit(visitor, key)
         assert visit.submit(position=INSIDE).status_code == 200
+        File.objects.create(
+            id=uuid4(), project_id=world.project.id, visit=visit.data["id"], question="look", bytes=1
+        )
         client = world.client(world.owner)
         survey = Survey.objects.get(key=key)
         body = {"submissions": [str(visit.last)], "reason": "Test"}

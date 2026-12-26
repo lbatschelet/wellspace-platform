@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies everything that cannot be made again into a folder: accounts, surveys, answers and places.
+# Copies everything that cannot be made again into a folder: accounts, surveys, answers, photos and places.
 #   scripts/backup.sh backups/2027-06-01
 # Every such folder is whole. Files that the newest backup beside it already has are not copied again: both
 # folders then name the same file on the disk (a hard link), and it is gone once the last of them is deleted.
@@ -15,12 +15,12 @@ fi
 part="$target.part"
 trap 'rm -rf "$part"' EXIT
 rm -rf "$part"
-mkdir -p "$part/files/originals" "$part/files/places"
+mkdir -p "$part/files/originals" "$part/files/places" "$part/files/files"
 chmod 700 "$part"
 
 # Size and time as well as the name, so that a changed file would be copied again.
 list() {
-  docker compose exec -T -w /data server find originals places -type f -printf '%s %T@ %p\n' | LC_ALL=C sort
+  docker compose exec -T -w /data server find originals places files -type f -printf '%s %T@ %p\n' | LC_ALL=C sort
 }
 
 # The database first: a file that somebody adds meanwhile is then one too many, not one too few.

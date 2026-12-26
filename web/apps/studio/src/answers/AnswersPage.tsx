@@ -1,6 +1,6 @@
 import { type Submission, type SurveyDocument, textIn } from '@wellspace/api'
 import { Badge, Card, Empty, Segments, Table } from '@wellspace/design'
-import { describe } from '@wellspace/questions'
+import { describe, typeOf } from '@wellspace/questions'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
@@ -9,6 +9,7 @@ import { PAGE, read, type Shelf } from '../data'
 import { formatTime, Page, Pager, useProject } from '../ui/parts'
 import { Actions } from './Actions'
 import { AnswerSearch } from './AnswerSearch'
+import { PhotoOfAnswer } from './PhotoOfAnswer'
 import { t } from '../words'
 
 const SHELVES: Record<Shelf, string> = {
@@ -40,15 +41,23 @@ export function AnswersPage() {
     setOffset(from)
     setChosen(new Set())
   }
+  const takesPhotos = survey.document.questions.some((question) => typeOf(question).files)
   const download = `/api/studio/projects/${project.id}/surveys/${id}/download?shelf=${shelf}`
   return (
     <Page
       title={t('Answers')}
       actions={
         project.may_download && (
-          <a className="button-link" href={download}>
-            {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
-          </a>
+          <>
+            <a className="button-link" href={download}>
+              {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
+            </a>
+            {project.isOwner && takesPhotos && (
+              <a className="button-link" href={`${download}&photos=true`}>
+                {t('Download with photos')}
+              </a>
+            )}
+          </>
         )
       }
     >
@@ -177,6 +186,13 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
           <div key={answer.question}>
             <dt>{question ? say(question.label) : answer.question}</dt>
             <dd>{given ? describe(question, answer.value, say) : <i>{STATES[answer.state]}</i>}</dd>
+            {item.files
+              .filter((file) => file.question === answer.question)
+              .map((file) => (
+                <dd key={file.id}>
+                  <PhotoOfAnswer file={file} />
+                </dd>
+              ))}
           </div>
         )
       })}

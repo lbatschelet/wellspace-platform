@@ -181,6 +181,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/projects/{project}/files/{file}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** See File */
+    get: operations['wellspace_web_surveys_api_see_file']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/projects/{project}/files/{file}/removal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Remove File */
+    post: operations['wellspace_web_surveys_api_remove_file']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/projects/{project}/invitations': {
     parameters: {
       query?: never
@@ -601,6 +635,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/survey/{key}/visits/{visit}/questions/{question}/files/{number}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send File
+     * @description Before the answer that names it. The phone chooses the number, so it can send the file again.
+     */
+    post: operations['wellspace_web_survey_api_send_file']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -745,6 +799,47 @@ export interface components {
       document: components['schemas']['SurveyDocument']
       /** Revision */
       revision: number
+    }
+    /** FileAddress */
+    FileAddress: {
+      /** Key */
+      key: string
+      /**
+       * Number
+       * Format: uuid
+       */
+      number: string
+      /** Question */
+      question: string
+      /**
+       * Visit
+       * Format: uuid
+       */
+      visit: string
+    }
+    /**
+     * FileOut
+     * @description What became of the photo of an answer.
+     */
+    FileOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Question */
+      question: string
+      /** Reason */
+      reason: string | null
+      /** Removed At */
+      removed_at: string | null
+      /** Removed By */
+      removed_by: string | null
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'arrived' | 'ready' | 'unreadable' | 'removed'
     }
     /** FixedSlot */
     FixedSlot: {
@@ -1048,6 +1143,48 @@ export interface components {
       /** Name */
       name: string
     }
+    /**
+     * PhotoQuestion
+     * @description A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.
+     */
+    PhotoQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 1000
+       */
+      max_length: number
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'photo'
+    }
     /** PlaceChangeIn */
     PlaceChangeIn: {
       /** Name */
@@ -1275,6 +1412,11 @@ export interface components {
        */
       slots: (components['schemas']['FixedSlot'] | components['schemas']['PoolSlot'])[]
     }
+    /** RemoveIn */
+    RemoveIn: {
+      /** Reason */
+      reason: string
+    }
     /** RoleIn */
     RoleIn: {
       /**
@@ -1482,6 +1624,8 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /** Files */
+      files: components['schemas']['FileOut'][]
       /**
        * Id
        * Format: uuid
@@ -1598,6 +1742,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
+        | components['schemas']['PhotoQuestion']
       )[]
       /**
        * Stations
@@ -1648,6 +1793,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
+        | components['schemas']['PhotoQuestion']
       )[]
       /** Stations */
       stations: components['schemas']['StationOut'][]
@@ -2111,6 +2257,52 @@ export interface operations {
       }
     }
   }
+  wellspace_web_surveys_api_see_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        file: string
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_surveys_api_remove_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        file: string
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RemoveIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   wellspace_web_studio_api_list_invitations: {
     parameters: {
       query?: never
@@ -2482,6 +2674,7 @@ export interface operations {
   wellspace_web_surveys_api_download_answers: {
     parameters: {
       query?: {
+        photos?: boolean
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
       }
       header?: never
@@ -2846,6 +3039,39 @@ export interface operations {
         content: {
           'application/json': components['schemas']['VisitOut']
         }
+      }
+    }
+  }
+  wellspace_web_survey_api_send_file: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+        number: string
+        question: string
+        visit: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * File
+           * Format: binary
+           */
+          file: string
+        }
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

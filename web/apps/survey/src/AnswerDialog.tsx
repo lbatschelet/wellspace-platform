@@ -1,8 +1,9 @@
 import type { GivenAnswer, Question, Survey, Text, Visit } from '@wellspace/api'
 import { Button, ConfirmDialog, Dialog, Progress } from '@wellspace/design'
-import { type Finished, QuestionField, typeOf } from '@wellspace/questions'
+import { type Finished, QuestionField, typeOf, type Unfinished } from '@wellspace/questions'
 import { useState } from 'react'
 
+import type { Attached } from './files'
 import { markerScale } from './markers'
 import type { Words } from './words'
 
@@ -14,7 +15,9 @@ export interface AnswerDialogProps {
   say: (text: Text) => string
   words: Words
   onCancel: () => void
-  onSend: (answers: GivenAnswer[]) => void
+  /** On a shared tablet, where nothing may remain. */
+  textOnly: boolean
+  onSend: (answers: GivenAnswer[], files: Attached[]) => void
 }
 
 interface Entry {
@@ -34,20 +37,29 @@ const idOf = (key: string) => `question-${key}`
 
 type Drafts = Record<string, unknown>
 
-function check({ question, required }: Entry, drafts: Drafts): Finished | 'other_missing' | 'required' {
+function check({ question, required }: Entry, drafts: Drafts): Finished | Unfinished | 'required' {
   const type = typeOf(question)
   const finished = type.finish(drafts[question.key] ?? type.empty, question)
-  return finished !== 'other_missing' && required && finished.state !== 'answered' ? 'required' : finished
+  return typeof finished !== 'string' && required && finished.state !== 'answered' ? 'required' : finished
 }
 
 function errorOf(result: ReturnType<typeof check>, words: Words): string | undefined {
   if (result === 'required') return words.requiredMissing
+  if (result === 'photo_reading') return words.photoReading
   return result === 'other_missing' ? words.otherText : undefined
+}
+
+function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
+  return entries.flatMap(({ question }) => {
+    const type = typeOf(question)
+    const files = type.files?.(drafts[question.key] ?? type.empty) ?? []
+    return files.map((file) => ({ ...file, question: question.key }))
+  })
 }
 
 /** The questions about one spot: all on one page, or one after the other. */
 export function AnswerDialog(props: AnswerDialogProps) {
-  const { survey, visit, known, say, words, onCancel, onSend } = props
+  const { survey, visit, known, say, words, textOnly, onCancel, onSend } = props
   const entries = entriesOf(props)
   const stepwise = visit.display === 'step'
   const [step, setStep] = useState(0)
@@ -71,7 +83,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
       answers.push({ question: key, ...answer })
     }
     setChecked(false)
-    if (last) onSend([...answers, ...known])
+    if (last) onSend([...answers, ...known], filesOf(entries, drafts))
     else setStep(step + 1)
   }
   const cancel = () => {
@@ -116,10 +128,10 @@ export function AnswerDialog(props: AnswerDialogProps) {
               error={checked ? errorOf(check(entry, drafts), words) : undefined}
               value={drafts[entry.question.key] ?? typeOf(entry.question).empty}
               onChange={(value) => {
-                setDrafts({ ...drafts, [entry.question.key]: value })
+                // Photos arrive later than the click, when other answers may have changed.
+                setDrafts((now) => ({ ...now, [entry.question.key]: value }))
               }}
-              say={say}
-              words={words}
+              {...{ say, words, textOnly }}
               scale={entry.question.key === markerScale(survey)?.question.key ? survey.palette : undefined}
             />
           </div>

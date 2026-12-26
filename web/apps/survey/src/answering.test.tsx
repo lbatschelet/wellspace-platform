@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest'
 
 import { inFront } from '../../../tests/in-front'
 import { later } from '../../../tests/later'
+import { sendForms } from '../../../tests/server'
 import { open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
 
 const WAITING = { others_shown: true, others_need_approval: true }
@@ -248,4 +249,76 @@ it('[U3] wants to know what "something else" is, also where the answer is volunt
   await app.user.click(button(words.save))
   expect(screen.getByText(words.otherText)).toBeInTheDocument()
   expect(sent(app)).toEqual([])
+})
+
+const VIEW: Question = {
+  ...{ key: 'view', type: 'photo', label: { de: 'Was siehst du?' }, help: {}, retired: false },
+  about_person: false,
+  max_length: 100,
+}
+const PHOTO = {
+  survey: { questions: [...SURVEY.questions, VIEW] },
+  visit: { shown: [{ question: 'view', required: true }] },
+}
+
+/** The simulated browser can neither read nor draw pictures. */
+function pictures(read: () => Promise<unknown>) {
+  URL.createObjectURL = () => 'blob:photo'
+  URL.revokeObjectURL = () => undefined
+  vi.stubGlobal('createImageBitmap', read)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => {
+    done(new Blob(['small'], { type: 'image/jpeg' }))
+  })
+}
+
+it('[U1] sends a photo first, and then the answer that names it', async () => {
+  await sendForms()
+  const app = await answering(PHOTO)
+  const reading = later()
+  pictures(() => reading.promise)
+  await app.user.upload(
+    screen.getByLabelText(words.photoTake),
+    new File(['x'], 'x.jpg', { type: 'image/jpeg' }),
+  )
+  await app.user.click(button(words.save))
+  expect(screen.getAllByText(words.photoReading)).toHaveLength(2)
+  reading.resolve({ width: 10, height: 10, close: vi.fn() })
+  await screen.findByRole('img', { name: words.photo })
+  await app.user.click(button(words.save))
+  await screen.findByText(words.saved)
+  const [file, answer] = app.asked.slice(-2)
+  expect(file?.method).toBe('POST')
+  const number = /^\/api\/survey\/heat\/visits\/visit-1\/questions\/view\/files\/([0-9a-f-]{36})$/.exec(
+    file?.path ?? '',
+  )?.[1]
+  expect(file?.body).toContain('name="file"')
+  expect(answer?.body).toMatchObject({
+    answers: [{ question: 'view', state: 'answered', value: { photo: number, words: null, lost: false } }],
+  })
+})
+
+it('[A17] takes no photo on a shared tablet', async () => {
+  await answering({ ...PHOTO, address: { kiosk: true } })
+  expect(screen.queryByLabelText(words.photoTake)).toBeNull()
+  expect(screen.getByRole('textbox', { name: 'Was siehst du?' })).toBeInTheDocument()
+})
+
+it('[U1] sends no photo if there is none', async () => {
+  const app = await answering({ ...PHOTO, visit: { shown: [{ question: 'view', required: false }] } })
+  await app.user.click(button(words.save))
+  await screen.findByText(words.saved)
+  expect(app.asked.some(({ path }) => path.includes('/files/'))).toBe(false)
+  expect(sent(app)[0]?.body).toMatchObject({
+    answers: [{ question: 'view', state: 'skipped', value: null }],
+  })
+})
+
+it.each([
+  [false, 1],
+  [true, 0],
+])('[A17] lets people leave for another page only on their own device', async (kiosk, links) => {
+  open({ survey: { info: { de: 'Mehr auf https://x.ch.' } }, address: { kiosk } })
+  await screen.findByRole('button', { name: words.start })
+  expect(screen.queryAllByRole('link', { name: 'https://x.ch' })).toHaveLength(links)
 })

@@ -52,7 +52,7 @@ public half on GitHub under Settings, Deploy keys, without write access. What ha
 
 ## Backups
 
-`scripts/backup.sh backups/<date>` copies accounts, surveys, answers and places into a folder while everything
+`scripts/backup.sh backups/<date>` copies accounts, surveys, answers, photos and places into a folder while everything
 keeps running. Every folder is a whole backup. Still, a file that the backup before already has takes no space
 again: both folders name the same file on the disk. The folders contain the answers, so they need the same care
 as the answers themselves.
@@ -61,6 +61,8 @@ Let the server do it every night, and copy the folders to **another** place, sin
 is lost together with it. `--hard-links` keeps files single there too:
 
     rsync --archive --hard-links --delete backups/ <other computer>:wellspace-backups/
+
+Photos that arrived in the last moments are missing in it: they are never copied before they were cleaned.
 
 People may withdraw their answers. Delete backups after 30 days, so that withdrawn answers disappear there too.
 Deleting one folder never harms the others.
@@ -79,4 +81,5 @@ Both scripts are tested with every change: `checks/whole_platform.py` loses ever
 | Is everything running? | `docker compose ps` |
 | What did the application say? | `docker compose logs server --tail 100` |
 | An import is stuck | `docker compose logs worker-models worker-areas caretaker --tail 100` |
+| Photos stay “being prepared” | `docker compose logs photos caretaker --tail 100` |
 | Does a map source still deliver? | `docker compose run --rm worker-areas --check-source swisstopo` |

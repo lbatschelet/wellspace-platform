@@ -245,3 +245,34 @@ textarea.ws-input {
     content: none;
   }
 }
+
+.ws-photo-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ws-pick {
+  position: relative;
+}
+/* Still there for the keyboard and for screen readers. */
+.ws-pick > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-pick > input:focus-visible + .ws-button {
+  outline: 3px solid currentcolor;
+  outline-offset: 3px;
+}
+.ws-photo {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.ws-photo > img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: var(--radius);
+}

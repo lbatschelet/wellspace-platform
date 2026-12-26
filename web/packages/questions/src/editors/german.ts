@@ -1,5 +1,6 @@
 /** The editors in German. */
 export const GERMAN = {
+  'A photo, or words instead': 'Ein Foto, oder Worte stattdessen',
   'A scale between two ends': 'Eine Skala zwischen zwei Enden',
   Add: 'Hinzufügen',
   'Allow several answers': 'Mehrere Antworten erlauben',
@@ -19,12 +20,15 @@ export const GERMAN = {
   'Name every step, in order from one end to the other. Five to seven steps usually work best.':
     'Gib jeder Stufe einen Namen, der Reihe nach von einem Ende zum anderen. Fünf bis sieben Stufen sind meist am besten.',
   'New option': 'Neue Antwortmöglichkeit',
+  'Nobody has to send a photo: writing is always possible instead. Other participants never see it.':
+    'Niemand muss ein Foto senden: Schreiben geht immer auch. Andere Teilnehmende sehen es nie.',
   'Offer “Don’t know” below the scale': '«Weiss nicht» unter der Skala anbieten',
   'Offer “Other” with a text field': '«Anderes» mit Textfeld anbieten',
   Offered: 'Angeboten',
   'One or several answers from a list': 'Eine oder mehrere Antworten aus einer Liste',
   'Option {n} ({language})': 'Antwortmöglichkeit {n} ({language})',
   Options: 'Antwortmöglichkeiten',
+  Photo: 'Foto',
   'Remove {name}': '{name} entfernen',
   'Right end': 'Rechtes Ende',
   'Right end (+1)': 'Rechtes Ende (+1)',

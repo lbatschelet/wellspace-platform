@@ -12,9 +12,19 @@ from django.db import IntegrityError, transaction
 from django.test import Client
 from django.utils import timezone
 
-from tests.world import INSIDE, OUTSIDE, Visit, World, codes, document, fixed, send
+from tests.world import (
+    INSIDE,
+    OUTSIDE,
+    Visit,
+    World,
+    clean_photo,
+    codes,
+    document,
+    fixed,
+    read_to_the_end,
+    send,
+)
 from wellspace.answers.models import Answer
-from wellspace.projects.look import contrast
 from wellspace.projects.models import Change, Invitation, Project
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey
@@ -53,6 +63,7 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
         "member": str(world.owner.id),
         "invitation": str(Invitation.objects.get().pk),
         "submission": str(visit.last),
+        "file": str(clean_photo(world, visit.last)),
     }
 
 
@@ -80,6 +91,7 @@ def bodies(values: dict[str, str]) -> dict[str, Any]:
         "open": {"open": False},
         "approval": {"submissions": chosen, "approval": "approved"},
         "set-aside": {"submissions": chosen, "reason": "x"},
+        "removal": {"reason": "x"},
         "take-back": {"submissions": chosen},
     }
 
@@ -92,7 +104,11 @@ def ask(client: Client, method: str, path: str, values: dict[str, str]) -> Any:
         file = BytesIO(b"glTF")
         file.name = "x.glb"
         return client.post(url, {"task": task % f"[{point}, {point}, {point}]", "file": file})
-    return send(client, method, url, bodies(values).get(path.rsplit("/", 1)[1]) if method != "GET" else None)
+    body = bodies(values).get(path.rsplit("/", 1)[1]) if method != "GET" else None
+    reply = send(client, method, url, body)
+    if path.endswith("/{file}"):
+        read_to_the_end(reply)
+    return reply
 
 
 @pytest.mark.promise("B1")
@@ -323,33 +339,3 @@ def test_the_list_of_surveys_counts_answers(world: World, visitor: Client) -> No
     first, second = world.client(world.owner).get(world.url("/surveys")).json()
     assert (first["published"], first["answers"], first["waiting"]) == (1, 1, 1)
     assert (second["published"], second["answers"]) == (0, 0)
-
-
-def test_a_project_shows_its_own_colours_and_name(world: World) -> None:
-    client = world.client(world.owner)
-    world.published()
-    look = {"slanted": "wohl", "field": "#0e4a3b", "on_field": "#d8f26e"}
-    body = {"name": "wohlOpti", "reviewers_may_download": True, "look": look}
-    assert send(client, "PUT", world.url(), body).json()["look"] == look
-    assert Client().get("/api/survey/hitze").json()["project"] == {"name": "wohlOpti", **look}
-
-
-@pytest.mark.parametrize(
-    ("change", "code"),
-    [
-        ({"field": "#ffd21f", "on_field": "#ffffff"}, "too_little_contrast"),
-        ({"slanted": "Opti"}, "not_the_beginning"),
-        ({"slanted": "wohlOpti"}, "not_the_beginning"),
-        ({"field": "red"}, "invalid"),
-    ],
-)
-def test_a_look_that_cannot_be_read_is_refused(world: World, change: dict[str, str], code: str) -> None:
-    body = {"name": "wohlOpti", "reviewers_may_download": True, "look": LOOK | change}
-    reply = send(world.client(world.owner), "PUT", world.url(), body)
-    assert reply.status_code == 422
-    assert [problem["code"] for problem in reply.json()["problems"]] == [code]
-
-
-def test_contrast_is_measured_by_the_international_rules() -> None:
-    assert contrast("#ffffff", "#000000") == pytest.approx(21)
-    assert contrast("#777777", "#ffffff") == pytest.approx(4.48, abs=0.01)

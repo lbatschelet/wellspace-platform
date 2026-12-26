@@ -17,6 +17,7 @@ from wellspace.common.database import erasing
 from wellspace.common.errors import NotFoundError, Problem, RefusedError, refuse
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Strict
+from wellspace.files import contract as files
 from wellspace.places import contract as places
 from wellspace.questiontypes.contract import InvalidAnswerError
 from wellspace.surveys import contract as surveys
@@ -24,6 +25,8 @@ from wellspace.surveys import contract as surveys
 if TYPE_CHECKING:
     from collections.abc import Collection
     from datetime import datetime
+
+    from django.core.files.uploadedfile import UploadedFile
 
     from wellspace.questiontypes.contract import Question
     from wellspace.surveys.contract import Questionnaire, SurveyDocument, Version
@@ -129,6 +132,19 @@ def _visit(key: str, visit_id: UUID) -> tuple[Visit, Version]:
     return visit, surveys.version(key, visit.survey_version_id)
 
 
+def receive(key: str, visit_id: UUID, question: str, number: UUID, upload: UploadedFile[bytes]) -> None:
+    """Stores a file for a question of this visit. The answer that names it comes after it."""
+    visit, version = _visit(key, visit_id)
+    if not version.takes_answers:
+        raise surveys.ClosedError(version.document)
+    asked = version.document.question(question)
+    if asked is None or asked.takes is None or question not in {entry["question"] for entry in visit.shown}:
+        raise refuse("takes_no_file", "This question takes no file.", "question")
+    files.receive(
+        number, files.Purpose(version.project.id, visit.pk, question), files.Kind(asked.takes), upload
+    )
+
+
 def submit(key: str, submission_id: UUID, new: NewSubmission) -> Saved:
     """Saves everything or nothing. Sending the same submission again changes nothing."""
     visit, version = _visit(key, new.visit)
@@ -168,7 +184,15 @@ def _save(
     for row in rows:
         row.submission = submission
     Answer.objects.bulk_create(rows)
+    for row in rows:
+        if numbers := _files(version, row):
+            files.claim(submission.pk, visit.pk, row.question, numbers)
     return submission
+
+
+def _files(version: Version, answer: Answer) -> list[UUID]:
+    question = version.document.question(answer.question)
+    return question.files(answer.value) if question and answer.state == Answer.State.ANSWERED else []
 
 
 def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]:
@@ -229,6 +253,7 @@ def _empty(ids: Collection[UUID]) -> None:
     Submission.objects.filter(pk__in=ids, withdrawn_at=None).update(
         withdrawn_at=timezone.now(), e=None, n=None, h=None
     )
+    files.forget(ids)
 
 
 def others(version: Version) -> list[Other]:
@@ -247,14 +272,20 @@ def others(version: Version) -> list[Other]:
         Other(
             id=row.pk,
             position=position_of(row),
-            answers={
-                answer.question: answer.value
-                for answer in row.answers.all()
-                if answer.question in visible and answer.state == Answer.State.ANSWERED
-            },
+            answers=_seen(version, [answer for answer in row.answers.all() if answer.question in visible]),
         )
         for row in rows.prefetch_related("answers").order_by("-created_at", "pk")[:MOST_OTHERS]
     ]
+
+
+def _seen(version: Version, given: list[Answer]) -> dict[str, JsonValue]:
+    questions = {question.key: question for question in version.document.questions}
+    seen = {
+        answer.question: questions[answer.question].for_others(answer.value)
+        for answer in given
+        if answer.state == Answer.State.ANSWERED
+    }
+    return {key: value for key, value in seen.items() if value is not None}
 
 
 def erase(project_id: UUID) -> None:

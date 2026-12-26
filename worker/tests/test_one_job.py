@@ -15,7 +15,7 @@ from jsonschema import ValidationError
 from tests.builders import JOB_ID, SPOT, as_glb, house, job, model_task
 from tests.services import BOUNDARY
 from tests.viewing import document
-from wellspace_worker import contracts, one_job
+from wellspace_worker import confined, contracts, one_job
 from wellspace_worker.area import contract as area
 from wellspace_worker.model import Imported, import_model, outline
 from wellspace_worker.place_write import Description
@@ -59,7 +59,7 @@ def test_an_upload_is_written_and_reported(
         },
     }
     assert document(folder / "output", "place.json")["credits"] == [{"text": "Test model"}]
-    assert hooks == [one_job.refuse_internet]
+    assert hooks == [confined.refuse_internet]
 
 
 @pytest.mark.promise("C6", "C9")
@@ -84,7 +84,7 @@ def test_the_limits_hold_for_memory_and_time(monkeypatch: pytest.MonkeyPatch) ->
     done: list[Any] = []
     monkeypatch.setattr(resource, "setrlimit", lambda what, both: done.append((what, both)))
     monkeypatch.setattr(os, "nice", done.append)
-    one_job.limit(100, 60)
+    confined.limit(100, 60)
     mebibytes_100 = 104_857_600
     assert done == [
         (resource.RLIMIT_AS, (mebibytes_100, mebibytes_100)),

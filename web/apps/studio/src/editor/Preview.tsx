@@ -12,6 +12,19 @@ export interface PreviewProps {
   writing: Writing
 }
 
+const WORDS = {
+  noNames: t('Please do not write any names.'),
+  otherText: t('Please specify'),
+  photo: t('Photo'),
+  photoChoose: t('Choose a picture'),
+  photoFailed: t('This picture cannot be read. Please try another one.'),
+  photoHint: t('Please show no faces and write no names.'),
+  photoReading: t('Preparing the photo …'),
+  photoRemove: t('Remove photo'),
+  photoTake: t('Take a photo'),
+  photoWords: t('Write something, also without a photo'),
+}
+
 /** Questions exactly as participants see them. What is entered here goes nowhere. */
 export function Preview({ questions, writing }: PreviewProps) {
   const { look } = useProject()
@@ -27,10 +40,10 @@ export function Preview({ questions, writing }: PreviewProps) {
           requiredLabel={t('required')}
           value={values[question.key] ?? typeOf(question).empty}
           onChange={(value) => {
-            setValues({ ...values, [question.key]: value })
+            setValues((now) => ({ ...now, [question.key]: value }))
           }}
           say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
-          words={{ noNames: t('Please do not write any names.'), otherText: t('Please specify') }}
+          words={WORDS}
         />
       ))}
     </Sheet>

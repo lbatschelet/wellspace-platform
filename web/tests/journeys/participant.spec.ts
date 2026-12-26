@@ -89,6 +89,35 @@ test('[A15] an answer survives closing the page before it could be sent', async 
   await saved
 })
 
+test('[A15] a photo waits with its answer until the connection is back', async ({ page, context }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  const picture = {
+    name: 'IMG_1.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await page.screenshot({ type: 'jpeg' }),
+  }
+  await page.getByLabel('Foto machen').setInputFiles(picture)
+  await expect(page.getByRole('img', { name: 'Foto' })).toBeVisible()
+  await accessible(page)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Absenden' }).click()
+  await expect(page.getByText(/auf diesem Gerät gesichert/)).toBeVisible()
+  await page.close()
+  await context.setOffline(false)
+  const later = await context.newPage()
+  const photo = later.waitForResponse((reply) => reply.url().includes('/files/') && reply.ok())
+  const saved = later.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
+  await later.goto(SURVEY)
+  await photo
+  const { answers } = (await saved).request().postDataJSON() as { answers: { question: string }[] }
+  expect(answers.find(({ question }) => question === 'view')).toMatchObject({
+    value: { photo: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown as string, lost: false },
+  })
+})
+
 test('[A2] the questions stay the same after a reload and in another language', async ({ page }) => {
   await open(page)
   await markSpot(page)

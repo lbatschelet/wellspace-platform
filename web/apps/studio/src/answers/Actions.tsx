@@ -1,11 +1,12 @@
 import { unwrap } from '@wellspace/api'
-import { Button, Dialog, TextInput } from '@wellspace/design'
+import { Button } from '@wellspace/design'
 import { useState } from 'react'
 
 import { api } from '../data'
 import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { t } from '../words'
+import { ReasonDialog } from './ReasonDialog'
 
 const SUBMISSIONS = '/api/studio/projects/{project}/surveys/{survey}/submissions'
 
@@ -79,7 +80,13 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
         </Button>
       </div>
       {asking && (
-        <SetAsideDialog
+        <ReasonDialog
+          title={t('Leave these answers out of the analysis?')}
+          explanation={t(
+            'They stay in the download, marked with your reason. You can undo this at any time.',
+          )}
+          example={t('Reason, for example: test by the team')}
+          confirmLabel={t('Set them aside')}
           onClose={() => {
             setAsking(false)
           }}
@@ -90,40 +97,5 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
         />
       )}
     </>
-  )
-}
-
-function SetAsideDialog(props: { onClose: () => void; onConfirm: (reason: string) => void }) {
-  const { onClose, onConfirm } = props
-  const [reason, setReason] = useState('')
-  const footer = (
-    <Button
-      kind="primary"
-      disabled={!reason.trim()}
-      onClick={() => {
-        onConfirm(reason.trim())
-      }}
-    >
-      {t('Set them aside')}
-    </Button>
-  )
-  return (
-    <Dialog
-      title={t('Leave these answers out of the analysis?')}
-      closeLabel={t('Close')}
-      footer={footer}
-      onClose={onClose}
-    >
-      <p>{t('They stay in the download, marked with your reason. You can undo this at any time.')}</p>
-      <TextInput
-        aria-label={t('Reason')}
-        placeholder={t('Reason, for example: test by the team')}
-        maxLength={500}
-        value={reason}
-        onChange={(event) => {
-          setReason(event.target.value)
-        }}
-      />
-    </Dialog>
   )
 }

@@ -40,6 +40,7 @@ export const A_TO_M = {
   Change: 'Änderung',
   Changes: 'Verlauf',
   'Choose a password to join.': 'Wähle ein Passwort, um beizutreten.',
+  'Choose a picture': 'Bild wählen',
   'Choose a place under “Place and display” first.': 'Wähle zuerst unter «Ort und Darstellung» einen Ort.',
   'Choose a place …': 'Ort wählen …',
   'Choose a type below to write the first one.': 'Wähle unten eine Art, um die erste zu schreiben.',
@@ -73,6 +74,8 @@ export const A_TO_M = {
   'Default questionnaire': 'Standard-Fragebogen',
   Delete: 'Löschen',
   'Delete project': 'Projekt löschen',
+  'Delete the photo': 'Foto löschen',
+  'Delete this photo for good?': 'Dieses Foto endgültig löschen?',
   'Delete “{name}”?': '«{name}» löschen?',
   'Deleted projects': 'Gelöschte Projekte',
   'Deleted projects are erased for good after 30 days.':
@@ -81,6 +84,7 @@ export const A_TO_M = {
   Done: 'Fertig',
   Download: 'Herunterladen',
   'Download QR code': 'QR-Code herunterladen',
+  'Download with photos': 'Mit Fotos herunterladen',
   'Download “{shelf}”': '«{shelf}» herunterladen',
   Draft: 'Entwurf',
   'Draw the area on the map. Buildings, trees and ground come from swisstopo.':

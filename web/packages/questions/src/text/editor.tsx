@@ -1,10 +1,12 @@
 import type { QuestionOf } from '@wellspace/api'
 
+import { LongestText } from '../editors/LongestText'
 import { NumberField } from '../editors/NumberField'
 import type { EditorProps } from '../editors/types'
 import { t } from '../editors/words'
 
-export function TextEditor({ question, onChange }: EditorProps<QuestionOf<'text'>>) {
+export function TextEditor(props: EditorProps<QuestionOf<'text'>>) {
+  const { question, onChange } = props
   return (
     <div className="row">
       <NumberField
@@ -16,15 +18,7 @@ export function TextEditor({ question, onChange }: EditorProps<QuestionOf<'text'
           onChange({ ...question, rows })
         }}
       />
-      <NumberField
-        label={t('Longest text, in characters')}
-        value={question.max_length}
-        min={1}
-        step={1}
-        onChange={(max_length) => {
-          onChange({ ...question, max_length })
-        }}
-      />
+      <LongestText {...props} />
     </div>
   )
 }

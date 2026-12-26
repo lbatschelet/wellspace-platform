@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from django.http import HttpRequest
-from ninja import Router, Status
+from ninja import File, Path, Router, Status, UploadedFile
 
 from wellspace.answers import contract as answers
 from wellspace.common.geometry import Position, View
@@ -64,6 +64,13 @@ class VisitOut(Strict):
     version: int
     display: str
     shown: list[answers.Shown]
+
+
+class FileAddress(Strict):
+    key: str
+    visit: UUID
+    question: str
+    number: UUID
 
 
 class SavedOut(Strict):
@@ -127,6 +134,14 @@ def start_visit(request: HttpRequest, key: str, body: VisitIn) -> Status[VisitOu
             shown=visit.shown,
         ),
     )
+
+
+@router.post("/{key}/visits/{visit}/questions/{question}/files/{number}", response={204: None})
+def send_file(request: HttpRequest, to: Path[FileAddress], file: File[UploadedFile]) -> Status[None]:
+    """Before the answer that names it. The phone chooses the number, so it can send the file again."""
+    guard.limit(request, guard.FILES)
+    answers.receive(to.key, to.visit, to.question, to.number, file)
+    return Status(204, None)
 
 
 @router.put("/{key}/submissions/{submission}", response=SavedOut)

@@ -89,8 +89,8 @@ A6:
   to: )
 - what: Questions the owner did not choose are shown
   file: server/src/wellspace/answers/services.py
-  change: 'if answer.question in visible and '
-  to: 'if '
+  change: ' if answer.question in visible]'
+  to: ']'
 A7:
 - what: Saved in two steps
   file: server/src/wellspace/answers/services.py
@@ -253,8 +253,8 @@ A18:
   to: 'known: []'
 - what: Leaves the person out from the second spot on
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: 'onSend([...answers, ...known])'
-  to: onSend(answers)
+  change: 'onSend([...answers, ...known], filesOf(entries, drafts))'
+  to: onSend(answers, filesOf(entries, drafts))
 A19:
 - what: Lets a survey show others what is about the person
   file: server/src/wellspace/surveys/checks.py
@@ -584,12 +584,12 @@ C7:
   to: '{"format": 1, "id": str(version.pk), "task": version.task, "by": version.created_by.email}'
 C8:
 - what: No memory limit
-  file: worker/src/wellspace_worker/one_job.py
+  file: worker/src/wellspace_worker/confined.py
   change: |2
         resource.setrlimit(resource.RLIMIT_AS, (memory_mb * MEBIBYTE, memory_mb * MEBIBYTE))
   to: ''
 - what: Imports take the computer away from surveys
-  file: worker/src/wellspace_worker/one_job.py
+  file: worker/src/wellspace_worker/confined.py
   change: |2
         os.nice(10)
   to: ''
@@ -1399,6 +1399,126 @@ S10:
   to: |2-
         [_newest(row) for row in rows]
         return [Summary(*row) for row in rows.annotate
+K1:
+- what: Another file under the same number is taken as the same
+  file: server/src/wellspace/files/services.py
+  change: '(known.question, known.fingerprint) != (purpose.question, fingerprint)'
+  to: 'known.question != purpose.question'
+- what: Another visit learns that the number exists
+  file: server/src/wellspace/files/services.py
+  change: 'if known.visit != purpose.visit:'
+  to: 'if False:'
+K2:
+- what: Questions that were not shown get files too
+  file: server/src/wellspace/answers/services.py
+  change: 'if asked is None or asked.takes is None or question not in {entry["question"] for entry in visit.shown}:'
+  to: 'if asked is None or asked.takes is None:'
+- what: A survey that is over still collects files
+  file: server/src/wellspace/answers/services.py
+  change: |2
+        visit, version = _visit(key, visit_id)
+        if not version.takes_answers:
+  to: |2
+        visit, version = _visit(key, visit_id)
+        if False:
+K3:
+- what: A missing file is not noticed
+  file: server/src/wellspace/files/services.py
+  change: 'if waiting.update(submission=submission) != len(wanted):'
+  to: 'if waiting.update(submission=submission) > len(wanted):'
+- what: A file can move to another answer
+  file: server/src/wellspace/files/services.py
+  change: ', question=question, submission=None)'
+  to: ', question=question)'
+K4:
+- what: The helper that opens photos reaches the internet
+  file: worker/src/wellspace_worker/photos/one_photo.py
+  change: '    forbid_internet()'
+  to: ''
+K5:
+- what: The colour profile goes over, and with it whatever somebody hid there
+  file: worker/src/wellspace_worker/photos/one_photo.py
+  change: '"JPEG", quality=QUALITY)'
+  to: '"JPEG", quality=QUALITY, icc_profile=Image.open(source).info.get("icc_profile"))'
+K6:
+- what: Any member of any project sees it
+  file: server/src/wellspace/files/kept.py
+  change: 'File.objects.filter(pk=number, project_id=who.project.id, state=State.READY)'
+  to: 'File.objects.filter(pk=number, state=State.READY)'
+- what: What had arrived stays on the disk
+  file: server/src/wellspace/files/kept.py
+  change: '        disk.clear_exchange(number)'
+  to: '        result.unlink()'
+K7:
+- what: A file that was lost waits for ever
+  file: server/src/wellspace/files/services.py
+  change: 'if not disk.has_arrived(row.pk)]'
+  to: 'if False]'
+- what: A photo that crashes the helper is tried again without end
+  file: worker/src/wellspace_worker/photos/command.py
+  change: 'if ended == UNREADABLE or self.crashes[photo.name] >= MOST_ATTEMPTS:'
+  to: 'if ended == UNREADABLE:'
+K8:
+- what: It is only hidden
+  file: server/src/wellspace/files/kept.py
+  change: '    transaction.on_commit(partial(disk.delete, number))'
+  to: '    pass'
+- what: A backup brings it back
+  file: server/src/wellspace/config/gone.py
+  change: '    files.remove_again(single)'
+  to: '    pass'
+K9:
+- what: The file stays on the disk
+  file: server/src/wellspace/files/services.py
+  change: '        transaction.on_commit(partial(disk.delete, number))'
+  to: '        pass'
+- what: The answer goes and its files stay
+  file: server/src/wellspace/answers/services.py
+  change: '    files.forget(ids)'
+  to: '    pass'
+K10:
+- what: Files with an answer are deleted too
+  file: server/src/wellspace/files/services.py
+  change: '_delete(submission=None, created_at__lt=limit)'
+  to: '_delete(created_at__lt=limit)'
+- what: They stay for a week
+  file: server/src/wellspace/files/services.py
+  change: 'UNUSED = timedelta(hours=24)'
+  to: 'UNUSED = timedelta(hours=168)'
+K12:
+- what: The disk may fill up
+  file: server/src/wellspace/files/services.py
+  change: 'disk.free() - size < KEPT_FREE'
+  to: 'disk.free() < 0'
+- what: A visit may send as much as it likes
+  file: server/src/wellspace/files/services.py
+  change: 'of_visit["count"] >= MOST_PER_VISIT'
+  to: 'of_visit["count"] < 0'
+K11:
+- what: Others learn the number of the photo
+  file: server/src/wellspace/questiontypes/photo.py
+  change: 'return {"photo": None, "words": words, "lost": False} if words else None'
+  to: 'return value'
+K13:
+- what: Without a photo there is no answer
+  file: server/src/wellspace/questiontypes/photo.py
+  change: 'if not (words or answer.photo or answer.lost)'
+  to: 'if not (answer.photo or answer.lost)'
+K14:
+- what: The files of all projects go
+  file: server/src/wellspace/files/services.py
+  change: '_delete(project_id=project)'
+  to: '_delete()'
+K15:
+- what: The helper's result brings a removed photo back
+  file: server/src/wellspace/files/kept.py
+  change: '.filter(pk=number, state=State.ARRIVED).first()'
+  to: '.filter(pk=number).first()'
+K16:
+- what: They come with the valid answers
+  file: server/src/wellspace/export/download.py
+  change: 'if shelf == "set_aside" or entry.set_aside is None]'
+  to: ']'
 N1:
 - what: Consent is not needed
   file: server/src/wellspace/answers/services.py
@@ -1443,8 +1563,13 @@ N5:
   to: withdrawn_at=None
 - what: Skipped answers are shown
   file: server/src/wellspace/answers/services.py
-  change: ' and answer.state == Answer.State.ANSWERED'
-  to: ''
+  change: |2-
+            if answer.state == Answer.State.ANSWERED
+        }
+        return {key: value for key, value in seen.items() if value is not None}
+  to: |2-
+        }
+        return seen
 N6:
 - what: Reviewers decide
   file: server/src/wellspace/answers/review.py
@@ -1514,7 +1639,7 @@ X1:
 - what: Nobody learns of it
   file: server/src/wellspace/export/download.py
   change: |2
-        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf})
+        projects.record(who, "answers.downloaded", survey.key, {"selection": shelf, "photos": with_photos})
   to: ''
 X2:
 - what: Versions are read before the answers

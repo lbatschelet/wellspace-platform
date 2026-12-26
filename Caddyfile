@@ -13,6 +13,10 @@
 		root * /srv/status
 		file_server
 	}
+	# Participants send a photo of at most 4 MB. More is refused before it reaches the application.
+	request_body /api/survey/* {
+		max_size 5MB
+	}
 	handle {
 		reverse_proxy server:8000
 	}

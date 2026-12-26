@@ -16,6 +16,9 @@ questiontypes:
     BaseQuestion.retired: {text: Kept for old answers and no longer asked}
     BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does"}
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
+    BaseQuestion.takes: {text: "Which kind of file it takes, or nothing"}
+    BaseQuestion.files: {text: The numbers of the files that an answer names}
+    BaseQuestion.for_others: {text: "What other participants may see of an answer, or nothing"}
     BaseQuestion.texts: {text: "Every text that participants read, with its place"}
     BaseQuestion.problems: {text: What has to be fixed before publishing}
     BaseQuestion.search: {text: Where a word may be found in its answers}
@@ -142,6 +145,50 @@ projects:
     H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
     H10: {text: "A project that a backup brought back is deleted again as of the day it was first deleted"}
+files:
+  offers:
+    Kind: {text: What a file is}
+    Purpose: {text: "The question a file is meant for, and the visit that was shown it"}
+    Purpose.project: {text: The project of the survey}
+    Purpose.visit: {text: The visit}
+    Purpose.question: {text: The key of the question}
+    receive: {text: "Stores a file that a phone sent, before its answer arrives"}
+    claim: {text: Ties files to the answer that names them}
+    forget: {text: Deletes the files of answers that were taken back}
+    erase: {text: Removes the files of a deleted project}
+    sweep: {text: "Deletes files whose answer never came, and what a crash left"}
+    collect_results: {text: "Takes over the clean copies that the helper made, and deletes what had arrived"}
+    Stored: {text: What became of the file of an answer}
+    Stored.id: {text: Its number}
+    Stored.submission: {text: The answers it came with}
+    Stored.question: {text: The key of the question}
+    Stored.state: {text: "arrived, ready, unreadable or removed"}
+    Stored.removed_at: {text: "When a project owner removed it, or nothing"}
+    Stored.removed_by: {text: "Who that was, or nothing"}
+    Stored.reason: {text: "Why, or nothing"}
+    Stored.path: {text: "Where its clean copy lies, or nothing"}
+    of: {text: The files of these submissions}
+    locate: {text: "Where the clean copy lies, for members of its project"}
+    remove: {text: "Removes a file for good, with a reason. Only for project owners"}
+    removed: {text: The numbers of all removed files}
+    remove_again: {text: Removes files that a backup brought back}
+  promises:
+    K1: {text: "The same file sent twice is stored once and never answers to another visit. The same number with another content is refused"}
+    K2: {text: "A file is accepted only for a question that was shown to this visit and takes files, and only while the survey is open"}
+    K3: {text: "An answer gets all the files it names or none. If one is missing, the phone is told to send it again"}
+    K4: {text: "The server never opens a file. Only a helper without network and without access to answers does"}
+    K5: {text: "What is kept was written anew: no place, time, device or other hidden data survive"}
+    K6: {text: "Nobody sees a file before it was cleaned, and only members of its project see it then. What had arrived is deleted right after"}
+    K7: {text: "Every file ends: ready or unreadable. The answer stays either way"}
+    K8: {text: "A removed file is gone from the disk at once and for good, also after a backup is restored. The studio says who removed it, when and why"}
+    K9: {text: Taking back a submission deletes its files from the disk}
+    K10: {text: A file whose answer does not come is deleted 24 hours after it arrived}
+    K11: {text: "Participants never see the files of others, not even their number"}
+    K12: {text: "If a visit, a project or the server has no more room, files are refused with a reason"}
+    K13: {text: "Nobody has to send a file: an answer in words is always enough"}
+    K14: {text: Erasing a project leaves none of its files behind. Those of others stay}
+    K15: {text: "If a file is removed, taken back or erased while the helper works on it, the result is thrown away"}
+    K16: {text: "Files of answers that were set aside stay, but are downloaded only together with the answers that were set aside"}
 places:
   offers:
     Place: {text: A place that surveys can use}
@@ -342,6 +389,7 @@ answers:
     Approval: {text: "Waiting, approved or rejected"}
     Shelf: {text: "What to look at: all, one kind of approval, or what was set aside"}
     start_visit: {text: Somebody opens a survey}
+    receive: {text: "Stores a file for a question of a visit, before the marker is sent"}
     submit: {text: Saves a marker with its answers}
     withdraw: {text: A participant takes a marker back}
     withdrawn: {text: Every marker that was ever taken back}
@@ -452,6 +500,7 @@ worker/jobs:
   offers:
     waiting: {text: "Jobs without a result, the oldest first"}
     run: {text: "Does a job, unless it is done or another worker has it"}
+    run_alone: {text: "Runs a module of the worker as a process of its own, with limits"}
     taking_turns: {text: "Waits until no other worker is busy, and keeps the others waiting"}
     Limits: {text: How much one job may take}
     Limits.memory_mb: {text: Memory}
@@ -462,6 +511,8 @@ web/packages/questions:
     QuestionField: {text: One question as participants see it}
     typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
     Finished: {text: An answer as it is sent}
+    Unfinished: {text: What keeps an answer from being sent}
+    Attachment: {text: "A file that belongs to an answer, and the answer instead if the file cannot be sent"}
     describe: {text: A stored answer in words}
     scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none"}
     editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}

@@ -30,7 +30,7 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'choice', 'influence', 'text'] as const)(
+it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo'] as const)(
   '[W4] a new %s has nothing answered',
   (type) => {
     const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
@@ -130,6 +130,13 @@ it('[W4] edits a text', () => {
   number('Height in lines', 5)
   number('Longest text, in characters', 200)
   expect(question()).toMatchObject({ rows: 5, max_length: 200 })
+})
+
+it('[W4] edits a photo, and says that nobody has to send one', () => {
+  const question = edit('photo')
+  expect(screen.getByRole('status')).toHaveTextContent('Nobody has to send a photo')
+  number('Longest text, in characters', 200)
+  expect(question()).toMatchObject({ max_length: 200 })
 })
 
 it('[W4] lets a number be cleared and typed again', async () => {

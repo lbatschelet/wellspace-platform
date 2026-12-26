@@ -310,6 +310,106 @@
         "title": "DraftIn",
         "type": "object"
       },
+      "FileAddress": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "number": {
+            "format": "uuid",
+            "title": "Number",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "visit": {
+            "format": "uuid",
+            "title": "Visit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "visit",
+          "question",
+          "number"
+        ],
+        "title": "FileAddress",
+        "type": "object"
+      },
+      "FileOut": {
+        "additionalProperties": false,
+        "description": "What became of the photo of an answer.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "removed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed At"
+          },
+          "removed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed By"
+          },
+          "state": {
+            "enum": [
+              "arrived",
+              "ready",
+              "unreadable",
+              "removed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "state",
+          "removed_at",
+          "removed_by",
+          "reason"
+        ],
+        "title": "FileOut",
+        "type": "object"
+      },
       "FixedSlot": {
         "additionalProperties": false,
         "properties": {
@@ -926,6 +1026,67 @@
         "title": "PersonOut",
         "type": "object"
       },
+      "PhotoQuestion": {
+        "additionalProperties": false,
+        "description": "A photo, words, or both. Nobody has to send a photo, so words alone are an answer too.",
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "max_length": {
+            "default": 1000,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "photo",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "PhotoQuestion",
+        "type": "object"
+      },
       "PlaceChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -1471,6 +1632,21 @@
         "title": "Questionnaire",
         "type": "object"
       },
+      "RemoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RemoveIn",
+        "type": "object"
+      },
       "RoleIn": {
         "additionalProperties": false,
         "properties": {
@@ -1907,6 +2083,13 @@
             "title": "Created At",
             "type": "string"
           },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1948,7 +2131,8 @@
           "station",
           "approval",
           "set_aside",
-          "answers"
+          "answers",
+          "files"
         ],
         "title": "SubmissionOut",
         "type": "object"
@@ -2141,6 +2325,7 @@
                 "mapping": {
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
+                  "photo": "#/components/schemas/PhotoQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion"
@@ -2162,6 +2347,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PhotoQuestion"
                 }
               ]
             },
@@ -2272,6 +2460,7 @@
                 "mapping": {
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
+                  "photo": "#/components/schemas/PhotoQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion"
@@ -2293,6 +2482,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PhotoQuestion"
                 }
               ]
             },
@@ -3063,6 +3255,88 @@
         ]
       }
     },
+    "/api/studio/projects/{project}/files/{file}": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_see_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "See File",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/files/{file}/removal": {
+      "post": {
+        "operationId": "wellspace_web_surveys_api_remove_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Remove File",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
     "/api/studio/projects/{project}/invitations": {
       "get": {
         "operationId": "wellspace_web_studio_api_list_invitations",
@@ -3750,6 +4024,16 @@
               "title": "Shelf",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "photos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Photos",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -4420,6 +4704,82 @@
           }
         },
         "summary": "Start Visit",
+        "tags": [
+          "survey"
+        ]
+      }
+    },
+    "/api/survey/{key}/visits/{visit}/questions/{question}/files/{number}": {
+      "post": {
+        "description": "Before the answer that names it. The phone chooses the number, so it can send the file again.",
+        "operationId": "wellspace_web_survey_api_send_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "visit",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Visit",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question",
+            "required": true,
+            "schema": {
+              "title": "Question",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Number",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Send File",
         "tags": [
           "survey"
         ]

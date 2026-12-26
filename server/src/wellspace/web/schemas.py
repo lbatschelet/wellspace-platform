@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
     from wellspace.accounts.contract import Person
     from wellspace.answers.contract import Submission
+    from wellspace.files.contract import Stored
     from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.contract import Survey
 
@@ -312,6 +313,21 @@ class AnswerOut(Strict):
     value: Any
 
 
+class FileOut(Strict):
+    """What became of the photo of an answer."""
+
+    id: UUID
+    question: str
+    state: Literal["arrived", "ready", "unreadable", "removed"]
+    removed_at: datetime | None
+    removed_by: str | None
+    reason: str | None
+
+
+class RemoveIn(Strict):
+    reason: Annotated[str, StringConstraints(max_length=500)]
+
+
 class SubmissionOut(Strict):
     id: UUID
     created_at: datetime
@@ -322,9 +338,10 @@ class SubmissionOut(Strict):
     approval: Approval
     set_aside: str | None
     answers: list[AnswerOut]
+    files: list[FileOut]
 
     @classmethod
-    def of(cls, submission: Submission, numbers: Mapping[UUID, int]) -> Self:
+    def of(cls, submission: Submission, numbers: Mapping[UUID, int], files: list[Stored]) -> Self:
         """`numbers` says which publication each version is."""
         return cls(
             id=submission.id,
@@ -336,6 +353,11 @@ class SubmissionOut(Strict):
             approval=submission.approval,
             set_aside=submission.set_aside,
             answers=[AnswerOut(**asdict(answer)) for answer in submission.answers],
+            files=[
+                FileOut.model_validate({name: getattr(file, name) for name in FileOut.model_fields})
+                for file in files
+                if file.submission == submission.id
+            ],
         )
 
 
