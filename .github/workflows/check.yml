@@ -138,7 +138,16 @@ jobs:
     timeout-minutes: 5
     permissions: { contents: write }
     steps:
-      - run: gh api --method PATCH "repos/$REPO/git/refs/heads/tested" -f sha="$SHA" || gh api "repos/$REPO/git/refs" -f ref=refs/heads/tested -f sha="$SHA"
+      # After two quick merges the newer version may be done first. Then there is nothing left to do.
+      - run: |
+          if ! gh api "repos/$REPO/git/ref/heads/tested" > /dev/null; then
+            gh api "repos/$REPO/git/refs" -f ref=refs/heads/tested -f sha="$SHA"
+            exit
+          fi
+          case $(gh api "repos/$REPO/compare/$SHA...tested" --jq .status) in
+            ahead | identical) echo "The branch already contains this version." ;;
+            *) gh api --method PATCH "repos/$REPO/git/refs/heads/tested" -f sha="$SHA" ;;
+          esac
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
