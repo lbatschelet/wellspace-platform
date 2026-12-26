@@ -1,5 +1,8 @@
+import { FILES } from './fileWords'
+
 /** The app's own words. The survey's texts come from its owner. */
 const de = {
+  ...FILES.de,
   aboutYou: 'Zu dir',
   aboutYouText: 'Das fragen wir nur einmal, auch wenn du weitere Stellen markierst.',
   add: 'Ort markieren',
@@ -37,14 +40,6 @@ const de = {
   otherSpot: 'Antwort einer anderen Person',
   otherText: 'Bitte angeben',
   outside: 'Diese Stelle liegt ausserhalb des Gebiets.',
-  photo: 'Foto',
-  photoChoose: 'Bild wählen',
-  photoFailed: 'Dieses Bild kann nicht gelesen werden. Versuche es mit einem anderen.',
-  photoHint: 'Bitte zeige keine Gesichter und schreibe keine Namen.',
-  photoReading: 'Das Foto wird vorbereitet …',
-  photoRemove: 'Foto entfernen',
-  photoTake: 'Foto machen',
-  photoWords: 'Etwas dazu schreiben, auch ohne Foto',
   placeFailed: 'Der Ort konnte nicht geladen werden.',
   questionOf: 'Frage {n} von {total}',
   refused: 'Eine Antwort konnte nicht gespeichert werden.',
@@ -68,6 +63,7 @@ const de = {
 export type Words = typeof de
 
 const en: Words = {
+  ...FILES.en,
   aboutYou: 'About you',
   aboutYouText: 'We ask this only once, even if you mark more spots.',
   add: 'Mark a spot',
@@ -105,14 +101,6 @@ const en: Words = {
   otherSpot: 'Answer from another person',
   otherText: 'Please specify',
   outside: 'This spot is outside the area.',
-  photo: 'Photo',
-  photoChoose: 'Choose a picture',
-  photoFailed: 'This picture cannot be read. Please try another one.',
-  photoHint: 'Please show no faces and write no names.',
-  photoReading: 'Preparing the photo …',
-  photoRemove: 'Remove photo',
-  photoTake: 'Take a photo',
-  photoWords: 'Write something, also without a photo',
   placeFailed: 'The place could not be loaded.',
   questionOf: 'Question {n} of {total}',
   refused: 'One answer could not be saved.',
@@ -134,6 +122,7 @@ const en: Words = {
 }
 
 const fr: Words = {
+  ...FILES.fr,
   aboutYou: 'À propos de toi',
   aboutYouText: 'Nous ne le demandons qu’une fois, même si tu marques d’autres endroits.',
   add: 'Marquer un lieu',
@@ -171,14 +160,6 @@ const fr: Words = {
   otherSpot: 'Réponse d’une autre personne',
   otherText: 'À préciser',
   outside: 'Cet endroit est en dehors de la zone.',
-  photo: 'Photo',
-  photoChoose: 'Choisir une image',
-  photoFailed: 'Cette image ne peut pas être lue. Essaie avec une autre.',
-  photoHint: 'Ne montre pas de visages et n’écris pas de noms, s’il te plaît.',
-  photoReading: 'Préparation de la photo …',
-  photoRemove: 'Enlever la photo',
-  photoTake: 'Prendre une photo',
-  photoWords: 'Écrire quelque chose, même sans photo',
   placeFailed: 'Le lieu n’a pas pu être chargé.',
   questionOf: 'Question {n} sur {total}',
   refused: 'Une réponse n’a pas pu être enregistrée.',
@@ -200,6 +181,7 @@ const fr: Words = {
 }
 
 const it: Words = {
+  ...FILES.it,
   aboutYou: 'Su di te',
   aboutYouText: 'Lo chiediamo una volta sola, anche se segni altri punti.',
   add: 'Segna un luogo',
@@ -237,14 +219,6 @@ const it: Words = {
   otherSpot: 'Risposta di un’altra persona',
   otherText: 'Specifica',
   outside: 'Questo punto è fuori dall’area.',
-  photo: 'Foto',
-  photoChoose: 'Scegli un’immagine',
-  photoFailed: 'Questa immagine non può essere letta. Prova con un’altra.',
-  photoHint: 'Per favore non mostrare volti e non scrivere nomi.',
-  photoReading: 'Preparazione della foto …',
-  photoRemove: 'Togli la foto',
-  photoTake: 'Scatta una foto',
-  photoWords: 'Scrivi qualcosa, anche senza foto',
   placeFailed: 'Non è stato possibile caricare il luogo.',
   questionOf: 'Domanda {n} di {total}',
   refused: 'Non è stato possibile salvare una risposta.',

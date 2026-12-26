@@ -1,0 +1,43 @@
+/** What the app says where people send a photo or a recording. */
+export const FILES = {
+  de: {
+    photo: 'Foto',
+    photoChoose: 'Bild wählen',
+    photoFailed: 'Dieses Bild kann nicht gelesen werden. Versuche es mit einem anderen.',
+    photoHint: 'Bitte zeige keine Gesichter und schreibe keine Namen.',
+    photoReading: 'Das Foto wird vorbereitet …',
+    photoRemove: 'Foto entfernen',
+    photoTake: 'Foto machen',
+    photoWords: 'Etwas dazu schreiben, auch ohne Foto',
+  },
+  en: {
+    photo: 'Photo',
+    photoChoose: 'Choose a picture',
+    photoFailed: 'This picture cannot be read. Please try another one.',
+    photoHint: 'Please show no faces and write no names.',
+    photoReading: 'Preparing the photo …',
+    photoRemove: 'Remove photo',
+    photoTake: 'Take a photo',
+    photoWords: 'Write something, also without a photo',
+  },
+  fr: {
+    photo: 'Photo',
+    photoChoose: 'Choisir une image',
+    photoFailed: 'Cette image ne peut pas être lue. Essaie avec une autre.',
+    photoHint: 'Ne montre pas de visages et n’écris pas de noms, s’il te plaît.',
+    photoReading: 'Préparation de la photo …',
+    photoRemove: 'Enlever la photo',
+    photoTake: 'Prendre une photo',
+    photoWords: 'Écrire quelque chose, même sans photo',
+  },
+  it: {
+    photo: 'Foto',
+    photoChoose: 'Scegli un’immagine',
+    photoFailed: 'Questa immagine non può essere letta. Prova con un’altra.',
+    photoHint: 'Per favore non mostrare volti e non scrivere nomi.',
+    photoReading: 'Preparazione della foto …',
+    photoRemove: 'Togli la foto',
+    photoTake: 'Scatta una foto',
+    photoWords: 'Scrivi qualcosa, anche senza foto',
+  },
+}
