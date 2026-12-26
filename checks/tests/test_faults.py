@@ -107,3 +107,8 @@ def test_harmless_faults_give_a_reason_and_still_fit_the_code() -> None:
         rows = {row.strip() for row in (faults.REPOSITORY / fault.file).read_text().splitlines()}
         assert set(fault.change.splitlines()) <= rows, f"{fault.file} no longer says: {fault.change}"
         assert len(because) > 10
+
+
+def test_the_name_of_a_type_in_a_cast_is_no_fault_but_its_value_is() -> None:
+    assert faults.Fault("a.py", 'x = cast("State", a.state)', "x = cast(None, a.state)").in_a_text
+    assert not faults.Fault("a.py", 'x = cast("State", a.state)', 'x = cast("State", None)').in_a_text

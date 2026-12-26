@@ -30,6 +30,8 @@ CODE = re.compile(r"(server|worker)/src/.+\.py|web/(apps|packages)/[^/]+/src/.+\
 NO_CODE = re.compile(r".*/(migrations|gallery)/.*|.*\.test\.tsx?|web/packages/api/src/schema\.ts")
 HUNK = re.compile(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 TEXT = re.compile(r"'[^']*'|\"[^\"]*\"")
+CAST = re.compile(r"\bcast\(\s*(None|'[^']*'|\"[^\"]*\"),")
+"""Which type a value has: only read by the type checker."""
 MESSAGE = re.compile(r"(raise \w+\()?f?['\"]")
 Lines = dict[str, set[int]]
 """Of each file, the numbers of the lines that count."""
@@ -43,8 +45,10 @@ class Fault:
 
     @property
     def in_a_text(self) -> bool:
-        """Another text, or no text at all where an error only explains itself."""
+        """Another text, or no text at all where it only explains something."""
         if TEXT.sub("", self.change) == TEXT.sub("", self.to):
+            return True
+        if CAST.sub("cast(", self.change) == CAST.sub("cast(", self.to):
             return True
         return bool(MESSAGE.match(self.change)) and TEXT.sub("None", self.change) == TEXT.sub("None", self.to)
 
