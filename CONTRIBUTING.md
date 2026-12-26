@@ -5,18 +5,18 @@ enforces every rule it can; the last column says which check does.
 
 ## Structure
 
-| Rule                                                                                                                                                                                                           | Checked by                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common`              | import-linter                     |
-| A module is used through its `contract.py`, or its `services.py` until it has one. Nobody else touches its tables (`models.py`), not even for types; the exceptions left are listed in `server/pyproject.toml` | import-linter                     |
-| What a module offers to others stands in `contracts/modules.yaml`, with its promises                                                                                                                           | `tests/test_module_contracts.py`  |
-| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                                   | review                            |
-| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                                           | `tests/test_new_question_type.py` |
-| The two web apps never import each other. Packages never import apps                                                                                                                                           | eslint                            |
-| The studio's English texts stand in the code as `t('…')`. German is in `words/`, beside the code, also for every problem the server reports                                                                    | compiler, test                    |
-| Every table with content of a project is locked in the database, see [decision 5](docs/decisions/0005-two-locks-between-projects.md)                                                                           | test                              |
-| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json`                                                                                                       | test, CI                          |
-| The worker cannot reach answers or accounts                                                                                                                                                                    | import-linter, test               |
+| Rule                                                                                                                                                                                                           | Checked by                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| The server is one application made of modules. A module may use only modules below it: `web` → `export` → `answers` → `surveys` → `places` → `projects` → `accounts` → `questiontypes` → `common`              | import-linter                             |
+| A module is used through its `contract.py`, or its `services.py` until it has one. Nobody else touches its tables (`models.py`), not even for types; the exceptions left are listed in `server/pyproject.toml` | import-linter                             |
+| What a module offers to others stands in `contracts/modules.yaml`, with its promises                                                                                                                           | `tests/test_module_contracts.py`          |
+| `web` holds no business rules. It checks who is asking, calls a service and shapes the reply                                                                                                                   | review                                    |
+| A question type is one file in `server/src/wellspace/questiontypes/` and one folder in `web/packages/questions/`. Adding one changes no other module                                                           | `tests/test_new_question_type.py`, eslint |
+| The two web apps never import each other. Packages never import apps                                                                                                                                           | eslint                                    |
+| The studio's English texts stand in the code as `t('…')`. German is in `words/`, beside the code, also for every problem the server reports                                                                    | compiler, test                            |
+| Every table with content of a project is locked in the database, see [decision 5](docs/decisions/0005-two-locks-between-projects.md)                                                                           | test                                      |
+| The web apps talk to the server only through `web/packages/api`, generated from `contracts/openapi.json`                                                                                                       | test, CI                                  |
+| The worker cannot reach answers or accounts                                                                                                                                                                    | import-linter, test                       |
 
 ## Code
 
