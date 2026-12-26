@@ -13,8 +13,7 @@ export function useDraft(project: string, saved: StudioSurvey) {
   const queries = useQueryClient()
   // What the changes build on. Kept apart from `saved`, which can move on when someone else saves:
   // the server then refuses this draft instead of overwriting the other person's work.
-  const [survey, setSurvey] = useState(saved)
-  const [document, setDocument] = useState<SurveyDocument>(saved.document)
+  const [{ survey, document }, setState] = useState({ survey: saved, document: saved.document })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
@@ -38,9 +37,12 @@ export function useDraft(project: string, saved: StudioSurvey) {
     ),
   )
 
+  /** Builds on `latest` from now on. Keeps what somebody has written since `document` was sent. */
   const adopt = (latest: StudioSurvey) => {
-    setSurvey(latest)
-    setDocument(latest.document)
+    setState((now) => {
+      const written = now.document !== document && now.document !== now.survey.document
+      return { survey: latest, document: written ? now.document : latest.document }
+    })
   }
   if (!changed && saved.revision > survey.revision) adopt(saved)
 
@@ -71,7 +73,9 @@ export function useDraft(project: string, saved: StudioSurvey) {
   return {
     survey,
     document,
-    change: setDocument,
+    change: (next: SurveyDocument) => {
+      setState((now) => ({ ...now, document: next }))
+    },
     changed,
     busy,
     error,

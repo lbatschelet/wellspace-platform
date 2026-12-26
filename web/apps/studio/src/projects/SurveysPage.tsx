@@ -74,7 +74,7 @@ function NewSurvey({ project }: { project: string }) {
   return (
     <Card title={t('New survey')}>
       <ErrorNotice error={create.error} />
-      <NameForm label={t('Title')} button={t('Create survey')} busy={create.busy} onSubmit={create.run} />
+      <NameForm label={t('Title')} button={t('Create survey')} busy={create.busy} onSubmit={create.attempt} />
     </Card>
   )
 }

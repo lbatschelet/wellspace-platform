@@ -4,6 +4,7 @@ import { scaleOf } from '@wellspace/questions'
 import { Link } from 'react-router'
 
 import { useProject } from '../ui/parts'
+import { nameOf } from './document'
 import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
 import { t } from '../words'
@@ -79,7 +80,7 @@ function MarkerCard({ survey, set, writing }: PartProps) {
           <option value="">{t('No question, all markers are grey')}</option>
           {scales.map((question) => (
             <option key={question.key} value={question.key}>
-              {say(question.label) || question.key}
+              {nameOf(question.label, writing.defaultLanguage, question.key)}
             </option>
           ))}
         </Select>
@@ -141,7 +142,7 @@ function OthersCard({ survey, set, writing }: PartProps) {
                     set({ others_answers: { ...others, questions: on ? [...rest, question.key] : rest } })
                   }}
                 >
-                  {question.label[writing.defaultLanguage] ?? question.key}
+                  {nameOf(question.label, writing.defaultLanguage, question.key)}
                 </Choice>
               ))}
             </ChoiceList>

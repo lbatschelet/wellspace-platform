@@ -1597,3 +1597,55 @@ U6:
   file: web/apps/survey/src/usePlace.ts
   change: spot?.position ?
   to: '!spot ?'
+V1:
+- what: What is written while it saves is overwritten
+  file: web/apps/studio/src/editor/useDraft.ts
+  change: 'document: written ? now.document : latest.document'
+  to: 'document: latest.document'
+- what: Leaves without asking
+  file: web/apps/studio/src/editor/useDraft.ts
+  change: changed && currentLocation.pathname !== nextLocation.pathname
+  to: changed && currentLocation.pathname === nextLocation.pathname
+- what: A refused name is gone
+  file: web/apps/studio/src/ui/parts.tsx
+  change: if (worked && props.start === undefined)
+  to: if (props.start === undefined)
+V2:
+- what: Reviewers can write in the survey
+  file: web/apps/studio/src/editor/SurveyPage.tsx
+  change: disabled={!isOwner}
+  to: disabled={false}
+- what: Reviewers can remove people
+  file: web/apps/studio/src/projects/PeoplePage.tsx
+  change: (isOwner || member.id === me.id) &&
+  to: (isOwner || member.id !== me.id) &&
+V3:
+- what: A missing connection is not explained
+  file: web/apps/studio/src/ui/useAction.ts
+  change: if (error.status === 0)
+  to: if (error.status === 1)
+- what: The question hides what went wrong
+  file: web/apps/studio/src/projects/SettingsPage.tsx
+  change: |2-
+                setAsking(false)
+                remove
+  to: '            remove'
+V4:
+- what: The list still shows a project one has left
+  file: web/apps/studio/src/projects/PeoplePage.tsx
+  change: '    { refresh: [] },'
+  to: '    { refresh },'
+- what: A deleted project cannot be brought back yet
+  file: web/apps/studio/src/projects/SettingsPage.tsx
+  change: |2-
+          await navigate('/studio')
+        },
+        { refresh: [] },
+  to: |2-
+          await navigate('/studio')
+        },
+        { refresh: ['projects'] },
+- what: Ignores what somebody else has saved
+  file: web/apps/studio/src/editor/useDraft.ts
+  change: saved.revision > survey.revision
+  to: saved.revision < survey.revision

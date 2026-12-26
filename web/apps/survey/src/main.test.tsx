@@ -1,7 +1,8 @@
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { serve, SURVEY } from '../../../tests/survey-world'
+import { serve } from '../../../tests/server'
+import { SURVEY } from '../../../tests/survey-world'
 import { IDLE_MS } from './kiosk'
 
 vi.mock('@wellspace/viewer', () => ({

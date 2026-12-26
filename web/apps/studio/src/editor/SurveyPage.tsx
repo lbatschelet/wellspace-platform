@@ -7,7 +7,7 @@ import { Link, useParams } from 'react-router'
 import { read } from '../data'
 import { StateBadge } from '../projects/SurveysPage'
 import { ErrorNotice, Page, useProject } from '../ui/parts'
-import { LANGUAGES } from './document'
+import { LANGUAGES, nameOf } from './document'
 import { PublishCard } from './PublishCard'
 import { QuestionnairesSection } from './QuestionnairesSection'
 import { QuestionsSection } from './QuestionsSection'
@@ -47,7 +47,7 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
   const { Section } = SECTIONS[tab]
   return (
     <Page
-      title={document.title[document.default_language] ?? survey.key}
+      title={nameOf(document.title, document.default_language, survey.key)}
       actions={<StateBadge open={survey.open} published={survey.published.length} />}
     >
       <div className="line">

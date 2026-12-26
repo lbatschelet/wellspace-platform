@@ -1,4 +1,12 @@
-import type { Question, Questionnaire, Slot, Station, SurveyDocument } from '@wellspace/api'
+import {
+  type Question,
+  type Questionnaire,
+  type Slot,
+  type Station,
+  type SurveyDocument,
+  type Text,
+  textIn,
+} from '@wellspace/api'
 import { scaleOf } from '@wellspace/questions'
 import { toKey } from '@wellspace/questions/editors'
 import { studioLanguage } from '@wellspace/words'
@@ -10,7 +18,7 @@ const NAMES = new Intl.DisplayNames([studioLanguage()], { type: 'language' })
 /** Languages a survey can have, named in the person's own. */
 export const LANGUAGES = ['de', 'fr', 'it', 'rm', 'en', 'es', 'pt', 'sq', 'tr', 'uk'].map((code) => ({
   code,
-  name: NAMES.of(code) ?? code,
+  name: String(NAMES.of(code)),
 }))
 
 export function newSurvey(title: string): SurveyDocument {
@@ -30,6 +38,11 @@ export function newSurvey(title: string): SurveyDocument {
     marker_question: null,
     palette: 'default',
   }
+}
+
+/** What to call something that has a name in several languages. Its key, as long as it has none. */
+export function nameOf(text: Text, language: string, key: string): string {
+  return textIn(text, language, language) || key
 }
 
 interface Keyed {

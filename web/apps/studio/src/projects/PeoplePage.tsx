@@ -36,9 +36,10 @@ function Members() {
   const remove = useAction(
     async (member: string) => {
       await unwrap(api.DELETE(MEMBER, { params: { path: { project, member } } }))
-      if (member === me.id) void navigate('/studio')
+      if (member === me.id) await navigate('/studio')
     },
-    { refresh },
+    // Everything: whoever leaves must not find the project in their list any more.
+    { refresh: [] },
   )
   return (
     <Card>

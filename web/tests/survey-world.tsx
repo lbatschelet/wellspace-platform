@@ -1,8 +1,10 @@
 import { createApi, type OthersAnswer, type Survey, type Visit } from '../packages/api/src/index.ts'
 import type { CreateViewer, Place, Position, ViewerEvents } from '../packages/viewer/src/index.ts'
-import { act, render, screen } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { vi } from 'vitest'
+
+import { type Reply, serve } from './server'
 
 import type { Address } from '../apps/survey/src/address'
 import { App } from '../apps/survey/src/App'
@@ -66,15 +68,6 @@ export const PLACE: Place = {
   size: { first_view_bytes: 1, total_bytes: 1 },
 }
 
-export interface Asked {
-  method: string
-  path: string
-  body: unknown
-}
-
-/** An answer, a status, a whole response, or null for no connection. */
-type Reply = ((asked: Asked) => unknown) | number | Response | null
-
 /** `replies` maps "METHOD end-of-path" to what the server says. */
 export interface Setup {
   survey?: Partial<Survey>
@@ -83,33 +76,6 @@ export interface Setup {
   address?: Partial<Address> | null
   replies?: Record<string, Reply>
   place?: Partial<Place> | 'broken'
-}
-
-/** The button in the dialog on top, where several dialogs have one of that name. */
-export function inFront(name: string): HTMLElement {
-  const button = screen.getAllByRole('button', { name }).at(-1)
-  if (!button) throw new Error('unreachable: getAll finds at least one')
-  return button
-}
-
-export function serve(replies: Record<string, Reply>): Asked[] {
-  const asked: Asked[] = []
-  vi.stubGlobal('fetch', async (request: Request) => {
-    const path = new URL(request.url).pathname
-    const text = await request.text()
-    const one = { method: request.method, path, body: text ? (JSON.parse(text) as unknown) : null }
-    asked.push(one)
-    const found = Object.entries(replies).find(([key]) => {
-      const [method, end = ''] = key.split(' ')
-      return method === request.method && new RegExp(`${end}$`).test(path)
-    })
-    const reply = found ? found[1] : 404
-    if (reply === null) throw new TypeError('no connection')
-    if (reply instanceof Response) return reply
-    if (typeof reply === 'number') return new Response('{}', { status: reply })
-    return new Response(JSON.stringify(reply(one)), { status: 200 })
-  })
-  return asked
 }
 
 /** The 3D view, seen from the app: what it was told, and what a person does in it. */

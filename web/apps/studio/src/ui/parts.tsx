@@ -11,24 +11,27 @@ export function ErrorNotice({ error }: { error: string | null }) {
   return error ? <Notice kind="error">{error}</Notice> : null
 }
 
-/** A form with one text field, for creating or renaming something. */
+/** A form with one text field, for creating or renaming something. Keeps the text if that did not work. */
 export function NameForm(props: {
   label: string
   button: string
   start?: string
   mayBeEmpty?: boolean
   busy: boolean
-  onSubmit: (name: string) => void
+  onSubmit: (name: string) => Promise<boolean> | undefined
 }) {
   const [name, setName] = useState(props.start ?? '')
   const complete = props.mayBeEmpty === true || name.trim() !== ''
+  const submit = async () => {
+    const worked = (await props.onSubmit(name.trim())) ?? true
+    if (worked && props.start === undefined) setName('')
+  }
   return (
     <form
       className="name-form"
       onSubmit={(event) => {
         event.preventDefault()
-        props.onSubmit(name.trim())
-        if (props.start === undefined) setName('')
+        void submit()
       }}
     >
       <Field label={props.label}>

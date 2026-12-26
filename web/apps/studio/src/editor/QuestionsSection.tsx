@@ -4,7 +4,7 @@ import { LocalText, QUESTION_TYPES, toKey } from '@wellspace/questions/editors'
 import { useState } from 'react'
 
 import { NameForm } from '../ui/parts'
-import { keysOf, replaced, withoutQuestion, withQuestion } from './document'
+import { keysOf, nameOf, replaced, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
 import type { SectionProps } from './section'
 import { t } from '../words'
@@ -16,7 +16,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
   const [open, setOpen] = useState<string | null>(null)
   const [type, setType] = useState<Type | null>(null)
   const question = survey.questions.find((entry) => entry.key === open)
-  const nameOf = (entry: Question) => entry.label[writing.defaultLanguage] ?? entry.key
+  const titleOf = (entry: Question) => nameOf(entry.label, writing.defaultLanguage, entry.key)
 
   const add = (chosen: Type, label: string) => {
     const key = toKey(label, keysOf(survey.questions))
@@ -39,7 +39,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
                 setOpen(entry.key)
               }}
             >
-              {nameOf(entry)}
+              {titleOf(entry)}
             </button>
             <Badge>{QUESTION_TYPES[entry.type].name}</Badge>
             {entry.retired && <Badge kind="warning">{t('Retired')}</Badge>}
@@ -85,7 +85,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
         <QuestionDialog
           question={question}
           writing={writing}
-          title={nameOf(question)}
+          title={titleOf(question)}
           onChange={(changed) => {
             onChange({ ...survey, questions: replaced(survey.questions, changed) })
           }}

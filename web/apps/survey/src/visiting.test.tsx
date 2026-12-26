@@ -2,19 +2,10 @@ import type { OthersAnswer } from '@wellspace/api'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { inFront } from '../../../tests/in-front'
 import { later } from '../../../tests/later'
-import {
-  fakeViewer,
-  inFront,
-  open,
-  PLACE,
-  serve,
-  type Setup,
-  SPOT,
-  SURVEY,
-  VISIT,
-  words,
-} from '../../../tests/survey-world'
+import { serve } from '../../../tests/server'
+import { fakeViewer, open, PLACE, type Setup, SPOT, SURVEY, VISIT, words } from '../../../tests/survey-world'
 import { wordsFor } from './words'
 
 const button = (name: string) => screen.getByRole('button', { name })

@@ -14,7 +14,7 @@ import {
 import { moved } from '@wellspace/questions/editors'
 
 import { NameForm } from '../ui/parts'
-import { newQuestionnaire, replaced, slotQuestions } from './document'
+import { nameOf, newQuestionnaire, replaced, slotQuestions } from './document'
 import { Preview } from './Preview'
 import type { SectionProps } from './section'
 import { t } from '../words'
@@ -127,12 +127,12 @@ interface SlotListProps {
 function SlotList({ survey, slots, language, onChange }: SlotListProps) {
   const used = new Set(slots.flatMap(slotQuestions))
   const free = survey.questions.filter((question) => !question.retired && !used.has(question.key))
-  const nameOf = (question: Question) => question.label[language] ?? question.key
+  const titleOf = (question: Question) => nameOf(question.label, language, question.key)
   const items = slots.map((slot, index) => {
     const own = survey.questions.filter((question) => slotQuestions(slot).includes(question.key))
     const name =
       slot.kind === 'fixed'
-        ? own.map(nameOf).join()
+        ? own.map(titleOf).join()
         : t('Random draw from {count} questions', { count: own.length })
     const change = (changed: Slot) => {
       onChange(slots.map((other, position) => (position === index ? changed : other)))
@@ -166,7 +166,7 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
             />
           </div>
           {slot.kind === 'pool' && (
-            <PoolEditor slot={slot} questions={[...own, ...free]} nameOf={nameOf} onChange={change} />
+            <PoolEditor slot={slot} questions={[...own, ...free]} titleOf={titleOf} onChange={change} />
           )}
         </div>
       ),
@@ -191,7 +191,7 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
           <option value="">{t('Add a question …')}</option>
           {free.map((question) => (
             <option key={question.key} value={question.key}>
-              {nameOf(question)}
+              {titleOf(question)}
             </option>
           ))}
         </Select>
@@ -214,11 +214,11 @@ function SlotList({ survey, slots, language, onChange }: SlotListProps) {
 interface PoolEditorProps {
   slot: Extract<Slot, { kind: 'pool' }>
   questions: Question[]
-  nameOf: (question: Question) => string
+  titleOf: (question: Question) => string
   onChange: (slot: Slot) => void
 }
 
-function PoolEditor({ slot, questions, nameOf, onChange }: PoolEditorProps) {
+function PoolEditor({ slot, questions, titleOf, onChange }: PoolEditorProps) {
   return (
     <>
       <Field label={t('How many are asked')}>
@@ -245,7 +245,7 @@ function PoolEditor({ slot, questions, nameOf, onChange }: PoolEditorProps) {
               onChange({ ...slot, questions: on ? [...rest, question.key] : rest })
             }}
           >
-            {nameOf(question)}
+            {titleOf(question)}
           </Choice>
         ))}
       </ChoiceList>

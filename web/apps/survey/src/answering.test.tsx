@@ -2,7 +2,8 @@ import type { Question } from '@wellspace/api'
 import { screen, waitFor, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
-import { inFront, open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
+import { inFront } from '../../../tests/in-front'
+import { open, type Setup, SPOT, SURVEY, words } from '../../../tests/survey-world'
 
 const WAITING = { others_shown: true, others_need_approval: true }
 
@@ -41,6 +42,7 @@ it('[U1] leads from a spot on the map to a saved answer, and says so', async () 
     {
       method: 'PUT',
       path: expect.stringMatching(/^\/api\/survey\/heat\/submissions\/[0-9a-f-]{36}$/) as string,
+      query: {},
       body: {
         visit: 'visit-1',
         position: SPOT,

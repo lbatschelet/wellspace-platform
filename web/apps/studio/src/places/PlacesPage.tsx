@@ -46,7 +46,12 @@ export function PlacesPage() {
       {project.isOwner && (
         <Card title={t('New place')}>
           <ErrorNotice error={create.error} />
-          <NameForm label={t('Name')} button={t('Create place')} busy={create.busy} onSubmit={create.run} />
+          <NameForm
+            label={t('Name')}
+            button={t('Create place')}
+            busy={create.busy}
+            onSubmit={create.attempt}
+          />
         </Card>
       )}
     </Page>
