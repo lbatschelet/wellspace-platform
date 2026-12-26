@@ -5,6 +5,7 @@ always walking to the highest neighbour."""
 
 import numpy as np
 
+from wellspace_worker.area.grids import around, filled, lowest
 from wellspace_worker.area.scans import GROUND, PLANTS, Scan
 from wellspace_worker.scene import Floats, Ints
 
@@ -24,7 +25,6 @@ BELL /= BELL.sum()
 """Weights of the surroundings, over 3 m to each side. They even out single branches: otherwise a large crown
 would become several trees."""
 NEIGHBOURS = np.array([(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
-SIDES = np.array([(0, 1), (0, -1), (1, 0), (-1, 0)])
 
 
 def find_trees(scan: Scan) -> Floats:
@@ -66,14 +66,7 @@ def _measure(places: Ints, heights: Floats, ground: Floats) -> list[Floats]:
 def _ground(squares: Ints, scan: Scan) -> Floats:
     """The lowest point of the ground in every square. Gaps, as under houses, are filled from their edges."""
     hit = scan.kinds == GROUND
-    ground = np.full(squares.max(axis=0) + 1, np.inf)
-    np.minimum.at(ground, tuple(squares[hit].T), scan.positions[hit, 2])
-    while np.isinf(ground).any():
-        sides = _around(ground, SIDES)
-        known = np.isfinite(sides)
-        reached = np.isinf(ground) & known.any(axis=0)
-        ground[reached] = np.where(known, sides, 0).sum(axis=0)[reached] / known.sum(axis=0)[reached]
-    return ground
+    return filled(lowest(squares[hit], scan.positions[hit, 2], squares.max(axis=0) + 1))
 
 
 def _smooth(heights: Floats) -> Floats:
@@ -86,16 +79,8 @@ def _tops(heights: Floats) -> Ints:
     """For every cell the number of the cell on top of its hill.
 
     Among equally high neighbours the first one counts, so nobody walks in circles."""
-    steps = NEIGHBOURS[np.nanargmax(_around(heights, NEIGHBOURS), axis=0)]
+    steps = NEIGHBOURS[np.nanargmax(around(heights, NEIGHBOURS), axis=0)]
     to = (np.arange(heights.size).reshape(heights.shape) + steps @ [heights.shape[1], 1]).ravel()
     while (to[to] != to).any():
         to = to[to]
     return np.asarray(to.reshape(heights.shape))
-
-
-def _around(values: Floats, steps: Ints) -> Floats:
-    """The values of the neighbours in these directions, stacked. Beyond the edge there is no number."""
-    rows, columns = values.shape
-    padded = np.full((rows + 2, columns + 2), np.nan)
-    padded[1:-1, 1:-1] = values
-    return np.stack([padded[1 + i :, 1 + j :][:rows, :columns] for i, j in steps])

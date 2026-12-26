@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from uuid import UUID
 
     from wellspace.answers.contract import Answer, Shelf, Submission
+    from wellspace.places.contract import Shade
     from wellspace.projects.contract import Access
     from wellspace.questiontypes.contract import Cell, Question
     from wellspace.surveys.contract import Survey, SurveyDocument, Version
@@ -29,6 +30,12 @@ FORMAT = 1
 SWISS_TIME = ZoneInfo("Europe/Zurich")
 _NO_VALUE: dict[str, Cell] = {"": None}
 
+SHADE = (
+    "Computed for the spot at the time the answer was saved, as if the sky was clear. Not what the person "
+    "felt. sun, house (in the shade of a house), tree (in the shade of a tree, counted as if it had leaves "
+    "all year), uncertain (a step to the side changes the result), low_sun (sun lower than 10 degrees), "
+    "night, or unknown (no laser scan of the place)"
+)
 BASE_COLUMNS = {
     "format": "Version of this file format",
     "selection": "Which submissions this file contains: all, or only those with this status",
@@ -48,6 +55,10 @@ BASE_COLUMNS = {
     "approval": "Whether other participants may see it: waiting, approved or rejected",
     "set_aside": "1 if a project owner set it aside from the analysis, otherwise 0",
     "set_aside_reason": "Why it was set aside",
+    "shade": SHADE,
+    "shade_share": "Part of the spots within 2 metres that lay in the shade, from 0 to 1",
+    "sun_height": "Height of the sun above the horizon, degrees",
+    "shade_scan_year": "Year in which houses and trees were measured",
 }
 STATES = "not_shown, skipped (shown but not answered), untouched (slider left alone) or answered"
 QUESTION_COLUMNS = {
@@ -86,7 +97,18 @@ class _Export:
         self.submissions = answers.submissions(who, survey.id, shelf)
         self.versions = {version.id: version for version in surveys.versions(who, survey.id)}
         self.places = places.versions({version.place for version in self.versions.values()})
+        self.shades = self._shades()
         self.questions = self._questions()
+
+    def _shades(self) -> dict[UUID, Shade]:
+        """All of one place together: its heights are read only once."""
+        groups: dict[UUID, list[Submission]] = {}
+        for submission in self.submissions:
+            groups.setdefault(self.version(submission).place, []).append(submission)
+        found: dict[UUID, Shade] = {}
+        for place, group in groups.items():
+            found |= places.shades(place, {s.id: (s.position, s.created_at) for s in group})
+        return found
 
     def _questions(self) -> dict[str, list[str]]:
         """Every question ever published with all parts it ever had, in order of first appearance."""
@@ -104,7 +126,7 @@ class _Export:
         return self.version(submission).document
 
     def base(self, submission: Submission) -> list[Cell]:
-        version = self.version(submission)
+        version, shade = self.version(submission), self.shades[submission.id]
         return [
             FORMAT,
             self.shelf,
@@ -124,6 +146,10 @@ class _Export:
             submission.approval,
             int(submission.set_aside is not None),
             submission.set_aside or "",
+            shade.kind,
+            None if shade.share is None else round(shade.share, 2),
+            round(shade.sun_height, 1),
+            shade.scanned,
         ]
 
     def per_submission(self) -> bytes:

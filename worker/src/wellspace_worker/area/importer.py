@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import numpy as np
 
-from wellspace_worker.area import crowns, photo, scans, sheets, terrain, tiles3d
+from wellspace_worker.area import crowns, photo, scans, sheets, skyline, terrain, tiles3d
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.sheets import Layer, Sheet
 from wellspace_worker.area.tree import trees
@@ -17,8 +17,8 @@ from wellspace_worker.model import Imported
 from wellspace_worker.place_write import Description
 from wellspace_worker.problems import Failed, Refused
 from wellspace_worker.scene import Floats, Material, Part, Scene
+from wellspace_worker.shade_map import ShadeMap
 
-CROWN_M = 10.0
 EDITION = re.compile(r"/(\d{4})(\d{2})(\d{2})/")
 
 
@@ -32,6 +32,7 @@ class Collected:
     photo: Material | None = None
     buildings: list[Part] = field(default_factory=list)
     trees: Floats | None = None
+    shade_map: ShadeMap | None = None
     contributions: list["Contribution"] = field(default_factory=list)
 
     def wants(self, building: Floats) -> bool:
@@ -54,7 +55,8 @@ def import_area(task: dict[str, Any], transport: httpx.BaseTransport | None = No
             READERS[layer.reader](fetcher, layer, collected)
     origin, scene = _assemble(collected)
     ring = [(float(e), float(n)) for e, n in boundary]
-    return Imported(scene, Description(origin, ring, _credits(collected.contributions)), 0)
+    owners = _credits(collected.contributions)
+    return Imported(scene, Description(origin, ring, owners, shade_map=collected.shade_map), 0)
 
 
 def check_size(sheet: Sheet, boundary: Floats) -> None:
@@ -132,13 +134,14 @@ def _read_buildings(fetcher: Fetcher, layer: Layer, collected: Collected) -> Non
 
 
 def _read_scanned_trees(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
-    window = collected.window
-    # A little more than needed, so that crowns at the edge are whole.
-    scan = scans.read_scan(fetcher, layer.address, layer.options["metres_per_point"], window.wider(CROWN_M))
+    window, around = collected.window, collected.window.wider(skyline.REACH_M)
+    # More than the trees need: houses around the place throw shade too.
+    scan = scans.read_scan(fetcher, layer.address, layer.options["metres_per_point"], around)
     if scan is None:
         return
     found = crowns.find_trees(scan)
     collected.trees = found[window.holds(found)]
+    collected.shade_map = skyline.shade_map(scan, around)
     collected.contributions.append(Contribution(layer, scan.date))
 
 

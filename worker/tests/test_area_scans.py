@@ -248,7 +248,7 @@ class WithScan(Service):
         return super().handle_request(request)
 
 
-@pytest.mark.promise("E4", "E8")
+@pytest.mark.promise("E4", "E8", "E9")
 def test_scanned_trees_take_the_place_of_the_listed_ones(coarse_ground: None) -> None:
     """One tree stands inside, one at the edge of the window, and one a little outside. A fourth can only be
     seen in more detail than we ask for."""
@@ -274,6 +274,11 @@ def test_scanned_trees_take_the_place_of_the_listed_ones(coarse_ground: None) ->
     (credit,) = imported.description.credits
     assert credit["text"] == "© swisstopo (terrain 2025, aerial image 2025, buildings 2026, trees 2024)"
     assert not any("vegetation" in url for url in service.asked)
+    heights = imported.description.shade_map
+    assert heights is not None
+    # 40 m around the boundary are drawn, and 100 m more count for shade.
+    assert (heights.west, heights.south, heights.solid.shape) == (2681440, 1249010, (630, 650))
+    assert np.nanmax(heights.highest_leaf) == pytest.approx(413, abs=0.1)
 
 
 @pytest.mark.promise("E8")

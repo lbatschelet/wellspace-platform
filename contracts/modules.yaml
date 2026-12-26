@@ -228,6 +228,12 @@ places:
     newest_ready: {text: The version that new surveys use. Nothing if none is ready}
     versions: {text: "Several versions by their number, in one question to the database"}
     boundary: {text: The corners of the area of a version}
+    Shade: {text: "Whether a spot lay in the sun at a moment, if the sky was clear"}
+    Shade.kind: {text: "Sun, shade of a house, shade of a tree, uncertain, sun too low, night, or unknown"}
+    Shade.share: {text: "How much of the closest surroundings lay in the shade, from 0 to 1"}
+    Shade.sun_height: {text: How high the sun stood in degrees}
+    Shade.scanned: {text: "The year in which houses and trees were measured, nothing if they were not"}
+    shades: {text: "The shade at several spots and moments in one version"}
     unlock: {text: "Opens the project that a version belongs to, and names it"}
     locate: {text: Where a file of a finished version lies on the disk}
     erase: {text: Removes the places of a deleted project with their files}
@@ -241,6 +247,8 @@ places:
     L7: {text: Whoever asks for a file opens the project it belongs to and no other}
     L8: {text: "Erased places leave no files behind, and places that stay lose none"}
     L9: {text: "Lists take the same number of questions to the database, however long they are"}
+    L10: {text: "The sun stands where astronomers say, to a tenth of a degree, seen from the Swiss grid"}
+    L11: {text: "The same spot, moment and version always give the same shade"}
 surveys:
   offers:
     SurveyDocument: {text: A whole survey as its owner writes it}
@@ -461,6 +469,7 @@ worker/place_write:
     Description.boundary: {text: Where markers can be set}
     Description.credits: {text: Whom the data belongs to}
     Description.floors: {text: The floors of a building}
+    Description.shade_map: {text: "Heights of houses and crowns, if a laser scan showed them"}
     Written: {text: What was written}
     Written.place: {text: The description of the finished place}
     Written.triangles: {text: How many triangles it has}
