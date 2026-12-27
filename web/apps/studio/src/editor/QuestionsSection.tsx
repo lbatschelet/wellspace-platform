@@ -8,7 +8,7 @@ import { StoredPicture } from '../pictures/StoredPicture'
 import { NameForm } from '../ui/parts'
 import { keysOf, nameOf, withChanged, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
-import type { SectionProps } from './section'
+import type { QuestionsProps, SectionProps } from './section'
 import { t } from '../words'
 
 type Type = Question['type']
@@ -16,8 +16,7 @@ type Type = Question['type']
 const PICTURES = { Upload: PictureUpload, Stored: StoredPicture }
 
 /** The project's questions. A questionnaire decides which of them are asked where. */
-export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
-  const [open, setOpen] = useState<string | null>(null)
+export function QuestionsSection({ survey, onChange, writing, open, onOpen }: QuestionsProps) {
   const [type, setType] = useState<Type | null>(null)
   const question = survey.questions.find((entry) => entry.key === open)
   const titleOf = (entry: Question) => nameOf(entry.label, writing.defaultLanguage, entry.key)
@@ -26,7 +25,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
     const key = toKey(label, keysOf(survey.questions))
     onChange(withQuestion(survey, QUESTION_TYPES[chosen].create(key, { [writing.defaultLanguage]: label })))
     setType(null)
-    setOpen(key)
+    onOpen(key)
   }
   return (
     <>
@@ -40,7 +39,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
               type="button"
               className="line-main"
               onClick={() => {
-                setOpen(entry.key)
+                onOpen(entry.key)
               }}
             >
               {titleOf(entry)}
@@ -96,10 +95,9 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
           }}
           onDelete={() => {
             onChange(withoutQuestion(survey, question.key))
-            setOpen(null)
           }}
           onClose={() => {
-            setOpen(null)
+            onOpen(null)
           }}
         />
       )}

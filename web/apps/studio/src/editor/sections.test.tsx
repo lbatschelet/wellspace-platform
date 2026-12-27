@@ -91,6 +91,7 @@ it('[V5] deletes one question, and only that one', async () => {
   await user.click(dialog().getByRole('button', { name: 'Close' }))
   await user.click(button('Wunsch'))
   await user.click(button('Delete'))
+  expect(screen.queryByRole('dialog')).toBeNull()
   const { questions, questionnaires } = await saved()
   expect(questions.map(({ key }) => key)).toEqual(['mood', 'why'])
   expect(questionnaires[0]?.slots).toMatchObject([{ question: 'mood' }, { question: 'why' }])
