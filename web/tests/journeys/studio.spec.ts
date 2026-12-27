@@ -188,6 +188,25 @@ test('unsaved work is not lost by a wrong click', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Title (de)' })).toHaveValue('Something else')
 })
 
+test('every page of a project fits on a phone', async ({ page }) => {
+  await signIn(page)
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
+  const fits = async (heading: string) => {
+    await expect(page.getByRole('heading', { name: heading, exact: true, level: 1 })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), heading).toBeLessThanOrEqual(360)
+  }
+  await fits('Surveys')
+  await page.getByRole('link', { name: 'Edit survey' }).click()
+  await fits('Hitze am Turbinenplatz')
+  await page.getByRole('link', { name: 'See answers' }).click()
+  await fits('Answers')
+  for (const name of ['Places', 'App texts', 'People', 'Changes', 'Settings']) {
+    await page.getByRole('link', { name, exact: true }).click()
+    await fits(name)
+  }
+})
+
 test('two people cannot overwrite each other', async ({ page, context }) => {
   await signIn(page)
   await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
