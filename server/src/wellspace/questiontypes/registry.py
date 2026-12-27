@@ -10,6 +10,7 @@ from wellspace.questiontypes.influence import InfluenceQuestion
 from wellspace.questiontypes.photo import PhotoQuestion
 from wellspace.questiontypes.ranking import RankingQuestion
 from wellspace.questiontypes.slider import SliderQuestion
+from wellspace.questiontypes.spots import SpotsQuestion
 from wellspace.questiontypes.steps import StepsQuestion
 from wellspace.questiontypes.text import TextQuestion
 from wellspace.questiontypes.voice import VoiceQuestion
@@ -21,6 +22,7 @@ Question = Annotated[
     | ChoiceQuestion
     | InfluenceQuestion
     | RankingQuestion
+    | SpotsQuestion
     | TextQuestion
     | PhotoQuestion
     | VoiceQuestion,

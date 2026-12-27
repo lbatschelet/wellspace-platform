@@ -158,8 +158,12 @@ A10:
 A11:
 - what: Outside is taken
   file: server/src/wellspace/answers/services.py
-  change: '    if not geometry.contains(boundary, (new.position.e, new.position.n)):'
+  change: '    if _outside(boundary, [new.position]):'
   to: '    if False:'
+- what: A spot outside is taken as an answer
+  file: server/src/wellspace/answers/services.py
+  change: _outside(boundary, questions[key].spots(row.value))
+  to: 'False'
 A12:
 - what: Answers can be changed in the database
   file: server/src/wellspace/answers/migrations/0002_protect_answers.py
@@ -994,6 +998,10 @@ Q2:
   file: server/src/wellspace/questiontypes/ranking.py
   change: 'if len(answer.ranking) != self.places:'
   to: 'if len(answer.ranking) > self.places:'
+- what: More spots than asked for are taken
+  file: server/src/wellspace/questiontypes/spots.py
+  change: 'if not 1 <= len(given) <= self.most:'
+  to: 'if not 1 <= len(given):'
 - what: A statement no longer asked is answered
   file: server/src/wellspace/questiontypes/block.py
   change: for statement in self.statements if not statement.retired}

@@ -335,6 +335,42 @@
     "fr": "Touche l’échelle",
     "it": "Tocca la scala"
   },
+  "spotsAnother": {
+    "de": "Weitere Stelle zeigen",
+    "en": "Point at another spot",
+    "fr": "Montrer un autre endroit",
+    "it": "Indica un altro punto"
+  },
+  "spotsMost": {
+    "de": "Du kannst bis zu {n} Stellen zeigen.",
+    "en": "You can point at up to {n} spots.",
+    "fr": "Tu peux montrer jusqu’à {n} endroits.",
+    "it": "Puoi indicare fino a {n} punti."
+  },
+  "spotsName": {
+    "de": "Stelle {n}",
+    "en": "Spot {n}",
+    "fr": "Endroit {n}",
+    "it": "Punto {n}"
+  },
+  "spotsPoint": {
+    "de": "Stelle auf der Karte zeigen",
+    "en": "Point at a spot on the map",
+    "fr": "Montrer un endroit sur la carte",
+    "it": "Indica un punto sulla mappa"
+  },
+  "spotsRemove": {
+    "de": "Stelle {n} entfernen",
+    "en": "Remove spot {n}",
+    "fr": "Enlever l’endroit {n}",
+    "it": "Togli il punto {n}"
+  },
+  "spotsWhy": {
+    "de": "Warum diese Stelle?",
+    "en": "Why this spot?",
+    "fr": "Pourquoi cet endroit ?",
+    "it": "Perché questo punto?"
+  },
   "start": {
     "de": "Los geht’s",
     "en": "Let’s go",

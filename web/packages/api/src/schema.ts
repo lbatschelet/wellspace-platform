@@ -1947,6 +1947,58 @@ export interface components {
       type: 'slider'
     }
     /**
+     * SpotsQuestion
+     * @description Point at one or more spots in the 3D place, and say of each why.
+     */
+    SpotsQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 500
+       */
+      max_length: number
+      /**
+       * Most
+       * @default 3
+       */
+      most: number
+      /**
+       * Reasons
+       * @default true
+       */
+      reasons: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'spots'
+    }
+    /**
      * Station
      * @description A spot with its own link and QR code.
      */
@@ -2160,6 +2212,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
+        | components['schemas']['SpotsQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2214,6 +2267,7 @@ export interface components {
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
+        | components['schemas']['SpotsQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2394,6 +2448,24 @@ export interface components {
           [key: string]: string
         }
         sliderHint: {
+          [key: string]: string
+        }
+        spotsAnother: {
+          [key: string]: string
+        }
+        spotsMost: {
+          [key: string]: string
+        }
+        spotsName: {
+          [key: string]: string
+        }
+        spotsPoint: {
+          [key: string]: string
+        }
+        spotsRemove: {
+          [key: string]: string
+        }
+        spotsWhy: {
           [key: string]: string
         }
         start: {

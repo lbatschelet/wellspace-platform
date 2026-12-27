@@ -39,4 +39,7 @@ BLOCK = make(type="block", options=OPTIONS, statements=STATEMENTS)
 MIXED = make(type="block", options=OPTIONS, statements=STATEMENTS, random=True, unsure={"de": "Weiss nicht"})
 RANKING = make(type="ranking", options=OPTIONS, places=2)
 MIXED_RANKING = make(type="ranking", options=OPTIONS, places=1, random=True)
-ALL = [RANKING, MIXED_RANKING, SLIDER, STEPS, UNSURE, BLOCK, MIXED, ONE, MANY, INFLUENCE, TEXT, PHOTO, VOICE]
+SPOTS = make(type="spots", most=2, max_length=20)
+BARE_SPOTS = make(type="spots", most=1, reasons=False)
+CHOSEN = [STEPS, UNSURE, BLOCK, MIXED, ONE, MANY, INFLUENCE, RANKING, MIXED_RANKING]
+ALL = [SLIDER, *CHOSEN, SPOTS, BARE_SPOTS, TEXT, PHOTO, VOICE]

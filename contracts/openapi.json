@@ -2198,6 +2198,79 @@
         "title": "SliderQuestion",
         "type": "object"
       },
+      "SpotsQuestion": {
+        "additionalProperties": false,
+        "description": "Point at one or more spots in the 3D place, and say of each why.",
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "max_length": {
+            "default": 500,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "most": {
+            "default": 3,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Most",
+            "type": "integer"
+          },
+          "reasons": {
+            "default": true,
+            "title": "Reasons",
+            "type": "boolean"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "spots",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "SpotsQuestion",
+        "type": "object"
+      },
       "Station": {
         "additionalProperties": false,
         "description": "A spot with its own link and QR code.",
@@ -2659,6 +2732,7 @@
                   "photo": "#/components/schemas/PhotoQuestion",
                   "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
+                  "spots": "#/components/schemas/SpotsQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion",
                   "voice": "#/components/schemas/VoiceQuestion"
@@ -2683,6 +2757,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/RankingQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SpotsQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
@@ -2806,6 +2883,7 @@
                   "photo": "#/components/schemas/PhotoQuestion",
                   "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
+                  "spots": "#/components/schemas/SpotsQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion",
                   "voice": "#/components/schemas/VoiceQuestion"
@@ -2830,6 +2908,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/RankingQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SpotsQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
@@ -3204,6 +3285,42 @@
                 },
                 "type": "object"
               },
+              "spotsAnother": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "spotsMost": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "spotsName": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "spotsPoint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "spotsRemove": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "spotsWhy": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
               "start": {
                 "additionalProperties": {
                   "type": "string"
@@ -3358,6 +3475,12 @@
               "savedWaiting",
               "saving",
               "sliderHint",
+              "spotsAnother",
+              "spotsMost",
+              "spotsName",
+              "spotsPoint",
+              "spotsRemove",
+              "spotsWhy",
               "start",
               "takeBack",
               "takeBackText",

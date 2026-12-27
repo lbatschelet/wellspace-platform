@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field, JsonValue
 
 from wellspace.common.errors import Problem
+from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict, Text
 
 Cell = str | int | float | None
@@ -71,6 +72,10 @@ class BaseQuestion(Strict, ABC):
 
     def files(self, _value: JsonValue) -> list[UUID]:
         """The numbers of the files that a stored answer names."""
+        return []
+
+    def spots(self, _value: JsonValue) -> list[Position]:
+        """The spots that a stored answer points at. They must lie in the area of the survey."""
         return []
 
     def for_others(self, value: JsonValue) -> JsonValue:
