@@ -154,6 +154,7 @@ export const N_TO_Z = {
     'Die Knöpfe, Hinweise und Meldungen, mit denen jede Umfrage beginnt.',
   'Tap {n} answers one after the other, place 1 first. Tap again to take one back.':
     'Tippe {n} Antworten der Reihe nach an, Platz 1 zuerst. Nochmals tippen nimmt eine zurück.',
+  'Take {name} out of this project?': '{name} aus diesem Projekt entfernen?',
   'Tap the scale': 'Tippe auf die Skala',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',
@@ -163,6 +164,8 @@ export const N_TO_Z = {
     'Die erste ist am wenigsten mit der Farbe deines Projekts zu verwechseln.',
   'The microphone is blocked. Allow it in the browser, or write instead.':
     'Das Mikrofon ist gesperrt. Erlaube es im Browser, oder schreibe stattdessen.',
+  'The model is larger than {most} MB. Export it with fewer details.':
+    'Das Modell ist grösser als {most} MB. Exportiere es mit weniger Details.',
   'The owners have not created one yet.': 'Die Projektleitung hat noch keine angelegt.',
   'The photo could not be read.': 'Das Foto liess sich nicht lesen.',
   'The photo is being prepared.': 'Das Foto wird vorbereitet.',
@@ -184,6 +187,8 @@ export const N_TO_Z = {
     'Sie bekommt ein eigenes Konto und kann Projekte anlegen.',
   'They stay in the download, marked with your reason. You can undo this at any time.':
     'Sie bleiben im Download, mit deinem Grund vermerkt. Du kannst das jederzeit zurücknehmen.',
+  'They no longer see its surveys and answers. You can invite them again at any time.':
+    'Die Person sieht die Umfragen und Antworten nicht mehr. Du kannst sie jederzeit wieder einladen.',
   'This browser cannot use passkeys. Try a newer one, or another device.':
     'Dieser Browser kennt keine Passkeys. Versuche es mit einem neueren oder auf einem anderen Gerät.',
   'This invitation is no longer valid': 'Diese Einladung gilt nicht mehr',
@@ -203,6 +208,7 @@ export const N_TO_Z = {
   'Use these colours': 'Diese Farben verwenden',
   'Use this spot and view': 'Stelle und Ansicht übernehmen',
   'Used where a translation is missing.': 'Gilt, wo eine Übersetzung fehlt.',
+  'Version {n}': 'Version {n}',
   'Version {n}, {time}': 'Version {n}, {time}',
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
@@ -228,6 +234,8 @@ export const N_TO_Z = {
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',
+  'You no longer see its surveys and answers until someone invites you again.':
+    'Du siehst seine Umfragen und Antworten erst wieder, wenn dich jemand neu einlädt.',
   'You sign in with a passkey instead of a password. Your device or password manager keeps it and asks for your face, your finger or a code.':
     'Du meldest dich mit einem Passkey statt mit einem Passwort an. Dein Gerät oder dein Passwortmanager bewahrt ihn auf und fragt nach deinem Gesicht, deinem Finger oder einem Code.',
   'Your account': 'Dein Konto',

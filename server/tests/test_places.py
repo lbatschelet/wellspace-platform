@@ -145,6 +145,11 @@ def test_a_file_that_is_no_model_is_refused(world: World, place: UUID, settings:
             places.start_import(world.access, place, MODEL, upload)
         assert [problem.code for problem in refused.value.problems] == [code]
     assert not (files.job(uuid4()).parent).exists()
+    settings.MAX_MODEL_BYTES = 2_000_000
+    with pytest.raises(RefusedError) as refused:
+        places.start_import(world.access, place, MODEL, glb(b"glTF" + bytes(2_000_000)))
+    [problem] = refused.value.problems
+    assert (problem.where, "larger than 2 MB" in problem.message) == ("file", True)
     assert places.start_import(world.access, place, MODEL, glb()).kind == "model"
 
 

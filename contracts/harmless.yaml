@@ -296,3 +296,7 @@
   change: if (typeof result !== 'string') return undefined
   to: if (false) return undefined
   because: A finished answer is no name of a problem, so there are no words for it either. The line is there for the compiler.
+- file: web/apps/studio/src/places/ModelForm.tsx
+  change: "props.onChange(event.target.files?.[0] ?? null)"
+  to: "props.onChange(event.target.files[0] ?? null)"
+  because: A field for files always has a list. Only the types do not know it.

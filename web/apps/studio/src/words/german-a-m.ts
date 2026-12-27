@@ -1,7 +1,7 @@
 /** The studio in German, English texts from A to M. */
 export const A_TO_M = {
-  'A GLB file of at most 30 MB. Most 3D programs export it as “glTF binary”.':
-    'Eine GLB-Datei bis 30 MB. Die meisten 3D-Programme exportieren sie als «glTF binary».',
+  'A GLB file of at most {most} MB. Most 3D programs export it as “glTF binary”.':
+    'Eine GLB-Datei bis {most} MB. Die meisten 3D-Programme exportieren sie als «glTF binary».',
   'A colour of your own': 'Eine eigene Farbe',
   'A place is where people leave their answers: an area on the official map, or your own 3D model.':
     'An einem Ort geben die Leute ihre Antworten ab. Er ist ein Ausschnitt der amtlichen Karte oder ein eigenes 3D-Modell.',
@@ -148,6 +148,7 @@ export const A_TO_M = {
   Languages: 'Sprachen',
   Leave: 'Verlassen',
   'Leave these answers out of the analysis?': 'Diese Antworten aus der Auswertung nehmen?',
+  'Leave this project?': 'Dieses Projekt verlassen?',
   'Leave without saving': 'Ohne Speichern verlassen',
   'Leave without saving?': 'Ohne Speichern verlassen?',
   'Let someone in again who lost their passkey, or switch an account off.':

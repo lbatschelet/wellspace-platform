@@ -180,6 +180,7 @@ def test_the_same_job_twice_gives_one_result(client: Client, world: World, place
 def test_a_refused_upload_says_what_to_fix(
     world: World, place: UUID, settings: Settings, content: bytes, task: Any, code: str
 ) -> None:
+    assert settings.MAX_MODEL_BYTES == 100_000_000  # the model of wohlOpti has 52 MB
     settings.MAX_MODEL_BYTES = 1000
     reply = upload(world.client(world.owner), world, place, content, task)
     assert codes(reply) == {code}

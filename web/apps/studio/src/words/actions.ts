@@ -7,7 +7,7 @@ const GERMAN: Partial<Record<string, string>> = {
   'answers.set_aside': 'Antworten ausgenommen',
   'answers.taken_back': 'Antworten zurückgenommen',
   'answers.waiting': 'Freigabe zurückgesetzt',
-  'file.removed': 'Foto entfernt',
+  'file.removed': 'Foto oder Aufnahme entfernt',
   'member.changed': 'Rolle geändert',
   'member.invited': 'Person eingeladen',
   'member.joined': 'Person beigetreten',

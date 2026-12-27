@@ -1,7 +1,8 @@
 # Running Wellspace on a server
 
 You need one rented server with Docker, git and Python, about 4 processors, 8 GB of memory and 80 GB of disk, and a domain
-name that points to it. The memory is for the 3D imports: each may use up to 3 GB, and two can run at once.
+name that points to it. The memory is for the 3D imports: each may use up to 3 GB, and two can run at once. That is
+enough for an own model of 52 MB with 741,000 triangles, which needs about 1 GB.
 For trying things out, 2 processors and 4 GB are enough if imports take turns: add `WELLSPACE_TAKE_TURNS=1` to `.env`.
 
 ## First start
