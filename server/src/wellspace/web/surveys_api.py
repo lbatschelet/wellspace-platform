@@ -77,11 +77,13 @@ def list_submissions(
     request: HttpRequest, project: UUID, survey: UUID, page: Query[s.SubmissionsPage]
 ) -> s.SubmissionsOut:
     who = guard.enter(request, project)
-    found, total = answers.page(who, survey, shelf=page.shelf, search=page.search, cut=page.cut())
+    found, shelves = answers.page(who, survey, page.wanted(), page.cut())
     numbers = {version.id: version.number for version in surveys.versions(who, survey)}
     stored = files.of([entry.id for entry in found])
     return s.SubmissionsOut(
-        total=total, items=[s.SubmissionOut.of(entry, numbers, stored) for entry in found]
+        total=shelves[page.shelf],
+        shelves=s.ShelvesOut(**shelves),
+        items=[s.SubmissionOut.of(entry, numbers, stored) for entry in found],
     )
 
 

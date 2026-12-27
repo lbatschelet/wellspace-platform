@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, cast
+from datetime import date, datetime, time
+from typing import TYPE_CHECKING, Literal, cast, get_args
+from zoneinfo import ZoneInfo
 
 from django.db import transaction
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from wellspace.answers import models
@@ -18,7 +20,6 @@ from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
 
 if TYPE_CHECKING:
-    from datetime import datetime
     from uuid import UUID
 
     from django.db.models import QuerySet
@@ -31,6 +32,22 @@ if TYPE_CHECKING:
 State = Literal["answered", "skipped", "untouched"]
 Approval = Literal["waiting", "approved", "rejected"]
 Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
+
+
+SWISS_TIME = ZoneInfo("Europe/Zurich")
+
+
+@dataclass(frozen=True, slots=True)
+class Wanted:
+    """Which submissions of a survey somebody asks for. Without anything: all, the newest first."""
+
+    shelf: Shelf = "all"
+    search: str = ""
+    # Empty means those that began at no station.
+    station: str | None = None
+    first_day: date | None = None
+    last_day: date | None = None
+    oldest_first: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,12 +79,26 @@ class Counts:
     waiting: int = 0
 
 
-def _on(shelf: Shelf, survey: Survey) -> QuerySet[models.Submission]:
-    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
-    if shelf == "set_aside":
-        return found.filter(set_aside__in=ACTIVE_NOTES)
-    if shelf != "all":
-        return found.filter(approval=shelf).exclude(set_aside__in=ACTIVE_NOTES)
+def _of(survey: Survey) -> QuerySet[models.Submission]:
+    return models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
+
+
+def _on(shelf: Shelf) -> Q:
+    aside = Q(Exists(ACTIVE_NOTES.filter(submission=OuterRef("pk"))))
+    if shelf == "all":
+        return Q()
+    return aside if shelf == "set_aside" else Q(approval=shelf) & ~aside
+
+
+def _matching(survey: Survey, wanted: Wanted) -> QuerySet[models.Submission]:
+    """On any shelf."""
+    found = containing(_of(survey), survey.document, wanted.search)
+    if wanted.station is not None:
+        found = found.filter(visit__station=wanted.station)
+    if wanted.first_day:
+        found = found.filter(created_at__gte=datetime.combine(wanted.first_day, time.min, SWISS_TIME))
+    if wanted.last_day:
+        found = found.filter(created_at__lte=datetime.combine(wanted.last_day, time.max, SWISS_TIME))
     return found
 
 
@@ -95,15 +126,21 @@ def _submission(row: models.Submission) -> Submission:
 
 
 def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> list[Submission]:
-    return _read(_on(shelf, surveys.get(who, survey_id)).order_by("created_at", "pk"))
+    return _read(_of(surveys.get(who, survey_id)).filter(_on(shelf)).order_by("created_at", "pk"))
 
 
 def page(
-    who: Access, survey_id: UUID, *, shelf: Shelf, search: str, cut: slice
-) -> tuple[list[Submission], int]:
-    survey = surveys.get(who, survey_id)
-    found = containing(_on(shelf, survey), survey.document, search)
-    return _read(found.order_by("-created_at", "pk")[cut]), found.count()
+    who: Access, survey_id: UUID, wanted: Wanted, cut: slice
+) -> tuple[list[Submission], dict[Shelf, int]]:
+    """Also says how many of what was asked for are on each shelf."""
+    found = _matching(surveys.get(who, survey_id), wanted)
+    order = ("created_at", "pk") if wanted.oldest_first else ("-created_at", "pk")
+    shelves: tuple[Shelf, ...] = get_args(Shelf)
+    counts = found.aggregate(**{f"on_{shelf}": Count("pk", filter=_on(shelf)) for shelf in shelves})
+    return (
+        _read(found.filter(_on(wanted.shelf)).order_by(*order)[cut]),
+        {shelf: counts[f"on_{shelf}"] for shelf in shelves},
+    )
 
 
 def counts(who: Access) -> dict[UUID, Counts]:

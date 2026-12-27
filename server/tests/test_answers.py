@@ -27,6 +27,8 @@ POSITION = Position.model_validate(INSIDE)
 CONSENT = {"de": "Ich mache mit", "en": "I take part"}
 BENCH = {"key": "bench", "name": {"de": "Bank", "en": "Bench"}, "position": INSIDE}
 FIRST = slice(0, 50)
+ANY = answers.Wanted()
+SHELVES = ("all", "waiting", "approved", "rejected", "set_aside")
 
 
 def begin(key: str = "hitze", *, station: str | None = None, consent: bool = False) -> answers.Begun:
@@ -157,7 +159,7 @@ def test_what_was_taken_back_is_on_no_list(world: World) -> None:
     assert row.withdrawn_at
     assert (row.e, row.n, row.h, row.answers.count()) == (None, None, None, 0)
     assert ids(world.access, survey) == []
-    assert answers.page(world.access, survey.survey, shelf="all", search="", cut=FIRST) == ([], 0)
+    assert answers.page(world.access, survey.survey, ANY, FIRST) == ([], dict.fromkeys(SHELVES, 0))
     assert answers.others(survey) == []
     assert answers.counts(world.access) == {survey.survey: answers.Counts(0, 0)}
     with pytest.raises(NotFoundError):
@@ -213,7 +215,7 @@ def test_members_see_their_project_and_owners_decide(world: World, reviewer: pro
     with pytest.raises(NotFoundError):
         ids(stranger, survey)
     with pytest.raises(NotFoundError):
-        answers.page(stranger, survey.survey, shelf="all", search="", cut=FIRST)
+        answers.page(stranger, survey.survey, ANY, FIRST)
     (found,) = answers.submissions(world.access, survey.survey)
     assert (found.approval, found.set_aside) == ("waiting", None)
 
@@ -265,8 +267,9 @@ def test_a_search_needs_every_word_somewhere(world: World) -> None:
     answers.set_aside(world.access, survey.survey, [loud], "Probe")
 
     def found(search: str) -> tuple[list[UUID], int]:
-        entries, total = answers.page(world.access, survey.survey, shelf="all", search=search, cut=FIRST)
-        return [entry.id for entry in entries], total
+        wanted = answers.Wanted(search=search)
+        entries, shelves = answers.page(world.access, survey.survey, wanted, FIRST)
+        return [entry.id for entry in entries], shelves["all"]
 
     assert found("") == ([loud, bench], 2)
     assert found("schatten") == ([loud, bench], 2)
@@ -286,8 +289,8 @@ def test_long_lists_of_answers_ask_the_database_as_often_as_short_ones(
     with django_assert_num_queries(7):
         assert ids(world.access, survey) == numbers
     with django_assert_num_queries(8):
-        entries, total = answers.page(world.access, survey.survey, shelf="all", search="", cut=slice(1, 3))
-    assert ([entry.id for entry in entries], total) == ([numbers[2], numbers[1]], 4)
+        entries, shelves = answers.page(world.access, survey.survey, ANY, slice(1, 3))
+    assert ([entry.id for entry in entries], shelves["all"]) == ([numbers[2], numbers[1]], 4)
     with django_assert_num_queries(2):
         assert len(answers.others(survey)) == 2
     with django_assert_num_queries(2):

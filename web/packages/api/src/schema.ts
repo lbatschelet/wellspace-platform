@@ -1734,6 +1734,8 @@ export interface components {
       changed: boolean
       /** Number */
       number: number
+      /** Place */
+      place: string
     }
     /** PublishIn */
     PublishIn: {
@@ -1872,6 +1874,22 @@ export interface components {
       reason: string
       /** Submissions */
       submissions: string[]
+    }
+    /**
+     * ShelvesOut
+     * @description How many of what was asked for are on each shelf.
+     */
+    ShelvesOut: {
+      /** All */
+      all: number
+      /** Approved */
+      approved: number
+      /** Rejected */
+      rejected: number
+      /** Set Aside */
+      set_aside: number
+      /** Waiting */
+      waiting: number
     }
     /** Shown */
     Shown: {
@@ -2114,11 +2132,16 @@ export interface components {
     SubmissionsOut: {
       /** Items */
       items: components['schemas']['SubmissionOut'][]
+      shelves: components['schemas']['ShelvesOut']
       /** Total */
       total: number
     }
     /** SubmissionsPage */
     SubmissionsPage: {
+      /** First Day */
+      first_day?: string | null
+      /** Last Day */
+      last_day?: string | null
       /**
        * Limit
        * @default 50
@@ -2130,6 +2153,11 @@ export interface components {
        */
       offset: number
       /**
+       * Oldest First
+       * @default false
+       */
+      oldest_first: boolean
+      /**
        * Search
        * @default
        */
@@ -2140,6 +2168,8 @@ export interface components {
        * @enum {string}
        */
       shelf: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
+      /** Station */
+      station?: string | null
     }
     /** SurveyDocument */
     SurveyDocument: {
@@ -3837,10 +3867,14 @@ export interface operations {
   wellspace_web_surveys_api_list_submissions: {
     parameters: {
       query?: {
+        first_day?: string | null
+        last_day?: string | null
         limit?: number
         offset?: number
+        oldest_first?: boolean
         search?: string
         shelf?: 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
+        station?: string | null
       }
       header?: never
       path: {
