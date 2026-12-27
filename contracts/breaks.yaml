@@ -1986,7 +1986,7 @@ U3:
   to: entries
 - what: Sends without a required answer
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: return given ? finished : 'required'
+  change: "return given ? finished : 'required'"
   to: return finished
 U4:
 - what: Other people's answers can be taken back
