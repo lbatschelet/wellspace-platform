@@ -15,7 +15,15 @@ export const PAGE = '/projects/p1/surveys/s1/answers'
 
 export const DOCUMENT = withQuestion(newSurvey('Hitze'), QUESTION_TYPES.text.create('wish', { de: 'Wunsch' }))
 export const SUBMISSION: Submission = {
-  ...{ id: 'a1', created_at: NOON, language: 'de', survey_version: 1, station: '', set_aside: null },
+  ...{
+    id: 'a1',
+    created_at: NOON,
+    language: 'de',
+    survey_version: 1,
+    station: '',
+    floor: '',
+    set_aside: null,
+  },
   ...{ approval: 'waiting', position: { e: 2_681_250, n: 1_249_250, h: 402 } },
   answers: [{ question: 'wish', state: 'answered', value: 'Bäume' }],
   files: [],

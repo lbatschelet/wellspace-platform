@@ -54,7 +54,9 @@ export function AnswerTable(props: AnswerTableProps) {
             </SortHead>
             <th>{t('State')}</th>
             <th>{t('Place')}</th>
-            {document.stations.length > 0 && <th>{t('Station')}</th>}
+            {whereabouts(document).map(({ title }) => (
+              <th key={title}>{title}</th>
+            ))}
             {questions.map((question) => (
               <th key={question.key} title={sayIn(document)(question.label)}>
                 {sayIn(document)(question.label)}
@@ -95,6 +97,7 @@ interface RowProps extends Pick<AnswerTableProps, 'onDecide' | 'busy'> {
 function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowProps) {
   const { document } = survey
   const [open, setOpen] = useState(false)
+  const places = whereabouts(document)
   const time = formatTime(item.created_at)
   const cells = questions.map(({ key }) => {
     const answer = item.answers.find((given) => given.question === key)
@@ -130,7 +133,9 @@ function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowP
         <td>
           <SpotButton item={item} survey={survey} />
         </td>
-        {document.stations.length > 0 && <td>{stationName(document, item.station)}</td>}
+        {places.map(({ title, entries, of }) => (
+          <td key={title}>{nameIn(entries, of(item), document)}</td>
+        ))}
         {cells.map(({ key, words }) => (
           <td key={key} title={words}>
             {words}
@@ -139,7 +144,7 @@ function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowP
       </tr>
       {open && (
         <tr className="row-details">
-          <td colSpan={cells.length + (document.stations.length > 0 ? 5 : 4)}>
+          <td colSpan={cells.length + places.length + 4}>
             <AnswerDetails item={item} survey={survey} />
           </td>
         </tr>
@@ -148,9 +153,19 @@ function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowP
   )
 }
 
-function stationName({ stations, default_language }: SurveyDocument, key: string): string {
-  const station = stations.find((entry) => entry.key === key)
-  return station ? nameOf(station.name, default_language, key) : key
+/** The columns for where people were, as far as the survey has stations and floors. */
+function whereabouts({ stations, floors }: SurveyDocument) {
+  return [
+    { title: t('Station'), entries: stations, of: ({ station }: Submission) => station },
+    { title: t('Floor'), entries: floors, of: ({ floor }: Submission) => floor },
+  ].filter(({ entries }) => entries.length > 0)
+}
+
+type Named = SurveyDocument['stations'][number] | SurveyDocument['floors'][number]
+
+function nameIn(entries: readonly Named[], key: string, { default_language }: SurveyDocument): string {
+  const entry = entries.find((one) => one.key === key)
+  return entry ? nameOf(entry.name, default_language, key) : key
 }
 
 interface StateProps extends Pick<AnswerTableProps, 'onDecide' | 'busy'> {
