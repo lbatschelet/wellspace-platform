@@ -83,7 +83,9 @@ go_back() {
 
 main() {
   cd "$(dirname "$0")/.."
-  mkdir -p state backups
+  mkdir -p state
+  # Already shut before the first backup is in it.
+  mkdir -p -m 700 backups
   exec 9> state/lock
   flock --nonblock 9 || { echo "Another update is running."; exit 0; }
   [ -s "$VERSION" ] || confirm HEAD
