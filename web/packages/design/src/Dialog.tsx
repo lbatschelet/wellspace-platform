@@ -14,6 +14,8 @@ export interface DialogProps {
   footer?: ReactNode
   /** Which part of the content is shown. Another one begins at its top. */
   page?: number
+  /** Steps aside without losing anything, for example while one points at a spot in the place behind it. */
+  away?: boolean
   children: ReactNode
 }
 
@@ -25,17 +27,23 @@ export function Dialog({
   position = 'middle',
   footer,
   page,
+  away = false,
   children,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const left = useRef<Element | null>(null)
   const titleId = useId()
   useEffect(() => {
     const dialog = ref.current
+    if (away) return
     dialog?.showModal()
+    // Back to where one was, not to the first button.
+    if (left.current instanceof HTMLElement) left.current.focus()
     return () => {
+      left.current = document.activeElement
       dialog?.close()
     }
-  }, [])
+  }, [away])
   return (
     <dialog
       ref={ref}

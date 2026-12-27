@@ -10,6 +10,7 @@ import {
   Field,
   IconButton,
   Notice,
+  PointedSpot,
   RankedChoice,
   RatedChoice,
   Scale,
@@ -141,6 +142,15 @@ function Choices() {
             />
           ))}
         </ChoiceList>
+      </Field>
+      <Field label="Spots on the map">
+        <PointedSpot name="Spot 1" removeLabel="Remove spot 1" onRemove={() => undefined}>
+          <TextArea aria-label="Why this spot?" placeholder="Why this spot?" />
+        </PointedSpot>
+        <PointedSpot name="Spot 2" removeLabel="Remove spot 2" onRemove={() => undefined} />
+        <div>
+          <Button icon="pinAdd">Point at another spot</Button>
+        </div>
       </Field>
     </Card>
   )

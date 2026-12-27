@@ -304,6 +304,21 @@ textarea.ws-input {
   max-height: 320px;
   border-radius: var(--radius);
 }
+.ws-spot {
+  display: grid;
+  gap: var(--space-2);
+}
+.ws-spot + .ws-spot {
+  margin-top: var(--space-3);
+}
+.ws-spot-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ws-spot-head > strong {
+  flex: 1;
+}
 .ws-voice {
   display: grid;
   justify-items: start;
