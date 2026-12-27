@@ -102,7 +102,7 @@ function StationRow({ survey, station, writing, onChange, onDelete }: StationRow
         />
       </td>
       <td>
-        <PositionButton place={survey.place} station={station} onChange={onChange} />
+        <PositionButton survey={survey} station={station} onChange={onChange} />
       </td>
       <td>
         <QuestionnaireChoice
@@ -138,14 +138,14 @@ function StationRow({ survey, station, writing, onChange, onDelete }: StationRow
 }
 
 interface PositionButtonProps {
-  place: string | null | undefined
+  survey: SurveyDocument
   station: Station
   onChange: (station: Station) => void
 }
 
-function PositionButton({ place: chosen, station, onChange }: PositionButtonProps) {
+function PositionButton({ survey, station, onChange }: PositionButtonProps) {
   const [locating, setLocating] = useState(false)
-  const place = usePlaces().find((entry) => entry.id === chosen)
+  const place = usePlaces().find((entry) => entry.id === survey.place)
   const close = () => {
     setLocating(false)
   }
@@ -164,6 +164,8 @@ function PositionButton({ place: chosen, station, onChange }: PositionButtonProp
       {locating && place && (
         <SpotDialog
           place={place.url}
+          floors={survey.floors}
+          say={({ name, key }) => nameOf(name, survey.default_language, key)}
           start={station}
           onClose={close}
           onChoose={(spot) => {

@@ -28,6 +28,7 @@ const GERMAN: Partial<Record<string, string>> = {
   file_too_large: 'Die Datei ist grösser als {0} MB. Verkleinere zuerst das Modell.',
   files_missing:
     'Das Modell verweist auf Dateien, die nicht dabei sind. Exportiere es als eine einzige GLB-Datei, mit den Bildern darin.',
+  floor_heights: 'Miss das Stockwerk aus: Es muss weiter oben enden, als es beginnt.',
   internal_error: 'Bei uns ist etwas schiefgegangen. Wir sehen es uns an.',
   interrupted: 'Der Import wurde mehrmals unterbrochen. Bitte starte ihn neu.',
   invalid: 'Eine Angabe stimmt so nicht. Bitte prüfe deine Eingaben.',
@@ -90,6 +91,7 @@ const GERMAN: Partial<Record<string, string>> = {
   too_much_work:
     'Der Import dauerte zu lange oder brauchte zu viel Speicher, darum haben wir ihn abgebrochen. Nimm ein einfacheres Modell oder ein kleineres Gebiet.',
   type_changed: '«{0}» wurde schon als andere Art veröffentlicht. Lege eine neue Frage an.',
+  unknown_floor: 'Wähle eines der Stockwerke dieser Umfrage.',
   unknown_source: 'Diese Kartenquelle gibt es nicht. Wähle eine aus der Liste.',
   unreadable_file: 'Die Datei lässt sich nicht lesen. Exportiere das Modell noch einmal als GLB.',
   unsupported_feature:

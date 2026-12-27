@@ -1,5 +1,6 @@
 export { toKey } from './keys'
 export { LocalText } from './LocalText'
+export { NumberField } from './NumberField'
 export { moved } from './OptionRows'
 export { QUESTION_TYPES } from './registry'
 export type { Writing } from './types'

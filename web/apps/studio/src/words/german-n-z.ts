@@ -1,5 +1,7 @@
 /** The studio in German, English texts from N to Z, then those that begin with a value. */
 export const N_TO_Z = {
+  'Name of a new floor': 'Name eines neuen Stockwerks',
+  'Name of floor “{key}”': 'Name des Stockwerks «{key}»',
   'Name of logo {n}': 'Name von Logo {n}',
   Name: 'Name',
   'Name of a new station': 'Name der neuen Station',
@@ -17,6 +19,7 @@ export const N_TO_Z = {
   Night: 'Nacht',
   'No answer fits the search and the filters.': 'Keine Antwort passt zur Suche und zu den Filtern.',
   'No answers here': 'Hier gibt es keine Antworten',
+  'No heights yet': 'Noch keine Höhen',
   'No passkey was confirmed. Please try again.':
     'Es wurde kein Passkey bestätigt. Bitte versuche es noch einmal.',
   'No places yet': 'Noch keine Orte',
@@ -41,6 +44,8 @@ export const N_TO_Z = {
     'Sobald dich jemand in ein Projekt einlädt, findest du es hier.',
   'One on each sheet': 'Einer pro Blatt',
   'Only after an owner has approved them': 'Erst wenn jemand mit Leitungsrolle sie freigegeben hat',
+  'Only for a study inside a building. People choose a floor and see it from above, and every answer keeps its floor. The first one in this list is open at the beginning.':
+    'Nur für eine Studie in einem Gebäude. Die Leute wählen ein Stockwerk und sehen es von oben, und jede Antwort behält ihr Stockwerk. Das erste in dieser Liste ist am Anfang offen.',
   'Only owners can change the settings of this project.':
     'Nur die Projektleitung kann die Einstellungen ändern.',
   'Only questions with a scale can give a colour.': 'Nur Fragen mit einer Skala können eine Farbe geben.',
@@ -119,6 +124,7 @@ export const N_TO_Z = {
   'Remove recording …': 'Aufnahme entfernen …',
   'Remove spot {n}': 'Stelle {n} entfernen',
   'Remove the last corner': 'Letzte Ecke entfernen',
+  'Remove {name}': '{name} entfernen',
   Rename: 'Umbenennen',
   Required: 'Pflicht',
   Retired: 'Stillgelegt',
@@ -140,6 +146,7 @@ export const N_TO_Z = {
   'Set aside': 'Ausgenommen',
   'Set aside …': 'Ausnehmen …',
   'Set aside: {reason}': 'Ausgenommen: {reason}',
+  'Set the heights of {name}': 'Höhen von {name} einstellen',
   'Set the position': 'Position setzen',
   'Set them aside': 'Ausnehmen',
   Settings: 'Einstellungen',
@@ -237,6 +244,7 @@ export const N_TO_Z = {
   'Use a second one if some stations should ask other questions.':
     'Nimm einen zweiten, wenn einzelne Stationen andere Fragen stellen sollen.',
   'Use these colours': 'Diese Farben verwenden',
+  'Use these heights': 'Diese Höhen verwenden',
   'Use this spot and view': 'Stelle und Ansicht übernehmen',
   'Used where a translation is missing.': 'Gilt, wo eine Übersetzung fehlt.',
   'Version {n}': 'Version {n}',
@@ -294,6 +302,7 @@ export const N_TO_Z = {
   '{email} as {role}, open until {time}': '{email} als {role}, offen bis {time}',
   '{first} to {last}': '{first} bis {last}',
   '{first}–{last} of {total}': '{first}–{last} von {total}',
+  '{lowest} to {highest} m above sea level': '{lowest} bis {highest} m ü. M.',
   '“{name}” as people see it': '«{name}», wie es die Leute sehen',
   '{name}, deleted {time}': '{name}, gelöscht am {time}',
   '{person} has invited {email}.': '{person} hat {email} eingeladen.',

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import { useProject } from '../ui/parts'
 import { nameOf } from './document'
+import { FloorsCard } from './FloorsCard'
 import type { SectionProps } from './section'
 import { usePlaces } from './usePlaces'
 import { t } from '../words'
@@ -19,7 +20,8 @@ const PALETTES: Record<SurveyDocument['palette'], string> = {
   redYellowBlue: t('Red, yellow, blue'),
 }
 
-export function SettingsSection({ survey, onChange, writing }: SectionProps) {
+export function SettingsSection(props: SectionProps) {
+  const { survey, onChange, writing } = props
   const places = usePlaces()
   const set = (changes: Partial<SurveyDocument>) => {
     onChange({ ...survey, ...changes })
@@ -49,6 +51,7 @@ export function SettingsSection({ survey, onChange, writing }: SectionProps) {
           </Notice>
         )}
       </Card>
+      <FloorsCard {...props} />
       <MarkerCard {...{ survey, set, writing }} />
       <OthersCard {...{ survey, set, writing }} />
     </>

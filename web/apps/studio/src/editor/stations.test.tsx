@@ -20,6 +20,7 @@ const viewer = vi.hoisted(() => ({
     show: vi.fn(),
     view: vi.fn(),
     setDraft: vi.fn(),
+    setFloor: vi.fn(),
     setPlacing: vi.fn(),
     dispose: vi.fn(),
   },
@@ -69,6 +70,9 @@ it('[V7] a new station gets a spot and the view that is seen while choosing it',
   await user.click(button('Set the position'))
   expect(viewer.load).toHaveBeenCalledWith('/places/v1/place.json')
   expect(viewer.show).not.toHaveBeenCalled()
+  // This place has no floors.
+  expect(viewer.setFloor).toHaveBeenLastCalledWith(null)
+  expect(screen.queryByRole('group', { name: 'Floor' })).toBeNull()
   expect(button('Use this spot and view')).toBeDisabled()
   tap(SPOT)
   expect(viewer.setDraft).toHaveBeenLastCalledWith(SPOT)

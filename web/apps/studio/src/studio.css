@@ -261,6 +261,9 @@ button.line-main {
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: var(--space-2);
 }
+.floor-row {
+  padding-block: var(--space-3);
+}
 .spot-map {
   height: 340px;
   overflow: hidden;

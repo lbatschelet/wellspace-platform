@@ -12,7 +12,10 @@ import { SettingsSection } from './SettingsSection'
 
 const places = vi.hoisted(() => ({ list: [] as { id: string; name: string; url: string }[] }))
 vi.mock('./usePlaces', () => ({ usePlaces: () => places.list }))
-vi.mock('../ui/parts', () => ({ useProject: () => ({ look: { field: Object.values(SCHEMES)[0]?.field } }) }))
+vi.mock('../ui/parts', async (original) => ({
+  ...(await original<object>()),
+  useProject: () => ({ look: { field: Object.values(SCHEMES)[0]?.field } }),
+}))
 
 const comfort = QUESTION_TYPES.slider.create('comfort', { de: 'Wie wohl?' })
 const wish = QUESTION_TYPES.text.create('wish', { de: 'Was fehlt?' })
