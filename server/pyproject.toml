@@ -31,6 +31,7 @@ dev = [
   "ruff>=0.17",
   "types-jsonschema",
   "types-pyyaml",
+  "vulture>=2.14",
 ]
 
 [build-system]
