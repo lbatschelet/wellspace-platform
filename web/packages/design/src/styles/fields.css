@@ -173,6 +173,34 @@ textarea.ws-input {
   transform: scale(1);
 }
 
+.ws-ranked {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+}
+.ws-ranked:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ws-ranked-place {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.ws-ranked[data-checked='true'] .ws-ranked-place {
+  border-color: var(--on-accent);
+  background: var(--on-accent);
+  color: var(--accent);
+}
+
 .ws-rated {
   border-radius: 28px;
   background: var(--fill);
