@@ -30,6 +30,7 @@ enforces every rule it can; the last column says which check does.
 | Names say what a thing is. A comment explains why, never what                              | review                           |
 | No two files need each other, not even for types                                           | import-linter, madge             |
 | No unused files, exports, types or packages in the web part                                | knip                             |
+| No unused functions, classes or constants in Python. What only tests use counts as unused  | `checks/unused.py`               |
 | No copied blocks of six lines or more within a part                                        | jscpd                            |
 | No commented-out code, no "just in case" options                                           | review                           |
 | A new dependency needs a reason in the pull request and a maintained project               | review                           |
