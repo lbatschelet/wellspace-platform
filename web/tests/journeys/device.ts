@@ -46,10 +46,17 @@ export function keep(passkey: Passkey | undefined) {
   writeFileSync(join(KEPT, 'passkey.json'), JSON.stringify(passkey))
 }
 
-/** Tests whose page has the device of the person who made the example survey. */
-export const test = base.extend<{ device: Device }>({
+/**
+ * Tests whose page has the device of the person who made the example survey. Safari's engine offers no made-up
+ * device. There, that person is already signed in instead, see playwright.config.ts.
+ */
+export const test = base.extend<{ device: Device | null }>({
   device: [
-    async ({ page }, use) => {
+    async ({ page, browserName }, use) => {
+      if (browserName !== 'chromium') {
+        await use(null)
+        return
+      }
       const device = await newDevice(page)
       await device.add(JSON.parse(readFileSync(join(KEPT, 'passkey.json'), 'utf8')) as Passkey)
       await use(device)

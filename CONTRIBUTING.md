@@ -45,6 +45,7 @@ enforces every rule it can; the last column says which check does.
 | Tests notice small faults that a program puts into changed lines. Harmless ones stand in `contracts/harmless.yaml` with the reason        | `make faults`, CI                                              |
 | Tests come first: where code and tests change together, a changed test of each commit fails on the old code                               | `make pull-request`, CI                                        |
 | Tests use a real PostgreSQL, not a stand-in                                                                                               | CI                                                             |
+| Whole surveys, and one journey through the studio, also run in Safari's engine                                                            | `make journeys`, CI                                            |
 | Tests run every line and branch. New files start complete. What old files lack stands in `checks/known.json`, and those numbers only fall | `checks/limits.py`                                             |
 | Tests never use the internet: every connection to another computer is refused                                                             | pytest-socket, `web/tests/offline.ts`, the browser's settings  |
 

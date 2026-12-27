@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 export interface Shown {
   markers: readonly Marker[]
   draft: Position | null
-  /** A spot to come close to. Null leaves the view alone. */
+  /** A spot to come close to. Null leaves the view alone, unless the spot had to make room for a sheet. */
   closeUp: { spot: Position; coveredBelow: boolean } | null
   placing: boolean
   floor: number | null
@@ -81,8 +81,12 @@ export function usePlace(
   useEffect(() => viewer.current?.setMarkers(shown.markers), [shown.markers, place, element])
   useEffect(() => viewer.current?.setDraft(shown.draft), [shown.draft, element])
   const { closeUp } = shown
+  const besideSheet = useRef<Position | null>(null)
   const onCloseUp = useEffectEvent(() => {
-    if (closeUp) viewer.current?.focus(closeUp.spot, closeUp.coveredBelow)
+    // Back to the middle once the sheet is gone. Near the upper edge, what is written there would hide it.
+    const { spot, coveredBelow } = closeUp ?? { spot: besideSheet.current, coveredBelow: false }
+    besideSheet.current = coveredBelow ? spot : null
+    if (spot) viewer.current?.focus(spot, coveredBelow)
   })
   // Not again when the spot is moved: the view stays still while one looks for the exact place.
   useEffect(() => {

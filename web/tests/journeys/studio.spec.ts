@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
-import { expect, newDevice, test } from './device'
+import { type Device, expect, newDevice, test } from './device'
 
 test.use({ locale: 'en-GB' })
 
@@ -10,9 +10,9 @@ async function accessible(page: Page) {
   expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
 }
 
-async function signIn(page: Page) {
+async function signIn(page: Page, device: Device | null) {
   await page.goto('/studio')
-  await page.getByRole('button', { name: 'Sign in with a passkey' }).click()
+  if (device) await page.getByRole('button', { name: 'Sign in with a passkey' }).click()
   await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
 }
 
@@ -97,8 +97,12 @@ async function changeButton(page: Page) {
   await expect(page.getByText('Everything is saved.')).toBeVisible()
 }
 
-test('someone who is invited gets in with a passkey, and later with a link', async ({ page, browser }) => {
-  await signIn(page)
+test('someone who is invited gets in with a passkey, and later with a link', async ({
+  page,
+  browser,
+  device,
+}) => {
+  await signIn(page, device)
   await page.getByLabel('Email').fill('bo@example.org')
   await page.getByRole('button', { name: 'Create link' }).click()
   const invitation = await page.getByLabel('Invitation link').inputValue()
@@ -139,8 +143,9 @@ test('someone who is invited gets in with a passkey, and later with a link', asy
 test('an owner makes a place and a survey, someone answers, the owner reviews and downloads', async ({
   page,
   browser,
+  device,
 }) => {
-  await signIn(page)
+  await signIn(page, device)
   await accessible(page)
   await page.getByLabel('Name', { exact: true }).fill('Limmatplatz study')
   await page.getByRole('button', { name: 'Create project' }).click()
@@ -178,8 +183,8 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   expect((await download).suggestedFilename()).toMatch(/\.zip$/)
 })
 
-test('unsaved work is not lost by a wrong click', async ({ page }) => {
-  await signIn(page)
+test('unsaved work is not lost by a wrong click', async ({ page, device }) => {
+  await signIn(page, device)
   await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
   await page.getByRole('link', { name: 'Edit survey' }).click()
   await page.getByRole('textbox', { name: 'Title (de)' }).fill('Something else')
@@ -188,8 +193,8 @@ test('unsaved work is not lost by a wrong click', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Title (de)' })).toHaveValue('Something else')
 })
 
-test('every page of a project fits on a phone', async ({ page }) => {
-  await signIn(page)
+test('every page of a project fits on a phone', async ({ page, device }) => {
+  await signIn(page, device)
   await page.setViewportSize({ width: 360, height: 740 })
   await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
   const fits = async (heading: string) => {
@@ -207,8 +212,8 @@ test('every page of a project fits on a phone', async ({ page }) => {
   }
 })
 
-test('two people cannot overwrite each other', async ({ page, context }) => {
-  await signIn(page)
+test('two people cannot overwrite each other', async ({ page, context, device }) => {
+  await signIn(page, device)
   await page.getByRole('link', { name: 'Hitze in Zürich' }).click()
   await page.getByRole('link', { name: 'Edit survey' }).click()
   const info = (of: Page) => of.getByRole('textbox', { name: /^Information/ })
@@ -233,13 +238,13 @@ test.describe('in German', () => {
     await page.goto('/studio')
     await expect(page.locator('html')).toHaveAttribute('lang', 'de')
     const signIn = page.getByRole('button', { name: 'Mit Passkey anmelden' })
-    await device.confirm(false)
+    await device?.confirm(false)
     await signIn.click()
     await expect(
       page.getByText('Es wurde kein Passkey bestätigt. Bitte versuche es noch einmal.'),
     ).toBeVisible()
     await accessible(page)
-    await device.confirm(true)
+    await device?.confirm(true)
     await signIn.click()
     await expect(page.getByRole('heading', { name: 'Deine Projekte' })).toBeVisible()
     await accessible(page)
