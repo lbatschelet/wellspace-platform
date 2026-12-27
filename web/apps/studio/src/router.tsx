@@ -3,7 +3,8 @@ import { createBrowserRouter } from 'react-router'
 import { AnswersPage } from './answers/AnswersPage'
 import { AccountsPage } from './account/AccountsPage'
 import { PasskeysPage } from './account/PasskeysPage'
-import { InvitationPage, LoginPage } from './Entrance'
+import { AccessPage, LoginPage } from './Entrance'
+import { InvitationPage } from './InvitationPage'
 import { ProjectFrame, StudioFrame } from './Frame'
 import { PlacesPage } from './places/PlacesPage'
 import { ProjectTextsPage, StandardTextsPage } from './texts/TextsPages'
@@ -18,7 +19,8 @@ import { Problem } from './ui/Problem'
 export function createRouter() {
   return createBrowserRouter([
     { path: '/studio/login', element: <LoginPage /> },
-    { path: '/studio/invitation/:secret', element: <InvitationPage /> },
+    { path: '/studio/invitation', element: <InvitationPage /> },
+    { path: '/studio/access', element: <AccessPage /> },
     {
       path: '/studio',
       element: <StudioFrame />,

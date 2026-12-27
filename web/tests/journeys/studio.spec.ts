@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { expect, newDevice, test } from './device'
 
 test.use({ locale: 'en-GB' })
 
@@ -10,10 +12,8 @@ async function accessible(page: Page) {
 
 async function signIn(page: Page) {
   await page.goto('/studio')
-  await page.getByLabel('Email').fill('demo@example.org')
-  await page.getByLabel('Password').fill('wellspace-demo')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sign in with a passkey' }).click()
+  await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
 }
 
 async function chooseLook(page: Page) {
@@ -97,6 +97,45 @@ async function changeButton(page: Page) {
   await expect(page.getByText('Everything is saved.')).toBeVisible()
 }
 
+test('someone who is invited gets in with a passkey, and later with a link', async ({ page, browser }) => {
+  await signIn(page)
+  await page.getByLabel('Email').fill('bo@example.org')
+  await page.getByRole('button', { name: 'Create link' }).click()
+  const invitation = await page.getByLabel('Invitation link').inputValue()
+
+  const context = await browser.newContext({ locale: 'en-GB' })
+  const bo = await context.newPage()
+  await newDevice(bo)
+  await bo.goto(invitation)
+  await bo.getByLabel('Your name').fill('Bo')
+  await accessible(bo)
+  await bo.getByRole('button', { name: 'Create passkey and join' }).click()
+  await expect(bo.getByRole('heading', { name: 'Your projects' })).toBeVisible()
+  await bo.getByRole('link', { name: 'Bo', exact: true }).click()
+  await expect(bo.getByText(/not used since/)).toBeVisible()
+  await accessible(bo)
+  // The same device again: it says that it has a passkey for this account.
+  await bo.getByRole('button', { name: 'Add a passkey' }).click()
+  await expect(bo.getByText('There is already a passkey for this account here.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'See all accounts' }).click()
+  const row = page.getByRole('row', { name: /bo@example\.org/ })
+  await row.getByRole('button', { name: 'New link' }).click()
+  const link = await page.getByLabel('Link for Bo').inputValue()
+  await accessible(page)
+
+  const other = await (await browser.newContext({ locale: 'en-GB' })).newPage()
+  await newDevice(other)
+  await other.goto(link)
+  await accessible(other)
+  await other.getByRole('button', { name: 'Create passkey' }).click()
+  await expect(other.getByRole('heading', { name: 'Your projects' })).toBeVisible()
+  // The device that was lost is out, also where it was still signed in.
+  await bo.reload()
+  await bo.getByRole('button', { name: 'Sign in with a passkey' }).click()
+  await expect(bo.getByText('This passkey does not open an account here.')).toBeVisible()
+})
+
 test('an owner makes a place and a survey, someone answers, the owner reviews and downloads', async ({
   page,
   browser,
@@ -168,15 +207,21 @@ test('two people cannot overwrite each other', async ({ page, context }) => {
 test.describe('in German', () => {
   test.use({ locale: 'de-CH' })
 
-  test('the studio speaks German, also when something is wrong, and remembers a choice', async ({ page }) => {
+  test('the studio speaks German, also when something is wrong, and remembers a choice', async ({
+    page,
+    device,
+  }) => {
     await page.goto('/studio')
     await expect(page.locator('html')).toHaveAttribute('lang', 'de')
-    await page.getByLabel('E-Mail').fill('demo@example.org')
-    await page.getByLabel('Passwort').fill('wrong')
-    await page.getByRole('button', { name: 'Anmelden' }).click()
-    await expect(page.getByText('E-Mail oder Passwort stimmt nicht.')).toBeVisible()
-    await page.getByLabel('Passwort').fill('wellspace-demo')
-    await page.getByRole('button', { name: 'Anmelden' }).click()
+    const signIn = page.getByRole('button', { name: 'Mit Passkey anmelden' })
+    await device.confirm(false)
+    await signIn.click()
+    await expect(
+      page.getByText('Es wurde kein Passkey bestätigt. Bitte versuche es noch einmal.'),
+    ).toBeVisible()
+    await accessible(page)
+    await device.confirm(true)
+    await signIn.click()
     await expect(page.getByRole('heading', { name: 'Deine Projekte' })).toBeVisible()
     await accessible(page)
     await page.getByLabel('Sprache des Studios').selectOption('English')

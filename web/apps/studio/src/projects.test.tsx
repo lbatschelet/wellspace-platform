@@ -7,7 +7,7 @@ import { AS_REVIEWER, NOON, openStudio, PERSON, PROJECT, refusal, SURVEY } from 
 const button = (name: string) => screen.getByRole('button', { name })
 const heading = (name: string) => screen.findByRole('heading', { name })
 
-const ISSUED = { link: 'https://wellspace.ch/studio/invitation/abc', expires_at: NOON }
+const ISSUED = { link: 'https://wellspace.ch/studio/invitation#abc', expires_at: NOON }
 
 it('[V1] [V4] shows a new project at once, and keeps the name if it could not be created', async () => {
   let refused = true
