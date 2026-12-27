@@ -13,6 +13,7 @@ from authenticator import Device, text
 from django.conf import settings
 from django.contrib.sessions.backends.db import SessionStore
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.http import HttpRequest
 from django.test import RequestFactory
 from django.utils import timezone
@@ -320,6 +321,19 @@ def test_accounts_from_before_there_were_passkeys_have_an_entrance_of_their_own(
                 [uuid4(), f"{number}@example.org"],
             )
     assert len(set(User.objects.values_list("entrance", flat=True))) == 2
+
+
+@pytest.mark.promise("G2")
+def test_passwords_from_before_there_were_passkeys_are_erased() -> None:
+    olga = person()
+    MigrationExecutor(connection).migrate([("accounts", "0002_passkeys")])
+    with connection.cursor() as cursor:
+        cursor.execute("UPDATE accounts_user SET password = 'argon2$a-trace'")
+        MigrationExecutor(connection).migrate([("accounts", "0003_forget_passwords")])
+        cursor.execute("SELECT password FROM accounts_user")
+        assert cursor.fetchall() == [("",)]
+    assert accounts.find(olga.email) == olga
+    assert "password" not in {field.name for field in User._meta.get_fields()}
 
 
 @pytest.mark.promise("G6")
