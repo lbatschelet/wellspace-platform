@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { messageOf } from '../ui/useAction'
 import { A_TO_M } from './german-a-m'
-import { N_TO_R } from './german-n-z'
+import { N_TO_R } from './german-n-r'
 import { S_TO_Z } from './german-s-z'
 import { WITH_VALUES } from './german-values'
 import { actionName, explain, t } from '.'
