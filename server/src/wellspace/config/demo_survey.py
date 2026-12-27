@@ -20,6 +20,28 @@ def _options(*entries: tuple[str, str, str]) -> list[dict[str, object]]:
     return [{"key": key, "label": _both(de, en)} for key, de, en in entries]
 
 
+def _sounds() -> dict[str, object]:
+    return {
+        "key": "sounds",
+        "type": "block",
+        "label": _both("Wie klingt es hier?", "What does it sound like here?"),
+        "random": True,
+        "statements": _options(
+            ("pleasant", "Die Geräusche sind angenehm", "The sounds are pleasant"),
+            ("lively", "Die Geräusche sind lebhaft", "The sounds are lively"),
+            ("annoying", "Die Geräusche sind lästig", "The sounds are annoying"),
+        ),
+        "options": _options(
+            ("not-at-all", "gar nicht", "not at all"),
+            ("slightly", "wenig", "slightly"),
+            ("moderately", "mittel", "moderately"),
+            ("very", "ziemlich", "very"),
+            ("extremely", "sehr", "extremely"),
+        ),
+        "unsure": _both("Weiss nicht", "Don't know"),
+    }
+
+
 def _questions() -> list[dict[str, object]]:
     return [
         {
@@ -72,6 +94,7 @@ def _questions() -> list[dict[str, object]]:
             ),
             "other": {"label": _both("Etwas anderes", "Something else")},
         },
+        _sounds(),
         {
             "key": "view",
             "type": "photo",
@@ -125,6 +148,7 @@ def document(place: UUID) -> SurveyDocument:
                         {"kind": "fixed", "question": "heat"},
                         {"kind": "fixed", "question": "reasons"},
                         {"kind": "fixed", "question": "activity"},
+                        {"kind": "fixed", "question": "sounds"},
                         {"kind": "fixed", "question": "view"},
                         {"kind": "fixed", "question": "say"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},

@@ -217,7 +217,10 @@ def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]
 
 def _row(question: Question, answer: GivenAnswer, *, required: bool) -> Answer:
     if answer.state == "answered":
-        return Answer(question=answer.question, state=answer.state, value=question.check(answer.value))
+        value = question.check(answer.value)
+        if required and not question.complete(value):
+            raise InvalidAnswerError(f"{answer.question}: every part needs an answer")
+        return Answer(question=answer.question, state=answer.state, value=value)
     if required:
         raise InvalidAnswerError(f"{answer.question}: an answer is required")
     if answer.value is not None or (answer.state == "untouched" and not question.can_stay_untouched):

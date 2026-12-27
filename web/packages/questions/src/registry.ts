@@ -1,5 +1,6 @@
 import type { Question } from '@wellspace/api'
 
+import { block } from './block/view'
 import { choice } from './choice/view'
 import { influence } from './influence/view'
 import { photo } from './photo/view'
@@ -20,6 +21,7 @@ function seal<Q extends Question, Draft>(type: QuestionType<Q, Draft>): AnyType 
 const TYPES: Record<Question['type'], AnyType> = {
   slider: seal(slider),
   steps: seal(steps),
+  block: seal(block),
   choice: seal(choice),
   influence: seal(influence),
   text: seal(text),

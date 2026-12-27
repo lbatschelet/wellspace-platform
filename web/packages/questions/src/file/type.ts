@@ -44,7 +44,7 @@ export function fileType<K extends Kind, State extends string>(
   })
   return {
     ...rest,
-    empty: { file: null, words: '' },
+    begin: () => ({ file: null, words: '' }),
     finish(draft) {
       if (busy.some((state) => state === draft.file)) return unfinished
       const value = answer(draft)

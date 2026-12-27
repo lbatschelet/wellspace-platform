@@ -37,14 +37,23 @@ LOST = "the number of the file, or “lost” if it never arrived"
 NUMBER = "0b0f7f0e-8a53-4c55-9d0e-3c5a1f3f0a11"
 STEPS = make(type="steps", options=OPTIONS)
 UNSURE = make(type="steps", options=OPTIONS, unsure={"de": "Weiss nicht"})
-ALL = [SLIDER, STEPS, UNSURE, ONE, MANY, INFLUENCE, TEXT, PHOTO, VOICE]
+STATEMENTS = [
+    {"key": "calm", "label": {"de": "Ruhig"}},
+    {"key": "loud", "label": {"de": "Laut"}},
+    {"key": "old", "label": {"de": "Alt"}, "retired": True},
+]
+BLOCK = make(type="block", options=OPTIONS, statements=STATEMENTS)
+MIXED = make(type="block", options=OPTIONS, statements=STATEMENTS, random=True, unsure={"de": "Weiss nicht"})
+ALL = [SLIDER, STEPS, UNSURE, BLOCK, MIXED, ONE, MANY, INFLUENCE, TEXT, PHOTO, VOICE]
 
 anything = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
     lambda inner: (
         st.lists(inner, max_size=3)
         | st.dictionaries(
-            st.sampled_from(["shade", "step", "options", "other", "photo", "voice", "words", "lost", "x"]),
+            st.sampled_from(
+                ["shade", "step", "steps", "calm", "options", "other", "photo", "voice", "words", "lost", "x"]
+            ),
             inner,
         )
     ),
@@ -84,6 +93,16 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
         (STEPS, "shade"),
         (UNSURE, {}),
         (UNSURE, {"step": "unsure"}),
+        (BLOCK, {"steps": {}}),
+        (BLOCK, {"calm": "shade"}),
+        (BLOCK, {"steps": {"calm": "shade", "unknown": "shade"}}),
+        (BLOCK, {"steps": {"old": "shade"}}),
+        (BLOCK, {"steps": {"calm": "shade", "loud": "smell"}}),
+        (BLOCK, {"steps": {"calm": None}}),
+        (BLOCK, {"steps": {"calm": "shade"}, "order": ["calm", "loud"]}),
+        (MIXED, {"steps": {"calm": "shade"}}),
+        (MIXED, {"steps": {"calm": "shade"}, "order": ["calm"]}),
+        (MIXED, {"steps": {"calm": "shade"}, "order": ["calm", "loud", "loud"]}),
         (ONE, {"options": []}),
         (ONE, {"options": ["shade", "noise"]}),
         (ONE, {"options": ["smell"]}),
@@ -120,6 +139,12 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
         (UNSURE, {"step": "shade"}, ["shade", 1]),
         (make(type="steps", options=OPTIONS[::-1]), {"step": "noise"}, ["noise", 2]),
         (UNSURE, {"step": None}, ["unsure", None]),
+        (BLOCK, {"steps": {"loud": "noise"}}, [None, None, "noise", 2, None, None]),
+        (
+            MIXED,
+            {"steps": {"loud": None, "calm": "shade"}, "order": ["loud", "calm"]},
+            ["shade", 1, "unsure", None, None, None, "loud|calm"],
+        ),
         (ONE, {"options": ["noise"], "other": None}, ["noise"]),
         (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
         (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
@@ -147,6 +172,16 @@ def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells
         ({"type": "slider", "min": 0, "max": 1, "step": 2}, "step_too_large"),
         ({"type": "steps", "options": OPTIONS[1:]}, "too_few_options"),
         ({"type": "steps", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
+        ({"type": "block", "options": OPTIONS[1:], "statements": STATEMENTS}, "too_few_options"),
+        ({"type": "block", "options": OPTIONS, "statements": STATEMENTS[2:]}, "no_statements"),
+        (
+            {"type": "block", "options": OPTIONS, "statements": [*STATEMENTS, STATEMENTS[0]]},
+            "duplicate_statement",
+        ),
+        (
+            {"type": "block", "options": OPTIONS, "statements": [*STATEMENTS, {"key": "calm__number"}]},
+            "duplicate_statement",
+        ),
         ({"type": "choice", "options": OPTIONS[1:]}, "too_few_options"),
         ({"type": "choice", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
         ({"type": "influence", "options": OPTIONS[2:]}, "too_few_options"),
@@ -169,6 +204,7 @@ def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
         (SLIDER, ["label", "low", "high"]),
         (STEPS, ["label", "options.shade", "options.noise"]),
         (UNSURE, ["label", "options.shade", "options.noise", "unsure"]),
+        (BLOCK, ["label", "options.shade", "options.noise", "statements.calm", "statements.loud"]),
         (ONE, ["label", "options.shade", "options.noise"]),
         (MANY, ["label", "options.shade", "options.noise", "other"]),
         (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
@@ -189,6 +225,17 @@ def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion
         (SLIDER, {"min": 0, "max": 100, "step": 1, "low": NAMES, "high": NAMES}),
         (STEPS, {"options": LABELS, "order": ORDER}),
         (UNSURE, {"options": LABELS, "order": ORDER, "unsure": {"de": "Weiss nicht"}}),
+        (
+            BLOCK,
+            {
+                "options": LABELS,
+                "order": ORDER,
+                "statement calm": {"de": "Ruhig"},
+                "statement loud": {"de": "Laut"},
+                "statement old": {"de": "Alt"},
+                "random": False,
+            },
+        ),
         (ONE, {"multiple": False, "options": LABELS}),
         (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
         (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
@@ -213,6 +260,9 @@ def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict
         (STEPS, "weiss", []),
         (UNSURE, "weiss", [Holds({"step": None})]),
         (UNSURE, "schatt", [Holds({"step": "shade"})]),
+        (BLOCK, "schatt", [Holds({"steps": {key: "shade"}}) for key in ("calm", "loud", "old")]),
+        (MIXED, "weiss", [Holds({"steps": {key: None}}) for key in ("calm", "loud", "old")]),
+        (BLOCK, "ruhig", []),
         (ONE, "geruch", [Holds({"options": ["smell"]})]),
         (TEXT, "schatt", [Written()]),
         (PHOTO, "schatt", [Written(("words",))]),

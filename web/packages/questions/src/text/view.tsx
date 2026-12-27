@@ -18,7 +18,7 @@ function View({ question, value, onChange, say }: ViewProps<QuestionOf<'text'>, 
 }
 
 export const text: QuestionType<QuestionOf<'text'>, string> = {
-  empty: '',
+  begin: () => '',
   View,
   finish: (value) => (value.trim() ? { state: 'answered', value: value.trim() } : SKIPPED),
   describe: (_, value) => String(value),

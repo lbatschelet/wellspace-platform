@@ -20,6 +20,7 @@ const GERMAN: Partial<Record<string, string>> = {
   default_language: 'Die Standardsprache fehlt unter den Sprachen.',
   default_questionnaire: 'Wähle einen Standard-Fragebogen.',
   duplicate_option: 'Zwei Antwortmöglichkeiten haben denselben Schlüssel.',
+  duplicate_statement: 'Zwei Aussagen haben denselben Schlüssel.',
   empty_model: 'Die Datei enthält keine Flächen. Prüfe, was du für den Export ausgewählt hast.',
   empty_range: 'Der tiefste Wert muss unter dem höchsten liegen.',
   file_about_person: 'Eine Datei gehört zu einer Stelle. Schalte hier «Zur Person» aus.',
@@ -47,6 +48,7 @@ const GERMAN: Partial<Record<string, string>> = {
   no_scale:
     'Die drei Stellen liegen aufeinander, darum sind Grösse und Richtung unbekannt. Nimm Stellen, die weit auseinanderliegen, etwa Gebäudeecken.',
   no_space: 'Im Moment hat es keinen Platz für Dateien. Die Antworten kommen trotzdem an.',
+  no_statements: 'Füge mindestens eine Aussage hinzu.',
   not_allowed: 'Deine Rolle erlaubt das nicht.',
   not_found: 'Das gibt es nicht.',
   not_glb: 'Das ist keine GLB-Datei. Exportiere das Modell als «glTF binary (.glb)».',

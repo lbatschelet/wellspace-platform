@@ -81,6 +81,10 @@ class BaseQuestion(Strict, ABC):
     def check(self, value: JsonValue) -> JsonValue:
         """The answer in the form it is stored. Raises `InvalidAnswerError`."""
 
+    def complete(self, _value: JsonValue) -> bool:
+        """Whether a stored answer leaves nothing out. A required question takes no less."""
+        return True
+
     @abstractmethod
     def columns(self) -> list[str]:
         """Endings of this question's columns in the download. The first is usually empty."""
