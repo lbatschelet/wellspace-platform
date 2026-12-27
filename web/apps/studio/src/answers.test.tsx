@@ -1,61 +1,61 @@
-import type { StoredFile, Submission } from '@wellspace/api'
-import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { screen, waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
-import { around, inFront, nth } from '../../../tests/in-front'
-import type { Reply } from '../../../tests/server'
-import { AS_REVIEWER, NOON, openStudio, PROJECT, refusal, SURVEY } from '../../../tests/studio-world'
-import { newSurvey, withQuestion } from './editor/document'
+import { many, PAGE, row, SUBMISSION, survey } from '../../../tests/answers-world'
+import { inFront, nth } from '../../../tests/in-front'
+import { later } from '../../../tests/later'
+import { answers, AS_REVIEWER, openStudio, refusal } from '../../../tests/studio-world'
 
 const button = (name: string) => screen.getByRole('button', { name })
-const PAGE = '/projects/p1/surveys/s1/answers'
 
-const DOCUMENT = withQuestion(newSurvey('Hitze'), QUESTION_TYPES.text.create('wish', { de: 'Wunsch' }))
-const SUBMISSION: Submission = {
-  ...{ id: 'a1', created_at: NOON, language: 'de', survey_version: 1, station: '', set_aside: null },
-  ...{ approval: 'waiting', position: { e: 2_681_250, n: 1_249_250, h: 402 } },
-  answers: [{ question: 'wish', state: 'answered', value: 'Bäume' }],
-  files: [],
-}
-const many = (count: number, changes: Partial<Submission> = {}) =>
-  Array.from({ length: count }, (_, index) => ({ ...SUBMISSION, id: `a${index}`, ...changes }))
+it('[V8] approves or rejects a single answer in its line', async () => {
+  const { user, changes, asked } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': () =>
+      answers([
+        ...many(2),
+        { ...SUBMISSION, id: 'b', approval: 'approved', created_at: '2027-06-02T12:00:00Z' },
+      ]),
+    'POST /approval': () => null,
+  })
+  const buttons = (name: RegExp) => screen.queryAllByRole('button', { name })
+  await row('Approved')
+  expect(buttons(/^Approve the answer of \d.*2027/)).toHaveLength(2)
+  await user.click(nth(buttons(/^Approve the answer of \d.*2027/), 1))
+  await waitFor(() => {
+    expect(nth(buttons(/^Reject the answer of \d.*2027/), 0)).toBeEnabled()
+  })
+  await user.click(nth(buttons(/^Reject the answer of \d.*2027/), 0))
+  const path = 'POST /projects/p1/surveys/s1/submissions/approval'
+  expect(changes()).toEqual([
+    [path, { submissions: ['a1'], approval: 'approved' }],
+    [path, { submissions: ['a0'], approval: 'rejected' }],
+  ])
+  // Only this project is read again.
+  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
+})
 
-const survey: Record<string, Reply> = { 'GET /surveys/s1': () => ({ ...SURVEY, document: DOCUMENT }) }
-
-const row = async (text: string) => around(await screen.findByText(text), 'tr')
-
-it('shows what people have answered, and where they have not', async () => {
-  const items: Submission[] = [
-    { ...SUBMISSION, station: 'brunnen', approval: 'approved' },
-    {
-      ...{ ...SUBMISSION, id: 'a2', approval: 'rejected', set_aside: 'Test' },
-      answers: [
-        { question: 'wish', state: 'skipped', value: null },
-        { question: 'gone', state: 'untouched', value: null },
-      ],
-    },
-  ]
-  openStudio(PAGE, { ...survey, 'GET /submissions': () => ({ items, total: 2 }) })
-  const first = await row('Bäume')
-  expect(screen.getByRole('link', { name: 'Hitze' })).toHaveAttribute(
-    'href',
-    '/studio/projects/p1/surveys/s1',
-  )
-  expect(first.getByText('Wunsch')).toBeVisible()
-  expect(first.getByText('· brunnen')).toBeVisible()
-  expect(first.getByText('Approved')).toBeVisible()
-  const second = await row('Not answered')
-  expect(second.getByText('gone')).toBeVisible()
-  expect(second.getByText('Not touched')).toBeVisible()
-  expect(second.getByText('Set aside: Test')).toBeVisible()
+it('[V8] takes one decision at a time, and says why one was refused', async () => {
+  const said = later<Response>()
+  const { user } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': () => answers(many(1)),
+    'POST /approval': () => said.promise,
+  })
+  const approve = await screen.findByRole('button', { name: /^Approve the answer of \d.*2027/ })
+  await user.click(approve)
+  expect(approve).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^Reject the answer of \d.*2027/ })).toBeDisabled()
+  said.resolve(refusal('Not now.'))
+  expect(await screen.findByText('Not now.')).toBeVisible()
+  expect(approve).toBeEnabled()
 })
 
 it('[V8] approves, rejects, sets aside and puts back only what is chosen', async () => {
   const done = () => null
-  const { user, changes } = openStudio(PAGE, {
+  const { user, changes, asked } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': () => ({ items: many(3), total: 3 }),
+    'GET /submissions': () => answers(many(3)),
     ...{ 'POST /approval': done, 'POST /set-aside': done, 'POST /take-back': done },
   })
   const box = async (index: number) => nth(await screen.findAllByRole('checkbox'), index)
@@ -68,8 +68,10 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
     expect(await screen.findByText(`${count} chosen`)).toBeVisible()
   }
   await user.click(await box(0))
+  expect(await box(0)).toBeChecked()
   await user.click(await box(1))
   await chosen(2)
+  expect(await box(0)).not.toBeChecked()
   await act('Approve')
   await chosen(0)
   await user.click(await box(3))
@@ -82,25 +84,30 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
   await act('Set aside …')
   expect(button('Set them aside')).toBeDisabled()
   await act('Close')
+  expect(screen.queryByLabelText('Reason')).toBeNull()
   await act('Set aside …')
   await user.type(screen.getByLabelText('Reason'), ' Test ')
   await user.click(inFront('Set them aside'))
   await chosen(0)
+  expect(screen.queryByLabelText('Reason')).toBeNull()
   await user.click(await box(1))
   await act('Put back')
   await chosen(0)
-  expect(changes().map(([what, body]) => [String(what).split('/').at(-1), body])).toEqual([
-    ['approval', { submissions: ['a1', 'a2'], approval: 'approved' }],
-    ['approval', { submissions: ['a2'], approval: 'rejected' }],
-    ['set-aside', { submissions: ['a1'], reason: 'Test' }],
-    ['take-back', { submissions: ['a0'] }],
+  const path = 'POST /projects/p1/surveys/s1/submissions'
+  expect(changes()).toEqual([
+    [`${path}/approval`, { submissions: ['a1', 'a2'], approval: 'approved' }],
+    [`${path}/approval`, { submissions: ['a2'], approval: 'rejected' }],
+    [`${path}/set-aside`, { submissions: ['a1'], reason: 'Test' }],
+    [`${path}/take-back`, { submissions: ['a0'] }],
   ])
+  // Only this project is read again.
+  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
 })
 
 it('[V3] says why something could not be approved, and keeps the choice', async () => {
   const { user } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': () => ({ items: many(1), total: 1 }),
+    'GET /submissions': () => answers(many(1)),
     'POST /approval': refusal('Not now.'),
   })
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
@@ -113,14 +120,16 @@ it('[V8] what is chosen in one list is not carried over to another', async () =>
   const { user } = openStudio(PAGE, {
     ...survey,
     'GET /submissions': ({ query }) =>
-      query.shelf === 'rejected' || query.search ? { items: [], total: 0 } : { items: many(50), total: 60 },
+      query.shelf === 'rejected' || query.search
+        ? answers([], 0, { rejected: 0 })
+        : answers(many(50), 60, { rejected: 0 }),
   })
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
   expect(screen.getByText('1 chosen')).toBeVisible()
   await user.click(button('Older'))
   expect(await screen.findByText('0 chosen')).toBeVisible()
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
-  await user.click(screen.getByRole('radio', { name: 'Rejected' }))
+  await user.click(screen.getByRole('radio', { name: 'Rejected (0)' }))
   expect(await screen.findByText('No answers here')).toBeVisible()
   expect(screen.getByText('0 chosen')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Download “Rejected”' })).toHaveAttribute(
@@ -129,20 +138,34 @@ it('[V8] what is chosen in one list is not carried over to another', async () =>
   )
 })
 
+it('[V8] nothing can be chosen in a list that is about to be replaced', async () => {
+  const next = later()
+  const { user } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': ({ query }) => (query.shelf === 'rejected' ? next.promise : answers(many(1))),
+  })
+  const list = (await screen.findByRole('table')).closest('.answer-list')
+  expect(list).not.toHaveAttribute('inert')
+  await user.click(screen.getByRole('radio', { name: 'Rejected (1)' }))
+  expect(screen.getByRole('radio', { name: 'Rejected (1)' })).toBeChecked()
+  expect(list).toHaveAttribute('inert')
+  next.resolve(answers(many(1, { approval: 'rejected' })))
+  await waitFor(() => {
+    expect(list).not.toHaveAttribute('inert')
+  })
+})
+
 it('[V8] goes one page back when the last one is sorted out', async () => {
   let waiting = 51
   const { user, asked } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': ({ query }) => ({
-      items: many(Math.min(50, waiting - Number(query.offset))),
-      total: waiting,
-    }),
+    'GET /submissions': ({ query }) => answers(many(Math.min(50, waiting - Number(query.offset))), waiting),
     'POST /approval': () => {
       waiting = 50
       return null
     },
   })
-  await user.click(await screen.findByRole('radio', { name: 'Waiting' }))
+  await user.click(await screen.findByRole('radio', { name: 'Waiting (51)' }))
   await user.click(await screen.findByRole('button', { name: 'Older' }))
   await screen.findByText('51–51 of 51')
   await user.click(nth(screen.getAllByRole('checkbox'), 0))
@@ -153,11 +176,31 @@ it('[V8] goes one page back when the last one is sorted out', async () => {
   expect(asked.at(-1)?.query).toMatchObject({ shelf: 'waiting', offset: '0' })
 })
 
+it.each([
+  ['some are left on it', 'Waiting (103)', 1, '101–103 of 103'],
+  ['its answers stay in the list', 'All (103)', 0, '101–103 of 103'],
+  ['nothing is left on it, and then goes back by one', 'Waiting (103)', 0, '51–100 of 103'],
+])('[V8] stays on a later page if %s', async (_, shelf, box, shown) => {
+  const { user } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': ({ query }) => answers(many(Math.min(50, 103 - Number(query.offset))), 103),
+    'POST /approval': () => null,
+  })
+  await user.click(await screen.findByRole('radio', { name: shelf }))
+  await user.click(await screen.findByRole('button', { name: 'Older' }))
+  await screen.findByText('51–100 of 103')
+  await user.click(button('Older'))
+  await screen.findByText('101–103 of 103')
+  await user.click(nth(screen.getAllByRole('checkbox'), box))
+  await user.click(button('Approve'))
+  expect(await screen.findByText('0 chosen')).toBeVisible()
+  expect(await screen.findByText(shown)).toBeVisible()
+})
+
 it('[V8] searches once somebody has stopped typing', async () => {
   const { user, asked, view } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': ({ query }) =>
-      query.search ? { items: [], total: 0 } : { items: many(1), total: 1 },
+    'GET /submissions': ({ query }) => (query.search ? answers([]) : answers(many(1))),
   })
   await user.type(await screen.findByLabelText('Search in the answers'), ' Baum ')
   expect(await screen.findByText('Nothing found')).toBeVisible()
@@ -171,104 +214,9 @@ it('[V2] reviewers read the answers, and change and download nothing', async () 
   openStudio(PAGE, {
     ...survey,
     ...AS_REVIEWER,
-    'GET /submissions': () => ({ items: many(1), total: 1 }),
+    'GET /submissions': () => answers(many(1)),
   })
   expect(await screen.findByText('Bäume')).toBeVisible()
-  expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
   expect(screen.queryByRole('link', { name: 'Download' })).toBeNull()
-})
-
-const VIEW = withQuestion(DOCUMENT, QUESTION_TYPES.photo.create('view', { de: 'Aussicht' }))
-const PHOTO: StoredFile = {
-  ...{ id: 'f1', question: 'view', kind: 'photo', state: 'ready' },
-  ...{ removed_at: null, removed_by: null, reason: null },
-}
-const REMOVED = { removed_at: NOON, removed_by: 'Ada', reason: 'Gesicht' }
-
-function photoAnswer(file: Partial<StoredFile>) {
-  const value = { photo: 'f1', words: 'Ein Baum', lost: false }
-  const answers: Submission['answers'] = [
-    ...SUBMISSION.answers,
-    { question: 'view', state: 'answered', value },
-  ]
-  return { items: [{ ...SUBMISSION, answers, files: [{ ...PHOTO, ...file }] }], total: 1 }
-}
-
-const withPhoto = (file: Partial<StoredFile>): Record<string, Reply> => ({
-  'GET /surveys/s1': () => ({ ...SURVEY, document: VIEW }),
-  'GET /submissions': () => photoAnswer(file),
-})
-
-it('[K6] shows the photo beside the words it came with', async () => {
-  openStudio(PAGE, withPhoto({}))
-  const photo = await screen.findByRole('img', { name: 'Photo of this answer' })
-  expect(photo).toHaveAttribute('src', '/api/studio/projects/p1/files/f1')
-  expect(screen.getByRole('link', { name: 'Photo of this answer' })).toHaveAttribute(
-    'href',
-    '/api/studio/projects/p1/files/f1',
-  )
-  expect(screen.getAllByRole('img', { name: 'Photo of this answer' })).toHaveLength(1)
-  expect(screen.getByText('Photo: Ein Baum')).toBeVisible()
-  expect(screen.getByText('Aussicht').parentElement).toContainElement(photo)
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('link', { name: 'Download with photos and recordings' })).toHaveAttribute(
-    'href',
-    '/api/studio/projects/p1/surveys/s1/download?shelf=all&files=true',
-  )
-})
-
-it.each([
-  ['arrived', {}, 'The photo is being prepared.'],
-  ['unreadable', {}, 'The photo could not be read.'],
-  ['removed', REMOVED, /^Photo removed: .*2027.* · Ada · Gesicht$/],
-  ['removed', { removed_at: NOON }, /^Photo removed: [^·]*2027[^·]*$/],
-] as const)('[K8] says what became of a photo that is %s', async (state, more, words) => {
-  openStudio(PAGE, withPhoto({ state, ...more }))
-  expect(await screen.findByText(words)).toBeVisible()
-  expect(screen.queryByRole('img', { name: 'Photo of this answer' })).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Remove photo …' })).toBeNull()
-})
-
-it('[K8] removes a photo with a reason', async () => {
-  let gone = false
-  const { user, changes, asked } = openStudio(PAGE, {
-    ...withPhoto({}),
-    'GET /submissions': () => photoAnswer(gone ? { state: 'removed', ...REMOVED } : {}),
-    'POST /removal': () => {
-      gone = true
-      return null
-    },
-  })
-  await user.click(await screen.findByRole('button', { name: 'Remove photo …' }))
-  await user.click(button('Close'))
-  expect(screen.queryByRole('button', { name: 'Delete the photo' })).toBeNull()
-  await user.click(button('Remove photo …'))
-  await user.type(screen.getByLabelText('Reason'), ' ')
-  expect(button('Delete the photo')).toBeDisabled()
-  await user.type(screen.getByLabelText('Reason'), ' Gesicht ')
-  await user.click(inFront('Delete the photo'))
-  expect(await screen.findByText(/· Ada · Gesicht$/)).toBeVisible()
-  expect(changes()).toEqual([['POST /projects/p1/files/f1/removal', { reason: 'Gesicht' }]])
-  // Only this project is read again.
-  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
-})
-
-it('[V3] says why a photo could not be removed', async () => {
-  const { user } = openStudio(PAGE, { ...withPhoto({}), 'POST /removal': refusal('Not now.') })
-  await user.click(await screen.findByRole('button', { name: 'Remove photo …' }))
-  await user.type(screen.getByLabelText('Reason'), 'x')
-  await user.click(inFront('Delete the photo'))
-  expect(await screen.findByText('Not now.')).toBeVisible()
-  expect(screen.queryByRole('dialog')).toBeNull()
-})
-
-it('[V2] reviewers see a photo, and neither remove nor download it', async () => {
-  openStudio(PAGE, {
-    ...withPhoto({}),
-    'GET /projects/p1': () => ({ ...PROJECT, role: 'reviewer', may_download: true }),
-  })
-  expect(await screen.findByRole('img', { name: 'Photo of this answer' })).toBeVisible()
-  expect(screen.getByRole('link', { name: 'Download' })).toBeVisible()
-  expect(screen.queryByRole('link', { name: 'Download with photos and recordings' })).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Remove photo …' })).toBeNull()
 })

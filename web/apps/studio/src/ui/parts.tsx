@@ -75,10 +75,12 @@ export function Pager(props: {
   total: number
   offset: number
   size: number
+  oldestFirst?: boolean
   onChange: (offset: number) => void
 }) {
-  const { total, offset, size, onChange } = props
+  const { total, offset, size, oldestFirst = false, onChange } = props
   if (total <= size) return null
+  const [back, further] = oldestFirst ? [t('Older'), t('Newer')] : [t('Newer'), t('Older')]
   return (
     <div className="pager">
       <Button
@@ -88,7 +90,7 @@ export function Pager(props: {
           onChange(offset - size)
         }}
       >
-        {t('Newer')}
+        {back}
       </Button>
       <span>
         {t('{first}–{last} of {total}', { first: offset + 1, last: Math.min(offset + size, total), total })}
@@ -100,7 +102,7 @@ export function Pager(props: {
           onChange(offset + size)
         }}
       >
-        {t('Older')}
+        {further}
       </Button>
     </div>
   )

@@ -1728,12 +1728,8 @@ N3:
 N4:
 - what: Still on the lists of the studio
   file: server/src/wellspace/answers/review.py
-  change: |-
-    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
-        if shelf
-  to: |-
-    found = models.Submission.objects.filter(survey_id=survey.id)
-        if shelf
+  change: filter(survey_id=survey.id, withdrawn_at=None)
+  to: filter(survey_id=survey.id)
 - what: Still counted
   file: server/src/wellspace/answers/review.py
   change: filter(survey_id__in=ids, withdrawn_at=None)
@@ -1791,6 +1787,15 @@ N10:
 - what: One question per submission
   file: server/src/wellspace/answers/review.py
   change: .select_related("visit")
+  to: ''
+N13:
+- what: The last day ends when it begins
+  file: server/src/wellspace/answers/review.py
+  change: wanted.last_day, time.max
+  to: wanted.last_day, time.min
+- what: What is set aside also counts as approved
+  file: server/src/wellspace/answers/review.py
+  change: ' & ~aside'
   to: ''
 N11:
 - what: Everything goes
@@ -2132,10 +2137,12 @@ V7:
 V8:
 - what: Carries the choice over
   file: web/apps/studio/src/answers/AnswersPage.tsx
-  change: |2
-        setChosen(new Set())
-  to: |2
-        setChosen(new Set(chosen))
+  change: '      setChosen(new Set())'
+  to: '      setChosen(new Set(chosen))'
+- what: Lets somebody choose in the list from before
+  file: web/apps/studio/src/answers/AnswersPage.tsx
+  change: 'old: shown !== asked'
+  to: 'old: false'
 - what: Stays on an empty page
   file: web/apps/studio/src/answers/AnswersPage.tsx
   change: 'emptied ? Math.max(0, offset - PAGE) : offset'
@@ -2167,6 +2174,15 @@ L11:
   file: server/src/wellspace/places/shade.py
   change: '            if self.grids[cell] > at:'
   to: '            if self.grids[cell] / 2 > at:'
+V10:
+- what: Tells swisstopo which answer somebody looks at
+  file: web/apps/studio/src/answers/SpotMap.tsx
+  change: fit(boundary, SPOT_MAP)
+  to: fit([spot], SPOT_MAP)
+- what: Shows the place of another version
+  file: web/apps/studio/src/answers/SpotMap.tsx
+  change: number === item.survey_version
+  to: number !== item.survey_version
 V9:
 - what: Missing texts are not pointed out
   file: web/apps/studio/src/texts/entries.ts

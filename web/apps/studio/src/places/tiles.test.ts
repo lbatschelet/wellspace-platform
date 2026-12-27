@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { area, type Corner, tilesFor, toCorner, toPixel, type Window } from './tiles'
+import { area, type Corner, fit, RESOLUTIONS, tilesFor, toCorner, toPixel, type Window } from './tiles'
 
 const SIZE = { width: 720, height: 440 }
 const TURBINENPLATZ: Window = { e: 2_681_400, n: 1_249_350, level: 9 }
@@ -50,4 +50,21 @@ test('measures an area whichever way round it was drawn', () => {
   expect(area(square.toReversed())).toBe(10_000)
   expect(area([])).toBe(0)
   expect(area(square.slice(0, 3))).toBe(5_000)
+})
+
+test.each([
+  ['wide', 544, 10, 2],
+  ['a little wider', 545, 10, 2.5],
+  ['tall', 10, 374, 2],
+  ['a little taller', 10, 375, 2.5],
+])('shows all corners of a %s area as large as possible', (_, width, height, metres) => {
+  const window = fit(
+    [
+      [2_681_000 + width, 1_249_000],
+      [2_681_000, 1_249_000 + height],
+    ],
+    { width: 320, height: 220 },
+  )
+  expect([window.e, window.n]).toEqual([2_681_000 + width / 2, 1_249_000 + height / 2])
+  expect(RESOLUTIONS[window.level]?.metres).toBe(metres)
 })

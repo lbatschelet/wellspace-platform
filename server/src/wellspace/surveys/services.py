@@ -29,6 +29,7 @@ class Published:
     number: int
     at: datetime
     changed: bool
+    place: UUID
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,7 +61,10 @@ def _survey(row: models.Survey) -> Survey:
         document=document,
         revision=row.revision,
         open=row.open,
-        published=[Published(v.number, v.published_at, _changed(v, row.draft, words)) for v in versions],
+        published=[
+            Published(v.number, v.published_at, _changed(v, row.draft, words), v.place_version_id)
+            for v in versions
+        ],
     )
 
 
