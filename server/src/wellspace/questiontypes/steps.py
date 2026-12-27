@@ -9,7 +9,7 @@ from wellspace.questiontypes.scale import ScaleQuestion
 
 
 class StepsAnswer(Strict):
-    # Nothing means “don’t know”.
+    # Nothing means “don't know”.
     step: str | None
 
 

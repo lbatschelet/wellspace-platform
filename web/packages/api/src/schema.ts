@@ -957,6 +957,62 @@ export interface components {
       /** Source */
       source: string
     }
+    /**
+     * BlockQuestion
+     * @description Several statements on the same scale, such as a tested questionnaire. They are shown one by one.
+     */
+    BlockQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Options
+       * @default []
+       */
+      options: components['schemas']['Option'][]
+      /**
+       * Random
+       * @default false
+       */
+      random: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * Statements
+       * @default []
+       */
+      statements: components['schemas']['Option'][]
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'block'
+      /** Unsure */
+      unsure?: {
+        [key: string]: string
+      } | null
+    }
     /** ChangeOut */
     ChangeOut: {
       /** Action */
@@ -2048,6 +2104,7 @@ export interface components {
       questions: (
         | components['schemas']['SliderQuestion']
         | components['schemas']['StepsQuestion']
+        | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']
@@ -2100,6 +2157,7 @@ export interface components {
       questions: (
         | components['schemas']['SliderQuestion']
         | components['schemas']['StepsQuestion']
+        | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['TextQuestion']

@@ -161,6 +161,100 @@
         "title": "AreaTask",
         "type": "object"
       },
+      "BlockQuestion": {
+        "additionalProperties": false,
+        "description": "Several statements on the same scale, such as a tested questionnaire. They are shown one by one.",
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "random": {
+            "default": false,
+            "title": "Random",
+            "type": "boolean"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "statements": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 30,
+            "title": "Statements",
+            "type": "array"
+          },
+          "type": {
+            "const": "block",
+            "title": "Type",
+            "type": "string"
+          },
+          "unsure": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                    "maxLength": 500,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsure"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "BlockQuestion",
+        "type": "object"
+      },
       "ChangeOut": {
         "additionalProperties": false,
         "properties": {
@@ -2484,6 +2578,7 @@
             "items": {
               "discriminator": {
                 "mapping": {
+                  "block": "#/components/schemas/BlockQuestion",
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
@@ -2500,6 +2595,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/StepsQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/BlockQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"
@@ -2623,6 +2721,7 @@
             "items": {
               "discriminator": {
                 "mapping": {
+                  "block": "#/components/schemas/BlockQuestion",
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
@@ -2639,6 +2738,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/StepsQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/BlockQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"
