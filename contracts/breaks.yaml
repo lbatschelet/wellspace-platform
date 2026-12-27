@@ -1716,12 +1716,8 @@ N3:
 N4:
 - what: Still on the lists of the studio
   file: server/src/wellspace/answers/review.py
-  change: |-
-    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
-        if shelf
-  to: |-
-    found = models.Submission.objects.filter(survey_id=survey.id)
-        if shelf
+  change: filter(survey_id=survey.id, withdrawn_at=None)
+  to: filter(survey_id=survey.id)
 - what: Still counted
   file: server/src/wellspace/answers/review.py
   change: filter(survey_id__in=ids, withdrawn_at=None)
