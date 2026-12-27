@@ -188,6 +188,14 @@ def test_only_its_owner_can_read_a_backup(stage: Stage) -> None:
     assert stage.backup("monday").stat().st_mode & 0o077 == 0
 
 
+def test_a_new_folder_for_backups_is_for_its_owner_and_one_that_exists_stays_as_it_is(stage: Stage) -> None:
+    stage.backups.chmod(0o755)
+    stage.backup("monday")
+    assert stage.backups.stat().st_mode & 0o777 == 0o755
+    assert stage.run("backup.sh", stage.folder / "new/monday") == 0
+    assert (stage.folder / "new").stat().st_mode & 0o777 == 0o700
+
+
 def test_something_else_is_not_restored(stage: Stage) -> None:
     assert stage.run("restore.sh", stage.data) == 1
     assert (stage.folder / "database").read_text() == "answers"

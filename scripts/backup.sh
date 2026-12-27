@@ -24,8 +24,9 @@ exec < /dev/null
 # Rather no backup than one that waits for ever and keeps every later one from starting.
 docker() { timeout --kill-after=10 "${WELLSPACE_BACKUP_LIMIT:-1h}" docker "$@"; }
 rm -rf "$part"
+# For its owner only, and so is the folder around it if there is none yet.
+(umask 077 && mkdir -p "$part")
 mkdir -p "$part/files/originals" "$part/files/places" "$part/files/files"
-chmod 700 "$part"
 
 # Size and time as well as the name, so that a changed file would be copied again.
 list() {

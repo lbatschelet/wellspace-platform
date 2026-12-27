@@ -149,6 +149,7 @@ def test_a_good_version_is_installed_after_a_backup(stage: Stage) -> None:
     assert stage.update() == 0
     assert stage.runs(good, "good")
     assert (stage.folder / "backups").read_text() == f"backups/before-{good[:12]}\n"
+    assert (stage.server / "backups").stat().st_mode & 0o777 == 0o700
     assert "--force-recreate" not in stage.calls
 
 
