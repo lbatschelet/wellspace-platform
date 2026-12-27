@@ -19,7 +19,7 @@ const FULL: SurveyDocument = {
 }
 
 it('[A19] shows nobody else what is about the person, from the moment it is marked', async () => {
-  const studio = openStudio('/projects/p1/surveys/s1', {
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
     'GET /surveys/s1': () => ({ ...SURVEY, document: FULL }),
   })
   await studio.user.click(await screen.findByRole('radio', { name: 'Questions' }))
@@ -58,7 +58,9 @@ it('previews a questionnaire in the order in which it is asked, with as many as 
     { kind: 'fixed', question: 'wish', required: false },
   ]
   const document = { ...survey, questionnaires: [{ ...nth(survey.questionnaires, 0), slots }] }
-  const studio = openStudio('/projects/p1/surveys/s1', { 'GET /surveys/s1': () => ({ ...SURVEY, document }) })
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
+    'GET /surveys/s1': () => ({ ...SURVEY, document }),
+  })
   await studio.user.click(await screen.findByRole('radio', { name: 'Questionnaires' }))
   // On the question itself, and on the draw that may give it.
   expect(screen.getAllByText('About the person')).toHaveLength(2)

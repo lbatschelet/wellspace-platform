@@ -685,6 +685,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/projects/{project}/surveys/{survey}/overview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** See Overview */
+    get: operations['wellspace_web_surveys_api_see_overview']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/projects/{project}/surveys/{survey}/problems': {
     parameters: {
       query?: never
@@ -1120,6 +1137,20 @@ export interface components {
        */
       type: 'choice'
     }
+    /** DayNumbersOut */
+    DayNumbersOut: {
+      /** Answers */
+      answers: number
+      /** Begun */
+      begun: number
+      /**
+       * Day
+       * Format: date
+       */
+      day: string
+      /** Sent */
+      sent: number
+    }
     /** DeletedProjectOut */
     DeletedProjectOut: {
       /**
@@ -1504,6 +1535,14 @@ export interface components {
        * @default false
        */
       shown: boolean
+    }
+    /** OverviewOut */
+    OverviewOut: {
+      /** Days */
+      days: components['schemas']['DayNumbersOut'][]
+      shelves: components['schemas']['ShelvesOut']
+      /** Stations */
+      stations: components['schemas']['StationNumbersOut'][]
     }
     /** Page */
     Page: {
@@ -2063,6 +2102,17 @@ export interface components {
        */
       retired: boolean
       view?: components['schemas']['View'] | null
+    }
+    /** StationNumbersOut */
+    StationNumbersOut: {
+      /** Answers */
+      answers: number
+      /** Begun */
+      begun: number
+      /** Sent */
+      sent: number
+      /** Station */
+      station: string
     }
     /** StationOut */
     StationOut: {
@@ -3876,6 +3926,29 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SurveyOut']
+        }
+      }
+    }
+  }
+  wellspace_web_surveys_api_see_overview: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        project: string
+        survey: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OverviewOut']
         }
       }
     }

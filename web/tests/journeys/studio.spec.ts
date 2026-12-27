@@ -182,7 +182,12 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await phone.getByRole('button', { name: 'Absenden' }).click()
   await expect(phone.getByText(/Danke/)).toBeVisible()
 
-  await page.getByRole('link', { name: 'See answers' }).click()
+  await page.getByRole('link', { name: 'Surveys' }).click()
+  await page.getByRole('link', { name: 'Overview' }).click()
+  await expect(page.getByText(/^Most on .*: 1 answers$/)).toBeVisible()
+  await page.getByText('All days as a table').click()
+  await accessible(page)
+  await page.getByRole('link', { name: 'Brunnen' }).click()
   await expect(page.getByText('100')).toBeVisible()
   await accessible(page)
   await page.getByRole('searchbox', { name: 'Search in the answers' }).fill('nothing like this')
@@ -215,6 +220,8 @@ test('every page of a project fits on a phone', async ({ page, device }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), heading).toBeLessThanOrEqual(360)
   }
   await fits('Surveys')
+  await page.getByRole('link', { name: 'Overview' }).click()
+  await fits('Hitze am Turbinenplatz')
   await page.getByRole('link', { name: 'Edit survey' }).click()
   await fits('Hitze am Turbinenplatz')
   await page.getByRole('link', { name: 'See answers' }).click()

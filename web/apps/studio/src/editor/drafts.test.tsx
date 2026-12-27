@@ -34,7 +34,7 @@ function keeping(start: Partial<StudioSurvey> = {}): {
 
 async function editing(start?: Partial<StudioSurvey>, more: Record<string, Reply> = {}) {
   const { now, replies } = keeping(start)
-  const studio = openStudio('/projects/p1/surveys/s1', { ...replies, ...more })
+  const studio = openStudio('/projects/p1/surveys/s1/edit', { ...replies, ...more })
   await screen.findByLabelText('Title (de)')
   return { ...studio, now }
 }

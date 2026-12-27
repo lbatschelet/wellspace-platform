@@ -18,7 +18,7 @@ async function texts(text: string, replies = {}) {
     info: { de: text },
     consent: { de: 'Siehe [Regeln](https://a.ch/)' },
   }
-  const studio = openStudio('/projects/p1/surveys/s1', {
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
     ...replies,
     'GET /surveys/s1': () => ({ ...SURVEY, document }),
   })

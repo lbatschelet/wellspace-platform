@@ -13,6 +13,7 @@ import { PeoplePage } from './projects/PeoplePage'
 import { ProjectsPage } from './projects/ProjectsPage'
 import { SettingsPage } from './projects/SettingsPage'
 import { SurveysPage } from './projects/SurveysPage'
+import { OverviewPage } from './overview/OverviewPage'
 import { SurveyPage } from './editor/SurveyPage'
 import { Problem } from './ui/Problem'
 
@@ -41,7 +42,8 @@ export function createRouter() {
             { path: 'people', element: <PeoplePage /> },
             { path: 'changes', element: <ChangesPage /> },
             { path: 'settings', element: <SettingsPage /> },
-            { path: 'surveys/:survey', element: <SurveyPage /> },
+            { path: 'surveys/:survey', element: <OverviewPage /> },
+            { path: 'surveys/:survey/edit', element: <SurveyPage /> },
             { path: 'surveys/:survey/answers', element: <AnswersPage /> },
           ],
         },

@@ -19,7 +19,7 @@ const UPLOADING = 'The picture is being uploaded.'
 async function editing(logos: Logos = [], replies: Record<string, Reply> = {}) {
   await sendForms()
   let current = { ...SURVEY, document: { ...SURVEY.document, logos } }
-  const studio = openStudio('/projects/p1/surveys/s1', {
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
     // The first name that fits counts.
     ...replies,
     'GET /surveys/s1': () => current,

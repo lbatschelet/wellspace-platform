@@ -48,7 +48,8 @@ function SurveyCard({ survey }: { survey: SurveySummary }) {
           : t('{answers} answers', { answers })}
       </p>
       <div className="line">
-        <Link to={`surveys/${survey.id}`}>{t('Edit survey')}</Link>
+        <Link to={`surveys/${survey.id}`}>{t('Overview')}</Link>
+        <Link to={`surveys/${survey.id}/edit`}>{t('Edit survey')}</Link>
         <Link to={`surveys/${survey.id}/answers`}>{t('See answers')}</Link>
       </div>
     </Card>
@@ -68,7 +69,7 @@ function NewSurvey({ project }: { project: string }) {
     },
     {
       refresh: ['project', project],
-      onDone: (survey) => void navigate(`surveys/${survey.id}`),
+      onDone: (survey) => void navigate(`surveys/${survey.id}/edit`),
     },
   )
   return (

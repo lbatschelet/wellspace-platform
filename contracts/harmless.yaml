@@ -300,3 +300,11 @@
   change: "props.onChange(event.target.files?.[0] ?? null)"
   to: "props.onChange(event.target.files[0] ?? null)"
   because: A field for files always has a list. Only the types do not know it.
+- file: web/apps/studio/src/overview/days.ts
+  change: 'const until = given.reduce((end, { day }) => (day > end ? day : end), today)'
+  to: 'const until = given.reduce((end, { day }) => (day >= end ? day : end), today)'
+  because: Of two equal days either is the later one.
+- file: web/apps/studio/src/overview/days.ts
+  change: 'const last = end < until ? end : until'
+  to: 'const last = end <= until ? end : until'
+  because: Of two equal days either is the earlier one.
