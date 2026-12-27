@@ -1,5 +1,13 @@
 import type { Survey } from '@wellspace/api'
-import type { CreateViewer, Marker, Place, PlaceViewer, Position, ViewerEvents } from '@wellspace/viewer'
+import type {
+  CreateViewer,
+  Floor,
+  Marker,
+  Place,
+  PlaceViewer,
+  Position,
+  ViewerEvents,
+} from '@wellspace/viewer'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 export interface Shown {
@@ -8,7 +16,7 @@ export interface Shown {
   /** A spot to come close to. Null leaves the view alone, unless the spot had to make room for a sheet. */
   closeUp: { spot: Position; coveredBelow: boolean } | null
   placing: boolean
-  floor: number | null
+  floor: Floor | null
 }
 
 export interface PlaceState {

@@ -22,7 +22,7 @@ const heading = (name: string) => screen.getByRole('heading', { name })
 async function pointing() {
   const app = await answering({
     survey: { questions: [...SURVEY.questions, HOTTEST], languages: ['de', 'en'], others_shown: true },
-    others: [{ id: 'other-1', position: SPOT, answers: { mood: 100 } }],
+    others: [{ id: 'other-1', position: SPOT, floor: '', answers: { mood: 100 } }],
     visit: { shown: [{ question: 'hottest', required: true }] },
   })
   await app.user.click(button(words.spotsPoint))

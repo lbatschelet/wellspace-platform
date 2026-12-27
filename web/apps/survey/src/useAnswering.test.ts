@@ -34,7 +34,7 @@ async function answerAt(station: string | null) {
     }),
   )
   await act(async () => {
-    result.current.confirm(spot)
+    result.current.confirm({ position: spot, floor: '' })
     await new Promise((resolve) => setTimeout(resolve, 20))
   })
   return result.current.mode

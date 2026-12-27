@@ -18,7 +18,6 @@ const place: Place = {
   tileset: null,
   credits: [{ text: 'Test' }],
   start_view: { target: origin, distance: 200, bearing: 0 },
-  floors: [],
   size: { first_view_bytes: 0, total_bytes: 0 },
 }
 const events = { onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn() }
@@ -170,7 +169,7 @@ it('shows the spot being answered and answers on their way, until it is closed',
   expect(element.querySelector('[data-marker]')).toHaveAttribute('opacity', '0.6')
   viewer.setDraft({ ...origin, e: origin.e + 10 })
   expect(element.querySelector('.plan-draft')).toHaveAttribute('cx', '220')
-  viewer.setFloor(1)
+  viewer.setFloor({ lowest: 0, highest: 3 })
   viewer.setDraft(null)
   expect(element.querySelector('.plan-draft')).toBeNull()
   viewer.setPlacing(true)

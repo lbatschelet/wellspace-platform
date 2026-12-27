@@ -22,15 +22,21 @@ const survey: Survey = { ...SURVEY, ...look, questions }
 const position = { e: 1, n: 2, h: 3 }
 const GREY = '#8b8f9c'
 
-const theirs = (id: string, answers: Record<string, unknown>): OthersAnswer => ({ id, position, answers })
+const theirs = (id: string, answers: Record<string, unknown>): OthersAnswer => ({
+  id,
+  position,
+  floor: '',
+  answers,
+})
 const mine = (id: string, state: Sent['state'], value: unknown): Sent => ({
   ...{ id, state, needsApproval: false },
-  body: { visit: 'v', position, answers: [{ question: 'mood', state: 'answered', value }] },
+  body: { visit: 'v', position, floor: '', answers: [{ question: 'mood', state: 'answered', value }] },
 })
 
 it('colours a marker by the place of the answer on the scale', () => {
   const [lowest, highest, silent] = markers(
     survey,
+    null,
     [theirs('a', { mood: 0 }), theirs('b', { mood: 100 }), theirs('c', {})],
     [],
     words,
@@ -43,13 +49,14 @@ it('colours a marker by the place of the answer on the scale', () => {
 
 it('keeps markers grey when no question with a scale is chosen', () => {
   const chosen = (key: string | null) =>
-    markers({ ...survey, marker_question: key }, [theirs('a', { mood: 5, note: 'x' })], [], words)[0]?.color
+    markers({ ...survey, marker_question: key }, null, [theirs('a', { mood: 5, note: 'x' })], [], words)[0]
+      ?.color
   expect([chosen(null), chosen('note'), chosen('gone')]).toEqual([GREY, GREY, GREY])
 })
 
 it('shows own answers once, says which still wait, and leaves out refused ones', () => {
   const own = [mine('a', 'saved', 80), mine('b', 'waiting', 80), mine('c', 'refused', 80)]
-  const shown = markers(survey, [theirs('a', { mood: 80 }), theirs('z', { mood: 80 })], own, words)
+  const shown = markers(survey, null, [theirs('a', { mood: 80 }), theirs('z', { mood: 80 })], own, words)
   expect(shown.map(({ id, label, waiting }) => ({ id, label, waiting }))).toEqual([
     { id: 'z', label: words.otherSpot, waiting: undefined },
     { id: 'a', label: words.mySpot, waiting: false },

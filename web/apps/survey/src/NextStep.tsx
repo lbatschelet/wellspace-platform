@@ -34,7 +34,7 @@ export function NextStep({ words, answering, newHere, ready, onNextPerson }: Nex
         words={words}
         cancel={cancel}
         onConfirm={() => {
-          answering.confirm(mode.position)
+          answering.confirm(mode.spot)
         }}
       />
     )

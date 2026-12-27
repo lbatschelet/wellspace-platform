@@ -33,6 +33,7 @@ export const SURVEY: Survey = {
   marker_question: 'mood',
   others_shown: false,
   others_need_approval: false,
+  floors: [],
   stations: [
     { key: 'bench', name: { de: 'Bank' }, position: { ...SPOT, h: 410 }, view: null },
     { key: 'roof', name: { de: 'Dach' }, position: null, view: { target: SPOT, distance: 9, bearing: 90 } },
@@ -68,7 +69,6 @@ export const PLACE: Place = {
   tileset: null,
   credits: [],
   start_view: { target: SPOT, distance: 100, bearing: 0 },
-  floors: [],
   size: { first_view_bytes: 1, total_bytes: 1 },
 }
 

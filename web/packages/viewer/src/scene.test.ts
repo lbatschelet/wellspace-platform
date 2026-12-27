@@ -175,9 +175,13 @@ it('takes a tap on a tree as the ground behind it', async () => {
 it('ignores the floors above the chosen one when tapping', async () => {
   viewer.show({ target: from(18, 8, 9), distance: 40, bearing: 0 })
   await frame()
-  viewer.setFloor(0)
+  viewer.setFloor({ lowest: house.h, highest: house.h + 3 })
   doubleTap(SCREEN.x / 2, SCREEN.y / 2)
   expect((events.onPlace.mock.lastCall?.[0] as Position).h).toBeCloseTo(house.h, 1)
+  // Heights count from the origin of the place while drawing.
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' }
+  ;(meshes()[0]?.material as MeshLambertMaterial).onBeforeCompile(shader as never, null as never)
+  expect(shader.uniforms).toMatchObject({ uFloor: { value: { x: 0, y: 3 } } })
   viewer.setFloor(null)
   doubleTap(SCREEN.x / 2, SCREEN.y / 2)
   expect((events.onPlace.mock.lastCall?.[0] as Position).h).toBeCloseTo(house.h + 9, 1)
@@ -324,7 +328,7 @@ it('starts nothing when it is closed while loading', async () => {
   doubleTap(200, 350)
   expect(events.onOutside).not.toHaveBeenCalled()
   other.show()
-  other.setFloor(0)
+  other.setFloor({ lowest: house.h, highest: house.h + 3 })
   const loading = other.load('/house/place.json')
   other.dispose()
   await expect(loading).resolves.toMatchObject({ format: 1 })
