@@ -95,10 +95,12 @@ const GERMAN: Partial<Record<string, string>> = {
   text_unknown: 'Den Text «{0}» gibt es nicht.',
   words_missing: 'In «{1}» fehlen {0} App-Texte. Ergänze sie auf der Seite «App-Texte».',
   upload_too_large: 'Die Datei darf höchstens {0} MB gross sein.',
-  weak_password:
-    'Dieses Passwort ist zu kurz, zu einfach oder deinen Angaben zu ähnlich. Nimm mindestens 12 Zeichen.',
-  wrong_login: 'E-Mail oder Passwort stimmt nicht.',
-  wrong_password: 'Dieses Passwort stimmt nicht.',
+  wrong_passkey: 'Dieser Passkey öffnet hier kein Konto.',
+  passkey_too_late: 'Das hat zu lange gedauert. Bitte versuche es noch einmal.',
+  passkey_known: 'Diesen Passkey gibt es schon.',
+  last_passkey: 'Das ist dein einziger Passkey. Füge zuerst einen anderen hinzu.',
+  own_account: 'Dein eigenes Konto kannst du nicht sperren.',
+  other_account: 'Diese Einladung ist für «{0}». Melde dich mit jenem Konto an.',
 }
 
 /** A problem in the person's language. An unknown one stays English: better than hiding it. */

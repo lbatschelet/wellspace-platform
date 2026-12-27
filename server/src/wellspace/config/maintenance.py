@@ -1,5 +1,7 @@
 """Work that nobody clicks for."""
 
+from django.core.management import call_command
+
 from wellspace.answers import contract as answers
 from wellspace.common import limits
 from wellspace.common.database import erasing
@@ -26,5 +28,6 @@ def erase_expired_projects() -> int:
 
 def daily() -> None:
     limits.forget_old()
+    call_command("clearsessions")
     files.sweep()
     erase_expired_projects()

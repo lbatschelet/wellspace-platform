@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
     from django.db.models import QuerySet
 
-    from wellspace.accounts.contract import Person
+    from wellspace.accounts.contract import NewPasskey, Person
     from wellspace.projects.services import Access
 
 VALID = timedelta(days=7)
@@ -115,27 +115,39 @@ def invited(secret: str) -> Invited:
 
 
 @transaction.atomic
-def accept(secret: str, *, name: str, password: str) -> Person:
-    """Creates the account, or, if the email already has one, checks its password."""
+def accept(secret: str, person: Person) -> Person:
+    """For somebody who is signed in already. Only the person it was made for can use it."""
+    invitation = _to_use(secret)
+    if person.email != invitation.email:
+        raise refuse(
+            "other_account", f"This invitation is for “{invitation.email}”. Sign in with that account."
+        )
+    if invitation.project_id is None:
+        person = accounts.allow_projects(person)
+    _use(invitation, person)
+    return person
+
+
+@transaction.atomic
+def accept_as_newcomer(secret: str, *, name: str, passkey: NewPasskey) -> Person:
+    """Creates the account too."""
+    invitation = _to_use(secret)
+    to_the_platform = invitation.project_id is None
+    person = accounts.create(invitation.email, name, passkey, can_create_projects=to_the_platform)
+    _use(invitation, person)
+    return person
+
+
+def _to_use(secret: str) -> models.Invitation:
     # Locked, so that the same link used twice at the same moment still works only once.
     invitation = _valid().select_for_update(of=("self",)).filter(secret_hash=_hash(secret)).first()
     if invitation is None:
         raise NotFoundError
-    person = _person(invitation, name, password)
+    return invitation
+
+
+def _use(invitation: models.Invitation, person: Person) -> None:
     if invitation.project:
         services.join(invitation.project, person, Role(invitation.role))
     invitation.used_at = timezone.now()
     invitation.save(update_fields=["used_at"])
-    return person
-
-
-def _person(invitation: models.Invitation, name: str, password: str) -> Person:
-    to_the_platform = invitation.project_id is None
-    if accounts.find(invitation.email) is None:
-        return accounts.create(invitation.email, name, password, can_create_projects=to_the_platform)
-    person = accounts.check_login(invitation.email, password)
-    if person is None:
-        raise refuse("wrong_password", "This email already has an account. Enter its password.", "password")
-    if to_the_platform:
-        return accounts.allow_projects(person)
-    return person

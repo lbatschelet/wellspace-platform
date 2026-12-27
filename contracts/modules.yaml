@@ -50,25 +50,49 @@ accounts:
     Person.name: {text: As others see it}
     Person.is_administrator: {text: Whether they may invite people to the platform}
     Person.can_create_projects: {text: Whether they may start projects of their own}
+    Person.is_active: {text: "Whether the account is open, or switched off"}
     find: {text: "The person with this email, or nobody"}
     people: {text: "Several people by their number, in one question to the database"}
     normal_email: {text: The one way to write an email}
-    check_login: {text: "The person with this email and password, or nobody"}
-    create: {text: A new account}
+    everybody: {text: "All accounts, by name, also those switched off"}
+    create: {text: "A new account, with its first passkey or none yet"}
+    switch: {text: Switches an account off or on again}
+    NewPasskey: {text: A passkey that a device just made. It is checked but opens nothing yet}
+    NewPasskey.account: {text: The number of the account it was made for}
+    NewPasskey.credential: {text: The device's own name for it}
+    NewPasskey.public_key: {text: What its answers are checked with}
+    ask_newcomer: {text: The question for the first passkey of somebody without an account}
+    ask_person: {text: The question for another passkey of somebody with an account}
+    check_new: {text: Checks the answer to such a question}
+    ask_to_sign_in: {text: The question of who is there}
+    owner_of: {text: The person whose passkey answered it}
+    Key: {text: A passkey of an account}
+    Key.id: {text: Its number}
+    Key.created_at: {text: Since when it is there}
+    Key.used_at: {text: When it was last used to sign in. Nothing if never}
+    keys: {text: "The passkeys of a person, the oldest first"}
+    add_key: {text: Another passkey for an account}
+    remove_key: {text: Takes a passkey away}
+    Link: {text: A way in for somebody without a passkey}
+    Link.secret: {text: What makes the link work. It cannot be looked up again}
+    Link.expires_at: {text: Until when it works}
+    new_link: {text: A new link for an account}
+    link_for: {text: The person the link with this secret is for}
+    use_link: {text: "Uses it up, for a new passkey"}
     allow_projects: {text: Lets somebody start projects}
     make_administrator: {text: Lets somebody invite people to the platform}
     sign_in: {text: Remembers in this browser who somebody is}
     sign_out: {text: Forgets it again}
     signed_in: {text: "Who is signed in in this browser, or nobody"}
-    change_password: {text: A new password for the person signed in here}
   promises:
     G1: {text: "An email belongs to at most one account, however it is written"}
-    G2: {text: "Only the right password opens an account, and nothing tells whether an email has one, not even the time it takes"}
-    G3: {text: A weak password is refused with every reason at once}
-    G4: {text: A new password needs the old one and signs the person out everywhere else}
+    G2: {text: "Only a passkey of an account opens it, and nothing stored here would let anybody in"}
+    G3: {text: "A passkey counts only if the device checked who holds it, for this website, and as the answer to a question of the last five minutes"}
+    G4: {text: "Everybody may add passkeys and remove them, but never the last one"}
     G5: {text: An account that is switched off and a browser that signed out are shut at once}
-    G6: {text: "Others learn who somebody is, never anything about the password"}
+    G6: {text: "Others learn who somebody is, never anything that opens the account"}
     G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
+    G8: {text: "A link works once and for one day. Whoever uses it has the only passkey from then on, and is signed out everywhere else"}
 projects:
   offers:
     Project: {text: What people work on together}
@@ -125,7 +149,8 @@ projects:
     invitations: {text: The invitations to a project that still work}
     withdraw: {text: Makes an invitation stop working}
     invited: {text: What the invitation with this secret says}
-    accept: {text: "Uses an invitation, with a new account or the one that exists"}
+    accept: {text: Uses an invitation for somebody who has an account}
+    accept_as_newcomer: {text: "Uses an invitation for somebody who has none, and creates it"}
     record: {text: Writes down who did what}
     Change: {text: One entry of the record}
     Change.at: {text: When}
@@ -142,7 +167,7 @@ projects:
     H5: {text: "Colours that make text hard to read are refused, with everything that is wrong at once"}
     H6: {text: Whatever is changed is recorded with who did it and what stood there before}
     H7: {text: "An invitation works once, for seven days, and only with its secret, which is stored nowhere"}
-    H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, its password is needed"}
+    H8: {text: "An invitation gives what it says and never takes anything away. If the email has an account, only that person can use it"}
     H9: {text: "Lists take the same number of questions to the database, however long they are"}
     H10: {text: "A project that a backup brought back is deleted again as of the day it was first deleted"}
 wording:

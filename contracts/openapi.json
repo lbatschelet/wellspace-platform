@@ -1,28 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AcceptIn": {
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "default": "",
-            "maxLength": 120,
-            "title": "Name",
-            "type": "string"
-          },
-          "password": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Password",
-            "type": "string"
-          }
-        },
-        "required": [
-          "password"
-        ],
-        "title": "AcceptIn",
-        "type": "object"
-      },
       "AnswerOut": {
         "additionalProperties": false,
         "properties": {
@@ -805,29 +783,6 @@
         "type": "object"
       },
       "JsonValue": {},
-      "LoginIn": {
-        "additionalProperties": false,
-        "properties": {
-          "email": {
-            "maxLength": 254,
-            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
-            "title": "Email",
-            "type": "string"
-          },
-          "password": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Password",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "LoginIn",
-        "type": "object"
-      },
       "MemberOut": {
         "additionalProperties": false,
         "properties": {
@@ -920,6 +875,56 @@
           "text"
         ],
         "title": "NewText",
+        "type": "object"
+      },
+      "NewcomerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "secret": {
+            "maxLength": 100,
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "name"
+        ],
+        "title": "NewcomerIn",
+        "type": "object"
+      },
+      "NewcomerPasskeyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "secret": {
+            "maxLength": 100,
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "secret",
+          "name"
+        ],
+        "title": "NewcomerPasskeyIn",
         "type": "object"
       },
       "OpenIn": {
@@ -1065,27 +1070,54 @@
         "title": "Page",
         "type": "object"
       },
-      "PasswordIn": {
+      "PasskeyIn": {
         "additionalProperties": false,
+        "description": "What the browser says after asking the device, as the WebAuthn standard writes it.",
         "properties": {
-          "new": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "New",
-            "type": "string"
-          },
-          "old": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Old",
-            "type": "string"
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
           }
         },
         "required": [
-          "old",
-          "new"
+          "answer"
         ],
-        "title": "PasswordIn",
+        "title": "PasskeyIn",
+        "type": "object"
+      },
+      "PasskeyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used At"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "used_at"
+        ],
+        "title": "PasskeyOut",
         "type": "object"
       },
       "PersonOut": {
@@ -1104,6 +1136,10 @@
             "title": "Id",
             "type": "string"
           },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
           "is_administrator": {
             "title": "Is Administrator",
             "type": "boolean"
@@ -1118,7 +1154,8 @@
           "name",
           "email",
           "is_administrator",
-          "can_create_projects"
+          "can_create_projects",
+          "is_active"
         ],
         "title": "PersonOut",
         "type": "object"
@@ -1776,6 +1813,43 @@
           "waits_for_approval"
         ],
         "title": "SavedOut",
+        "type": "object"
+      },
+      "SecretIn": {
+        "additionalProperties": false,
+        "description": "What stands in a link behind the `#`.",
+        "properties": {
+          "secret": {
+            "maxLength": 100,
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret"
+        ],
+        "title": "SecretIn",
+        "type": "object"
+      },
+      "SecretPasskeyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
+          },
+          "secret": {
+            "maxLength": 100,
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "secret"
+        ],
+        "title": "SecretPasskeyIn",
         "type": "object"
       },
       "SelectionIn": {
@@ -3228,6 +3302,20 @@
         "title": "SurveySummaryOut",
         "type": "object"
       },
+      "SwitchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_active"
+        ],
+        "title": "SwitchIn",
+        "type": "object"
+      },
       "TextQuestion": {
         "additionalProperties": false,
         "description": "Free text. The app reminds people not to write names.",
@@ -3458,6 +3546,200 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/studio/access": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_see_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "See Link",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/access/passkey": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_use_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretPasskeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Use Link",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/access/question": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_ask_with_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Ask With Link",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/accounts": {
+      "get": {
+        "operationId": "wellspace_web_accounts_api_list_accounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Accounts",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/studio/accounts/{account}": {
+      "put": {
+        "operationId": "wellspace_web_accounts_api_switch_account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Switch Account",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/studio/accounts/{account}/link": {
+      "post": {
+        "description": "For somebody who lost their passkey. Whoever has the link gets into the account.",
+        "operationId": "wellspace_web_accounts_api_make_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Make Link",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/api/studio/deleted-projects": {
       "get": {
         "operationId": "wellspace_web_studio_api_deleted_projects",
@@ -3517,6 +3799,137 @@
         ]
       }
     },
+    "/api/studio/invitation": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_see_invitation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitedOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "See Invitation",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/invitation/member": {
+      "post": {
+        "description": "For somebody who has an account and is signed in.",
+        "operationId": "wellspace_web_accounts_api_join",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Join",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/studio/invitation/newcomer": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_join_as_newcomer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewcomerPasskeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Join As Newcomer",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/studio/invitation/question": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_ask_newcomer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewcomerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Ask Newcomer",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
     "/api/studio/invitations": {
       "post": {
         "operationId": "wellspace_web_studio_api_invite_to_platform",
@@ -3549,87 +3962,15 @@
         ]
       }
     },
-    "/api/studio/invitations/{secret}": {
-      "get": {
-        "operationId": "wellspace_web_studio_api_see_invitation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "secret",
-            "required": true,
-            "schema": {
-              "title": "Secret",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvitedOut"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "summary": "See Invitation",
-        "tags": [
-          "entrance"
-        ]
-      },
-      "post": {
-        "operationId": "wellspace_web_studio_api_accept_invitation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "secret",
-            "required": true,
-            "schema": {
-              "title": "Secret",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcceptIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionOut"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "summary": "Accept Invitation",
-        "tags": [
-          "entrance"
-        ]
-      }
-    },
     "/api/studio/login": {
       "post": {
-        "operationId": "wellspace_web_studio_api_login",
+        "operationId": "wellspace_web_accounts_api_login",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginIn"
+                "$ref": "#/components/schemas/PasskeyIn"
               }
             }
           },
@@ -3653,9 +3994,33 @@
         ]
       }
     },
+    "/api/studio/login/question": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_ask_to_sign_in",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Ask To Sign In",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
     "/api/studio/logout": {
       "post": {
-        "operationId": "wellspace_web_studio_api_logout",
+        "operationId": "wellspace_web_accounts_api_logout",
         "parameters": [],
         "responses": {
           "204": {
@@ -3668,16 +4033,39 @@
         ]
       }
     },
-    "/api/studio/password": {
+    "/api/studio/passkeys": {
+      "get": {
+        "operationId": "wellspace_web_accounts_api_list_passkeys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeyOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Passkeys",
+        "tags": [
+          "accounts"
+        ]
+      },
       "post": {
-        "description": "Signs the person out everywhere else.",
-        "operationId": "wellspace_web_studio_api_change_password",
+        "operationId": "wellspace_web_accounts_api_add_passkey",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordIn"
+                "$ref": "#/components/schemas/PasskeyIn"
               }
             }
           },
@@ -3688,9 +4076,59 @@
             "description": "No Content"
           }
         },
-        "summary": "Change Password",
+        "summary": "Add Passkey",
         "tags": [
-          "studio"
+          "accounts"
+        ]
+      }
+    },
+    "/api/studio/passkeys/question": {
+      "post": {
+        "operationId": "wellspace_web_accounts_api_ask_for_another",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Ask For Another",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/studio/passkeys/{passkey}": {
+      "delete": {
+        "operationId": "wellspace_web_accounts_api_remove_passkey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "passkey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Passkey",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Remove Passkey",
+        "tags": [
+          "accounts"
         ]
       }
     },
@@ -5204,7 +5642,7 @@
     "/api/studio/session": {
       "get": {
         "description": "Who is signed in. Also sets the cookie that protects later requests.",
-        "operationId": "wellspace_web_studio_api_session",
+        "operationId": "wellspace_web_accounts_api_session",
         "parameters": [],
         "responses": {
           "200": {

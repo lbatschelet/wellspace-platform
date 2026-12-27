@@ -14,6 +14,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 CODE = [REPOSITORY / part / "src" for part in ("server", "worker")]
 FOUND_BY_NAME = [
     *("Meta", "Command", "handle", "add_arguments", "*Config", "urlpatterns", "application"),
+    "get_session_auth_hash",
     *("readable", "seekable", "readinto", "tell"),
 ]
 """Django looks for the first ones, and Python's files for the others."""

@@ -1,8 +1,9 @@
-import { Button, Field, Notice, Select, TextInput } from '@wellspace/design'
+import { Button, Field, Select, TextInput } from '@wellspace/design'
 import type { QueryKey } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { ErrorNotice, formatTime } from '../ui/parts'
+import { type Issued, IssuedLink } from '../ui/IssuedLink'
+import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { t } from '../words'
 
@@ -11,17 +12,17 @@ export type Role = 'owner' | 'reviewer'
 export const ROLES: Record<Role, string> = { owner: t('Owner'), reviewer: t('Reviewer') }
 
 export interface InviteFormProps {
-  invite: (input: { email: string; role: Role }) => Promise<{ link: string; expires_at: string }>
+  invite: (input: { email: string; role: Role }) => Promise<Issued>
   /** Whether the person gets a role in a project. */
   withRole?: boolean
   refresh?: QueryKey
 }
 
-/** Makes an invitation link to pass on. Wellspace itself sends no email. */
+/** Makes an invitation link to pass on. */
 export function InviteForm({ invite, withRole = false, refresh }: InviteFormProps) {
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('reviewer')
-  const [issued, setIssued] = useState<{ link: string; expires_at: string } | null>(null)
+  const [issued, setIssued] = useState<Issued | null>(null)
   const action = useAction(invite, {
     ...(refresh ? { refresh } : {}),
     onDone: (result) => {
@@ -58,29 +59,7 @@ export function InviteForm({ invite, withRole = false, refresh }: InviteFormProp
           {t('Create link')}
         </Button>
       </form>
-      {issued && (
-        <Notice kind="success">
-          {t('Send this link yourself. It works once, until {time}, and is not shown again.', {
-            time: formatTime(issued.expires_at),
-          })}
-          <TextInput
-            aria-label={t('Invitation link')}
-            readOnly
-            value={issued.link}
-            onFocus={(event) => {
-              event.target.select()
-            }}
-          />
-          <Button
-            size="small"
-            onClick={() => {
-              void navigator.clipboard.writeText(issued.link)
-            }}
-          >
-            {t('Copy link')}
-          </Button>
-        </Notice>
-      )}
+      {issued && <IssuedLink label={t('Invitation link')} issued={issued} />}
     </>
   )
 }

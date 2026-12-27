@@ -273,10 +273,10 @@ B1:
   file: server/src/wellspace/web/guard.py
   change: '    if check_csrf(request):'
   to: '    if False:'
-- what: Login without a limit per account
-  file: server/src/wellspace/web/studio_api.py
+- what: No limit at the entrance
+  file: server/src/wellspace/web/guard.py
   change: |2
-        count(guard.SECRETS, accounts.normal_email(body.email))
+        limit(request, ENTRANCE)
   to: ''
 B2:
 - what: Says 'not allowed' instead of 'does not exist'
@@ -467,15 +467,29 @@ B12:
   file: server/src/wellspace/projects/invitations.py
   change: return models.Invitation.objects.filter(used_at=None, expires_at__gt=timezone.now()).exclude(
   to: return models.Invitation.objects.filter(used_at=None).exclude(
-- what: Another person's account can be entered without password
+- what: Somebody else can use it
   file: server/src/wellspace/projects/invitations.py
-  change: |2-
-        if person is None:
-            raise refuse("wrong_password"
-  to: |2-
-        person = person or accounts.find(invitation.email)
-        if person is None:
-            raise refuse("wrong_password"
+  change: '    if person.email != invitation.email:'
+  to: '    if False:'
+B13:
+- what: Signing in is not remembered
+  file: server/src/wellspace/web/accounts_api.py
+  change: |2
+        accounts.sign_in(request, person)
+  to: ''
+- what: Another passkey is checked but not kept
+  file: server/src/wellspace/web/accounts_api.py
+  change: accounts.add_key(guard.person(request), accounts.check_new(request, body.answer))
+  to: accounts.check_new(request, body.answer)
+B14:
+- what: Everybody may do what administrators do
+  file: server/src/wellspace/web/guard.py
+  change: '    if not person(request).is_administrator:'
+  to: '    if False:'
+- what: Administrators can lock themselves out
+  file: server/src/wellspace/web/accounts_api.py
+  change: guard.administrator(request).id == account
+  to: guard.administrator(request).id is None
 C1:
 - what: The application waits for ever
   file: server/src/wellspace/places/imports.py
@@ -1117,38 +1131,45 @@ G1:
   change: return email.strip().lower()
   to: return email.strip()
 G2:
-- what: Any password opens an account
-  file: server/src/wellspace/accounts/services.py
-  change: if user and correct else None
-  to: if user else None
-- what: An unknown email is answered faster
-  file: server/src/wellspace/accounts/services.py
-  change: correct = check_password(password, user.password if user else make_password("nobody"))
-  to: correct = user is not None and check_password(password, user.password)
-G3:
-- what: Only the first reason is given
-  file: server/src/wellspace/accounts/services.py
-  change: for text in error.messages]
-  to: for text in error.messages[:1]]
-- what: Passwords are not judged
-  file: server/src/wellspace/accounts/services.py
-  change: '        password_validation.validate_password(password, user)'
-  to: '        pass'
-G4:
-- what: The old password is not needed
-  file: server/src/wellspace/accounts/sessions.py
-  change: 'if user is None or not user.check_password(old):'
-  to: 'if user is None:'
-- what: The new password also ends this session
-  file: server/src/wellspace/accounts/sessions.py
+- what: Whoever names a passkey is let in
+  file: server/src/wellspace/accounts/passkeys.py
   change: |2
-        update_session_auth_hash(request, user)
+        ceremonies.check_answer(request, answer, bytes(found.public_key) if found else None)
   to: ''
+G3:
+- what: Touching the device is enough
+  file: server/src/wellspace/accounts/ceremonies.py
+  change: |2
+                credential_current_sign_count=0,
+                require_user_verification=True,
+  to: |2
+                credential_current_sign_count=0,
+- what: Questions stay open
+  file: server/src/wellspace/accounts/ceremonies.py
+  change: request.session.pop(_QUESTION, None)
+  to: request.session.get(_QUESTION)
+- what: Questions stay open for an hour
+  file: server/src/wellspace/accounts/ceremonies.py
+  change: 'timezone.now().timestamp() - question["at"] > SECONDS'
+  to: 'timezone.now().timestamp() - question["at"] > 3600'
+G4:
+- what: The last passkey can be removed
+  file: server/src/wellspace/accounts/passkeys.py
+  change: '    if len(mine) == 1:'
+  to: '    if not mine:'
+- what: Others can remove it
+  file: server/src/wellspace/accounts/passkeys.py
+  change: Passkey.objects.select_for_update().filter(user_id=person.id)
+  to: Passkey.objects.select_for_update()
 G5:
 - what: A switched off account can still sign in
-  file: server/src/wellspace/accounts/services.py
-  change: ', is_active=True'
+  file: server/src/wellspace/accounts/passkeys.py
+  change: ' or not found.user.is_active'
   to: ''
+- what: An old session comes back with the account
+  file: server/src/wellspace/accounts/services.py
+  change: is_active=on, entrance=uuid4()
+  to: is_active=on
 - what: Signing out does nothing
   file: server/src/wellspace/accounts/sessions.py
   change: '    logout(request)'
@@ -1163,6 +1184,25 @@ G7:
   file: server/src/wellspace/accounts/services.py
   change: return _give(person, can_create_projects=True)
   to: return _give(person, is_administrator=True, can_create_projects=True)
+G8:
+- what: Works for a week
+  file: server/src/wellspace/accounts/passkeys.py
+  change: VALID = timedelta(hours=24)
+  to: VALID = timedelta(days=7)
+- what: The lost passkey still works
+  file: server/src/wellspace/accounts/passkeys.py
+  change: |2
+        Passkey.objects.filter(user_id=person.id).delete()
+  to: ''
+- what: Whoever is signed in stays signed in
+  file: server/src/wellspace/accounts/passkeys.py
+  change: |2
+        User.objects.filter(pk=person.id).update(entrance=uuid4())
+  to: ''
+- what: The secret is stored
+  file: server/src/wellspace/accounts/passkeys.py
+  change: '    return hashlib.sha256(secret.encode()).hexdigest()'
+  to: '    return secret'
 H1:
 - what: Anybody may start projects
   file: server/src/wellspace/projects/services.py

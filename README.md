@@ -28,7 +28,7 @@ You need Docker.
 
     docker compose up --build
 
-Create your account, which asks for a password, and open http://localhost:8080/studio:
+Create your account. It prints a link that lets you in:
 
     docker compose exec server python manage.py create_administrator you@example.org "Your name"
 

@@ -9,11 +9,10 @@ from typing import Any
 
 import pytest
 from django.apps import apps
-from django.core.management import CommandError, call_command
+from django.core.management import call_command
 from pytest_django.fixtures import Settings
 from whitenoise import WhiteNoise
 
-from tests.world import PASSWORD
 from wellspace.accounts import contract as accounts
 from wellspace.config import maintenance
 from wellspace.config import settings as ours
@@ -41,12 +40,14 @@ def test_with_https_nothing_travels_unprotected(monkeypatch: pytest.MonkeyPatch)
     secrets = {"WELLSPACE_SECRET_KEY": "x", "WELLSPACE_DB_PASSWORD": "y"}
     protected = ("SESSION_COOKIE_SECURE", "CSRF_COOKIE_SECURE", "SECURE_HSTS_SECONDS")
     here = started(monkeypatch, **secrets)
+    assert here["SESSION_COOKIE_NAME"] == "session"
     assert not here["DEBUG"]
     assert not any(here[name] for name in protected)
     assert here["SECURE_PROXY_SSL_HEADER"] is None
     real = started(
         monkeypatch, **secrets, WELLSPACE_PUBLIC_URL="https://example.org/", WELLSPACE_BEHIND_PROXY="1"
     )
+    assert real["SESSION_COOKIE_NAME"] == "__Host-session"
     assert real["PUBLIC_URL"] == "https://example.org"
     assert all(real[name] for name in protected)
     assert real["SECURE_PROXY_SSL_HEADER"] == ("HTTP_X_FORWARDED_PROTO", "https")
@@ -69,20 +70,12 @@ def test_built_files_are_served_and_kept_by_browsers_for_ever(settings: Settings
 
 
 @pytest.mark.django_db
-def test_an_administrator_is_created_or_named(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr("getpass.getpass", lambda: "short")
-    with pytest.raises(CommandError, match="password"):
-        call_command("create_administrator", "lea@example.org", "Lea")
-    assert accounts.find("lea@example.org") is None
-    lea = accounts.create("lea@example.org", "Lea", PASSWORD, can_create_projects=False)
-    assert not lea.is_administrator
-    call_command("create_administrator", "lea@example.org", "Lea")
-    assert "is an administrator" in capsys.readouterr().out
+def test_an_account_that_exists_becomes_administrator() -> None:
+    lea = accounts.create("lea@example.org", "Lea", None, can_create_projects=False)
+    call_command("create_administrator", "lea@example.org", "Somebody")
     found = accounts.find("lea@example.org")
     assert found
-    assert found.is_administrator
+    assert (found.id, found.name, found.is_administrator) == (lea.id, "Lea", True)
 
 
 @pytest.mark.django_db(transaction=True)

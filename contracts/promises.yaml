@@ -34,6 +34,8 @@ B: # Studio and application
   B10: {text: Setting an answer aside needs a reason and can be undone}
   B11: {text: Every change is recorded with person and time and cannot be edited}
   B12: {text: "An invitation works once, for one person, and expires"}
+  B13: {text: "People enter the studio with a passkey and nothing else, and look after their passkeys themselves"}
+  B14: {text: "Administrators switch accounts off at once, and let people in again who lost their passkey"}
 C: # Application and 3D worker
   C1: {text: "Every job ends: finished, refused or failed"}
   C2: {text: The same job twice gives one result}

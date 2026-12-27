@@ -12,7 +12,7 @@ export const NOON = '2027-06-01T12:00:00Z'
 
 export const PERSON = {
   ...{ id: 'me', name: 'Ada', email: 'ada@example.org' },
-  ...{ is_administrator: false, can_create_projects: true },
+  ...{ is_administrator: false, can_create_projects: true, is_active: true },
 }
 
 export const PROJECT: Project = {

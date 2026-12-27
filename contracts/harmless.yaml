@@ -12,10 +12,6 @@
   change: 'if found and request.method not in {"GET", "HEAD"}:'
   to: 'if found and request.method not in {"XXGETXX", "HEAD"}:'
   because: Django lets a request that only reads pass anyway. Asking first only spares it the work.
-- file: server/src/wellspace/accounts/sessions.py
-  change: 'user.save(update_fields=["password"])'
-  to: 'user.save(update_fields=None)'
-  because: Writes the unchanged fields again with what was read a moment before.
 - file: server/src/wellspace/answers/search.py
   change: 'path = Value(list(place.path), output_field=ArrayField(TextField()))'
   to: 'path = Value(list(place.path), output_field=None)'

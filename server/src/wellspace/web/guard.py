@@ -12,6 +12,7 @@ from ninja.errors import HttpError
 from ninja.utils import check_csrf
 
 from wellspace.accounts import contract as accounts
+from wellspace.common.errors import NotAllowedError
 from wellspace.common.limits import Limit, count
 from wellspace.projects import contract as projects
 
@@ -24,8 +25,8 @@ VISITS = Limit("visits", 1000, timedelta(hours=1))
 SUBMISSIONS = Limit("submissions", 2000, timedelta(hours=1))
 # Enough for a class of thirty with ten files each.
 FILES = Limit("files", 300, timedelta(hours=1))
-# Per address and per account, so that neither many accounts nor many addresses help.
-SECRETS = Limit("secrets", 30, timedelta(minutes=15))
+# Nobody can guess a passkey or a link, but trying costs us work. A whole office may come at once.
+ENTRANCE = Limit("entrance", 100, timedelta(minutes=15))
 
 
 def address(request: HttpRequest) -> str:
@@ -48,6 +49,12 @@ def same_site(request: HttpRequest) -> bool:
     return True
 
 
+def entering(request: HttpRequest) -> bool:
+    """For everything at the entrance, where nobody is signed in yet."""
+    limit(request, ENTRANCE)
+    return same_site(request)
+
+
 def signed_in(request: HttpRequest) -> Person | None:
     """The entrance to the studio. `person` returns what it found."""
     found = accounts.signed_in(request)
@@ -59,6 +66,12 @@ def signed_in(request: HttpRequest) -> Person | None:
 def person(request: HttpRequest) -> Person:
     """Only in endpoints behind `signed_in`, whose finding Ninja keeps in `auth`."""
     return cast("Person", vars(request)["auth"])
+
+
+def administrator(request: HttpRequest) -> Person:
+    if not person(request).is_administrator:
+        raise NotAllowedError
+    return person(request)
 
 
 def enter(request: HttpRequest, project: UUID) -> Access:

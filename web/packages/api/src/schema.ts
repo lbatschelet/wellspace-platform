@@ -4,6 +4,111 @@
  */
 
 export interface paths {
+  '/api/studio/access': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** See Link */
+    post: operations['wellspace_web_accounts_api_see_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/access/passkey': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Use Link */
+    post: operations['wellspace_web_accounts_api_use_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/access/question': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask With Link */
+    post: operations['wellspace_web_accounts_api_ask_with_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/accounts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Accounts */
+    get: operations['wellspace_web_accounts_api_list_accounts']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/accounts/{account}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Switch Account */
+    put: operations['wellspace_web_accounts_api_switch_account']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/accounts/{account}/link': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Make Link
+     * @description For somebody who lost their passkey. Whoever has the link gets into the account.
+     */
+    post: operations['wellspace_web_accounts_api_make_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/deleted-projects': {
     parameters: {
       query?: never
@@ -38,6 +143,77 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** See Invitation */
+    post: operations['wellspace_web_accounts_api_see_invitation']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/invitation/member': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Join
+     * @description For somebody who has an account and is signed in.
+     */
+    post: operations['wellspace_web_accounts_api_join']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/invitation/newcomer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Join As Newcomer */
+    post: operations['wellspace_web_accounts_api_join_as_newcomer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/invitation/question': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask Newcomer */
+    post: operations['wellspace_web_accounts_api_ask_newcomer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/invitations': {
     parameters: {
       query?: never
@@ -55,24 +231,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/studio/invitations/{secret}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** See Invitation */
-    get: operations['wellspace_web_studio_api_see_invitation']
-    put?: never
-    /** Accept Invitation */
-    post: operations['wellspace_web_studio_api_accept_invitation']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/studio/login': {
     parameters: {
       query?: never
@@ -83,7 +241,24 @@ export interface paths {
     get?: never
     put?: never
     /** Login */
-    post: operations['wellspace_web_studio_api_login']
+    post: operations['wellspace_web_accounts_api_login']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/login/question': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask To Sign In */
+    post: operations['wellspace_web_accounts_api_ask_to_sign_in']
     delete?: never
     options?: never
     head?: never
@@ -100,14 +275,32 @@ export interface paths {
     get?: never
     put?: never
     /** Logout */
-    post: operations['wellspace_web_studio_api_logout']
+    post: operations['wellspace_web_accounts_api_logout']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/studio/password': {
+  '/api/studio/passkeys': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Passkeys */
+    get: operations['wellspace_web_accounts_api_list_passkeys']
+    put?: never
+    /** Add Passkey */
+    post: operations['wellspace_web_accounts_api_add_passkey']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/passkeys/{passkey}': {
     parameters: {
       query?: never
       header?: never
@@ -116,11 +309,25 @@ export interface paths {
     }
     get?: never
     put?: never
-    /**
-     * Change Password
-     * @description Signs the person out everywhere else.
-     */
-    post: operations['wellspace_web_studio_api_change_password']
+    post?: never
+    /** Remove Passkey */
+    delete: operations['wellspace_web_accounts_api_remove_passkey']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/passkeys/question': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask For Another */
+    post: operations['wellspace_web_accounts_api_ask_for_another']
     delete?: never
     options?: never
     head?: never
@@ -575,7 +782,7 @@ export interface paths {
      * Session
      * @description Who is signed in. Also sets the cookie that protects later requests.
      */
-    get: operations['wellspace_web_studio_api_session']
+    get: operations['wellspace_web_accounts_api_session']
     put?: never
     post?: never
     delete?: never
@@ -695,16 +902,6 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
-    /** AcceptIn */
-    AcceptIn: {
-      /**
-       * Name
-       * @default
-       */
-      name: string
-      /** Password */
-      password: string
-    }
     /** AnswerOut */
     AnswerOut: {
       /** Question */
@@ -1057,13 +1254,6 @@ export interface components {
       link: string
     }
     JsonValue: unknown
-    /** LoginIn */
-    LoginIn: {
-      /** Email */
-      email: string
-      /** Password */
-      password: string
-    }
     /** MemberOut */
     MemberOut: {
       /** Email */
@@ -1080,6 +1270,24 @@ export interface components {
        * @enum {string}
        */
       role: 'owner' | 'reviewer'
+    }
+    /** NewcomerIn */
+    NewcomerIn: {
+      /** Name */
+      name: string
+      /** Secret */
+      secret: string
+    }
+    /** NewcomerPasskeyIn */
+    NewcomerPasskeyIn: {
+      /** Answer */
+      answer: {
+        [key: string]: unknown
+      }
+      /** Name */
+      name: string
+      /** Secret */
+      secret: string
     }
     /** NewSubmission */
     NewSubmission: {
@@ -1193,12 +1401,30 @@ export interface components {
        */
       offset: number
     }
-    /** PasswordIn */
-    PasswordIn: {
-      /** New */
-      new: string
-      /** Old */
-      old: string
+    /**
+     * PasskeyIn
+     * @description What the browser says after asking the device, as the WebAuthn standard writes it.
+     */
+    PasskeyIn: {
+      /** Answer */
+      answer: {
+        [key: string]: unknown
+      }
+    }
+    /** PasskeyOut */
+    PasskeyOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Used At */
+      used_at: string | null
     }
     /** PersonOut */
     PersonOut: {
@@ -1211,6 +1437,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Is Active */
+      is_active: boolean
       /** Is Administrator */
       is_administrator: boolean
       /** Name */
@@ -1503,6 +1731,23 @@ export interface components {
       saved_at: string
       /** Waits For Approval */
       waits_for_approval: boolean
+    }
+    /**
+     * SecretIn
+     * @description What stands in a link behind the `#`.
+     */
+    SecretIn: {
+      /** Secret */
+      secret: string
+    }
+    /** SecretPasskeyIn */
+    SecretPasskeyIn: {
+      /** Answer */
+      answer: {
+        [key: string]: unknown
+      }
+      /** Secret */
+      secret: string
     }
     /** SelectionIn */
     SelectionIn: {
@@ -2125,6 +2370,11 @@ export interface components {
       /** Waiting */
       waiting: number
     }
+    /** SwitchIn */
+    SwitchIn: {
+      /** Is Active */
+      is_active: boolean
+    }
     /**
      * TextQuestion
      * @description Free text. The app reminds people not to write names.
@@ -2260,6 +2510,146 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  wellspace_web_accounts_api_see_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SecretIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PersonOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_use_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SecretPasskeyIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_ask_with_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SecretIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_list_accounts: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PersonOut'][]
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_switch_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SwitchIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_accounts_api_make_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssuedOut']
+        }
+      }
+    }
+  }
   wellspace_web_studio_api_deleted_projects: {
     parameters: {
       query?: never
@@ -2302,6 +2692,104 @@ export interface operations {
       }
     }
   }
+  wellspace_web_accounts_api_see_invitation: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SecretIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitedOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_join: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SecretIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_join_as_newcomer: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewcomerPasskeyIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_ask_newcomer: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewcomerIn']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+    }
+  }
   wellspace_web_studio_api_invite_to_platform: {
     parameters: {
       query?: never
@@ -2326,13 +2814,35 @@ export interface operations {
       }
     }
   }
-  wellspace_web_studio_api_see_invitation: {
+  wellspace_web_accounts_api_login: {
     parameters: {
       query?: never
       header?: never
-      path: {
-        secret: string
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasskeyIn']
       }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionOut']
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_ask_to_sign_in: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
       cookie?: never
     }
     requestBody?: never
@@ -2343,62 +2853,14 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['InvitedOut']
+          'application/json': {
+            [key: string]: unknown
+          }
         }
       }
     }
   }
-  wellspace_web_studio_api_accept_invitation: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        secret: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AcceptIn']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['SessionOut']
-        }
-      }
-    }
-  }
-  wellspace_web_studio_api_login: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LoginIn']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['SessionOut']
-        }
-      }
-    }
-  }
-  wellspace_web_studio_api_logout: {
+  wellspace_web_accounts_api_logout: {
     parameters: {
       query?: never
       header?: never
@@ -2416,7 +2878,27 @@ export interface operations {
       }
     }
   }
-  wellspace_web_studio_api_change_password: {
+  wellspace_web_accounts_api_list_passkeys: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PasskeyOut'][]
+        }
+      }
+    }
+  }
+  wellspace_web_accounts_api_add_passkey: {
     parameters: {
       query?: never
       header?: never
@@ -2425,7 +2907,7 @@ export interface operations {
     }
     requestBody: {
       content: {
-        'application/json': components['schemas']['PasswordIn']
+        'application/json': components['schemas']['PasskeyIn']
       }
     }
     responses: {
@@ -2435,6 +2917,48 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  wellspace_web_accounts_api_remove_passkey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        passkey: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_accounts_api_ask_for_another: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
       }
     }
   }
@@ -3266,7 +3790,7 @@ export interface operations {
       }
     }
   }
-  wellspace_web_studio_api_session: {
+  wellspace_web_accounts_api_session: {
     parameters: {
       query?: never
       header?: never

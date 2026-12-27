@@ -184,7 +184,7 @@ class Change:
         with old_code(self.base) as old:
             if not all_pass("server", ["--create-db", "--reuse-db", PREPARES], ROOT):
                 return ["The new migrations do not run"]
-            if all_pass("server", ["--reuse-db"], old):
+            if all_pass("server", ["--reuse-db", "-p", "later_tables"], old):
                 return []
         advice = "Only add now, as `null` or with a `db_default`, and remove in a later release"
         return [f"The version before does not work with the new migrations. {advice}"]
@@ -212,7 +212,11 @@ def _exceptions(tools: dict[str, Any]) -> set[tuple[str, str]]:
 
 def all_pass(part: str, tests: list[str], folder: Path) -> bool:
     """Whether these tests pass in this copy of the repository."""
-    environment = {**os.environ, "WELLSPACE_DEBUG": "1", "PYTHONPATH": str(folder / part / "src")}
+    environment = {
+        **os.environ,
+        "WELLSPACE_DEBUG": "1",
+        "PYTHONPATH": f"{folder / part / 'src'}:{ROOT / 'checks'}",
+    }
     environment["WELLSPACE_DB_NAME"] = "wellspace_first"
 
     def run(*command: str) -> int:

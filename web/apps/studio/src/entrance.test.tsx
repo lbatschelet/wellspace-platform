@@ -1,40 +1,63 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
-import { serve } from '../../../tests/server'
+import { signIn } from './passkeys'
+import { cancelled, device, QUESTION } from '../../../tests/device'
+import { type Reply, serve } from '../../../tests/server'
 import { AS_REVIEWER, openStudio, PERSON, refusal } from '../../../tests/studio-world'
 
 const button = (name: string) => screen.getByRole('button', { name })
+const SIGN_IN = 'Sign in with a passkey'
 const invited = { email: 'bo@example.org', project: 'Kühle Plätze', invited_by: 'Ada', has_account: false }
+const answer = (id: string) => expect.objectContaining({ id }) as unknown
 
-it('sends people who are not signed in to the door, and lets them in', async () => {
+/** A server that knows nobody until a passkey answered its question. */
+function strangers(): Record<string, Reply> {
   let person: typeof PERSON | null = null
-  const { user, changes } = openStudio('', {
+  const enter = () => ({ person: (person = PERSON) })
+  return {
     'GET /session': () => ({ person }),
-    'POST /login': () => {
-      person = PERSON
-      return { person }
-    },
-  })
-  await user.type(await screen.findByLabelText('Email'), 'ada@example.org')
-  expect(button('Sign in')).toBeDisabled()
-  await user.type(screen.getByLabelText('Password'), 'a long secret')
-  await user.click(button('Sign in'))
+    'POST /question': () => QUESTION,
+    ...{ 'POST /login': enter, 'POST /newcomer': enter, 'POST /access/passkey': enter },
+  }
+}
+
+it('[B13] sends people who are not signed in to the door, and lets them in with a passkey', async () => {
+  const { get } = device('mine')
+  const { user, changes } = openStudio('', strangers())
+  await user.click(await screen.findByRole('button', { name: SIGN_IN }))
   expect(await screen.findByRole('heading', { name: 'Your projects' })).toBeVisible()
   expect(window.location.pathname).toBe('/studio')
-  expect(changes()).toEqual([['POST /login', { email: 'ada@example.org', password: 'a long secret' }]])
+  expect(get).toHaveBeenCalledOnce()
+  expect(changes()).toEqual([
+    ['POST /login/question', ''],
+    ['POST /login', { answer: answer('mine') }],
+  ])
 })
 
 it.each([
-  [refusal('The email or password is wrong.'), 'The email or password is wrong.'],
+  [refusal('This passkey does not open an account here.'), 'This passkey does not open an account here.'],
   [null, 'The server cannot be reached. Check your connection.'],
   [500, 'Something went wrong.'],
 ])('[V3] says why one cannot get in', async (reply, says) => {
-  const { user } = openStudio('/login', { 'POST /login': reply })
-  await user.type(await screen.findByLabelText('Email'), 'ada@example.org')
-  await user.type(screen.getByLabelText('Password'), 'wrong{Enter}')
+  device('unknown')
+  const { user } = openStudio('/login', { 'POST /login': reply, 'POST /question': () => QUESTION })
+  await user.click(await screen.findByRole('button', { name: SIGN_IN }))
   expect(await screen.findByText(says)).toBeVisible()
-  expect(screen.getByLabelText('Email')).toHaveValue('ada@example.org')
+  expect(button(SIGN_IN)).toBeEnabled()
+})
+
+it('[V3] says what to do if the device gives no passkey, or the browser knows none', async () => {
+  vi.stubGlobal('PublicKeyCredential', undefined)
+  const { user, changes } = openStudio('/login', { 'POST /question': () => QUESTION })
+  await user.click(await screen.findByRole('button', { name: SIGN_IN }))
+  expect(await screen.findByText(/^This browser cannot use passkeys/)).toBeVisible()
+  device(cancelled())
+  await user.click(button(SIGN_IN))
+  expect(await screen.findByText('No passkey was confirmed. Please try again.')).toBeVisible()
+  expect(changes().map(([what]) => what)).not.toContain('POST /login')
+  // For whoever looks for the reason.
+  await expect(signIn()).rejects.toMatchObject({ cause: { name: 'NotAllowedError' } })
 })
 
 it('signs out', async () => {
@@ -47,39 +70,97 @@ it('signs out', async () => {
     },
   })
   await user.click(await screen.findByRole('button', { name: 'Sign out' }))
-  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible()
+  expect(await screen.findByRole('button', { name: SIGN_IN })).toBeVisible()
 })
 
-it('lets an invited person choose a name and a password', async () => {
-  const { user, changes } = openStudio('/invitation/secret', {
-    'GET /invitations/secret': () => invited,
-    'POST /invitations/secret': () => ({ person: PERSON }),
+it('lets an invited person choose a name and create a passkey', async () => {
+  const { create } = device('new')
+  const { user, asked, changes } = openStudio('/invitation#secret', {
+    ...strangers(),
+    'POST /invitation': () => invited,
   })
   expect(await screen.findByRole('heading', { name: 'Join “Kühle Plätze”' })).toBeVisible()
-  expect(screen.getByText(/Ada has invited bo@example.org.*Choose a password/)).toBeVisible()
-  await user.type(screen.getByLabelText('New password, at least 12 characters'), 'a long secret')
-  expect(button('Join')).toBeDisabled()
-  await user.type(screen.getByLabelText('Your name'), 'Bo')
-  await user.click(button('Join'))
+  expect(screen.getByText('Ada has invited bo@example.org.')).toBeVisible()
+  // The cookie that protects a request has to be there before the first one.
+  expect(asked[0]?.path).toBe('/api/studio/session')
+  await user.type(screen.getByLabelText('Your name'), ' ')
+  expect(button('Create passkey and join')).toBeDisabled()
+  // The browser itself must not send the form: that would load the page again.
+  let stopped = false
+  document.addEventListener('submit', (event) => (stopped = event.defaultPrevented), { once: true })
+  await user.type(screen.getByLabelText('Your name'), 'Bo{Enter}')
+  expect(stopped).toBe(true)
   await screen.findByRole('heading', { name: 'Your projects' })
-  expect(changes()).toEqual([['POST /invitations/secret', { name: 'Bo', password: 'a long secret' }]])
+  expect(window.location.hash).toBe('')
+  expect(create).toHaveBeenCalledOnce()
+  expect(changes()).toEqual([
+    ['POST /invitation', { secret: 'secret' }],
+    ['POST /invitation/question', { secret: 'secret', name: ' Bo' }],
+    ['POST /invitation/newcomer', { secret: 'secret', name: ' Bo', answer: answer('new') }],
+  ])
 })
 
-it('asks somebody with an account only for the password', async () => {
-  const { user } = openStudio('/invitation/secret', {
-    'GET /invitations/secret': () => ({ ...invited, project: null, invited_by: null, has_account: true }),
-    'POST /invitations/secret': refusal('This password is not right.'),
+it('asks somebody with an account to sign in first', async () => {
+  const { get } = device('mine')
+  const { user, changes } = openStudio('/invitation#secret', {
+    ...strangers(),
+    'POST /invitation': () => ({ ...invited, project: null, invited_by: null, has_account: true }),
+    'POST /member': refusal('This invitation is for “bo@example.org”.'),
   })
   expect(await screen.findByRole('heading', { name: 'Welcome to Wellspace' })).toBeVisible()
-  expect(screen.getByText(/Wellspace has invited .* Enter your password/)).toBeVisible()
-  await user.type(screen.getByLabelText('Password'), 'x')
-  await user.click(button('Join'))
-  expect(await screen.findByText('This password is not right.')).toBeVisible()
+  expect(screen.getByText('Wellspace has invited bo@example.org.')).toBeVisible()
+  expect(screen.getByText('You already have an account. Sign in to join.')).toBeVisible()
+  await user.click(button(SIGN_IN))
+  expect(await screen.findByText('This invitation is for “bo@example.org”.')).toBeVisible()
+  expect(get).toHaveBeenCalledOnce()
+  expect(changes().at(-1)).toEqual(['POST /invitation/member', { secret: 'secret' }])
 })
 
-it('[V3] says that an invitation is over', async () => {
-  openStudio('/invitation/old')
-  expect(await screen.findByRole('heading', { name: 'This invitation is no longer valid' })).toBeVisible()
+it('asks somebody who is signed in for nothing more', async () => {
+  const { user, changes } = openStudio('/invitation#secret', {
+    'POST /invitation': () => ({ ...invited, email: PERSON.email, has_account: true }),
+    'POST /member': () => ({ person: PERSON }),
+  })
+  await user.click(await screen.findByRole('button', { name: 'Join' }))
+  await screen.findByRole('heading', { name: 'Your projects' })
+  expect(changes().map(([what]) => what)).toEqual(['POST /invitation', 'POST /invitation/member'])
+})
+
+it('[B14] lets somebody who lost their passkey in again with a link', async () => {
+  device('new')
+  const { user, changes } = openStudio('/access#secret', { ...strangers(), 'POST /access': () => PERSON })
+  const pages = window.history.length
+  expect(await screen.findByRole('heading', { name: 'Welcome, Ada' })).toBeVisible()
+  await user.click(button('Create passkey'))
+  await screen.findByRole('heading', { name: 'Your projects' })
+  expect(changes()).toEqual([
+    ['POST /access', { secret: 'secret' }],
+    ['POST /access/question', { secret: 'secret' }],
+    ['POST /access/passkey', { secret: 'secret', answer: answer('new') }],
+  ])
+  // Going back does not lead to the used link.
+  expect(window.history.length).toBe(pages)
+})
+
+it('looks at another link that is opened in the same window', async () => {
+  openStudio('/access#first', {
+    'POST /access': ({ body }) => ({ ...PERSON, name: (body as { secret: string }).secret }),
+  })
+  expect(await screen.findByRole('heading', { name: 'Welcome, first' })).toBeVisible()
+  act(() => {
+    window.location.hash = '#second'
+  })
+  expect(await screen.findByRole('heading', { name: 'Welcome, second' })).toBeVisible()
+})
+
+it.each([
+  ['/invitation#old', 'This invitation is no longer valid'],
+  ['/access#old', 'This link is no longer valid'],
+])('[V3] says that a link is over', async (link, says) => {
+  openStudio(link)
+  // Not before it is known.
+  expect(screen.queryByRole('heading')).toBeNull()
+  expect(await screen.findByRole('heading', { name: says })).toBeVisible()
 })
 
 it('[V3] says that a page does not exist, or why it cannot be shown', async () => {
@@ -130,6 +211,6 @@ it('starts in the language of the person, on a page that has room for it, also a
   await act(() => import('./main'))
   serve({ 'GET /session': () => ({ person: null }) })
   // Reads again by itself, since the server could not be reached.
-  expect(await screen.findByRole('button', { name: 'Sign in' }, { timeout: 5000 })).toBeVisible()
+  expect(await screen.findByRole('button', { name: SIGN_IN }, { timeout: 5000 })).toBeVisible()
   expect(asked).toHaveLength(1)
 })

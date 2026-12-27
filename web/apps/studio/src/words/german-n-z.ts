@@ -4,7 +4,7 @@ export const N_TO_Z = {
   'Name of a new station': 'Name der neuen Station',
   'Name, for you only': 'Name, nur für dich',
   'Needs a change': 'Braucht eine Änderung',
-  'New password, at least 12 characters': 'Neues Passwort, mindestens 12 Zeichen',
+  'New link': 'Neuer Link',
   'New place': 'Neuer Ort',
   'New project': 'Neues Projekt',
   'New question': 'Neue Frage',
@@ -16,6 +16,8 @@ export const N_TO_Z = {
   Night: 'Nacht',
   'No answer contains all these words.': 'Keine Antwort enthält alle diese Wörter.',
   'No answers here': 'Hier gibt es keine Antworten',
+  'No passkey was confirmed. Please try again.':
+    'Es wurde kein Passkey bestätigt. Bitte versuche es noch einmal.',
   'No places yet': 'Noch keine Orte',
   'No position yet': 'Noch keine Position',
   'No projects yet': 'Noch keine Projekte',
@@ -53,7 +55,7 @@ export const N_TO_Z = {
   'Participants see version {n}, published {time}.':
     'Teilnehmende sehen Version {n}, veröffentlicht am {time}.',
   'Parts of the survey': 'Teile der Umfrage',
-  Password: 'Passwort',
+  Passkeys: 'Passkeys',
   People: 'Personen',
   Person: 'Person',
   Photo: 'Foto',
@@ -112,6 +114,7 @@ export const N_TO_Z = {
   'Role of {name}': 'Rolle von {name}',
   Save: 'Speichern',
   'Search in the answers': 'Antworten durchsuchen',
+  'See all accounts': 'Alle Konten ansehen',
   'See answers': 'Antworten ansehen',
   'Seeing what others said can influence an answer. That is why this is off at first.':
     'Wer sieht, was andere gesagt haben, antwortet vielleicht anders. Darum ist das zu Beginn ausgeschaltet.',
@@ -125,6 +128,7 @@ export const N_TO_Z = {
   Settings: 'Einstellungen',
   'Show only missing texts ({count})': 'Nur fehlende Texte zeigen ({count})',
   'Sign in': 'Anmelden',
+  'Sign in with a passkey': 'Mit Passkey anmelden',
   'Sign out': 'Abmelden',
   'Something went wrong.': 'Etwas ist schiefgegangen.',
   'Spot {n}, {field}': 'Stelle {n}, {field}',
@@ -136,6 +140,8 @@ export const N_TO_Z = {
   'Surveys that are already published change when they are published again.':
     'Schon veröffentlichte Umfragen ändern sich erst, wenn du sie neu veröffentlichst.',
   Surveys: 'Umfragen',
+  'Switch off': 'Sperren',
+  'Switch on': 'Entsperren',
   'Take a photo': 'Foto machen',
   'Take out {name}': '{name} herausnehmen',
   Texts: 'Texte',
@@ -168,13 +174,17 @@ export const N_TO_Z = {
     'Die Suche antwortet nicht. Verschiebe die Karte von Hand.',
   'The server cannot be reached. Check your connection.':
     'Der Server ist nicht erreichbar. Prüfe deine Verbindung.',
+  'There is already a passkey for this account here.': 'Hier gibt es schon einen Passkey für dieses Konto.',
   'There is no finished place yet.': 'Es gibt noch keinen fertigen Ort.',
   'They appear as soon as someone has sent one.': 'Sie erscheinen, sobald jemand eine abgeschickt hat.',
   'They get their own account and can create projects.':
     'Sie bekommt ein eigenes Konto und kann Projekte anlegen.',
   'They stay in the download, marked with your reason. You can undo this at any time.':
     'Sie bleiben im Download, mit deinem Grund vermerkt. Du kannst das jederzeit zurücknehmen.',
+  'This browser cannot use passkeys. Try a newer one, or another device.':
+    'Dieser Browser kennt keine Passkeys. Versuche es mit einem neueren oder auf einem anderen Gerät.',
   'This invitation is no longer valid': 'Diese Einladung gilt nicht mehr',
+  'This link is no longer valid': 'Dieser Link gilt nicht mehr',
   'This page cannot be shown': 'Diese Seite kann nicht angezeigt werden',
   'This page does not exist': 'Diese Seite gibt es nicht',
   'This picture cannot be read. Please try another one.':
@@ -195,6 +205,7 @@ export const N_TO_Z = {
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
+  'Welcome, {name}': 'Willkommen, {name}',
   What: 'Was',
   'Where is the station?': 'Wo ist die Station?',
   'Where people leave their answers': 'Wo die Leute antworten',
@@ -210,10 +221,16 @@ export const N_TO_Z = {
   Withdraw: 'Zurückziehen',
   'Write something, also without a photo': 'Etwas dazu schreiben, auch ohne Foto',
   'Write something, also without a recording': 'Etwas dazu schreiben, auch ohne Aufnahme',
+  'You already have an account. Sign in to join.': 'Du hast schon ein Konto. Melde dich an, um beizutreten.',
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',
+  'You sign in with a passkey instead of a password. Your device or password manager keeps it and asks for your face, your finger or a code.':
+    'Du meldest dich mit einem Passkey statt mit einem Passwort an. Dein Gerät oder dein Passwortmanager bewahrt ihn auf und fragt nach deinem Gesicht, deinem Finger oder einem Code.',
+  'Your account': 'Dein Konto',
   'Your changes will be lost.': 'Deine Änderungen gehen verloren.',
+  'Your device asks for your face, your finger or its code. There is no password.':
+    'Dein Gerät fragt nach deinem Gesicht, deinem Finger oder seinem Code. Ein Passwort gibt es nicht.',
   'Your later changes are not visible to them yet.': 'Deine späteren Änderungen sehen sie noch nicht.',
   'Your name': 'Dein Name',
   'Your projects': 'Deine Projekte',

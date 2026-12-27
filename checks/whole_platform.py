@@ -15,11 +15,12 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from authenticator import Device
 from client import Browser
 from samples import answers, block, model_task, survey
 
 ADDRESS = os.environ.get("WELLSPACE_PUBLIC_URL", "http://localhost:8080")
-EMAIL, PASSWORD = "check@example.org", uuid.uuid4().hex
+EMAIL = "check@example.org"
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = "wellspace-check"
 RECORDED = REPOSITORY / "worker" / "tests" / "recorded"
@@ -32,11 +33,11 @@ SENT = {
 """What is sent for a question, and how the clean copy begins."""
 
 
-def compose(*command: str, given: str = "") -> str:
+def compose(*command: str) -> str:
     done = subprocess.run(
         ["docker", "compose", *command],
         cwd=REPOSITORY,
-        input=given,
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         check=False,
@@ -123,21 +124,12 @@ def main() -> None:
         raise SystemExit(f"Set COMPOSE_PROJECT_NAME={PROJECT}: this check deletes everything in the end.")
     wait_for("the start", 90, lambda: Browser(ADDRESS).send("GET", "/health"))
     step("The platform starts")
-    compose(
-        "exec",
-        "-T",
-        "server",
-        "python",
-        "manage.py",
-        "create_administrator",
-        EMAIL,
-        "Check",
-        given=PASSWORD + "\n",
-    )
+    said = compose("exec", "-T", "server", "python", "manage.py", "create_administrator", EMAIL, "Check")
+    device = Device(ADDRESS)
     owner = Browser(ADDRESS)
-    owner.sign_in(EMAIL, PASSWORD)
+    owner.use_link(said.splitlines()[-1], device)
     project = "/api/studio/projects/" + owner.send("POST", "/api/studio/projects", {"name": "Check"})["id"]
-    step("Its first owner signs in and creates a project")
+    step("Its first owner sets up a passkey and creates a project")
 
     place = import_place(owner, project)
     step("The worker without internet access turns a model into a place")
@@ -163,7 +155,7 @@ def main() -> None:
         subprocess.run([REPOSITORY / "scripts/restore.sh", backup], check=True)
         wait_for("the restored start", 60, lambda: Browser(ADDRESS).send("GET", "/health"))
     owner = Browser(ADDRESS)
-    owner.sign_in(EMAIL, PASSWORD)
+    owner.sign_in(device)
     assert owner.send("GET", answered) == before
     assert wait_for_copies(owner, project, answered) == copies
     take_part()

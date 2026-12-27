@@ -42,6 +42,12 @@ export function ProjectsPage() {
         </Card>
       )}
       {person.is_administrator && (
+        <Card title={t('Accounts')}>
+          <p>{t('Let someone in again who lost their passkey, or switch an account off.')}</p>
+          <Link to="accounts">{t('See all accounts')}</Link>
+        </Card>
+      )}
+      {person.is_administrator && (
         <Card title={t('Invite someone to Wellspace')}>
           <p>{t('They get their own account and can create projects.')}</p>
           <InviteForm

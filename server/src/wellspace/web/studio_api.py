@@ -1,87 +1,28 @@
-"""Accounts, projects and places in the studio."""
+"""Projects and places in the studio."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from django.conf import settings
 from django.http import HttpRequest
-from django.middleware.csrf import get_token
 from ninja import File, Form, Query, Router, Status, UploadedFile
 from pydantic import ValidationError
 
-from wellspace.accounts import contract as accounts
-from wellspace.common.errors import Problem, RefusedError, refuse
-from wellspace.common.limits import count
+from wellspace.common.errors import Problem, RefusedError
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
-from wellspace.web import guard
+from wellspace.web import guard, links
 from wellspace.web import schemas as s
 
 if TYPE_CHECKING:
     from wellspace.projects.contract import Issued
 
-entrance = Router(tags=["entrance"], auth=guard.same_site)
 router = Router(tags=["studio"], auth=guard.signed_in)
 
 
-@entrance.get("/session", response=s.SessionOut, auth=None)
-def session(request: HttpRequest) -> s.SessionOut:
-    """Who is signed in. Also sets the cookie that protects later requests."""
-    get_token(request)
-    person = accounts.signed_in(request)
-    return s.SessionOut(person=s.PersonOut.of(person) if person else None)
-
-
-@entrance.post("/login", response=s.SessionOut)
-def login(request: HttpRequest, body: s.LoginIn) -> s.SessionOut:
-    guard.limit(request, guard.SECRETS)
-    count(guard.SECRETS, accounts.normal_email(body.email))
-    person = accounts.check_login(body.email, body.password)
-    if person is None:
-        raise refuse("wrong_login", "Email or password is not correct.")
-    accounts.sign_in(request, person)
-    return s.SessionOut(person=s.PersonOut.of(person))
-
-
-@entrance.post("/logout", response={204: None})
-def logout(request: HttpRequest) -> Status[None]:
-    accounts.sign_out(request)
-    return Status(204, None)
-
-
-@entrance.get("/invitations/{secret}", response=s.InvitedOut)
-def see_invitation(request: HttpRequest, secret: str) -> s.InvitedOut:
-    guard.limit(request, guard.SECRETS)
-    invitation = projects.invited(secret)
-    return s.InvitedOut(
-        email=invitation.email,
-        project=invitation.project,
-        invited_by=invitation.invited_by,
-        has_account=accounts.find(invitation.email) is not None,
-    )
-
-
-@entrance.post("/invitations/{secret}", response=s.SessionOut)
-def accept_invitation(request: HttpRequest, secret: str, body: s.AcceptIn) -> s.SessionOut:
-    guard.limit(request, guard.SECRETS)
-    person = projects.accept(secret, name=body.name, password=body.password)
-    accounts.sign_in(request, person)
-    return s.SessionOut(person=s.PersonOut.of(person))
-
-
-@router.post("/password", response={204: None})
-def change_password(request: HttpRequest, body: s.PasswordIn) -> Status[None]:
-    """Signs the person out everywhere else."""
-    count(guard.SECRETS, str(guard.person(request).id))
-    accounts.change_password(request, body.old, body.new)
-    return Status(204, None)
-
-
 def _issued(issued: Issued) -> s.IssuedOut:
-    link = f"{settings.PUBLIC_URL}/studio/invitation/{issued.secret}"
-    return s.IssuedOut(link=link, expires_at=issued.expires_at)
+    return s.IssuedOut(link=links.invitation(issued.secret), expires_at=issued.expires_at)
 
 
 @router.post("/invitations", response={201: s.IssuedOut})

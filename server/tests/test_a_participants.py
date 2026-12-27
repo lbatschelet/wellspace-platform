@@ -153,16 +153,15 @@ def test_an_address_cannot_be_guessed_without_the_secret(world: World, settings:
 @pytest.mark.promise("A13", "B1")
 def test_too_many_attempts_are_stopped(world: World, visitor: Client, settings: Settings) -> None:
     settings.TRUSTED_PROXIES = 1
-    body = json.dumps({"email": "olga@example.org", "password": "wrong"})
+    body = json.dumps({"answer": {"rawId": "guessed"}})
 
     def attempt(source: str) -> int:
         return visitor.post(
             "/api/studio/login", body, content_type="application/json", headers={"X-Forwarded-For": source}
         ).status_code
 
-    replies = [attempt(f"10.0.0.{i}") for i in range(31)]
-    # Many addresses do not help against one account.
-    assert replies == [422] * 30 + [429]
+    assert [attempt("10.0.0.1") for _ in range(101)] == [422] * 100 + [429]
+    assert attempt("10.0.0.2") == 422
 
 
 def test_a_forged_address_is_not_believed(settings: Settings) -> None:
