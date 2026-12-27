@@ -1,17 +1,19 @@
 # Running Wellspace on a server
 
-You need one rented server with Docker, about 4 processors, 8 GB of memory and 80 GB of disk, and a domain
+You need one rented server with Docker, git and Python, about 4 processors, 8 GB of memory and 80 GB of disk, and a domain
 name that points to it. The memory is for the 3D imports: each may use up to 3 GB, and two can run at once.
 For trying things out, 2 processors and 4 GB are enough if imports take turns: add `WELLSPACE_TAKE_TURNS=1` to `.env`.
 
 ## First start
 
-1. Get the code, and create a file named `.env` beside `compose.yaml`:
+1. Get the code of the [newest release](https://github.com/lbatschelet/wellspace-platform/releases) with
+   `git clone` and `git checkout <version>`, and create a file named `.env` beside `compose.yaml`:
 
        COMPOSE_FILE=compose.yaml:compose.production.yaml
        WELLSPACE_DOMAIN=wellspace.example.org
        WELLSPACE_SECRET_KEY=<output of: openssl rand -hex 32>
        WELLSPACE_DB_PASSWORD=<output of: openssl rand -hex 32>
+       WELLSPACE_UPDATES=<which releases to install, see below>
 
    Keep a copy of this file in a password manager. Nobody else needs it, and it never goes into the repository.
 
@@ -25,30 +27,49 @@ For trying things out, 2 processors and 4 GB are enough if imports take turns: a
 
 4. Open `https://<domain>/studio`. From here on, people are invited in the studio.
 
-## Update
+## Updates
 
-    scripts/update.sh
+A server installs only releases that are published on GitHub. Merging alone changes no server. `WELLSPACE_UPDATES`
+in `.env` says which releases it takes:
 
-It installs the newest version on `main` whose checks are all green: GitHub marks it with the branch `tested`.
-Before that it makes a backup in `backups/`. If the new version does not come up, the one before runs again,
+| Value | The server installs | Meant for |
+| --- | --- | --- |
+| `pre-releases` | every new release, also a pre-release | the test server |
+| `releases` | every new full release | servers without a running study |
+| `v0.4.0` (an example) | this version, and then no other | **every server with a running study** |
+
+So before a study starts, set the version that you tried out. Nothing you publish reaches its participants then.
+To move on, for example because of a security problem, put the new version there at a quiet hour: the platform is
+away for a moment while it starts again. Going back to an older version is not possible.
+
+Every server looks for its release every five minutes. With the code in `/opt/wellspace`:
+
+    cp deploy/wellspace-update.* /etc/systemd/system/
+    systemctl enable --now wellspace-update.timer
+
+`scripts/update.sh` does the same right away. What happened is in `journalctl -u wellspace-update`, and
+`https://<domain>/version` says which version runs.
+
+Before an update it makes a backup in `backups/`. If the new version does not come up, the one before runs again,
 and the broken one is not tried a second time. After a failed download or an interruption, the next update
 tries again.
 
 Database changes run by themselves and stay, because going back there would lose the answers given since. So
 the version before may fail too, if the new one changed the database. Then a backup is the way back.
 
-`https://<domain>/version` says which version runs.
+### Publishing a version
 
-### A test server can update itself
+This works in the browser of a phone too.
 
-Not for a running study: there, choose the moment yourself. With the code in `/opt/wellspace`:
+1. Open [a new pre-release](https://github.com/lbatschelet/wellspace-platform/releases/new?target=tested&prerelease=1).
+   The link chooses `tested`, the newest version on `main` whose checks are all green. Enter the next number as a
+   new tag, such as `v0.4.0`, let GitHub write the notes, and publish. The test server installs it.
+2. Try it there.
+3. Open the same release again, choose “Edit”, take away “Set as a pre-release” and save. It is now a full release:
+   the very same version that you tried.
 
-    cp deploy/wellspace-update.* /etc/systemd/system/
-    systemctl enable --now wellspace-update.timer
-
-A private repository needs a key that can only read: make one on the server with `ssh-keygen`, and add its
-public half on GitHub under Settings, Deploy keys, without write access. What happened is in
-`journalctl -u wellspace-update`.
+Numbers start with `0.` until the first real study. The middle one rises with new features, the last one with
+corrections only. A server refuses a version that did not pass all checks, and a tag that was moved to another version.
 
 ### A test server can keep the examples up to date
 

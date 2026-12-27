@@ -1,6 +1,6 @@
-# Looks for a new tested version. See docs/running.md.
+# Installs the release that WELLSPACE_UPDATES in .env asks for. See docs/running.md.
 [Unit]
-Description=Wellspace: install the newest tested version
+Description=Wellspace: install the release this server should run
 After=docker.service network-online.target
 Wants=network-online.target
 
