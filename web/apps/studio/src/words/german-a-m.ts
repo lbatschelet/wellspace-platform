@@ -148,6 +148,7 @@ export const A_TO_M = {
   Languages: 'Sprachen',
   Leave: 'Verlassen',
   'Leave these answers out of the analysis?': 'Diese Antworten aus der Auswertung nehmen?',
+  'Leave this project?': 'Dieses Projekt verlassen?',
   'Leave without saving': 'Ohne Speichern verlassen',
   'Leave without saving?': 'Ohne Speichern verlassen?',
   'Let someone in again who lost their passkey, or switch an account off.':

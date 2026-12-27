@@ -151,6 +151,7 @@ export const N_TO_Z = {
     'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt, wie Wellspace es mitbringt.',
   'The buttons, hints and messages that every survey begins with.':
     'Die Knöpfe, Hinweise und Meldungen, mit denen jede Umfrage beginnt.',
+  'Take {name} out of this project?': '{name} aus diesem Projekt entfernen?',
   'Tap the scale': 'Tippe auf die Skala',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',
@@ -181,6 +182,8 @@ export const N_TO_Z = {
     'Sie bekommt ein eigenes Konto und kann Projekte anlegen.',
   'They stay in the download, marked with your reason. You can undo this at any time.':
     'Sie bleiben im Download, mit deinem Grund vermerkt. Du kannst das jederzeit zurücknehmen.',
+  'They no longer see its surveys and answers. You can invite them again at any time.':
+    'Die Person sieht die Umfragen und Antworten nicht mehr. Du kannst sie jederzeit wieder einladen.',
   'This browser cannot use passkeys. Try a newer one, or another device.':
     'Dieser Browser kennt keine Passkeys. Versuche es mit einem neueren oder auf einem anderen Gerät.',
   'This invitation is no longer valid': 'Diese Einladung gilt nicht mehr',
@@ -225,6 +228,8 @@ export const N_TO_Z = {
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',
+  'You no longer see its surveys and answers until someone invites you again.':
+    'Du siehst seine Umfragen und Antworten erst wieder, wenn dich jemand neu einlädt.',
   'You sign in with a passkey instead of a password. Your device or password manager keeps it and asks for your face, your finger or a code.':
     'Du meldest dich mit einem Passkey statt mit einem Passwort an. Dein Gerät oder dein Passwortmanager bewahrt ihn auf und fragt nach deinem Gesicht, deinem Finger oder einem Code.',
   'Your account': 'Dein Konto',

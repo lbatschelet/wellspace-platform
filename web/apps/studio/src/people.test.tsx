@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
-import { around } from '../../../tests/in-front'
+import { around, inFront } from '../../../tests/in-front'
 import { AS_REVIEWER, NOON, openStudio, PROJECT, refusal } from '../../../tests/studio-world'
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -27,7 +27,13 @@ it('[V4] changes the role of somebody, and takes them out of the project', async
   await waitFor(() => {
     expect(role).toHaveValue('owner')
   })
-  await user.click((await rowOf('Bo')).getByRole('button', { name: 'Remove' }))
+  const remove = (await rowOf('Bo')).getByRole('button', { name: 'Remove' })
+  await user.click(remove)
+  expect(screen.getByText('Take Bo out of this project?')).toBeVisible()
+  await user.click(inFront('Cancel'))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await user.click(remove)
+  await user.click(inFront('Remove'))
   await waitFor(() => {
     expect(screen.queryByRole('cell', { name: 'Bo' })).toBeNull()
   })
@@ -42,6 +48,7 @@ it('[V3] says why somebody cannot be removed', async () => {
     'DELETE /members/me': refusal('A project needs an owner.'),
   })
   await user.click((await rowOf('Ada')).getByRole('button', { name: 'Leave' }))
+  await user.click(inFront('Leave'))
   expect(await screen.findByText('A project needs an owner.')).toBeVisible()
 })
 
@@ -59,6 +66,8 @@ it('[V4] a project one has left is gone from the list', async () => {
   await user.click(await screen.findByRole('link', { name: /Kühle Plätze/ }))
   await user.click(await screen.findByRole('link', { name: 'People' }))
   await user.click(await screen.findByRole('button', { name: 'Leave' }))
+  expect(screen.getByText('Leave this project?')).toBeVisible()
+  await user.click(inFront('Leave'))
   expect(await screen.findByText('No projects yet')).toBeVisible()
 })
 

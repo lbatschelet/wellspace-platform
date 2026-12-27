@@ -1,6 +1,7 @@
 import { unwrap } from '@wellspace/api'
-import { Button, Card, Table } from '@wellspace/design'
+import { Button, Card, ConfirmDialog, Table } from '@wellspace/design'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { api, read } from '../data'
@@ -73,15 +74,12 @@ function Members() {
               </td>
               <td>
                 {(isOwner || member.id === me.id) && (
-                  <Button
-                    size="small"
-                    kind="danger"
-                    onClick={() => {
+                  <Removal
+                    words={member.id === me.id ? LEAVING : removing(member.name)}
+                    onConfirm={() => {
                       remove.run(member.id)
                     }}
-                  >
-                    {member.id === me.id ? t('Leave') : t('Remove')}
-                  </Button>
+                  />
                 )}
               </td>
             </tr>
@@ -89,6 +87,51 @@ function Members() {
         </tbody>
       </Table>
     </Card>
+  )
+}
+
+const LEAVING = {
+  button: t('Leave'),
+  title: t('Leave this project?'),
+  consequence: t('You no longer see its surveys and answers until someone invites you again.'),
+}
+
+const removing = (name: string) => ({
+  button: t('Remove'),
+  title: t('Take {name} out of this project?', { name }),
+  consequence: t('They no longer see its surveys and answers. You can invite them again at any time.'),
+})
+
+/** Asks first: nobody gets back in without a new invitation. */
+function Removal({ words, onConfirm }: { words: typeof LEAVING; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false)
+  return (
+    <>
+      <Button
+        size="small"
+        onClick={() => {
+          setAsking(true)
+        }}
+      >
+        {words.button}
+      </Button>
+      {asking && (
+        <ConfirmDialog
+          title={words.title}
+          confirmLabel={words.button}
+          cancelLabel={t('Cancel')}
+          onCancel={() => {
+            setAsking(false)
+          }}
+          onConfirm={() => {
+            setAsking(false)
+            onConfirm()
+          }}
+        >
+          {words.consequence}
+        </ConfirmDialog>
+      )}
+    </>
   )
 }
 
