@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from wellspace.answers.contract import Submission
-    from wellspace.files.contract import Stored
+    from wellspace.files.contract import Picture, Stored
     from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.contract import Survey
 
@@ -367,6 +367,21 @@ class ApprovalIn(SelectionIn):
 
 class SetAsideIn(SelectionIn):
     reason: Annotated[str, StringConstraints(max_length=500)]
+
+
+class PictureOut(Strict):
+    id: UUID
+    state: Literal["arrived", "ready", "unreadable"]
+    # Works once it is ready.
+    url: str
+
+    @classmethod
+    def of(cls, picture: Picture) -> Self:
+        return cls.model_validate({"id": picture.id, "state": picture.state, "url": picture_url(picture.id)})
+
+
+def picture_url(picture: UUID) -> str:
+    return f"/pictures/{picture}"
 
 
 def place_url(version: UUID) -> str:

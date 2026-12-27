@@ -14,6 +14,7 @@ from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.files import disk
 from wellspace.files.models import File, State
+from wellspace.files.services import ALL
 from wellspace.projects import contract as projects
 
 if TYPE_CHECKING:
@@ -56,7 +57,10 @@ def collect_results() -> None:
 
 @transaction.atomic
 def _collect(result: Path, number: UUID) -> None:
-    row = File.objects.select_for_update().filter(pk=number, state=State.ARRIVED).first()
+    arrived = (
+        model.objects.select_for_update().filter(pk=number, state=State.ARRIVED).first() for model in ALL
+    )
+    row = next(filter(None, arrived), None)
     if row is None:
         # Removed, taken back or erased meanwhile.
         return

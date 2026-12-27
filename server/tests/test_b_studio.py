@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.test import Client
 from django.utils import timezone
@@ -25,6 +26,7 @@ from tests.world import (
     send,
 )
 from wellspace.answers.models import Answer
+from wellspace.files.models import Picture
 from wellspace.projects.models import Change, Invitation, Project
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.models import Survey
@@ -70,6 +72,7 @@ def filled(world: World, visitor: Client) -> dict[str, str]:
         "invitation": str(Invitation.objects.get().pk),
         "submission": str(visit.last),
         "file": str(clean_photo(world, visit.last)),
+        "picture": str(Picture.objects.create(project_id=world.project.id, bytes=1).pk),
     }
 
 
@@ -108,6 +111,8 @@ def ask(client: Client, method: str, path: str, values: dict[str, str]) -> Any:
         file = BytesIO(b"glTF")
         file.name = "x.glb"
         return client.post(url, {"task": task % f"[{point}, {point}, {point}]", "file": file})
+    if path.endswith("/pictures"):
+        return client.post(url, {"file": SimpleUploadedFile("logo.png", b"logo")})
     body = bodies(values).get(path.rsplit("/", 1)[1]) if method != "GET" else None
     reply = send(client, method, url, body)
     if path.endswith("/{file}"):

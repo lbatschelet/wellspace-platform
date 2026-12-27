@@ -1,6 +1,8 @@
 """Everything that has to be right before a survey may be published. Each function names all it finds."""
 
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
+from dataclasses import dataclass
+from uuid import UUID
 
 from wellspace.common import geometry
 from wellspace.common.errors import Problem
@@ -9,15 +11,24 @@ from wellspace.surveys.document import Questionnaire, Slot, SurveyDocument
 from wellspace.wording import contract as wording
 
 
-def problems(
-    document: SurveyDocument, boundary: list[geometry.Point] | None, words: wording.Words
-) -> list[Problem]:
-    """`boundary` is that of the chosen place, or None if the survey has no finished place. `words` is what
-    the survey app says in this project."""
+@dataclass(frozen=True, slots=True)
+class Around:
+    """What a survey needs from the rest of its project."""
+
+    # That of the chosen place, or None if the survey has no finished place.
+    boundary: list[geometry.Point] | None
+    # What the survey app says in this project.
+    words: wording.Words
+    ready_pictures: Collection[UUID]
+
+
+def problems(document: SurveyDocument, around: Around) -> list[Problem]:
+    boundary = around.boundary
     return [
         *_basics(document, boundary),
         *_texts(document),
-        *_words(document, words),
+        *_logos(document, around.ready_pictures),
+        *_words(document, around.words),
         *_questions(document),
         *_questionnaires(document),
         *_stations(document, boundary),
@@ -50,6 +61,16 @@ def _texts(document: SurveyDocument) -> Iterator[Problem]:
     for station in document.stations:
         if not station.retired:
             yield from _missing(document, station.name, f"stations.{station.key}.name")
+
+
+def _logos(document: SurveyDocument, ready: Collection[UUID]) -> Iterator[Problem]:
+    for number, logo in enumerate(document.logos, 1):
+        where = f"logos.{number}"
+        yield from _missing(document, logo.name, f"{where}.name")
+        if logo.picture not in ready:
+            yield Problem(
+                "picture_not_ready", "A picture is not ready. Wait a moment, or choose it again.", where
+            )
 
 
 def _words(document: SurveyDocument, words: wording.Words) -> Iterator[Problem]:

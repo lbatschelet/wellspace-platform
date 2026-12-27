@@ -708,8 +708,8 @@ D7:
 D8:
 - what: Everybody may see places that are not published
   file: server/src/wellspace/web/pages.py
-  change: '        if not public:'
-  to: '        if False:'
+  change: '        public = surveys.is_public(version)'
+  to: '        public = True'
 D9:
 - what: Shadows are drawn although hills may hide the sun
   file: web/packages/viewer/src/daylight.ts
@@ -1573,7 +1573,7 @@ S11:
 - what: Nobody hears that texts are missing
   file: server/src/wellspace/surveys/checks.py
   change: |2
-            *_words(document, words),
+            *_words(document, around.words),
   to: ''
 K1:
 - what: Another file under the same number is taken as the same
@@ -1665,8 +1665,8 @@ K9:
 K10:
 - what: Files with an answer are deleted too
   file: server/src/wellspace/files/services.py
-  change: '_delete(submission=None, created_at__lt=limit)'
-  to: '_delete(created_at__lt=limit)'
+  change: '_delete(File, submission=None, created_at__lt=limit)'
+  to: '_delete(File, created_at__lt=limit)'
 - what: They stay for a week
   file: server/src/wellspace/files/services.py
   change: 'UNUSED = timedelta(hours=24)'
@@ -1693,8 +1693,8 @@ K13:
 K14:
 - what: The files of all projects go
   file: server/src/wellspace/files/services.py
-  change: '_delete(project_id=project)'
-  to: '_delete()'
+  change: '_delete(model, project_id=project)'
+  to: '_delete(model)'
 K15:
 - what: The helper's result brings a removed photo back
   file: server/src/wellspace/files/kept.py
@@ -2192,3 +2192,35 @@ V9:
   file: web/apps/studio/src/texts/entries.ts
   change: return !entry.own[language] && !entry.usual[language]
   to: return false
+K17:
+- what: A picture is ready before it was cleaned
+  file: server/src/wellspace/files/models.py
+  change: |2
+        project_id = models.UUIDField(db_index=True)
+        state = models.CharField(max_length=10, choices=State, default=State.ARRIVED)
+  to: |2
+        project_id = models.UUIDField(db_index=True)
+        state = models.CharField(max_length=10, choices=State, default=State.READY)
+- what: What was hidden in a picture goes over
+  file: worker/src/wellspace_worker/files/one_picture.py
+  change: '    part.write_bytes(min('
+  to: '    part.write_bytes(source.read_bytes() + min('
+S12:
+- what: Everybody sees the pictures of a draft
+  file: server/src/wellspace/web/pages.py
+  change: '        public = surveys.shows_picture(picture)'
+  to: '        public = True'
+- what: A picture of a survey stays hidden
+  file: server/src/wellspace/surveys/published.py
+  change: 'filter(text__contains=str(picture_id))'
+  to: 'filter(text=str(picture_id))'
+S13:
+- what: Nobody looks whether a picture is ready
+  file: server/src/wellspace/surveys/checks.py
+  change: '        if logo.picture not in ready:'
+  to: '        if False:'
+U9:
+- what: Nobody hears whose logo it is
+  file: web/apps/survey/src/dialogs.tsx
+  change: 'alt={say(name)}'
+  to: 'alt=""'

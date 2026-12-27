@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 
 
@@ -14,6 +16,22 @@ class State(models.TextChoices):
     UNREADABLE = "unreadable"
     # By a project owner, for good.
     REMOVED = "removed"
+
+
+class Picture(models.Model):
+    """What a project shows to participants, such as a logo. Surveys name only the number."""
+
+    kind = "picture"
+
+    # Never used again for another picture: browsers and published surveys rely on it.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project_id = models.UUIDField(db_index=True)
+    state = models.CharField(max_length=10, choices=State, default=State.ARRIVED)
+    bytes = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"picture {self.id}"
 
 
 class File(models.Model):

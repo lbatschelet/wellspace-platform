@@ -10,6 +10,7 @@ from django.db.models import Count
 from django.utils import timezone
 
 from wellspace.common.errors import ConflictError, NotFoundError, Problem, RefusedError, refuse
+from wellspace.files import contract as files
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import checks, models
@@ -165,9 +166,15 @@ def _place_version(who: Access, document: SurveyDocument) -> places.Version | No
 def missing(who: Access, survey_id: UUID) -> list[Problem]:
     """What keeps the current draft from being published."""
     document = get(who, survey_id).document
-    place = _place_version(who, document)
-    words = wording.of_project(who.project.id)
-    return checks.problems(document, places.boundary(place.id) if place else None, words)
+    return checks.problems(document, _around(who, document, _place_version(who, document)))
+
+
+def _around(who: Access, document: SurveyDocument, place: places.Version | None) -> checks.Around:
+    return checks.Around(
+        boundary=places.boundary(place.id) if place else None,
+        words=wording.of_project(who.project.id),
+        ready_pictures=files.ready_pictures(who.project.id, document.pictures()),
+    )
 
 
 @transaction.atomic
@@ -179,8 +186,8 @@ def publish(who: Access, survey_id: UUID, revision: int) -> Survey:
         raise ConflictError
     document = SurveyDocument.model_validate(survey.draft)
     place = _place_version(who, document)
-    words = wording.of_project(who.project.id)
-    found = checks.problems(document, places.boundary(place.id) if place else None, words)
+    around = _around(who, document, place)
+    found = checks.problems(document, around)
     if found or place is None:
         raise RefusedError(found)
     newest = _newest(survey)
@@ -189,7 +196,7 @@ def publish(who: Access, survey_id: UUID, revision: int) -> Survey:
         survey=survey,
         number=number,
         document=survey.draft,
-        words=_spoken(document, words),
+        words=_spoken(document, around.words),
         place_version_id=place.id,
         published_by_id=who.person.id,
     )

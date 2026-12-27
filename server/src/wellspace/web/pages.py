@@ -1,4 +1,4 @@
-"""The files of finished places, and the pages of the two apps."""
+"""The files of finished places, the pictures of projects, and the pages of the two apps."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from django.views.decorators.http import require_safe
 
 from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotFoundError
+from wellspace.files import contract as files
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
@@ -43,8 +44,25 @@ def place_file(request: HttpRequest, version: UUID, name: str) -> HttpResponseBa
         path = places.locate(version, name)
     except NotFoundError:
         return HttpResponse(status=404)
+    return _for_ever(path, public=public)
+
+
+@require_safe
+def picture_file(request: HttpRequest, picture: UUID) -> HttpResponseBase:
+    try:
+        project = files.unlock_picture(picture)
+        public = surveys.shows_picture(picture)
+        if not public:
+            _only_members(request, project)
+        path = files.locate_picture(picture)
+    except NotFoundError:
+        return HttpResponse(status=404)
+    return _for_ever(path, public=public)
+
+
+def _for_ever(path: Path, *, public: bool) -> FileResponse:
+    """Versions of places and pictures never change, so a browser never has to ask again."""
     kind = TYPES.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    # Versions never change, so a browser never has to ask again.
     who = "public" if public else "private"
     headers = {"Cache-Control": f"{who}, max-age={YEAR}, immutable"}
     return FileResponse(path.open("rb"), content_type=kind, headers=headers)
