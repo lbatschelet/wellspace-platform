@@ -5,7 +5,7 @@ import { useAction } from '../ui/useAction'
 
 export const SUBMISSIONS = '/api/studio/projects/{project}/surveys/{survey}/submissions'
 
-interface Decision {
+export interface Decision {
   submissions: string[]
   approval: 'approved' | 'rejected'
 }

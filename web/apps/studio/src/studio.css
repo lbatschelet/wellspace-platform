@@ -246,6 +246,10 @@ button.line-main {
   stroke: var(--accent);
 }
 
+/* Many lines at once: less air than elsewhere, and all the width there is. */
+.page:has(.answer-table) {
+  max-width: 1680px;
+}
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -259,6 +263,77 @@ button.line-main {
   min-height: var(--touch-small);
   padding-block: 0;
 }
+.answer-actions {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding-block: var(--space-1);
+  background: var(--surface-sunken);
+}
 .answer-list[inert] {
   opacity: 0.6;
+}
+.answer-table td {
+  height: 46px;
+  max-width: 220px;
+  padding-block: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.answer-table th {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.answer-table .ws-table {
+  container-type: inline-size;
+}
+.answer-table .row-details td {
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  white-space: normal;
+}
+/* Stays in view when the columns are moved sideways. */
+.answer-details {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  width: 100cqi;
+  padding: var(--space-4);
+}
+.answer-details .answers {
+  flex: 1 1 300px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-content: start;
+  gap: var(--space-3) var(--space-5);
+}
+.answer-details > :first-child {
+  flex: 0 1 320px;
+}
+.row-state,
+.row-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.row-toggle {
+  min-height: var(--touch-small);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.row-toggle .ws-icon {
+  --icon: 1em;
+
+  transform: rotate(-90deg);
+}
+.row-toggle[aria-expanded='true'] .ws-icon {
+  transform: none;
 }

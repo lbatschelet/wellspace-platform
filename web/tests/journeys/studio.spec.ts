@@ -176,7 +176,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   await expect(page.getByText('No answer fits the search and the filters.')).toBeVisible()
   await page.getByRole('searchbox', { name: 'Search in the answers' }).fill('brunnen')
   await page.getByRole('checkbox', { name: /Choose the answer/ }).check()
-  await page.getByRole('button', { name: 'Approve' }).click()
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
   await expect(page.getByRole('cell', { name: 'Approved' })).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download' }).click()

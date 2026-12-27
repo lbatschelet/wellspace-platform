@@ -32,6 +32,7 @@ export const A_TO_M = {
   'App texts for all projects': 'App-Texte für alle Projekte',
   'App texts': 'App-Texte',
   Approve: 'Freigeben',
+  'Approve the answer of {time}': 'Antwort vom {time} freigeben',
   Approved: 'Freigegeben',
   'Ask the person who invited you for a new link.':
     'Bitte die Person, die dich eingeladen hat, um einen neuen Link.',

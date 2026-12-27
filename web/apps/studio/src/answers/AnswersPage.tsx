@@ -7,11 +7,12 @@ import { Link, useParams } from 'react-router'
 
 import { PAGE, read, type Shelf, type Wanted } from '../data'
 import { nameOf } from '../editor/document'
-import { Page, Pager, useProject } from '../ui/parts'
+import { ErrorNotice, Page, Pager, useProject } from '../ui/parts'
 import { t } from '../words'
 import { Actions } from './Actions'
 import { AnswerTable } from './AnswerTable'
 import { Filters } from './Filters'
+import { useDecision } from './useDecision'
 
 const SHELVES: Record<Shelf, string> = {
   all: t('All'),
@@ -98,8 +99,10 @@ function List({ project, survey, list }: ListProps) {
     const emptied = wanted.shelf !== 'all' && count === items.length
     look({}, emptied ? Math.max(0, offset - PAGE) : offset)
   }
+  const decide = useDecision(project.id, survey.id, onDone)
   return (
     <>
+      <ErrorNotice error={decide.error} />
       {project.isOwner && (
         <Actions project={project.id} survey={survey.id} chosen={[...chosen]} onDone={onDone} />
       )}
@@ -109,12 +112,14 @@ function List({ project, survey, list }: ListProps) {
             <NoAnswers filtered={isFiltered(wanted)} />
           ) : (
             <AnswerTable
-              {...{ items, survey: survey.document, chosen }}
+              {...{ items, survey, chosen }}
               onChoose={setChosen}
               oldestFirst={wanted.oldest_first}
               onSort={() => {
                 look({ oldest_first: !wanted.oldest_first })
               }}
+              busy={decide.busy}
+              onDecide={project.isOwner ? decide.run : null}
             />
           )}
           <Pager

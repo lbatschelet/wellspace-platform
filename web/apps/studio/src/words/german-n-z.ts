@@ -94,6 +94,7 @@ export const N_TO_Z = {
   'Red to blue': 'Rot bis Blau',
   'Red, yellow, blue': 'Rot, Gelb, Blau',
   Reject: 'Ablehnen',
+  'Reject the answer of {time}': 'Antwort vom {time} ablehnen',
   Rejected: 'Abgelehnt',
   'Remove photo': 'Foto entfernen',
   'Remove photo …': 'Foto entfernen …',
@@ -141,6 +142,7 @@ export const N_TO_Z = {
   'Surveys that are already published change when they are published again.':
     'Schon veröffentlichte Umfragen ändern sich erst, wenn du sie neu veröffentlichst.',
   Surveys: 'Umfragen',
+  'Survey version {n}, answered in {language}': 'Version {n} der Umfrage, beantwortet auf {language}',
   'Switch off': 'Sperren',
   'Switch on': 'Entsperren',
   'Take a photo': 'Foto machen',

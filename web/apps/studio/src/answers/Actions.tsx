@@ -41,7 +41,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
   return (
     <>
       <ErrorNotice error={decide.error ?? setAside.error ?? takeBack.error} />
-      <div className="actions">
+      <div className="actions answer-actions">
         <span>{t('{count} chosen', { count: submissions.length })}</span>
         <Button
           size="small"
