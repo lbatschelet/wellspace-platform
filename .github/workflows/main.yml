@@ -1,0 +1,47 @@
+name: Main
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: # A run ends, or after quick merges none ever would. Of those that wait, only the newest starts.
+  group: main
+jobs:
+  # The checks of a pull request run on it as merged with main. If main has not moved since, the merge brought
+  # exactly what they have already seen, and nothing has to run again.
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checked: ${{ steps.look.outputs.checked }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - id: look
+        run: if git diff --quiet HEAD^2 HEAD; then echo "checked=true" >> "$GITHUB_OUTPUT"; fi
+  check:
+    needs: [look]
+    if: needs.look.outputs.checked != 'true'
+    uses: ./.github/workflows/check.yml
+  # Servers that update themselves follow the branch `tested`. Only a checked version of `main` moves it.
+  tested:
+    needs: [look, check]
+    if: always() && (needs.look.outputs.checked == 'true' || needs.check.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      # After two quick merges the newer version may be done first. Then there is nothing left to do.
+      - run: |
+          if ! gh api "repos/$REPO/git/ref/heads/tested" > /dev/null; then
+            gh api "repos/$REPO/git/refs" -f ref=refs/heads/tested -f sha="$SHA"
+            exit
+          fi
+          case $(gh api "repos/$REPO/compare/$SHA...tested" --jq .status) in
+            ahead | identical) echo "The branch already contains this version." ;;
+            *) gh api --method PATCH "repos/$REPO/git/refs/heads/tested" -f sha="$SHA" ;;
+          esac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
