@@ -22,8 +22,8 @@ COMPOSITE_HEADER_BYTES = 16
 MOST_DIRECTORIES = 400
 WIDTH_OF_HEIGHT = 0.62
 """These services say only how high a tree is."""
-LOWEST, HIGHEST = -200.0, 5000.0
-"""Heights between which anything in Switzerland lies."""
+HIGHEST = 5000.0
+"""Nothing in Switzerland is higher."""
 
 
 @dataclass(frozen=True)
