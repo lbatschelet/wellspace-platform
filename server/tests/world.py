@@ -17,7 +17,6 @@ from wellspace.projects import contract as projects
 from wellspace.projects.models import Membership
 from wellspace.surveys import contract as surveys
 
-PASSWORD = "a long enough password"
 CORNER = (2_681_200.0, 1_249_200.0)
 BOUNDARY = [CORNER, (2_681_300.0, 1_249_200.0), (2_681_300.0, 1_249_300.0), (2_681_200.0, 1_249_300.0)]
 INSIDE = {"e": 2_681_250.0, "n": 1_249_250.0, "h": 402.5}
@@ -93,7 +92,7 @@ class World:
     @staticmethod
     def person(name: str) -> accounts.Person:
         email = f"{name.lower()}@example.org"
-        return accounts.create(email, name, PASSWORD, can_create_projects=True)
+        return accounts.create(email, name, None, can_create_projects=True)
 
     def member(self, name: str, role: str) -> accounts.Person:
         user = self.person(name)
@@ -208,6 +207,11 @@ class Visit:
     def withdraw(self) -> Any:
         url = f"/api/survey/{self.key}/submissions/{self.last}?visit={self.data['id']}"
         return send(self.client, "DELETE", url)
+
+
+def new_key(account: UUID | None = None) -> accounts.NewPasskey:
+    """As if a device had just made it. Ceremonies themselves are in test_accounts.py."""
+    return accounts.NewPasskey(account or uuid4(), uuid4().bytes, b"public")
 
 
 def codes(reply: Any) -> set[str]:

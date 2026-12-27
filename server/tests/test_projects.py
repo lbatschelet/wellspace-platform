@@ -11,7 +11,7 @@ from django.db import connection
 from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries
 
-from tests.world import PASSWORD, World
+from tests.world import World, new_key
 from wellspace.accounts import contract as accounts
 from wellspace.common.errors import NotAllowedError, NotFoundError, RefusedError
 from wellspace.projects import contract as projects
@@ -54,7 +54,7 @@ def test_somebodys_projects_come_newest_first(world: World) -> None:
 
 @pytest.mark.promise("H1")
 def test_only_who_may_start_projects_gets_one() -> None:
-    nina = accounts.create("nina@example.org", "Nina", PASSWORD, can_create_projects=False)
+    nina = accounts.create("nina@example.org", "Nina", None, can_create_projects=False)
     with pytest.raises(NotAllowedError):
         projects.create(nina, "Mine")
     assert not models.Project.objects.exists()
@@ -217,7 +217,7 @@ def test_the_record_says_who_changed_what_and_what_stood_there(world: World) -> 
 @pytest.mark.promise("H6")
 def test_everything_done_to_members_is_recorded(world: World) -> None:
     secret = projects.invite(world.access, "rita@example.org", REVIEWER).secret
-    rita = projects.accept(secret, name="Rita", password=PASSWORD)
+    rita = projects.accept_as_newcomer(secret, name="Rita", passkey=new_key())
     projects.set_role(world.access, rita.id, OWNER)
     projects.set_role(world.access, rita.id, None)
     projects.invite(world.access, "eve@example.org", REVIEWER)
@@ -251,13 +251,15 @@ def test_an_invitation_works_once_and_only_with_its_secret(world: World) -> None
     assert waiting.expires_at == issued.expires_at
     assert issued.secret not in str(list(models.Invitation.objects.values()))
     assert projects.invited(issued.secret) == projects.Invited("rita@example.org", "Zürich", "Olga")
-    projects.accept(issued.secret, name="Rita", password=PASSWORD)
+    projects.accept_as_newcomer(issued.secret, name="Rita", passkey=new_key())
     assert projects.invitations(world.access) == []
     for secret in (issued.secret, "guessed", str(waiting.id)):
         with pytest.raises(NotFoundError):
             projects.invited(secret)
         with pytest.raises(NotFoundError):
-            projects.accept(secret, name="Eve", password=PASSWORD)
+            projects.accept_as_newcomer(secret, name="Eve", passkey=new_key())
+        with pytest.raises(NotFoundError):
+            projects.accept(secret, world.owner)
 
 
 @pytest.mark.promise("H7")
@@ -271,7 +273,7 @@ def test_an_invitation_ends_after_seven_days_or_when_it_is_withdrawn(world: Worl
     assert projects.invitations(world.access) == []
     for secret in (issued.secret, late.secret):
         with pytest.raises(NotFoundError):
-            projects.accept(secret, name="Rita", password=PASSWORD)
+            projects.accept_as_newcomer(secret, name="Rita", passkey=new_key())
     with pytest.raises(NotFoundError):
         projects.withdraw(world.access, waiting.id)
 
@@ -279,15 +281,18 @@ def test_an_invitation_ends_after_seven_days_or_when_it_is_withdrawn(world: Worl
 @pytest.mark.promise("H8")
 def test_an_owner_invited_as_reviewer_stays_owner(world: World) -> None:
     secret = projects.invite(world.access, world.owner.email, REVIEWER).secret
-    assert codes(lambda: projects.accept(secret, name="", password="wrong")) == ["wrong_password"]
-    assert projects.accept(secret, name="", password=PASSWORD) == world.owner
+    assert codes(lambda: projects.accept(secret, world.person("Eve"))) == ["other_account"]
+    assert codes(lambda: projects.accept_as_newcomer(secret, name="Eve", passkey=new_key())) == [
+        "email_taken"
+    ]
+    assert projects.accept(secret, world.owner) == world.owner
     assert projects.access(world.owner, world.project.id).role is OWNER
 
 
 @pytest.mark.promise("H8")
 def test_an_invitation_to_a_project_gives_no_right_to_start_others(world: World) -> None:
     secret = projects.invite(world.access, "rita@example.org", OWNER).secret
-    rita = projects.accept(secret, name="Rita", password=PASSWORD)
+    rita = projects.accept_as_newcomer(secret, name="Rita", passkey=new_key())
     assert not rita.can_create_projects
     assert projects.access(rita, world.project.id).role is OWNER
 
@@ -299,7 +304,7 @@ def test_only_administrators_invite_to_the_platform(world: World) -> None:
     administrator = accounts.make_administrator(world.owner)
     secret = projects.invite_to_platform(administrator, "nina@example.org").secret
     assert projects.invited(secret) == projects.Invited("nina@example.org", None, "Olga")
-    nina = projects.accept(secret, name="Nina", password=PASSWORD)
+    nina = projects.accept_as_newcomer(secret, name="Nina", passkey=new_key())
     assert (nina.can_create_projects, nina.is_administrator) == (True, False)
     assert projects.of(nina) == []
 
@@ -308,9 +313,9 @@ def test_only_administrators_invite_to_the_platform(world: World) -> None:
 def test_somebody_with_an_account_may_start_projects_after_an_invitation_to_the_platform(
     world: World,
 ) -> None:
-    rita = accounts.create("rita@example.org", "Rita", PASSWORD, can_create_projects=False)
+    rita = accounts.create("rita@example.org", "Rita", None, can_create_projects=False)
     secret = projects.invite_to_platform(accounts.make_administrator(world.owner), rita.email).secret
-    assert projects.accept(secret, name="ignored", password=PASSWORD).can_create_projects
+    assert projects.accept(secret, rita).can_create_projects
     assert accounts.find(rita.email) != rita
 
 
