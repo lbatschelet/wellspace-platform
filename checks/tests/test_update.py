@@ -1,5 +1,6 @@
 """The update script, with throwaway repositories and a stand-in for docker that writes down its calls."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -27,13 +28,23 @@ esac
 """
 
 
+# GitHub's list of releases, if the script asks for that of the right repository.
+CURL = """#!/bin/sh
+[ -e "$STAGE/unreachable" ] && exit 6
+case "$*" in
+  *//api.github.com/repos/somebody/wellspace/releases\\?*) cat "$STAGE/releases" ;;
+  *) exit 22 ;;
+esac
+"""
+
+
 class Stage:
     def __init__(self, folder: Path) -> None:
         self.folder, self.github, self.server = folder, folder / "github", folder / "server"
         tools = folder / "tools"
         for path in (self.github / "scripts", tools, folder / "images"):
             path.mkdir(parents=True)
-        for name, text in {"docker": DOCKER, "sleep": "#!/bin/sh\n"}.items():
+        for name, text in {"docker": DOCKER, "curl": CURL, "sleep": "#!/bin/sh\n"}.items():
             (tools / name).write_text(text)
             (tools / name).chmod(0o755)
         self.environment = {
@@ -44,13 +55,20 @@ class Stage:
             "GIT_CONFIG_GLOBAL": os.devnull,
         }
         self.git("init", "--quiet", "--initial-branch=main")
-        shutil.copy(SCRIPTS / "update.sh", self.github / "scripts")
+        for name in ("update.sh", "choose_release.py"):
+            shutil.copy(SCRIPTS / name, self.github / "scripts")
         (self.github / "scripts/backup.sh").write_text('#!/bin/sh\necho "$1" >> "$STAGE/backups"\n')
         (self.github / "scripts/backup.sh").chmod(0o755)
-        (self.github / ".gitignore").write_text("/state/\n/backups/\n")
-        self.first = self.release("first")
+        (self.github / ".gitignore").write_text("/state/\n/backups/\n/.env\n")
+        self.releases: list[dict[str, object]] = []
+        self.first = self.merge("first")
         subprocess.run(["git", "clone", "--quiet", self.github, self.server], check=True)
+        address = "https://github.com/somebody/wellspace.git"
+        for setting in (("remote.origin.url", address), (f"url.{self.github}.insteadOf", address)):
+            subprocess.run(["git", "config", *setting], cwd=self.server, check=True)
         (folder / "images/wellspace-server").write_text("first")
+        self.follows("pre-releases")
+        self.publish()
 
     def git(self, *command: str) -> str:
         who = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
@@ -61,7 +79,25 @@ class Stage:
         )  # fmt: skip
         return done.stdout.strip()
 
+    def follows(self, what: str) -> None:
+        (self.server / ".env").write_text(f"WELLSPACE_DOMAIN=example.org\nWELLSPACE_UPDATES={what}\n")
+
+    def publish(self, tag: str = "", *, prerelease: bool = True) -> None:
+        """Publishes the newest version, or makes a pre-release a full one."""
+        if tag:
+            self.releases = [release for release in self.releases if release["tag_name"] != tag]
+            self.releases.insert(0, {"tag_name": tag, "prerelease": prerelease})
+            if tag not in self.git("tag").split():
+                self.git("tag", tag)
+        (self.folder / "releases").write_text(json.dumps(self.releases))
+
     def release(self, name: str, *files: str) -> str:
+        """A new version, published as a pre-release."""
+        version = self.merge(name, *files)
+        self.publish(f"v0.{len(self.releases) + 1}.0")
+        return version
+
+    def merge(self, name: str, *files: str) -> str:
         """A new version, which GitHub marks as tested."""
         (self.github / "name").write_text(name)
         for file in files:
@@ -169,17 +205,84 @@ def test_after_an_interruption_the_old_images_are_still_there_to_go_back_to(stag
     assert stage.runs(stage.first, "first")
 
 
-def test_a_version_that_is_not_on_main_is_refused(stage: Stage) -> None:
-    stage.git("checkout", "--quiet", "-b", "elsewhere")
-    stage.release("foreign")
+def test_a_release_that_was_not_tested_is_refused(stage: Stage) -> None:
+    stage.release("untested")
+    stage.git("branch", "--force", "tested", stage.first)
     assert stage.update() == 1
     assert stage.runs(stage.first, "first")
     assert stage.calls == ""
 
 
+def test_a_merge_alone_changes_no_server(stage: Stage) -> None:
+    stage.merge("merged")
+    assert stage.update() == 0
+    assert stage.runs(stage.first, "first")
+    assert stage.calls == ""
+
+
+def test_a_server_for_releases_waits_until_the_pre_release_becomes_one(stage: Stage) -> None:
+    stage.follows("releases")
+    good = stage.release("good")
+    assert stage.update() == 0
+    assert stage.runs(stage.first, "first")
+    stage.publish("v0.1.0", prerelease=False)
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+
+
+def test_a_server_with_a_fixed_version_stays_on_it(stage: Stage) -> None:
+    stage.follows("v0.1.0")
+    fixed = stage.release("fixed")
+    stage.release("newer")
+    stage.publish("v0.2.0", prerelease=False)
+    for _ in range(2):
+        assert stage.update() == 0
+        assert stage.runs(fixed, "fixed")
+
+
 def test_it_never_goes_to_an_older_version(stage: Stage) -> None:
+    stage.release("old")
     good = stage.release("good")
     stage.update()
-    stage.git("branch", "--force", "tested", stage.first)
+    stage.follows("v0.1.0")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+
+
+def test_the_tenth_version_is_newer_than_the_ninth(stage: Stage) -> None:
+    stage.merge("tenth")
+    stage.publish("v0.10.0")
+    tenth = stage.git("rev-parse", "HEAD")
+    stage.git("checkout", "--quiet", "--detach", stage.first)
+    stage.publish("v0.9.0")
+    stage.publish("not-a-version")
+    assert stage.update() == 0
+    assert stage.runs(tenth, "tenth")
+
+
+def test_a_tag_that_moved_to_another_version_is_refused(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.update()
+    stage.merge("other")
+    stage.git("tag", "--force", "v0.1.0")
+    assert stage.update() != 0
+    assert stage.runs(good, "good")
+
+
+@pytest.mark.parametrize("follows", ["", "main", "v0.7.0"])
+def test_without_a_valid_setting_nothing_is_installed(stage: Stage, follows: str) -> None:
+    stage.release("good")
+    stage.follows(follows)
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    assert stage.calls == ""
+
+
+def test_if_github_does_not_answer_the_next_update_tries_again(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.happens("unreachable")
+    assert stage.update() != 0
+    assert stage.runs(stage.first, "first")
+    stage.passes("unreachable")
     assert stage.update() == 0
     assert stage.runs(good, "good")

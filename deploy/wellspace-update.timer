@@ -1,5 +1,5 @@
 [Unit]
-Description=Wellspace: look for a new tested version every five minutes
+Description=Wellspace: look for a new release every five minutes
 
 [Timer]
 OnBootSec=3min

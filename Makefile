@@ -32,6 +32,7 @@ check-web:
 
 check-rules: ## Test the checks themselves, and the limits every file keeps
 	cd server && uv run ruff check ../checks && uv run ruff format --check ../checks
+	cd server && uv run ruff check --config ../checks/ruff.toml ../scripts && uv run ruff format --check --config ../checks/ruff.toml ../scripts
 	cd server && uv run pytest -c ../checks/pytest.ini --rootdir ../checks ../checks
 	python3 checks/limits.py code
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Installs the newest tested version, and goes back to the one before if it does not come up.
+# Installs the release that WELLSPACE_UPDATES in .env asks for, and goes back to the version before if it does
+# not come up.
 #   scripts/update.sh
-# GitHub moves the branch `tested` to a version on `main` once all its checks are green. The version that
-# runs is the one in state/public/version, not the one checked out: an update may have been interrupted.
+# Only releases on the branch `tested` count: GitHub moves it to a version on `main` once all its checks are
+# green. The version that runs is the one in state/public/version, not the one checked out: an update may have
+# been interrupted.
 # The database is never set back, because that would lose the answers given since.
 set -euo pipefail
 
@@ -17,6 +19,16 @@ names() { docker compose config --images | grep '^wellspace-' | sed 's/:.*//' | 
 confirm() {
   mkdir -p "$(dirname "$VERSION")"
   git rev-parse "$1" > "$VERSION"
+}
+
+# The tag of the release that this server should run. Nothing if there is none yet.
+wanted() {
+  local follows repository releases
+  follows=$(sed -n 's/^WELLSPACE_UPDATES=//p' .env | tail -n 1)
+  repository=$(git config remote.origin.url | sed -E 's#^.*github\.com[:/]##; s#\.git$##')
+  releases=$(curl --fail --silent --show-error --max-time 60 \
+    "https://api.github.com/repos/$repository/releases?per_page=100") || return 1
+  python3 -I scripts/choose_release.py "$follows" <<< "$releases"
 }
 
 # Keeps the images of the version that runs. Those kept before an interrupted update stay as they are.
@@ -66,26 +78,29 @@ main() {
   flock --nonblock 9 || { echo "Another update is running."; exit 0; }
   [ -s "$VERSION" ] || confirm HEAD
 
-  local new old name
-  git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main +refs/heads/tested:refs/remotes/origin/tested
-  new=$(git rev-parse origin/tested) old=$(cat "$VERSION")
-  if ! git merge-base --is-ancestor "$new" origin/main; then
-    echo "$new is not on main. Nothing was installed." >&2
+  local tag new old name
+  tag=$(wanted)
+  if [ -z "$tag" ]; then exit 0; fi
+  # Without a plus before the tag: git then refuses one that was moved to another version later.
+  git fetch --quiet origin +refs/heads/tested:refs/remotes/origin/tested "refs/tags/$tag:refs/tags/$tag"
+  new=$(git rev-parse "$tag^{commit}") old=$(cat "$VERSION")
+  if ! git merge-base --is-ancestor "$new" origin/tested; then
+    echo "$tag has not passed all checks on main. Nothing was installed." >&2
     exit 1
   fi
   if git merge-base --is-ancestor "$new" "$old" || [ "$new" = "$(cat "$REFUSED" 2> /dev/null)" ]; then exit 0; fi
 
-  echo "Updating from $old to $new"
+  echo "Updating from $old to $tag ($new)"
   find backups -maxdepth 1 -name 'before-*' -mtime +7 -exec rm -rf {} +
   scripts/backup.sh "backups/before-${new:0:12}"
   keep "$old"
   # Every image is built once: several services share one, and building it twice at a time fails.
   if ! { git checkout --quiet --detach "$new" && docker compose build server worker-models; }; then
-    echo "$new could not be built. The next update tries again." >&2
+    echo "$tag could not be built. The next update tries again." >&2
     go_back "$old" "$new"
   fi
   if ! start "$old"; then
-    echo "$new does not come up." >&2
+    echo "$tag does not come up." >&2
     docker compose logs --tail 40 server migrate caretaker >&2 || true
     echo "$new" > "$REFUSED"
     go_back "$old" "$new"
@@ -93,7 +108,7 @@ main() {
   confirm "$new"
   for name in $(names); do docker rmi "$name:$old" > /dev/null; done
   docker image prune --force > /dev/null
-  echo "Updated to $new"
+  echo "Updated to $tag"
 }
 
 # In a function, because the update replaces this very file.
