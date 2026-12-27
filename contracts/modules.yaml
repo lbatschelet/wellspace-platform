@@ -17,6 +17,7 @@ questiontypes:
     BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does"}
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
     BaseQuestion.takes: {text: "Which kind of file it takes, or nothing"}
+    BaseQuestion.pictures: {text: The numbers of the pictures that the question shows}
     BaseQuestion.files: {text: The numbers of the files that an answer names}
     BaseQuestion.spots: {text: "The spots that an answer points at, which lie in the area of the survey"}
     BaseQuestion.for_others: {text: "What other participants may see of an answer, or nothing"}
