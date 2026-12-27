@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { expect, type Page, test } from '@playwright/test'
@@ -17,10 +16,7 @@ function onScreen(east: number, north: number): { x: number; y: number } {
 
 async function open(page: Page, moment: string): Promise<void> {
   await page.clock.setFixedTime(moment)
-  // Without floors: where one storey is shown alone, its roof is gone and there are no shadows.
-  const place = { ...(JSON.parse(await readFile(join(HOUSE, 'place.json'), 'utf8')) as object), floors: [] }
-  await page.route(/\/place\.json$/, (route) => route.fulfill({ json: place }))
-  await page.route(/\/(tileset\.json|[\w-]+\.glb)$/, (route) =>
+  await page.route(/\/((place|tileset)\.json|[\w-]+\.glb)$/, (route) =>
     route.fulfill({ path: join(HOUSE, new URL(route.request().url()).pathname.split('/').at(-1) ?? '') }),
   )
   await page.goto('/s/turbinenplatz')

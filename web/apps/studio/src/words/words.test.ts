@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { messageOf } from '../ui/useAction'
 import { A_TO_M } from './german-a-m'
 import { N_TO_Z } from './german-n-z'
+import { WITH_VALUES } from './german-values'
 import { actionName, explain, t } from '.'
 
 const REPOSITORY = join(import.meta.dirname, '../../../../..')
@@ -31,7 +32,7 @@ it('says a text in German or English', () => {
 })
 
 describe('the German texts', () => {
-  const entries = Object.entries({ ...A_TO_M, ...N_TO_Z })
+  const entries = Object.entries({ ...A_TO_M, ...N_TO_Z, ...WITH_VALUES })
 
   it('are all used', () => {
     const code = source(STUDIO, '.ts') + source(STUDIO, '.tsx')

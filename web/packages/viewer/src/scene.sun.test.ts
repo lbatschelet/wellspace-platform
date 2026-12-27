@@ -57,7 +57,7 @@ beforeEach(async () => {
 
 it('[D9] draws the place with the sun that shines on it, except on a single storey', () => {
   expect(told().uSunny.value).toBe(true)
-  viewer.setFloor(0)
+  viewer.setFloor({ lowest: 402, highest: 405 })
   expect(told().uSunny.value).toBe(false)
   viewer.setFloor(null)
   expect(told().uSunny.value).toBe(true)

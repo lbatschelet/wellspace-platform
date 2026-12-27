@@ -21,6 +21,7 @@ export const A_TO_M = {
   'Add a random draw': 'Zufällige Auswahl hinzufügen',
   'Add a second passkey on another device, in case you lose this one.':
     'Füge auf einem anderen Gerät einen zweiten Passkey hinzu, falls du diesen verlierst.',
+  'Add floor': 'Stockwerk hinzufügen',
   'Add question': 'Frage hinzufügen',
   'Add station': 'Station hinzufügen',
   All: 'Alle',
@@ -95,6 +96,8 @@ export const A_TO_M = {
   'Created {created}, last used {used}': 'Erstellt am {created}, zuletzt benutzt am {used}',
   'Created {created}, not used since': 'Erstellt am {created}, seither nicht benutzt',
   Credit: 'Quelle',
+  'Cut open': 'Aufschneiden',
+  'Cut open at, metres above sea level': 'Aufgeschnitten auf, Meter über Meer',
   Day: 'Tag',
   Default: 'Standard',
   'Default language': 'Standardsprache',
@@ -129,6 +132,11 @@ export const A_TO_M = {
   Failed: 'Fehlgeschlagen',
   Farther: 'Weiter weg',
   'Finish the recording first.': 'Beende zuerst die Aufnahme.',
+  'First cut the building open just below the ceiling. Then click the floor people stand on.':
+    'Schneide das Gebäude zuerst knapp unter der Decke auf. Klicke dann auf den Boden, auf dem die Leute stehen.',
+  Floor: 'Stockwerk',
+  'Floor, metres above sea level': 'Boden, Meter über Meer',
+  Floors: 'Stockwerke',
   Forest: 'Wald',
   'Format “{name}”': '«{name}» formatieren',
   'GLB files normally have Y pointing up.': 'In GLB-Dateien zeigt normalerweise Y nach oben.',

@@ -52,8 +52,8 @@ def test_columns_are_stable(world: World, survey: UUID) -> None:
     files = unpack(world, survey)
     base = [
         "format", "selection", "id", "visit_id", "survey_key", "survey_version", "place_version", "language",
-        "station_key", "questionnaire_key", "lv95_e", "lv95_n", "ln02_h", "created_at_utc",
-        "created_at_swiss", "approval", "set_aside", "set_aside_reason",
+        "station_key", "questionnaire_key", "lv95_e", "lv95_n", "ln02_h", "floor_key",
+        "created_at_utc", "created_at_swiss", "approval", "set_aside", "set_aside_reason",
         "shade", "shade_share", "sun_height", "shade_scan_year",
     ]  # fmt: skip
     assert list(files["submissions"][0]) == [

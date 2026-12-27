@@ -25,7 +25,8 @@ export function usePointing() {
         }
         setNow({ title, others, at: null, end })
       }),
-    move: (at: Position) => {
+    /** Null takes the spot away again. */
+    move: (at: Position | null) => {
       setNow((pointing) => pointing && { ...pointing, at })
     },
   }

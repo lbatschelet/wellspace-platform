@@ -41,6 +41,8 @@ class Submission(models.Model):
     e = models.FloatField(null=True)
     n = models.FloatField(null=True)
     h = models.FloatField(null=True)
+    # Its key in the survey. Empty where the survey has no floors.
+    floor = models.CharField(max_length=64, blank=True, db_default="", default="")
     created_at = models.DateTimeField(auto_now_add=True)
     withdrawn_at = models.DateTimeField(null=True)
     approval = models.CharField(max_length=10, choices=Approval, default=Approval.WAITING)

@@ -64,6 +64,7 @@ class Submission:
     questionnaire: str
     shown: list[Shown]
     position: Position
+    floor: str
     created_at: datetime
     approval: Approval
     set_aside: str | None
@@ -104,6 +105,7 @@ def _submission(row: models.Submission) -> Submission:
         questionnaire=row.visit.questionnaire,
         shown=[Shown.model_validate(entry) for entry in row.visit.shown],
         position=position_of(row),
+        floor=row.floor,
         created_at=row.created_at,
         approval=cast("Approval", row.approval),
         set_aside=notes[0].reason if notes else None,

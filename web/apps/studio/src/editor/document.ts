@@ -1,4 +1,5 @@
 import {
+  type Floor,
   type Question,
   type Questionnaire,
   type Slot,
@@ -35,6 +36,7 @@ export function newSurvey(title: string): SurveyDocument {
     questionnaires: [{ key: 'main', name: t('Main'), slots: [], retired: false }],
     default_questionnaire: 'main',
     stations: [],
+    floors: [],
     others_answers: { shown: false, questions: [], approval: true },
     marker_question: null,
     palette: 'default',
@@ -136,6 +138,18 @@ export function newStation(survey: SurveyDocument, name: string): Station {
     retired: false,
   }
 }
+
+/** Its heights are measured in the place. Until then it has none. */
+export function newFloor(survey: SurveyDocument, name: string): Floor {
+  return {
+    key: toKey(name, keysOf(survey.floors)),
+    name: { [survey.default_language]: name },
+    lowest: 0,
+    highest: 0,
+  }
+}
+
+export const hasHeights = ({ lowest, highest }: Pick<Floor, 'lowest' | 'highest'>) => lowest < highest
 
 /** A language with answers behind it stays; the default language cannot go. */
 export function withLanguage(survey: SurveyDocument, code: string, on: boolean): SurveyDocument {

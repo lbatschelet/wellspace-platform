@@ -99,7 +99,6 @@ def _plain_manifest(task: PlainTask) -> dict[str, Any]:
             "distance": max(high[0] - low[0], high[1] - low[1]) * 1.3,
             "bearing": 0,
         },
-        "floors": [],
         "size": {"first_view_bytes": 0, "total_bytes": 0},
     }
 

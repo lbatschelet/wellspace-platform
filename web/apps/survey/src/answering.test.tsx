@@ -31,6 +31,7 @@ it('[U1] leads from a spot on the map to a saved answer, and says so', async () 
       body: {
         visit: 'visit-1',
         position: SPOT,
+        floor: '',
         answers: [
           { question: 'mood', state: 'untouched', value: null },
           { question: 'note', state: 'answered', value: 'Viel Schatten' },

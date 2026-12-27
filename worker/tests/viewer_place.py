@@ -26,10 +26,6 @@ def write() -> None:
         SPOT,
         [(SPOT[0] + x, SPOT[1] + y) for x, y in corners],
         [{"text": "© Office of Test Maps", "url": "https://example.com"}],
-        [
-            {"name": "Ground", "from": SPOT[2], "to": SPOT[2] + 3},
-            {"name": "Attic", "from": SPOT[2] + 6, "to": SPOT[2] + 9},
-        ],
     )
     # Small limits, so that even this little place is cut into pieces.
     with patch.multiple(place_write, PIECE_TRIANGLES=60, FIRST_VIEW_LIMIT=40_000):

@@ -52,6 +52,21 @@ it('[N13] shows each answer in one line, with a column for each question', async
   expect(whole.getByRole('cell')).toHaveAttribute('colspan', '6')
 })
 
+it('[N15] shows on which floor each answer was given', async () => {
+  const floors = [{ key: 'eg', name: { de: 'EG' }, lowest: 400, highest: 403 }]
+  const { user } = openStudio(PAGE, {
+    'GET /surveys/s1': () => ({ ...SURVEY, document: { ...DOCUMENT, floors } }),
+    'GET /submissions': () => answers([{ ...SUBMISSION, floor: 'eg' }]),
+  })
+  await row('Bäume')
+  const words = (of: 'columnheader' | 'cell') => screen.getAllByRole(of).map((cell) => cell.textContent)
+  expect(words('columnheader')).toEqual(['', 'Time', 'State', 'Place', 'Floor', 'Wunsch'])
+  expect(words('cell').slice(-2)).toEqual(['EG', 'Bäume'])
+  await user.click(screen.getByRole('button', { name: AT_NOON }))
+  const whole = around(screen.getByText('Survey version 1, answered in DE'), 'tr')
+  expect(whole.getByRole('cell')).toHaveAttribute('colspan', '6')
+})
+
 it('leaves out the stations where there are none', async () => {
   openStudio(PAGE, { ...survey, 'GET /submissions': () => answers([SUBMISSION]) })
   await row('Bäume')

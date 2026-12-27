@@ -68,12 +68,15 @@ class Other:
 
     id: UUID
     position: Position
+    floor: str
     answers: dict[str, JsonValue]
 
 
 class NewSubmission(Strict):
     visit: UUID
     position: Position
+    # Apps from before there were floors do not send it.
+    floor: str = ""
     answers: list[GivenAnswer]
 
 
@@ -154,7 +157,7 @@ def submit(key: str, submission_id: UUID, new: NewSubmission) -> Saved:
         raise surveys.ClosedError(version)
     rows = _checked(visit, version, new)
     try:
-        return _confirmed(_save(visit, version, submission_id, new.position, rows))
+        return _confirmed(_save(visit, version, submission_id, new, rows))
     except IntegrityError:
         # The same submission arrived twice at the same moment, and the other one was faster.
         twin = Submission.objects.filter(pk=submission_id, visit=visit).first()
@@ -169,7 +172,7 @@ def _confirmed(saved: Submission) -> Saved:
 
 @transaction.atomic
 def _save(
-    visit: Visit, version: Version, submission_id: UUID, position: Position, rows: list[Answer]
+    visit: Visit, version: Version, submission_id: UUID, new: NewSubmission, rows: list[Answer]
 ) -> Submission:
     submission = Submission.objects.create(
         id=submission_id,
@@ -178,7 +181,8 @@ def _save(
         approval=Submission.Approval.WAITING
         if version.document.others_answers.approval
         else Submission.Approval.APPROVED,
-        **position.model_dump(),
+        floor=new.floor,
+        **new.position.model_dump(),
     )
     for row in rows:
         row.submission = submission
@@ -198,6 +202,9 @@ def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]
     boundary = places.boundary(version.place)
     if _outside(boundary, [new.position]):
         raise refuse("outside", "This spot lies outside the area of the survey.", "position")
+    # None of them only where the survey has none.
+    if new.floor not in ({floor.key for floor in version.document.floors} or {""}):
+        raise refuse("unknown_floor", "Choose one of the floors of this survey.", "floor")
     shown = {entry["question"]: entry["required"] for entry in visit.shown}
     given = {answer.question: answer for answer in new.answers}
     if len(given) != len(new.answers) or given.keys() - shown.keys():
@@ -261,7 +268,7 @@ def withdraw_again(ids: Collection[UUID]) -> None:
 def _empty(ids: Collection[UUID]) -> None:
     Answer.objects.filter(submission_id__in=ids).delete()
     Submission.objects.filter(pk__in=ids, withdrawn_at=None).update(
-        withdrawn_at=timezone.now(), e=None, n=None, h=None
+        withdrawn_at=timezone.now(), e=None, n=None, h=None, floor=""
     )
     files.forget(ids)
 
@@ -282,6 +289,7 @@ def others(version: Version) -> list[Other]:
         Other(
             id=row.pk,
             position=position_of(row),
+            floor=row.floor,
             answers=_seen(version, [answer for answer in row.answers.all() if answer.question in visible]),
         )
         for row in rows.prefetch_related("answers").order_by("-created_at", "pk")[:MOST_OTHERS]

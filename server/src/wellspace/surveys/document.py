@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from wellspace.common.geometry import Position, View
+from wellspace.common.geometry import Height, Position, View
 from wellspace.common.schema import Key, Language, RichText, ShortText, Strict, Text
 from wellspace.questiontypes.contract import Question
 
@@ -85,6 +85,16 @@ class Logo(Strict):
     name: Text = {}
 
 
+class Floor(Strict):
+    """One storey of a building. Participants see the place cut open at its highest point."""
+
+    key: Key
+    name: Text = {}
+    # In LN02, metres above sea level: where people stand, and just below the ceiling.
+    lowest: Height
+    highest: Height
+
+
 class OthersAnswers(Strict):
     """What participants see of each other. Off by default: seeing others first can influence an answer."""
 
@@ -109,6 +119,8 @@ class SurveyDocument(Strict):
     questionnaires: Annotated[list[Questionnaire], Field(max_length=100)] = []
     default_questionnaire: Key | None = None
     stations: Annotated[list[Station], Field(max_length=500)] = []
+    # Empty: the place is shown whole, and answers have no floor.
+    floors: Annotated[list[Floor], Field(max_length=50)] = []
     others_answers: OthersAnswers = OthersAnswers()
     # The question with a scale that gives markers their colour.
     marker_question: Key | None = None
@@ -120,6 +132,7 @@ class SurveyDocument(Strict):
             ("questions", self.questions),
             ("questionnaires", self.questionnaires),
             ("stations", self.stations),
+            ("floors", self.floors),
         ):
             keys = [entry.key for entry in entries]
             if len(keys) != len(set(keys)):

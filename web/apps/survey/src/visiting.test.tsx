@@ -12,7 +12,12 @@ const button = (name: string) => screen.getByRole('button', { name })
 /** What the app says while it has no survey. */
 const alone = wordsAlone('de')
 
-const theirs: OthersAnswer = { id: 'other-1', position: SPOT, answers: { mood: 100, note: 'Heiss' } }
+const theirs: OthersAnswer = {
+  id: 'other-1',
+  position: SPOT,
+  floor: '',
+  answers: { mood: 100, note: 'Heiss' },
+}
 const mine = {
   id: 'mine-1',
   state: 'saved',
@@ -229,17 +234,6 @@ it('forgets a place that finishes loading after one has left', async () => {
     expect(app.viewer.told.show).not.toHaveBeenCalled()
     expect(app.viewer.told.dispose).toHaveBeenCalledOnce()
   }
-})
-
-it('shows one floor of a building with several', async () => {
-  const floors = [
-    { name: 'EG', from: 0, to: 3 },
-    { name: 'OG', from: 3, to: 6 },
-  ]
-  const app = await inside({ place: { floors } })
-  expect(await screen.findByRole('radio', { name: 'OG' })).toBeChecked()
-  await app.user.click(screen.getByRole('radio', { name: 'EG' }))
-  expect(app.viewer.told.setFloor).toHaveBeenLastCalledWith(0)
 })
 
 it('[A3] changes the language of everything, and remembers it', async () => {

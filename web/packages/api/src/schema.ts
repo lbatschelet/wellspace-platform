@@ -1233,6 +1233,25 @@ export interface components {
        */
       required: boolean
     }
+    /**
+     * Floor
+     * @description One storey of a building. Participants see the place cut open at its highest point.
+     */
+    Floor: {
+      /** Highest */
+      highest: number
+      /** Key */
+      key: string
+      /** Lowest */
+      lowest: number
+      /**
+       * Name
+       * @default {}
+       */
+      name: {
+        [key: string]: string
+      }
+    }
     /** GivenAnswer */
     GivenAnswer: {
       /** Question */
@@ -1441,6 +1460,11 @@ export interface components {
     NewSubmission: {
       /** Answers */
       answers: components['schemas']['GivenAnswer'][]
+      /**
+       * Floor
+       * @default
+       */
+      floor: string
       position: components['schemas']['Position']
       /**
        * Visit
@@ -1508,6 +1532,8 @@ export interface components {
       answers: {
         [key: string]: unknown
       }
+      /** Floor */
+      floor: string
       /**
        * Id
        * Format: uuid
@@ -2316,6 +2342,8 @@ export interface components {
       created_at: string
       /** Files */
       files: components['schemas']['FileOut'][]
+      /** Floor */
+      floor: string
       /**
        * Id
        * Format: uuid
@@ -2390,6 +2418,11 @@ export interface components {
       default_language: string
       /** Default Questionnaire */
       default_questionnaire?: string | null
+      /**
+       * Floors
+       * @default []
+       */
+      floors: components['schemas']['Floor'][]
       /**
        * Format
        * @default 1
@@ -2477,6 +2510,8 @@ export interface components {
       }
       /** Default Language */
       default_language: string
+      /** Floors */
+      floors: components['schemas']['Floor'][]
       /** Info */
       info: {
         [key: string]: string

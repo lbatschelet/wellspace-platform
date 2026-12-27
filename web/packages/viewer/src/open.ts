@@ -1,6 +1,6 @@
 import { fetchPlace } from './fetchPlace'
 import { createPlanViewer } from './plan'
-import type { CreateViewer, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
+import type { CreateViewer, Floor, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
 
 /** How much of the wait is over once the code of the 3D view is here: it is about a third of the first files. */
 const CODE_PART = 0.3
@@ -23,7 +23,7 @@ class ChoosingViewer implements PlaceViewer {
   private markers: readonly Marker[] = []
   private draft: Position | null = null
   private placing = false
-  private floor: number | null = null
+  private floor: Floor | null = null
   private gone = false
   private wanted: View | undefined
 
@@ -68,9 +68,9 @@ class ChoosingViewer implements PlaceViewer {
     this.viewer?.setPlacing(on)
   }
 
-  setFloor(index: number | null): void {
-    this.floor = index
-    this.viewer?.setFloor(index)
+  setFloor(floor: Floor | null): void {
+    this.floor = floor
+    this.viewer?.setFloor(floor)
   }
 
   show(view?: View): void {

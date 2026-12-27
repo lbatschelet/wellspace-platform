@@ -1,4 +1,4 @@
-import type { Survey, Text } from '@wellspace/api'
+import { type Floor, fromTheTop, type Survey, type Text } from '@wellspace/api'
 import {
   IconButton,
   LoadingBar,
@@ -25,8 +25,8 @@ export interface MapControlsProps {
   place: Omit<PlaceState, 'attach'>
   language: string
   onLanguage: (language: string) => void
-  floor: number | null
-  onFloor: (floor: number | null) => void
+  floor: Floor | null
+  onFloor: (floor: Floor) => void
   answering: Answering
   pointing: Pointing | null
   /** Has not answered anything yet. */
@@ -109,19 +109,18 @@ function Legend({ survey, say }: MapControlsProps) {
   )
 }
 
-function Floors({ place, floor, onFloor, words }: MapControlsProps) {
-  const floors = place.place?.floors ?? []
-  if (floors.length < 2) return null
-  const options = floors.map(({ name }, index) => ({ value: String(index), label: name })).reverse()
+function Floors({ survey, floor, onFloor, words, say }: MapControlsProps) {
+  const floors = fromTheTop(survey.floors)
+  if (!floor || floors.length < 2) return null
   return (
     <div className="floors">
       <Segments
         label={words.floors}
         direction="column"
-        options={options}
-        value={String(floor ?? floors.length - 1)}
+        options={floors.map(({ key, name }) => ({ value: key, label: say(name) }))}
+        value={floor.key}
         onChange={(value) => {
-          onFloor(Number(value))
+          floors.filter(({ key }) => key === value).forEach(onFloor)
         }}
       />
     </div>

@@ -26,7 +26,15 @@ beforeEach(() => {
 
 function answer(file: Partial<StoredFile> = {}) {
   const submission: Submission = {
-    ...{ id: 'a1', created_at: NOON, language: 'de', survey_version: 1, station: '', set_aside: null },
+    ...{
+      id: 'a1',
+      created_at: NOON,
+      language: 'de',
+      survey_version: 1,
+      station: '',
+      floor: '',
+      set_aside: null,
+    },
     ...{ approval: 'waiting', position: { e: 2_681_250, n: 1_249_250, h: 402 } },
     answers: [{ question: 'say', state: 'answered', value: { voice: 'f1', words: 'Warm', lost: false } }],
     files: [{ ...FILE, ...file }],

@@ -9,6 +9,7 @@ import { Outbox, type Post } from './outbox'
 const body: NewSubmission = {
   visit: 'v',
   position: { e: 2_600_000, n: 1_200_000, h: 400 },
+  floor: '',
   answers: [{ question: 'mood', state: 'answered', value: 80 }],
 }
 const offline = new ApiError(0, null)

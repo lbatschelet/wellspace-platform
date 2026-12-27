@@ -15,7 +15,7 @@ from wellspace.common.geometry import Position, View
 from wellspace.common.schema import RichText, Strict, Text
 from wellspace.questiontypes.contract import Question
 from wellspace.surveys import contract as surveys
-from wellspace.surveys.contract import Palette
+from wellspace.surveys.contract import Floor, Palette
 from wellspace.web import guard
 from wellspace.web.schemas import AppWords, ProjectLook, picture_url, place_url
 
@@ -52,6 +52,7 @@ class SurveyForParticipants(Strict):
     place: str
     questions: list[Question]
     stations: list[StationOut]
+    floors: list[Floor]
     others_shown: bool
     others_need_approval: bool
     marker_question: str | None
@@ -89,6 +90,7 @@ class SavedOut(Strict):
 class OthersAnswer(Strict):
     id: UUID
     position: Position
+    floor: str
     # Only questions the owner chose to show, and the one that colours the markers.
     answers: dict[str, Any]
 
@@ -116,6 +118,7 @@ def _for_participants(version: Version) -> SurveyForParticipants:
             for s in document.stations
             if not s.retired
         ],
+        floors=document.floors,
         others_shown=document.others_answers.shown,
         others_need_approval=document.others_answers.approval,
         marker_question=document.marker_question,
@@ -169,4 +172,4 @@ def withdraw(request: HttpRequest, key: str, submission: UUID, visit: UUID) -> S
 @router.get("/{key}/answers", response=list[OthersAnswer])
 def others_answers(request: HttpRequest, key: str) -> list[OthersAnswer]:
     found = answers.others(surveys.for_participants(key))
-    return [OthersAnswer(id=other.id, position=other.position, answers=other.answers) for other in found]
+    return [OthersAnswer(**asdict(other)) for other in found]

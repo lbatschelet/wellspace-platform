@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { createViewer } from './open'
 
 const origin = { e: 2_600_000, n: 1_200_000, h: 400 }
+const ATTIC = { lowest: 408, highest: 411 }
 const place = {
   format: 1,
   origin,
@@ -15,7 +16,6 @@ const place = {
   tileset: null as string | null,
   credits: [{ text: 'Test' }],
   start_view: { target: origin, distance: 200, bearing: 0 },
-  floors: [],
   size: { first_view_bytes: 0, total_bytes: 0 },
 }
 const scene = vi.hoisted(() => ({ create: vi.fn() }))
@@ -68,13 +68,13 @@ it('shows the 3D view, with everything asked for while it was loading', async ()
   viewer.setMarkers([{ id: 'a', position: origin, color: 'red', label: 'A' }])
   viewer.setDraft(origin)
   viewer.setPlacing(true)
-  viewer.setFloor(1)
+  viewer.setFloor(ATTIC)
   await loading
   const inner = scene.create.mock.results[0]?.value as ReturnType<typeof standIn>
   expect(inner.setMarkers).toHaveBeenCalledWith([expect.objectContaining({ id: 'a' })])
   expect(inner.setDraft).toHaveBeenCalledWith(origin)
   expect(inner.setPlacing).toHaveBeenCalledWith(true)
-  expect(inner.setFloor).toHaveBeenCalledWith(1)
+  expect(inner.setFloor).toHaveBeenCalledWith(ATTIC)
 })
 
 it('tells how far it is: first the code of the 3D view, then the place', async () => {
@@ -131,14 +131,14 @@ it('hands everything on once there is a view', async () => {
   viewer.setMarkers([])
   viewer.setDraft(origin)
   viewer.setPlacing(true)
-  viewer.setFloor(2)
+  viewer.setFloor(ATTIC)
   viewer.show()
   viewer.focus(origin, true)
   viewer.dispose()
   expect(inner.setMarkers).toHaveBeenLastCalledWith([])
   expect(inner.setDraft).toHaveBeenLastCalledWith(origin)
   expect(inner.setPlacing).toHaveBeenLastCalledWith(true)
-  expect(inner.setFloor).toHaveBeenLastCalledWith(2)
+  expect(inner.setFloor).toHaveBeenLastCalledWith(ATTIC)
   expect(inner.show).toHaveBeenCalledOnce()
   expect(inner.focus).toHaveBeenCalledExactlyOnceWith(origin, true)
   expect(inner.dispose).toHaveBeenCalledOnce()

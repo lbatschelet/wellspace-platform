@@ -17,7 +17,7 @@ import {
 import { IN_THE_SHADE, type Kind, PAINTS, SKY } from './paint'
 import { contains } from './ring'
 import { type Shade, sunlight } from './shade'
-import type { Place } from './types'
+import type { Floor, Place } from './types'
 
 const MASK_SIDE = 256
 const EVERYTHING = 1e6
@@ -64,8 +64,8 @@ export class Look {
   }
 
   /** Scene heights of the floor, or null for everything. */
-  setFloor(floor: { from: number; to: number } | null): void {
-    this.uniforms.uFloor.value.set(floor?.from ?? -EVERYTHING, floor?.to ?? EVERYTHING)
+  setFloor(floor: Floor | null): void {
+    this.uniforms.uFloor.value.set(floor?.lowest ?? -EVERYTHING, floor?.highest ?? EVERYTHING)
   }
 
   /** Whether something at this height is hidden at the moment. */

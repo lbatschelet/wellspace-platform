@@ -27,7 +27,7 @@ import { SKY } from './paint'
 import { type Cluster, Pins } from './pins'
 import { type Pixel, Rig } from './rig'
 import { contains } from './ring'
-import type { CreateViewer, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
+import type { CreateViewer, Floor, Marker, Place, PlaceViewer, Position, View, ViewerEvents } from './types'
 
 const SHARPEST = 2
 const CLOSER = 0.45
@@ -121,10 +121,10 @@ class SceneViewer implements PlaceViewer {
     this.renderer.domElement.style.cursor = on ? 'crosshair' : 'grab'
   }
 
-  setFloor(index: number | null): void {
-    const floor = index === null ? undefined : this.place?.floors[index]
-    this.look?.setFloor(floor ? { from: floor.from - this.origin.h, to: floor.to - this.origin.h } : null)
-    this.daylight?.setIndoors(floor !== undefined)
+  setFloor(floor: Floor | null): void {
+    const { h } = this.origin
+    this.look?.setFloor(floor && { lowest: floor.lowest - h, highest: floor.highest - h })
+    this.daylight?.setIndoors(floor !== null)
     this.draw()
   }
 

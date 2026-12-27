@@ -404,6 +404,12 @@ surveys:
     shows_picture: {text: Whether participants may see this picture}
     SurveyDocument.logos: {text: The logos below the information}
     SurveyDocument.pictures: {text: The numbers of all pictures it shows}
+    SurveyDocument.floors: {text: "The floors of the building, if answers have one"}
+    Floor: {text: One storey of a building}
+    Floor.key: {text: Its key}
+    Floor.name: {text: What participants call it}
+    Floor.lowest: {text: "Where people stand, in metres above sea level"}
+    Floor.highest: {text: "Where the place is cut open to look at it"}
     erase: {text: Removes the surveys of a deleted project}
     version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them"}
   promises:
@@ -420,6 +426,7 @@ surveys:
     S11: {text: "Publishing freezes what the app itself says too, and needs all of it in every language of the survey. Texts that only came later are said as they are now"}
     S12: {text: "A picture is public exactly as long as participants can take part in a survey that shows it, and otherwise only members see it"}
     S13: {text: "A survey is published only once every picture it shows is ready"}
+    S14: {text: "A survey is published only if each of its floors has a name in every language and ends above where it begins"}
 answers:
   offers:
     Shown: {text: A question that a visit was shown}
@@ -432,6 +439,7 @@ answers:
     NewSubmission: {text: "A marker with its answers, as a phone sends it"}
     NewSubmission.visit: {text: The visit it belongs to}
     NewSubmission.position: {text: Where the marker stands}
+    NewSubmission.floor: {text: "The floor it is on, or empty"}
     NewSubmission.answers: {text: The answers}
     Saved: {text: What a phone gets back}
     Saved.id: {text: The number the phone chose}
@@ -440,6 +448,7 @@ answers:
     Other: {text: "Somebody else's marker, as participants see it"}
     Other.id: {text: Its number}
     Other.position: {text: Where it stands}
+    Other.floor: {text: "The floor it is on, or empty"}
     Other.answers: {text: "What may be seen of it, by question"}
     Submission: {text: "A marker with its answers, as members see it"}
     Submission.id: {text: Its number}
@@ -450,6 +459,7 @@ answers:
     Submission.questionnaire: {text: The questionnaire that was shown}
     Submission.shown: {text: "What was shown, in this order"}
     Submission.position: {text: Where the marker stands}
+    Submission.floor: {text: "The floor it is on, or empty"}
     Submission.created_at: {text: When it was saved}
     Submission.approval: {text: Whether other participants may see it}
     Submission.set_aside: {text: Why it is left out of the analysis. Nothing if it is not}
@@ -508,6 +518,7 @@ answers:
     N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
     N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it"}
     N14: {text: "The overview counts every visit on the day it began, every submission on the day it was saved, and nothing that was taken back"}
+    N15: {text: "Where a survey has floors, every answer names one of them and keeps it, in every list and in the download. Elsewhere none has a floor"}
 export:
   offers:
     File: {text: A file for the browser}
@@ -562,7 +573,6 @@ worker/place_write:
     Description.origin: {text: "Where the scene's zero lies"}
     Description.boundary: {text: Where markers can be set}
     Description.credits: {text: Whom the data belongs to}
-    Description.floors: {text: The floors of a building}
     Description.shade_map: {text: "Heights of houses and crowns, if a laser scan showed them"}
     Written: {text: What was written}
     Written.place: {text: The description of the finished place}
@@ -614,6 +624,7 @@ web/packages/questions:
     editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}
     editors.Writing: {text: "For the studio: the language being written, and the one to translate from"}
     editors.toKey: {text: "For the studio: a key made from a name, different from those taken"}
+    editors.NumberField: {text: "For the studio: a field for a number, which says nothing about half a number"}
     editors.moved: {text: "For the studio: a list with one entry at another place"}
   promises:
     W1: {text: "An answer is sent in the form the server stores, or it says what is missing"}

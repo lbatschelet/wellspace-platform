@@ -10,6 +10,7 @@ import {
   MeshStandardMaterial,
   SRGBColorSpace,
   Texture,
+  Vector2,
 } from 'three'
 import { expect, it, vi } from 'vitest'
 
@@ -80,11 +81,25 @@ it('keeps the ground in the shade light enough too', () => {
 it('hides what is above the chosen floor', () => {
   const look = new Look(place as unknown as Place, SHADE)
   expect(look.hides(500)).toBe(false)
-  look.setFloor({ from: 0, to: 3 })
+  look.setFloor({ lowest: 0, highest: 3 })
   expect([look.hides(2.9), look.hides(3.1)]).toEqual([false, true])
   look.setFloor(null)
   expect(look.hides(3.1)).toBe(false)
   look.dispose()
+})
+
+it('fades what is below the chosen floor, and nothing without one', () => {
+  const look = new Look(place as unknown as Place, SHADE)
+  const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial())
+  look.dress(mesh)
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' }
+  ;(mesh.material as Material).onBeforeCompile(shader as never, null as never)
+  const floor = (shader.uniforms as { uFloor: { value: Vector2 } }).uFloor.value
+  look.setFloor({ lowest: 2, highest: 3 })
+  expect(floor.toArray()).toEqual([2, 3])
+  look.setFloor(null)
+  expect(floor.x).toBeLessThan(-1000)
+  expect(floor.y).toBeGreaterThan(1000)
 })
 
 it('replaces only the heavy materials, and lets go of those', () => {

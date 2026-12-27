@@ -5,7 +5,7 @@
   "description": "place.json: the first file a 3D view loads. All other files sit beside it and are named relative to it. Scene coordinates are LV95/LN02 minus the origin, in metres: x east, y north, z up.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "origin", "boundary", "extent", "tileset", "credits", "start_view", "floors", "size"],
+  "required": ["format", "origin", "boundary", "extent", "tileset", "credits", "start_view", "size"],
   "properties": {
     "format": {"const": 1},
     "origin": {"$ref": "#/$defs/position"},
@@ -32,7 +32,7 @@
     },
     "start_view": {"$ref": "#/$defs/view"},
     "floors": {
-      "description": "Lowest first. Empty where floors make no sense.",
+      "description": "Only in places from before floors belonged to the survey. Nothing reads them any more.",
       "type": "array",
       "items": {
         "type": "object", "additionalProperties": false, "required": ["name", "from", "to"],

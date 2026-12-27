@@ -635,9 +635,9 @@ D1:
 - what: The worker writes another form
   file: worker/src/wellspace_worker/place_write.py
   change: |2
-            "floors": list(description.floors),
+            "credits": list(description.credits),
   to: |2
-            "levels": list(description.floors),
+            "thanks": list(description.credits),
 D2:
 - what: Up is on its side
   file: worker/src/wellspace_worker/model.py
@@ -682,8 +682,8 @@ D5:
 D6:
 - what: Positions are rounded to whole metres when saved
   file: server/src/wellspace/answers/services.py
-  change: '        **position.model_dump(),'
-  to: '        **{axis: round(value) for axis, value in position.model_dump().items()},'
+  change: '        **new.position.model_dump(),'
+  to: '        **{axis: round(value) for axis, value in new.position.model_dump().items()},'
 - what: Participants see a new version of the place before the survey is published again
   file: server/src/wellspace/surveys/published.py
   change: place=row.place_version_id,
@@ -2057,8 +2057,8 @@ U6:
 U7:
 - what: Asks its questions without letting one check the spot
   file: web/apps/survey/src/useAnswering.ts
-  change: 'setMode({ kind: ''confirming'', position })'
-  to: void begin(position, false)
+  change: 'setMode({ kind: ''confirming'', spot })'
+  to: void begin(spot, false)
 - what: The spot cannot be moved any more
   file: web/apps/survey/src/SurveyScreen.tsx
   change: mode.kind === 'choosing' || mode.kind === 'confirming'
@@ -2161,16 +2161,12 @@ V6:
 V7:
 - what: Always starts from the whole place
   file: web/apps/studio/src/editor/SpotDialog.tsx
-  change: if (start.view) current.show(start.view)
-  to: if (!start.view) current.show()
+  change: if (start.view) loaded?.viewer.show(start.view)
+  to: if (!start.view) loaded?.viewer.show()
 - what: Takes a view of nothing
-  file: web/apps/studio/src/editor/SpotDialog.tsx
-  change: |2
-            showStart(current)
-            setLoaded(current)
-  to: |2
-            showStart(current)
-            setLoaded(null)
+  file: web/apps/studio/src/editor/usePlaceView.ts
+  change: '        setLoaded({ viewer, place })'
+  to: '        setLoaded(null)'
 V8:
 - what: Carries the choice over
   file: web/apps/studio/src/answers/AnswersPage.tsx
@@ -2292,3 +2288,27 @@ U10:
   file: web/packages/design/src/Prose.tsx
   change: '\((https:\/\/[^'
   to: '\(([^'
+N15:
+- what: Any word counts as a floor
+  file: server/src/wellspace/answers/services.py
+  change: '    if new.floor not in ({floor.key for floor in version.document.floors} or {""}):'
+  to: '    if False:'
+- what: The list of answers forgets the floor
+  file: web/apps/studio/src/answers/AnswerTable.tsx
+  change: 'of: ({ floor }: Submission) => floor'
+  to: "of: () => ''"
+S14:
+- what: A floor may end below its beginning
+  file: server/src/wellspace/surveys/checks.py
+  change: '        if floor.lowest >= floor.highest:'
+  to: '        if False:'
+U11:
+- what: The markers of all floors show at once
+  file: web/apps/survey/src/floors.ts
+  change: 'return floor === open?.key ||'
+  to: 'return true ||'
+V13:
+- what: The place stays closed while a floor is measured
+  file: web/apps/studio/src/editor/FloorDialog.tsx
+  change: 'loaded?.viewer.setFloor({ lowest, highest })'
+  to: 'undefined'

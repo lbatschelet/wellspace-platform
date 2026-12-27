@@ -32,6 +32,7 @@ def problems(document: SurveyDocument, around: Around) -> list[Problem]:
         *_questions(document, around.ready_pictures),
         *_questionnaires(document),
         *_stations(document, boundary),
+        *_floors(document),
         *_markers(document),
     ]
 
@@ -145,6 +146,14 @@ def _stations(document: SurveyDocument, boundary: list[geometry.Point] | None) -
             yield Problem("position_missing", "Set the station's position.", where)
         elif boundary and not geometry.contains(boundary, (station.position.e, station.position.n)):
             yield Problem("outside", "The station lies outside the place.", where)
+
+
+def _floors(document: SurveyDocument) -> Iterator[Problem]:
+    for floor in document.floors:
+        where = f"floors.{floor.key}"
+        yield from _missing(document, floor.name, f"{where}.name")
+        if floor.lowest >= floor.highest:
+            yield Problem("floor_heights", "The floor has to end higher up than it begins.", where)
 
 
 def _usable(document: SurveyDocument, key: str) -> bool:

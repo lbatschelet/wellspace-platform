@@ -10,13 +10,19 @@ import type { Outbox, Sent } from './outbox'
 import { needsConsent, rememberedVisit, rememberVisit, startVisit } from './survey'
 import type { Words } from './words'
 
+export interface Spot {
+  position: Position
+  /** The floor that was open when it was chosen, or nothing where there are none. */
+  floor: string
+}
+
 /** What the person is doing right now. */
 export type Mode =
   | { kind: 'looking' | 'choosing' | 'info' | 'done' }
   /** The spot can still be moved. */
-  | { kind: 'confirming'; position: Position }
-  | { kind: 'consent'; position: Position }
-  | { kind: 'answering'; position: Position; visit: Visit; known: GivenAnswer[] }
+  | { kind: 'confirming'; spot: Spot }
+  | { kind: 'consent'; spot: Spot }
+  | { kind: 'answering'; spot: Spot; visit: Visit; known: GivenAnswer[] }
   | { kind: 'reading'; id: string }
 
 export interface AnsweringOptions {
@@ -40,13 +46,13 @@ export function useAnswering({ address, services, survey, outbox, language, word
     setMode({ kind: 'looking' })
     setStatus(message)
   }
-  const answer = (position: Position, visit: Visit) => {
+  const answer = (spot: Spot, visit: Visit) => {
     rememberVisit(session, { visit, station: address.station })
-    setMode({ kind: 'answering', position, visit, known: rememberedPerson(session, visit) })
+    setMode({ kind: 'answering', spot, visit, known: rememberedPerson(session, visit) })
   }
-  const begin = async (position: Position, consent: boolean) => {
+  const begin = async (spot: Spot, consent: boolean) => {
     try {
-      answer(position, await startVisit(api, address, { language, consent }))
+      answer(spot, await startVisit(api, address, { language, consent }))
     } catch {
       look(words.failed)
     }
@@ -66,20 +72,20 @@ export function useAnswering({ address, services, survey, outbox, language, word
       device.write('info', info)
       look()
     },
-    choose: (position: Position) => {
+    choose: (spot: Spot) => {
       setStatus(null)
-      setMode({ kind: 'confirming', position })
+      setMode({ kind: 'confirming', spot })
     },
-    confirm: (position: Position) => {
+    confirm: (spot: Spot) => {
       const visit = rememberedVisit(session, survey, address.station)
-      if (visit) answer(position, visit)
-      else if (needsConsent(survey)) setMode({ kind: 'consent', position })
-      else void begin(position, false)
+      if (visit) answer(spot, visit)
+      else if (needsConsent(survey)) setMode({ kind: 'consent', spot })
+      else void begin(spot, false)
     },
-    send: async (position: Position, visit: Visit, answers: GivenAnswer[], files: Attached[]) => {
+    send: async (spot: Spot, visit: Visit, answers: GivenAnswer[], files: Attached[]) => {
       look(words.saving)
       rememberPerson(session, survey, visit.id, answers)
-      const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, position, answers }, files)
+      const state = await outbox.add(crypto.randomUUID(), { visit: visit.id, ...spot, answers }, files)
       const waits = survey.others_shown && survey.others_need_approval
       const saved = waits ? words.savedWaiting : words.saved
       setStatus({ saved, waiting: words.unsent, refused: words.refused }[state])

@@ -51,7 +51,6 @@ def test_a_place_is_described_exactly(tmp_path: Path) -> None:
             "distance": 130.2,
             "bearing": 0,
         },
-        "floors": [],
     }
     # So small that its only piece comes first.
     assert size["first_view_bytes"] == size["total_bytes"] == _bytes(folder) - _bytes(folder, "place.json")

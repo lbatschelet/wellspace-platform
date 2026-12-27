@@ -21,10 +21,10 @@ export interface Credit {
   data_date?: string
 }
 
-interface Floor {
-  name: string
-  from: number
-  to: number
+/** A storey of a building, in LN02: where people stand, and where the place is cut open to look at it. */
+export interface Floor {
+  lowest: number
+  highest: number
 }
 
 /** `place.json`, see contracts/place.schema.json. */
@@ -36,7 +36,6 @@ export interface Place {
   tileset: string | null
   credits: Credit[]
   start_view: View
-  floors: Floor[]
   size: { first_view_bytes: number; total_bytes: number }
 }
 
@@ -70,7 +69,7 @@ export interface PlaceViewer {
   /** While on, a single tap chooses a spot. */
   setPlacing(on: boolean): void
   /** Shows this floor and, faintly, those below. Null shows everything. */
-  setFloor(index: number | null): void
+  setFloor(floor: Floor | null): void
   /** Moves the camera. Without a view: back to the start view. */
   show(view?: View): void
   /**

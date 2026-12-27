@@ -3,7 +3,7 @@
 import json
 import math
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,6 @@ class Description:
     origin: Floats
     boundary: Sequence[tuple[float, float]]
     credits: Sequence[dict[str, str]]
-    floors: Sequence[dict[str, Any]] = field(default_factory=list)
     shade_map: ShadeMap | None = None
 
 
@@ -265,7 +264,6 @@ def _place(scene: Scene, description: Description, size: dict[str, int]) -> dict
         "tileset": "tileset.json",
         "credits": list(description.credits),
         "start_view": {"target": position(target), "distance": round(max(reach * 1.3, 5), 1), "bearing": 0},
-        "floors": list(description.floors),
         "size": size,
         **({"shade_map": description.shade_map.entry()} if description.shade_map else {}),
     }

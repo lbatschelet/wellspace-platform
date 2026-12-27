@@ -90,6 +90,7 @@ U: # Survey app
   U8: {text: "On a shared tablet the next person starts at once and sees nothing of the one before, and no answer is lost"}
   U9: {text: "The information shows the logos of a survey, each also in words for those who cannot see it"}
   U10: {text: "A longer text shows bold words and secure links, and nothing else in it does anything"}
+  U11: {text: "Where a survey has floors one of them is always open, with only its own markers, and an answer goes to the floor that was open when its spot was chosen"}
 V: # Studio
   V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
   V2: {text: "Who may only look sees everything, and nothing that would change it"}
@@ -103,3 +104,4 @@ V: # Studio
   V10: {text: "Every answer can be seen on a map, and nobody outside learns which one somebody looks at"}
   V11: {text: "Every survey has a page that says what came in, when and where, and what is still to be done"}
   V12: {text: "Every station in use has its links and its QR code on one page, to copy, to save and to print"}
+  V13: {text: "Floors are named and measured in the place itself, and look there as participants will see them"}
