@@ -13,7 +13,8 @@ it('[A3] says what came with the survey, and in its default language what is mis
 })
 
 it('uses every text that the server keeps for it', () => {
-  const folders = [import.meta.dirname, join(import.meta.dirname, '../../../packages/questions/src')]
+  const packages = join(import.meta.dirname, '../../../packages')
+  const folders = [import.meta.dirname, join(packages, 'questions/src'), join(packages, 'report/src')]
   const code = folders
     .flatMap((folder) =>
       readdirSync(folder, { encoding: 'utf8', recursive: true }).map((name) => join(folder, name)),
@@ -35,7 +36,7 @@ it('[U2] says in four languages that there is no survey, and in English to every
     'Try again',
     'Try again',
   ])
-  for (const words of says) expect(Object.values(words).filter(Boolean)).toHaveLength(3)
+  for (const words of says) expect(Object.values(words).filter(Boolean)).toHaveLength(4)
 })
 
 it('[A3] calls every language by its own name', () => {

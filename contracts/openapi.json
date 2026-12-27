@@ -3845,6 +3845,84 @@
                 },
                 "type": "object"
               },
+              "report": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportContact": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportDetails": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportHelp": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportIdea": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportKind": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportOther": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportProblem": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportSend": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportText": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportThanks": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportTooMany": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "reportWho": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
               "required": {
                 "additionalProperties": {
                   "type": "string"
@@ -4070,6 +4148,19 @@
               "rankingMissing",
               "rankingPlace",
               "refused",
+              "report",
+              "reportContact",
+              "reportDetails",
+              "reportHelp",
+              "reportIdea",
+              "reportKind",
+              "reportOther",
+              "reportProblem",
+              "reportSend",
+              "reportText",
+              "reportThanks",
+              "reportTooMany",
+              "reportWho",
               "required",
               "requiredMissing",
               "save",

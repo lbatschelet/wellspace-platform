@@ -2819,6 +2819,45 @@ export interface components {
         refused: {
           [key: string]: string
         }
+        report: {
+          [key: string]: string
+        }
+        reportContact: {
+          [key: string]: string
+        }
+        reportDetails: {
+          [key: string]: string
+        }
+        reportHelp: {
+          [key: string]: string
+        }
+        reportIdea: {
+          [key: string]: string
+        }
+        reportKind: {
+          [key: string]: string
+        }
+        reportOther: {
+          [key: string]: string
+        }
+        reportProblem: {
+          [key: string]: string
+        }
+        reportSend: {
+          [key: string]: string
+        }
+        reportText: {
+          [key: string]: string
+        }
+        reportThanks: {
+          [key: string]: string
+        }
+        reportTooMany: {
+          [key: string]: string
+        }
+        reportWho: {
+          [key: string]: string
+        }
         required: {
           [key: string]: string
         }
