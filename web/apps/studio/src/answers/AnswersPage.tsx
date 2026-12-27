@@ -3,7 +3,7 @@ import { Card, Empty, Segments } from '@wellspace/design'
 import { typeOf } from '@wellspace/questions'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import { PAGE, read, type Shelf, type Wanted } from '../data'
 import { nameOf } from '../editor/document'
@@ -33,7 +33,11 @@ const EVERYTHING: Wanted = {
  * and the list stays in place until the new one is there.
  */
 function useList(project: string, survey: string) {
-  const [asked, setAsked] = useState({ wanted: EVERYTHING, offset: 0 })
+  const [address] = useSearchParams()
+  // Other pages lead to some of the answers.
+  const shelf = address.get('shelf') === 'waiting' ? 'waiting' : 'all'
+  const start: Wanted = { ...EVERYTHING, shelf, station: address.get('station') }
+  const [asked, setAsked] = useState({ wanted: start, offset: 0 })
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
   const shown = useDeferredValue(asked)
   const { data } = useSuspenseQuery(read.submissions(project, survey, shown.wanted, shown.offset))

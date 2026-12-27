@@ -2196,6 +2196,19 @@ V10:
   file: web/apps/studio/src/answers/SpotMap.tsx
   change: number === item.survey_version
   to: number !== item.survey_version
+V11:
+- what: Leaves out days without answers
+  file: web/apps/studio/src/overview/days.ts
+  change: 'const length = byWeek ? WEEK : 1'
+  to: 'const length = WEEK'
+- what: Forgets the answers that wait for approval
+  file: web/apps/studio/src/overview/OverviewPage.tsx
+  change: waiting={overview.shelves.waiting}
+  to: waiting={0}
+- what: Leaves out stations that are gone
+  file: web/apps/studio/src/overview/NumbersTables.tsx
+  change: rows={[...known, ...gone]}
+  to: rows={known}
 V9:
 - what: Missing texts are not pointed out
   file: web/apps/studio/src/texts/entries.ts

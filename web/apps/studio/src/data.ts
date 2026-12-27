@@ -82,6 +82,14 @@ export const read = {
           api.GET('/api/studio/projects/{project}/surveys/{survey}/problems', inSurvey(project, survey)),
         ),
     }),
+  overview: (project: string, survey: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'survey', survey, 'overview'],
+      queryFn: () =>
+        unwrap(
+          api.GET('/api/studio/projects/{project}/surveys/{survey}/overview', inSurvey(project, survey)),
+        ),
+    }),
   submissions: (project: string, survey: string, wanted: Wanted, offset: number) =>
     queryOptions({
       queryKey: ['project', project, 'survey', survey, 'submissions', wanted, offset],

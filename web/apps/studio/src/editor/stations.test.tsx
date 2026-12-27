@@ -45,7 +45,7 @@ const STATION: Station = { ...newStation(EMPTY, 'Brunnen'), position: SPOT, view
 
 async function stations(document: SurveyDocument) {
   let current = { ...SURVEY, document }
-  const studio = openStudio('/projects/p1/surveys/s1', {
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
     'GET /surveys/s1': () => current,
     'PUT /draft': ({ body }) => (current = { ...current, ...(body as object), revision: 4 }),
   })
@@ -126,7 +126,7 @@ it('offers only places that are ready and in use', async () => {
     { ...PLACE, id: 'p2', name: 'Alt', retired: true },
     { ...PLACE, id: 'p3', name: 'Neu', versions: [unfinished] },
   ]
-  const { user } = openStudio('/projects/p1/surveys/s1', { 'GET /places': () => places })
+  const { user } = openStudio('/projects/p1/surveys/s1/edit', { 'GET /places': () => places })
   await user.click(await screen.findByRole('radio', { name: 'Place and display' }))
   expect(await screen.findByRole('option', { name: 'Turbinenplatz' })).toBeInTheDocument()
   for (const name of ['Alt', 'Neu']) expect(screen.queryByRole('option', { name })).toBeNull()
