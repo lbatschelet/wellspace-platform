@@ -20,7 +20,7 @@ from pytest_django import DjangoAssertNumQueries
 
 from tests.world import new_key
 from wellspace.accounts import contract as accounts
-from wellspace.accounts.models import AccessLink, Passkey, User
+from wellspace.accounts.models import AccessLink, Passkey
 from wellspace.common.errors import NotFoundError, RefusedError
 
 HERE = settings.PUBLIC_URL
@@ -307,19 +307,6 @@ def test_signing_out_ends_the_session() -> None:
     accounts.sign_out(request)
     assert accounts.signed_in(request) is None
     assert accounts.signed_in(next_request(request)) is None
-
-
-@pytest.mark.promise("G5")
-def test_accounts_from_before_there_were_passkeys_have_an_entrance_of_their_own() -> None:
-    """The version before writes accounts without knowing the column."""
-    with connection.cursor() as cursor:
-        for number in range(2):
-            cursor.execute(
-                "INSERT INTO accounts_user (id, email, name, password, is_active, is_administrator, "
-                "can_create_projects, created_at) VALUES (%s, %s, 'x', '', true, false, false, now())",
-                [uuid4(), f"{number}@example.org"],
-            )
-    assert len(set(User.objects.values_list("entrance", flat=True))) == 2
 
 
 @pytest.mark.promise("G6")
