@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from tests.world import ANSWERS, INSIDE, OUTSIDE, World, fixed
+from tests.world import ANSWERS, DOCUMENT, INSIDE, OUTSIDE, World, fixed
 from wellspace.answers import contract as answers
 from wellspace.answers import models
 from wellspace.common.database import erasing
@@ -332,3 +332,22 @@ def test_a_survey_that_still_says_how_to_show_its_questions_opens_and_takes_answ
     answers.submit("hitze", uuid4(), filled(begin()))
     (found,) = answers.submissions(world.access, survey.id)
     assert [answer.state for answer in found.answers] == ["answered"] * len(found.shown)
+
+
+@pytest.mark.promise("A1")
+def test_answers_stay_exact_after_a_slider_got_fewer_steps(world: World) -> None:
+    fine, coarse = ([{**DOCUMENT["questions"][0], "step": step}] for step in (1, 5))
+    survey = world.published(questions=fine, **fixed("mood"))
+    before = begin()
+    sent(mood={"state": "answered", "value": 37})
+    draft = surveys.get(world.access, survey.survey)
+    content = {**draft.document.model_dump(mode="json"), "questions": coarse}
+    saved = surveys.save_draft(
+        world.access, draft.id, draft.revision, surveys.SurveyDocument.model_validate(content)
+    )
+    surveys.publish(world.access, saved.id, saved.revision)
+    # Also from a phone that opened the survey before.
+    answers.submit("hitze", uuid4(), filled(before, mood={"state": "answered", "value": 63}))
+    sent(mood={"state": "answered", "value": 65})
+    found = answers.submissions(world.access, survey.survey)
+    assert {entry.answers[0].value for entry in found} == {37, 63, 65}
