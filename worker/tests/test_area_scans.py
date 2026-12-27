@@ -1,4 +1,4 @@
-"""Contract E: reading a laser scan and using its trees."""
+"""Contract E: reading a laser scan."""
 
 import io
 from collections.abc import Callable
@@ -12,19 +12,14 @@ from tests.scans import (
     CATALOGUE,
     GROUND,
     PLANTS,
-    Piece,
     catalogue,
     copc,
-    crown,
-    field,
     item,
     leading_to,
     served,
 )
-from tests.services import BOUNDARY, Service
 from wellspace_worker.area import scans
 from wellspace_worker.area.fetch import Fetcher
-from wellspace_worker.area.importer import import_area
 from wellspace_worker.area.window import Window
 from wellspace_worker.problems import Failed
 from wellspace_worker.scene import Floats
@@ -230,59 +225,3 @@ def test_a_server_that_always_sends_whole_files_is_noticed() -> None:
 def test_a_scan_that_has_gone_stops_the_import() -> None:
     with pytest.raises(Failed, match="no longer has a file we need"):
         read({ITEMS: SCAN[ITEMS]})
-
-
-# As part of an import
-
-
-class WithScan(Service):
-    """swisstopo with a laser scan of the area."""
-
-    def __init__(self, files: dict[str, bytes]) -> None:
-        super().__init__()
-        self.scan = served(files)
-
-    def handle_request(self, request: httpx.Request) -> httpx.Response:
-        if request.url.host == "data.geo.admin.ch":
-            return self.scan(request)
-        return super().handle_request(request)
-
-
-@pytest.mark.promise("E4", "E8", "E9")
-def test_scanned_trees_take_the_place_of_the_listed_ones(coarse_ground: None) -> None:
-    """One tree stands inside, one at the edge of the window, and one a little outside. A fourth can only be
-    seen in more detail than we ask for."""
-    del coarse_ground
-    west, south = 2681540, 1249110
-    ground = field(125, height=403) + np.array([west - 110, south - 210, 0, 0])
-    trees = [
-        crown(x, y, 6, 10, foot=403) + np.array([west - 100, south - 200, 0, 0])
-        for x, y in ((60, 60), (1, 50), (-4, 90), (80, 90))
-    ]
-    # Pieces are cubes: this one is 32 m wide.
-    fine: Piece = (5, (west + 80) % 1000 // 32, (south + 90) % 1000 // 32, 12)
-    pieces = {(0, 0, 0, 0): np.concatenate([ground, *trees[:3]]), **leading_to(fine), fine: trees[3]}
-    tile = copc((2681000, 1249000), pieces)
-    service = WithScan(SCAN | {file_name(2024, "2681-1249"): tile})
-    imported = import_area({"kind": "area", "source": "swisstopo", "boundary": BOUNDARY}, service)
-    places = imported.scene.copies[0].places
-    e, n, height = imported.description.origin
-    assert places[np.argsort(places[:, 0]), :3] + [e, n, height] == pytest.approx(
-        np.array([[west + 1, south + 50, 403], [west + 60, south + 60, 403]]), abs=0.3
-    )
-    assert places[:, 4] == pytest.approx([10, 10], abs=0.1)
-    (credit,) = imported.description.credits
-    assert credit["text"] == "© swisstopo (terrain 2025, aerial image 2025, buildings 2026, trees 2024)"
-    assert not any("vegetation" in url for url in service.asked)
-    heights = imported.description.shade_map
-    assert heights is not None
-    # 40 m around the boundary are drawn, and 100 m more count for shade.
-    assert (heights.west, heights.south, heights.solid.shape) == (2681440, 1249010, (630, 650))
-    assert np.nanmax(heights.highest_leaf) == pytest.approx(413, abs=0.1)
-
-
-@pytest.mark.promise("E8")
-def test_a_scan_without_trees_means_that_there_are_none(coarse_ground: None) -> None:
-    del coarse_ground
-    imported = import_area({"kind": "area", "source": "swisstopo", "boundary": BOUNDARY}, WithScan(SCAN))
-    assert imported.scene.copies == []
