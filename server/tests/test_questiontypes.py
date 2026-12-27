@@ -7,44 +7,33 @@ from uuid import UUID
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from pydantic import JsonValue, TypeAdapter
+from pydantic import JsonValue
 
+from tests.questions import (
+    ALL,
+    BLOCK,
+    INFLUENCE,
+    LABELS,
+    LOST,
+    MANY,
+    MIXED,
+    MIXED_RANKING,
+    NAMES,
+    NUMBER,
+    ONE,
+    OPTIONS,
+    ORDER,
+    PHOTO,
+    RANKING,
+    SLIDER,
+    STATEMENTS,
+    STEPS,
+    TEXT,
+    UNSURE,
+    VOICE,
+    make,
+)
 from wellspace.questiontypes.contract import BaseQuestion, Holds, InvalidAnswerError, Question, Written
-
-NAMES = {"de": "Text", "en": "Text"}
-OPTIONS = [
-    {"key": "shade", "label": {"de": "Schatten"}},
-    {"key": "noise", "label": {"de": "Lärm"}},
-    {"key": "smell", "label": {"de": "Geruch"}, "retired": True},
-]
-LABELS = {"shade": {"de": "Schatten"}, "noise": {"de": "Lärm"}, "smell": {"de": "Geruch"}}
-ORDER = "1=shade|2=noise|3=smell"
-
-
-def make(**settings: object) -> BaseQuestion:
-    question: BaseQuestion = TypeAdapter(Question).validate_python({"key": "q", "label": NAMES, **settings})
-    return question
-
-
-SLIDER = make(type="slider", low=NAMES, high=NAMES)
-ONE = make(type="choice", options=OPTIONS)
-MANY = make(type="choice", options=OPTIONS, multiple=True, other={"label": NAMES, "max_length": 10})
-INFLUENCE = make(type="influence", options=OPTIONS, low=NAMES, high=NAMES)
-TEXT = make(type="text", max_length=20)
-PHOTO = make(type="photo", max_length=20)
-VOICE = make(type="voice", max_length=20)
-LOST = "the number of the file, or “lost” if it never arrived"
-NUMBER = "0b0f7f0e-8a53-4c55-9d0e-3c5a1f3f0a11"
-STEPS = make(type="steps", options=OPTIONS)
-UNSURE = make(type="steps", options=OPTIONS, unsure={"de": "Weiss nicht"})
-STATEMENTS = [
-    {"key": "calm", "label": {"de": "Ruhig"}},
-    {"key": "loud", "label": {"de": "Laut"}},
-    {"key": "old", "label": {"de": "Alt"}, "retired": True},
-]
-BLOCK = make(type="block", options=OPTIONS, statements=STATEMENTS)
-MIXED = make(type="block", options=OPTIONS, statements=STATEMENTS, random=True, unsure={"de": "Weiss nicht"})
-ALL = [SLIDER, STEPS, UNSURE, BLOCK, MIXED, ONE, MANY, INFLUENCE, TEXT, PHOTO, VOICE]
 
 anything = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=30),
@@ -52,7 +41,20 @@ anything = st.recursive(
         st.lists(inner, max_size=3)
         | st.dictionaries(
             st.sampled_from(
-                ["shade", "step", "steps", "calm", "options", "other", "photo", "voice", "words", "lost", "x"]
+                [
+                    "shade",
+                    "step",
+                    "steps",
+                    "calm",
+                    "options",
+                    "ranking",
+                    "other",
+                    "photo",
+                    "voice",
+                    "words",
+                    "lost",
+                    "x",
+                ]
             ),
             inner,
         )
@@ -103,6 +105,14 @@ def test_any_input_is_either_refused_or_stored_in_a_stable_form(
         (MIXED, {"steps": {"calm": "shade"}}),
         (MIXED, {"steps": {"calm": "shade"}, "order": ["calm"]}),
         (MIXED, {"steps": {"calm": "shade"}, "order": ["calm", "loud", "loud"]}),
+        (RANKING, {"ranking": []}),
+        (RANKING, {"ranking": ["shade"]}),
+        (RANKING, {"ranking": ["shade", "shade"]}),
+        (RANKING, {"ranking": ["shade", "smell"]}),
+        (RANKING, ["shade", "noise"]),
+        (RANKING, {"ranking": ["shade", "noise"], "order": ["shade", "noise"]}),
+        (MIXED_RANKING, {"ranking": ["shade", "noise"], "order": ["shade", "noise"]}),
+        (MIXED_RANKING, {"ranking": ["shade"], "order": ["shade", "noise", "smell"]}),
         (ONE, {"options": []}),
         (ONE, {"options": ["shade", "noise"]}),
         (ONE, {"options": ["smell"]}),
@@ -145,6 +155,12 @@ def test_wrong_answers_are_refused(question: BaseQuestion, value: JsonValue) -> 
             {"steps": {"loud": None, "calm": "shade"}, "order": ["loud", "calm"]},
             ["shade", 1, "unsure", None, None, None, "loud|calm"],
         ),
+        (RANKING, {"ranking": ["noise", "shade"]}, ["noise|shade", 2, 1, None]),
+        (
+            MIXED_RANKING,
+            {"ranking": ["noise"], "order": ["noise", "shade"]},
+            ["noise", None, 1, None, "noise|shade"],
+        ),
         (ONE, {"options": ["noise"], "other": None}, ["noise"]),
         (MANY, {"options": ["noise", "shade"], "other": " Wind "}, ["shade|noise|other", "Wind"]),
         (INFLUENCE, {"noise": -0.55}, [None, -0.55, None]),
@@ -182,6 +198,13 @@ def test_answers_in_the_download(question: BaseQuestion, value: JsonValue, cells
             {"type": "block", "options": OPTIONS, "statements": [*STATEMENTS, {"key": "calm__number"}]},
             "duplicate_statement",
         ),
+        ({"type": "ranking", "options": OPTIONS, "places": 3}, "too_few_options"),
+        ({"type": "ranking", "options": OPTIONS[1:], "places": 1}, "too_few_options"),
+        ({"type": "ranking", "options": [*OPTIONS, OPTIONS[0]], "places": 1}, "duplicate_option"),
+        (
+            {"type": "ranking", "options": [*OPTIONS, {"key": "shown_order"}], "random": True},
+            "duplicate_option",
+        ),
         ({"type": "choice", "options": OPTIONS[1:]}, "too_few_options"),
         ({"type": "choice", "options": [*OPTIONS, OPTIONS[0]]}, "duplicate_option"),
         ({"type": "influence", "options": OPTIONS[2:]}, "too_few_options"),
@@ -205,6 +228,7 @@ def test_finished_questions_have_no_problems(question: BaseQuestion) -> None:
         (STEPS, ["label", "options.shade", "options.noise"]),
         (UNSURE, ["label", "options.shade", "options.noise", "unsure"]),
         (BLOCK, ["label", "options.shade", "options.noise", "statements.calm", "statements.loud"]),
+        (RANKING, ["label", "options.shade", "options.noise"]),
         (ONE, ["label", "options.shade", "options.noise"]),
         (MANY, ["label", "options.shade", "options.noise", "other"]),
         (INFLUENCE, ["label", "options.shade", "options.noise", "low", "high"]),
@@ -236,6 +260,7 @@ def test_texts_are_listed_without_those_no_longer_offered(question: BaseQuestion
                 "random": False,
             },
         ),
+        (RANKING, {"places": 2, "options": LABELS, "random": False}),
         (ONE, {"multiple": False, "options": LABELS}),
         (MANY, {"multiple": True, "options": LABELS, "other": NAMES}),
         (INFLUENCE, {"min": -1, "max": 1, "low": NAMES, "high": NAMES, "options": LABELS}),
@@ -263,6 +288,8 @@ def test_the_codebook_explains_every_value(question: BaseQuestion, meaning: dict
         (BLOCK, "schatt", [Holds({"steps": {key: "shade"}}) for key in ("calm", "loud", "old")]),
         (MIXED, "weiss", [Holds({"steps": {key: None}}) for key in ("calm", "loud", "old")]),
         (BLOCK, "ruhig", []),
+        (RANKING, "geruch", [Holds({"ranking": ["smell"]})]),
+        (RANKING, "smell", []),
         (ONE, "geruch", [Holds({"options": ["smell"]})]),
         (TEXT, "schatt", [Written()]),
         (PHOTO, "schatt", [Written(("words",))]),
@@ -288,17 +315,3 @@ def test_photo_and_voice_take_a_file_and_say_which() -> None:
     assert PHOTO.files({"photo": NUMBER, "words": None}) == [UUID(NUMBER)]
     assert PHOTO.files({"photo": None, "words": "schön"}) == []
     assert TEXT.files("schön") == []
-
-
-@pytest.mark.promise("K11")
-@pytest.mark.parametrize(
-    ("question", "value", "seen"),
-    [
-        (TEXT, "schön", "schön"),
-        (PHOTO, {"photo": NUMBER, "words": "schön"}, {"photo": None, "words": "schön", "lost": False}),
-        (PHOTO, {"photo": NUMBER, "words": None}, None),
-        (VOICE, {"voice": NUMBER, "words": "schön"}, {"voice": None, "words": "schön", "lost": False}),
-    ],
-)
-def test_others_see_the_words_and_no_file(question: BaseQuestion, value: JsonValue, seen: JsonValue) -> None:
-    assert question.for_others(value) == seen

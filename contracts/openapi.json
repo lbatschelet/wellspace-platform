@@ -1850,6 +1850,81 @@
         "title": "Questionnaire",
         "type": "object"
       },
+      "RankingQuestion": {
+        "additionalProperties": false,
+        "description": "Put the first few of a list of options in order.",
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "places": {
+            "default": 3,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Places",
+            "type": "integer"
+          },
+          "random": {
+            "default": false,
+            "title": "Random",
+            "type": "boolean"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "ranking",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "RankingQuestion",
+        "type": "object"
+      },
       "RemoveIn": {
         "additionalProperties": false,
         "properties": {
@@ -2582,6 +2657,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
+                  "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion",
@@ -2604,6 +2680,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/InfluenceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/RankingQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
@@ -2725,6 +2804,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
+                  "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "steps": "#/components/schemas/StepsQuestion",
                   "text": "#/components/schemas/TextQuestion",
@@ -2747,6 +2827,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/InfluenceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/RankingQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/TextQuestion"
@@ -3055,6 +3138,24 @@
                 },
                 "type": "object"
               },
+              "rankingHint": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "rankingMissing": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "rankingPlace": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
               "refused": {
                 "additionalProperties": {
                   "type": "string"
@@ -3246,6 +3347,9 @@
               "photoWords",
               "placeFailed",
               "questionOf",
+              "rankingHint",
+              "rankingMissing",
+              "rankingPlace",
               "refused",
               "required",
               "requiredMissing",

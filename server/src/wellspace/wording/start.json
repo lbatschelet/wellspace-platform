@@ -269,6 +269,24 @@
     "fr": "Question {n} sur {total}",
     "it": "Domanda {n} di {total}"
   },
+  "rankingHint": {
+    "de": "Tippe {n} Antworten der Reihe nach an, Platz 1 zuerst. Nochmals tippen nimmt eine zurück.",
+    "en": "Tap {n} answers one after the other, place 1 first. Tap again to take one back.",
+    "fr": "Touche {n} réponses l’une après l’autre, la place 1 en premier. Touche à nouveau pour en retirer une.",
+    "it": "Tocca {n} risposte una dopo l’altra, il posto 1 per primo. Tocca di nuovo per toglierne una."
+  },
+  "rankingMissing": {
+    "de": "Bitte vergib alle Plätze.",
+    "en": "Please give away all places.",
+    "fr": "Attribue toutes les places, s’il te plaît.",
+    "it": "Per favore assegna tutti i posti."
+  },
+  "rankingPlace": {
+    "de": "Platz {n}",
+    "en": "Place {n}",
+    "fr": "Place {n}",
+    "it": "Posto {n}"
+  },
   "refused": {
     "de": "Eine Antwort konnte nicht gespeichert werden.",
     "en": "One answer could not be saved.",
