@@ -1,6 +1,7 @@
 import './viewer.css'
 
 import {
+  Box3,
   Color,
   DirectionalLight,
   HemisphereLight,
@@ -16,6 +17,7 @@ import {
 } from 'three'
 
 import { credits } from './credits'
+import { Daylight } from './daylight'
 import { fetchPlace } from './fetchPlace'
 import { Gestures } from './gestures'
 import { Glide } from './glide'
@@ -47,6 +49,7 @@ class SceneViewer implements PlaceViewer {
   /** What one sees of a place without a model. */
   private plate: Mesh | null = null
   private look: Look | null = null
+  private daylight: Daylight | null = null
   private model: Model | null = null
   private placing = false
   private waiting = 0
@@ -78,7 +81,6 @@ class SceneViewer implements PlaceViewer {
     this.clear()
     this.place = place
     this.origin = place.origin
-    this.look = new Look(place)
     const { min, max } = place.extent
     const [low, high] = [this.toScene(min), this.toScene(max)]
     this.rig.limit(new Vector2(low.x, low.y), new Vector2(high.x, high.y))
@@ -91,13 +93,16 @@ class SceneViewer implements PlaceViewer {
       return place
     }
     const tileset = new URL(place.tileset, new URL(url, window.location.href)).toString()
+    const daylight = new Daylight(this.renderer, new Box3(low, high), place.origin, this.draw)
+    this.daylight = daylight
+    this.look = new Look(place, daylight.uniforms)
     this.model = new Model(tileset, this.renderer, this.rig, this.look, {
       onChange: this.draw,
       onBytes: this.counted(place.size.first_view_bytes),
     })
     this.scene.add(this.model.group)
     this.draw()
-    await this.model.recognisable
+    daylight.cast(await this.model.recognisable)
     return place
   }
 
@@ -119,6 +124,7 @@ class SceneViewer implements PlaceViewer {
   setFloor(index: number | null): void {
     const floor = index === null ? undefined : this.place?.floors[index]
     this.look?.setFloor(floor ? { from: floor.from - this.origin.h, to: floor.to - this.origin.h } : null)
+    this.daylight?.setIndoors(floor !== undefined)
     this.draw()
   }
 
@@ -163,8 +169,10 @@ class SceneViewer implements PlaceViewer {
     if (this.plate) this.scene.remove(this.plate)
     this.model?.dispose()
     this.look?.dispose()
+    this.daylight?.dispose()
     this.model = null
     this.look = null
+    this.daylight = null
     this.plate = null
   }
 

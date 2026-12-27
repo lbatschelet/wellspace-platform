@@ -8,7 +8,7 @@ import { finger, SCREEN, serveTestData, setUpScreen, tap } from './testing'
 import type { Marker, PlaceViewer, Position } from './types'
 
 /** Stands in for the graphics chip. Everything else, loading and reading the files included, is real. */
-const screen = vi.hoisted(() => ({ drawn: [] as unknown[], disposed: 0 }))
+const screen = vi.hoisted(() => ({ drawn: [] as unknown[], disposed: 0, sees: 'people' }))
 vi.mock('three', async (original) => {
   const three = await original<typeof import('three')>()
   class WebGLRenderer {
@@ -17,7 +17,8 @@ vi.mock('three', async (original) => {
     setSize = vi.fn()
     getSize = (size: { set: (x: number, y: number) => unknown }) => size.set(400, 700)
     getPixelRatio = () => 1
-    render = (scene: unknown) => screen.drawn.push(scene)
+    setRenderTarget = (target: unknown) => (screen.sees = target === null ? 'people' : 'sun')
+    render = (scene: unknown) => screen.sees === 'people' && screen.drawn.push(scene)
     dispose = () => screen.disposed++
   }
   return { ...three, WebGLRenderer }
@@ -25,11 +26,7 @@ vi.mock('three', async (original) => {
 
 /** The house stands on the origin of the place, 20 by 10 metres and 6 metres high, with an attic of 9. */
 const house = { e: 2_681_350, n: 1_249_430, h: 402 }
-const from = (e: number, n: number, h: number): Position => ({
-  e: house.e + e,
-  n: house.n + n,
-  h: house.h + h,
-})
+const from = (e: number, n: number, h: number) => ({ e: house.e + e, n: house.n + n, h: house.h + h })
 const listeners = () => ({ onPlace: vi.fn(), onOutside: vi.fn(), onMarker: vi.fn(), onProgress: vi.fn() })
 /** New for every test: the view of the test before may still be loading, and must not be heard. */
 let events: ReturnType<typeof listeners>

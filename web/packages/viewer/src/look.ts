@@ -14,8 +14,9 @@ import {
   Vector4,
 } from 'three'
 
-import { type Kind, PAINTS, SKY } from './paint'
+import { IN_THE_SHADE, type Kind, PAINTS, SKY } from './paint'
 import { contains } from './ring'
+import { type Shade, sunlight } from './shade'
 import type { Place } from './types'
 
 const MASK_SIDE = 256
@@ -38,7 +39,7 @@ void main() {
 const PAINT = `
 #include <dithering_fragment>
 float outside = 1.0 - texture2D(uMask, (vPlace.xy - uMaskArea.xy) / uMaskArea.zw).r;
-gl_FragColor.rgb = paint(gl_FragColor.rgb);
+gl_FragColor.rgb = paint(gl_FragColor.rgb) * mix(vec3(${IN_THE_SHADE.join(', ')}), vec3(1.0), sunlight());
 float below = vPlace.z < uFloor.x ? 0.75 : 0.0;
 gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(outside * 0.6, below));
 `
@@ -50,10 +51,11 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(outside * 0.6, below));
 export class Look {
   private readonly uniforms
 
-  constructor(place: Place) {
+  constructor(place: Place, shade: Shade['uniforms']) {
     const { min, max } = place.extent
     const area = new Vector4(min.e - place.origin.e, min.n - place.origin.n, max.e - min.e, max.n - min.n)
     this.uniforms = {
+      ...shade,
       uMask: { value: boundaryMask(place) },
       uMaskArea: { value: area },
       uFloor: { value: new Vector2(-EVERYTHING, EVERYTHING) },
@@ -96,7 +98,7 @@ export class Look {
       )
       const names =
         'varying vec3 vPlace; varying float vTree; uniform sampler2D uMask; uniform vec4 uMaskArea; uniform vec2 uFloor; uniform vec3 uSky;'
-      shader.fragmentShader = `${names}\n${PAINTS[kind]}\n${shader.fragmentShader}`
+      shader.fragmentShader = `${names}\n${sunlight(kind)}\n${PAINTS[kind]}\n${shader.fragmentShader}`
         .replace('void main() {', HIDE)
         .replace('#include <dithering_fragment>', PAINT)
     }
