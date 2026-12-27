@@ -22,7 +22,7 @@ export interface ModelEvents {
 export class Model {
   private readonly tiles: TilesRenderer
   /** Resolves with the first piece, which shows the whole place coarsely. */
-  readonly recognisable: Promise<void>
+  readonly recognisable: Promise<Object3D>
 
   constructor(
     url: string,
@@ -52,7 +52,7 @@ export class Model {
         this.look.dress(scene)
         this.tiles.errorTarget = ERROR_PX
         onChange()
-        resolve()
+        resolve(scene)
       })
       this.tiles.addEventListener('load-error', ({ error }) => {
         reject(error instanceof Error ? error : new Error(String(error)))

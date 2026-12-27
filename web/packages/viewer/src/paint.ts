@@ -6,6 +6,9 @@ export type Kind = 'photo' | 'tree' | 'thing'
 /** Above the place, and what everything outside the boundary fades into. */
 export const SKY = '#cde4ec'
 
+/** What a colour is multiplied by where the sun does not reach. A little blue, as under a clear sky. */
+export const IN_THE_SHADE = [0.68, 0.73, 0.83] as const
+
 /** The ground, from its shadows to full light. Light enough for black text, pale enough for answers to stand out. */
 export const GROUND = {
   street: ['#ccc9c3', '#f6f4ed'],

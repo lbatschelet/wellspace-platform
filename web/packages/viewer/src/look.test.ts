@@ -8,13 +8,15 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
+  SRGBColorSpace,
   Texture,
 } from 'three'
 import { expect, it, vi } from 'vitest'
 
 import place from '../testdata/house/place.json'
 import { boundaryMask, Look } from './look'
-import { GROUND, PAINTS, SKY } from './paint'
+import { GROUND, IN_THE_SHADE, PAINTS, SKY } from './paint'
+import type { Shade } from './shade'
 import type { Place } from './types'
 
 function contrast(one: string, other: string): number {
@@ -34,11 +36,14 @@ it('makes a mask that is white inside the boundary and black outside', () => {
   expect([at(30, 128), at(128, 225)]).toEqual([255, 255])
 })
 
+const SHADE = { uSunny: { value: true } } as unknown as Shade['uniforms']
+
 const dressed = (mesh: Mesh) => {
-  new Look(place as unknown as Place).dress(mesh)
+  new Look(place as unknown as Place, SHADE).dress(mesh)
   const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <dithering_fragment>' }
   const material = mesh.material as Material
   material.onBeforeCompile(shader as never, null as never)
+  expect(shader.uniforms).toMatchObject(SHADE)
   return { code: shader.fragmentShader, key: material.customProgramCacheKey() }
 }
 
@@ -50,7 +55,10 @@ it('paints the aerial image like a map, trees in several greens, and all else in
   expect(photo.code).toContain(PAINTS.photo)
   expect(tree.code).toContain(PAINTS.tree)
   expect(house.code).toContain(PAINTS.thing)
-  for (const { code } of [photo, tree, house]) expect(code).toContain('paint(gl_FragColor.rgb)')
+  for (const { code } of [photo, tree, house]) {
+    expect(code).toContain('paint(gl_FragColor.rgb)')
+    expect(code).toContain('float sunlight() {')
+  }
   // Otherwise three.js would give all of them the first one's program.
   expect(new Set([photo.key, tree.key, house.key]).size).toBe(3)
 })
@@ -60,8 +68,17 @@ it('keeps the sky and the ground light enough for the black name of the project'
     expect(contrast(colour, '#111111'), colour).toBeGreaterThan(7)
 })
 
+it('keeps the ground in the shade light enough too', () => {
+  for (const colour of [...GROUND.street, ...GROUND.green]) {
+    const { r, g, b } = new Color(colour).convertLinearToSRGB()
+    const [red, green, blue] = IN_THE_SHADE
+    const shaded = new Color().setRGB(r * red, g * green, b * blue, SRGBColorSpace)
+    expect(contrast(`#${shaded.getHexString()}`, '#111111'), colour).toBeGreaterThan(4.5)
+  }
+})
+
 it('hides what is above the chosen floor', () => {
-  const look = new Look(place as unknown as Place)
+  const look = new Look(place as unknown as Place, SHADE)
   expect(look.hides(500)).toBe(false)
   look.setFloor({ from: 0, to: 3 })
   expect([look.hides(2.9), look.hides(3.1)]).toEqual([false, true])
@@ -71,7 +88,7 @@ it('hides what is above the chosen floor', () => {
 })
 
 it('replaces only the heavy materials, and lets go of those', () => {
-  const look = new Look(place as unknown as Place)
+  const look = new Look(place as unknown as Place, SHADE)
   const heavy = new MeshStandardMaterial({ color: '#123456' })
   const light = new MeshLambertMaterial()
   const gone = [heavy, light].map((material) => vi.spyOn(material, 'dispose'))
