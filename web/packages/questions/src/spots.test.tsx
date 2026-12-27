@@ -95,6 +95,7 @@ it('[W2] describes spots by their reasons', () => {
   ]
   expect(describe(question, value, say, WORDS)).toBe('Stelle 1: Asphalt, Stelle 2')
   expect(spotsOf(question, value)).toEqual(value)
+  expect(spotsOf(question, null)).toEqual([])
   const text: QuestionOf<'text'> = { ...question, type: 'text', rows: 3 }
   expect(spotsOf(text, 'Asphalt')).toEqual([])
 })
