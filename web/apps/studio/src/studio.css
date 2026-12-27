@@ -246,6 +246,43 @@ button.line-main {
   stroke: var(--accent);
 }
 
+/* What came in. */
+.days-chart {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.days-chart figcaption {
+  font-weight: 600;
+}
+.days-bars {
+  display: flex;
+  height: 180px;
+  border-bottom: 1px solid var(--line);
+}
+.days-bars > div {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: center;
+  padding-inline: 1px;
+}
+.days-bars > div:hover {
+  background: var(--fill);
+}
+.days-bars i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.days-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+
 /* Many lines at once: less air than elsewhere, and all the width there is. */
 .page:has(.answer-table) {
   max-width: 1680px;
