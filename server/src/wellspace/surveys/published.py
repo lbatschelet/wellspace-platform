@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from django.db.models import TextField
+from django.db.models.functions import Cast
 from django.utils import timezone
 
 from wellspace.common.errors import NotFoundError
@@ -18,6 +20,8 @@ from wellspace.wording import contract as wording
 if TYPE_CHECKING:
     from datetime import datetime
     from uuid import UUID
+
+    from django.db.models import QuerySet
 
     from wellspace.common.schema import Text
     from wellspace.projects.contract import Access
@@ -115,7 +119,16 @@ def version(key: str, version_id: UUID) -> Version:
 
 def is_public(place_version_id: UUID) -> bool:
     """Whether a survey that participants can open, or could until a moment ago, shows this place."""
-    rows = SurveyVersion.objects.filter(place_version_id=place_version_id)
+    return _somewhere(SurveyVersion.objects.filter(place_version_id=place_version_id))
+
+
+def shows_picture(picture_id: UUID) -> bool:
+    """The same for a picture. Its number is random, so it stands nowhere by chance."""
+    texts = SurveyVersion.objects.annotate(text=Cast("document", TextField()))
+    return _somewhere(texts.filter(text__contains=str(picture_id)))
+
+
+def _somewhere(rows: QuerySet[SurveyVersion]) -> bool:
     surveys = [row.survey for row in rows.select_related("survey").defer("document", "survey__draft")]
     in_use = next((survey for survey in surveys if _takes_answers(survey)), None)
     if in_use is None:

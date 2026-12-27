@@ -1,7 +1,7 @@
 """The command `wellspace-files`: waits for photos and recordings and leaves a clean copy of each.
 
-incoming/<number>.photo       as it came, written by the application. Or .voice
-cleaned/<number>.jpg          the copy. Or .m4a
+incoming/<number>.photo       as it came, written by the application. Or .voice, or .picture from the studio
+cleaned/<number>.jpg          the copy. Or .m4a, or .webp
 cleaned/<number>.unreadable   instead, if there is no way to make one
 """
 
@@ -15,7 +15,11 @@ from wellspace_worker.files.alone import UNREADABLE
 from wellspace_worker.jobs import Limits, run_alone
 
 PAUSE_S = 1.0
-KINDS = {".photo": ("one_photo", ".jpg"), ".voice": ("one_recording", ".m4a")}
+KINDS = {
+    ".photo": ("one_photo", ".jpg"),
+    ".voice": ("one_recording", ".m4a"),
+    ".picture": ("one_picture", ".webp"),
+}
 """By the ending of what came: who writes it anew, and the ending of the copy."""
 MOST_ATTEMPTS = 3
 """After as many crashes the file is given up. Until then it may have been our fault."""

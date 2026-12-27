@@ -21,8 +21,8 @@ export function PhotoInput({ photo, alt, removeLabel, onRemove, ...picking }: Ph
   if (!photo) {
     return (
       <div className="ws-photo-pick">
-        <Pick icon="camera" label={picking.takeLabel} onPick={picking.onPick} camera />
-        <Pick icon="image" label={picking.chooseLabel} onPick={picking.onPick} />
+        <PicturePick icon="camera" label={picking.takeLabel} onPick={picking.onPick} camera />
+        <PicturePick icon="image" label={picking.chooseLabel} onPick={picking.onPick} />
       </div>
     )
   }
@@ -36,14 +36,15 @@ export function PhotoInput({ photo, alt, removeLabel, onRemove, ...picking }: Ph
   )
 }
 
-interface PickProps {
+export interface PicturePickProps {
   icon: IconName
   label: string
   camera?: boolean
   onPick: (file: File) => void
 }
 
-function Pick({ icon, label, camera = false, onPick }: PickProps) {
+/** A button that lets one choose a picture. */
+export function PicturePick({ icon, label, camera = false, onPick }: PicturePickProps) {
   const id = useId()
   return (
     <div className="ws-pick">

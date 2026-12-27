@@ -14,6 +14,7 @@ export const A_TO_M = {
     'Zur Person: nur einmal gefragt, bei der ersten Stelle',
   Accounts: 'Konten',
   Actions: 'Aktionen',
+  'Add a logo': 'Logo hinzufügen',
   'Add a passkey': 'Passkey hinzufügen',
   'Add a question': 'Frage hinzufügen',
   'Add a question …': 'Frage hinzufügen …',
@@ -37,6 +38,7 @@ export const A_TO_M = {
   Approve: 'Freigeben',
   'Approve the answer of {time}': 'Antwort vom {time} freigeben',
   Approved: 'Freigegeben',
+  'As people see it': 'So sehen es die Leute',
   'Ask the person who invited you for a new link.':
     'Bitte die Person, die dich eingeladen hat, um einen neuen Link.',
   'Ask whoever runs this Wellspace for a new one.':
@@ -46,6 +48,7 @@ export const A_TO_M = {
   'Beginning of the name to slant, or empty': 'Anfang des Namens, der schräg steht, oder leer',
   'Being imported': 'Wird importiert',
   Blossom: 'Blüte',
+  Bold: 'Fett',
   Brick: 'Ziegel',
   'Bring back': 'Zurückholen',
   'Brown to teal': 'Braun bis Blaugrün',
@@ -61,6 +64,8 @@ export const A_TO_M = {
   'Choose spots far apart, such as corners of a building. You can read Swiss coordinates on map.geo.admin.ch with a right click.':
     'Nimm Stellen, die weit auseinanderliegen, etwa Gebäudeecken. Schweizer Koordinaten zeigt map.geo.admin.ch mit einem Rechtsklick.',
   'Choose the answer of {time}': 'Antwort vom {time} auswählen',
+  'Choose words in the text, then press Bold or Link.':
+    'Wähle Wörter im Text aus und drücke dann Fett oder Link.',
   'Click at least three corners.': 'Klicke mindestens drei Ecken an.',
   'Click the spot. Then move and zoom until the view is how people should see it first.':
     'Klicke auf die Stelle. Verschiebe und zoome dann, bis die Ansicht so ist, wie die Leute sie zuerst sehen sollen.',
@@ -124,6 +129,7 @@ export const A_TO_M = {
   'For a tablet that goes from person to person:': 'Für ein Tablet, das von Person zu Person geht:',
   'For phones:': 'Für Handys:',
   Forest: 'Wald',
+  'Format “{name}”': '«{name}» formatieren',
   'GLB files normally have Y pointing up.': 'In GLB-Dateien zeigt normalerweise Y nach oben.',
   'Give the first one a title to begin.': 'Gib der ersten einen Titel, um anzufangen.',
   'Go to an address or a place': 'Adresse oder Ort suchen',
@@ -161,8 +167,11 @@ export const A_TO_M = {
   'Leave without saving?': 'Ohne Speichern verlassen?',
   'Let someone in again who lost their passkey, or switch an account off.':
     'Gib Leuten ohne Passkey wieder Zugang oder sperre ein Konto.',
+  Link: 'Link',
   'Link for {name}': 'Link für {name}',
   'Listen to the recording': 'Aufnahme anhören',
+  Logo: 'Logo',
+  Logos: 'Logos',
   Look: 'Aussehen',
   'Lost your passkey? Whoever runs this Wellspace can give you a new link to your account.':
     'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',

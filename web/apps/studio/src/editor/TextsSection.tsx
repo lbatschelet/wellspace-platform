@@ -2,10 +2,13 @@ import { Card, Field, Select, Switch } from '@wellspace/design'
 import { LocalText } from '@wellspace/questions/editors'
 
 import { LANGUAGES, withLanguage } from './document'
+import { FormattedText } from './FormattedText'
+import { LogosCard } from './LogosCard'
 import type { SectionProps } from './section'
 import { t } from '../words'
 
-export function TextsSection({ survey, onChange, writing }: SectionProps) {
+export function TextsSection(props: SectionProps) {
+  const { survey, onChange, writing } = props
   return (
     <>
       <Card title={t('Texts')}>
@@ -17,7 +20,8 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
             onChange({ ...survey, title })
           }}
         />
-        <LocalText
+        <FormattedText
+          links
           label={t('Information')}
           help={t('Opens when someone visits for the first time. Leave an empty line between paragraphs.')}
           rows={8}
@@ -27,7 +31,8 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
             onChange({ ...survey, info })
           }}
         />
-        <LocalText
+        <FormattedText
+          links={false}
           label={t('Consent, optional')}
           help={t('If you write something here, people have to agree to it before they can answer.')}
           rows={4}
@@ -38,6 +43,7 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
           }}
         />
       </Card>
+      <LogosCard {...props} />
       <Card title={t('Languages')}>
         {LANGUAGES.map(({ code, name }) => (
           <Switch

@@ -63,6 +63,18 @@ export const read = {
           ? 3000
           : false,
     }),
+  picture: (project: string, picture: string) =>
+    queryOptions({
+      queryKey: ['project', project, 'picture', picture],
+      queryFn: () =>
+        unwrap(
+          api.GET('/api/studio/projects/{project}/pictures/{picture}', {
+            params: { path: { project, picture } },
+          }),
+        ),
+      // Cleaning takes a moment.
+      refetchInterval: ({ state }) => state.data?.state === 'arrived' && 1000,
+    }),
   surveys: (project: string) =>
     queryOptions({
       queryKey: ['project', project, 'surveys'],

@@ -77,6 +77,14 @@ class Station(Strict):
     retired: bool = False
 
 
+class Logo(Strict):
+    """Of whoever is behind the survey, such as a university or a city."""
+
+    picture: UUID
+    # In words, for people who cannot see it.
+    name: Text = {}
+
+
 class OthersAnswers(Strict):
     """What participants see of each other. Off by default: seeing others first can influence an answer."""
 
@@ -92,6 +100,8 @@ class SurveyDocument(Strict):
     languages: Annotated[list[Language], Field(min_length=1, max_length=30)] = ["de"]
     default_language: Language = "de"
     info: RichText = {}
+    # Below the information.
+    logos: Annotated[list[Logo], Field(max_length=12)] = []
     # Empty: participants are not asked for consent.
     consent: RichText = {}
     place: UUID | None = None
@@ -115,6 +125,9 @@ class SurveyDocument(Strict):
             if len(keys) != len(set(keys)):
                 raise ValueError(f"{name}: every key may be used only once")
         return self
+
+    def pictures(self) -> list[UUID]:
+        return [logo.picture for logo in self.logos]
 
     def question(self, key: str) -> Question | None:
         return next((question for question in self.questions if question.key == key), None)

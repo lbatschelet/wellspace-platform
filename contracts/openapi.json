@@ -907,6 +907,58 @@
         "type": "object"
       },
       "JsonValue": {},
+      "Logo": {
+        "additionalProperties": false,
+        "description": "Of whoever is behind the survey, such as a university or a city.",
+        "properties": {
+          "name": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "picture": {
+            "format": "uuid",
+            "title": "Picture",
+            "type": "string"
+          }
+        },
+        "required": [
+          "picture"
+        ],
+        "title": "Logo",
+        "type": "object"
+      },
+      "LogoOut": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "name"
+        ],
+        "title": "LogoOut",
+        "type": "object"
+      },
       "MemberOut": {
         "additionalProperties": false,
         "properties": {
@@ -1371,6 +1423,36 @@
           "type"
         ],
         "title": "PhotoQuestion",
+        "type": "object"
+      },
+      "PictureOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "arrived",
+              "ready",
+              "unreadable"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "url"
+        ],
+        "title": "PictureOut",
         "type": "object"
       },
       "PlaceChangeIn": {
@@ -2762,6 +2844,15 @@
             "title": "Languages",
             "type": "array"
           },
+          "logos": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Logo"
+            },
+            "maxItems": 12,
+            "title": "Logos",
+            "type": "array"
+          },
           "marker_question": {
             "anyOf": [
               {
@@ -2928,6 +3019,13 @@
               "type": "string"
             },
             "title": "Languages",
+            "type": "array"
+          },
+          "logos": {
+            "items": {
+              "$ref": "#/components/schemas/LogoOut"
+            },
+            "title": "Logos",
             "type": "array"
           },
           "marker_question": {
@@ -3558,6 +3656,7 @@
           "languages",
           "default_language",
           "info",
+          "logos",
           "consent",
           "place",
           "questions",
@@ -5029,6 +5128,103 @@
           }
         },
         "summary": "Change Role",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/pictures": {
+      "post": {
+        "operationId": "wellspace_web_studio_api_add_picture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Add Picture",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/pictures/{picture}": {
+      "get": {
+        "operationId": "wellspace_web_studio_api_get_picture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "picture",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Picture",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Picture",
         "tags": [
           "studio"
         ]

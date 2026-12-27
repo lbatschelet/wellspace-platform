@@ -17,7 +17,7 @@ from wellspace.questiontypes.contract import Question
 from wellspace.surveys import contract as surveys
 from wellspace.surveys.contract import Palette
 from wellspace.web import guard
-from wellspace.web.schemas import AppWords, ProjectLook, place_url
+from wellspace.web.schemas import AppWords, ProjectLook, picture_url, place_url
 
 if TYPE_CHECKING:
     from wellspace.surveys.contract import SurveyDocument, Version
@@ -32,6 +32,11 @@ class StationOut(Strict):
     view: View | None
 
 
+class LogoOut(Strict):
+    url: str
+    name: Text
+
+
 class ProjectForParticipants(ProjectLook):
     name: str
 
@@ -42,6 +47,7 @@ class SurveyForParticipants(Strict):
     languages: list[str]
     default_language: str
     info: RichText
+    logos: list[LogoOut]
     consent: RichText
     place: str
     questions: list[Question]
@@ -101,6 +107,7 @@ def _for_participants(version: Version) -> SurveyForParticipants:
         languages=document.languages,
         default_language=document.default_language,
         info=document.info,
+        logos=[LogoOut(url=picture_url(logo.picture), name=logo.name) for logo in document.logos],
         consent=document.consent,
         place=place_url(version.place),
         questions=[question for question in document.questions if question.key in used],
