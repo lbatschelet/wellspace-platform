@@ -661,3 +661,10 @@ web/packages/questions:
     W2: {text: "A stored answer reads the same in the survey and the studio, in the reader's language, also for options no longer offered"}
     W3: {text: "Only a type with a scale colours the markers, by the place of the answer between the two ends"}
     W4: {text: A new question of any type can be edited and answered at once}
+web/packages/report:
+  offers:
+    ReportForm: {text: "The form for a problem or an idea, the same in both apps"}
+    ReportWords: {text: What it says}
+    ReportFormProps: {text: What the form needs from the app it stands in}
+    NOTHING: {text: "An empty form. The app keeps what is written, so that closing it loses nothing"}
+  promises: {}

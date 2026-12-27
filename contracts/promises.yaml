@@ -93,7 +93,7 @@ U: # Survey app
   U9: {text: "The information shows the logos of a survey, each also in words for those who cannot see it"}
   U10: {text: "A longer text shows bold words and secure links, and nothing else in it does anything"}
   U11: {text: "Where a survey has floors one of them is always open, with only its own markers, and an answer goes to the floor that was open when its spot was chosen"}
-  U12: {text: "A problem or an idea can be reported from the information of a survey. One sees beforehand what goes with it, and nothing written is lost by closing", open: comes next}
+  U12: {text: "A problem or an idea can be reported from the information of a survey. One sees beforehand what goes with it, and nothing written is lost by closing"}
 V: # Studio
   V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
   V2: {text: "Who may only look sees everything, and nothing that would change it"}
@@ -111,5 +111,5 @@ V: # Studio
   V14: {text: "What is missing before one can publish stands above the survey, and leads to where it is missing"}
   V15: {text: "A question or a whole survey can be copied, and the copy is changed on its own"}
   V16: {text: "A place can be looked at, renamed and retired, and a survey that uses it keeps it"}
-  V17: {text: "Problems and ideas can be reported from every page, also before signing in and where something went wrong", open: comes next}
-  V18: {text: "An administrator turns a report into a public issue in their own words. What the person wrote, how to reach them and where they were stay here", open: comes next}
+  V17: {text: "Problems and ideas can be reported from every page, also before signing in and where something went wrong"}
+  V18: {text: "An administrator turns a report into a public issue in their own words. What the person wrote, how to reach them and where they were stay here"}

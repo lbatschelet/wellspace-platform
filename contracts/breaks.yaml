@@ -2134,6 +2134,25 @@ V16:
   file: web/apps/studio/src/places/PlaceChanges.tsx
   change: 'change.run({ retired: !retired })'
   to: 'change.run({ retired })'
+V17:
+- what: Only who is signed in can report something
+  file: web/apps/studio/src/router.tsx
+  change: |2
+        { path: '/studio/report', element: <ReportPage /> },
+  to: ''
+- what: The secret of a link goes along
+  file: web/apps/studio/src/ui/ReportLink.tsx
+  change: const { pathname } = useLocation()
+  to: const pathname = Object.values(useLocation()).join('')
+V18:
+- what: The words of the person become public
+  file: web/apps/studio/src/reports/issue.ts
+  change: "[problem, '', ...facts]"
+  to: "[problem, report.text, ...facts]"
+- what: The page becomes public
+  file: web/apps/studio/src/reports/issue.ts
+  change: '`Browser: ${browser}`'
+  to: '`Browser: ${browser} ${page}`'
 V2:
 - what: Reviewers can write in the survey
   file: web/apps/studio/src/editor/SurveyPage.tsx
@@ -2348,6 +2367,19 @@ U11:
   file: web/apps/survey/src/floors.ts
   change: 'return floor === open?.key ||'
   to: 'return true ||'
+U12:
+- what: The information no longer leads to the form
+  file: web/apps/survey/src/dialogs.tsx
+  change: onClick={onReport}
+  to: ''
+- what: What is written goes with the closed form
+  file: web/apps/survey/src/SurveyScreen.tsx
+  change: '{...{ api, language, written, onWrite }}'
+  to: '{...{ api, language, written: NOTHING, onWrite }}'
+- what: The form does not show which page goes along
+  file: web/packages/report/src/ReportForm.tsx
+  change: const known = [page, browser,
+  to: const known = [browser,
 V13:
 - what: The place stays closed while a floor is measured
   file: web/apps/studio/src/editor/FloorDialog.tsx
