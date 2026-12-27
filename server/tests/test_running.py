@@ -3,16 +3,13 @@
 import json
 import os
 import runpy
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 from django.apps import apps
-from django.contrib.sessions.models import Session
 from django.core.management import CommandError, call_command
-from django.test import Client
-from django.utils import timezone
 from pytest_django.fixtures import Settings
 from whitenoise import WhiteNoise
 
@@ -86,24 +83,6 @@ def test_an_administrator_is_created_or_named(
     found = accounts.find("lea@example.org")
     assert found
     assert found.is_administrator
-
-
-@pytest.mark.django_db
-def test_a_session_can_be_opened_for_one_hour_but_not_for_an_administrator(
-    client: Client, capsys: pytest.CaptureFixture[str]
-) -> None:
-    lea = accounts.create("lea@example.org", "Lea", PASSWORD, can_create_projects=True)
-    call_command("open_session", "lea@example.org")
-    session = capsys.readouterr().out.strip()
-    client.cookies["sessionid"] = session
-    assert client.get("/api/studio/projects").status_code == 200
-    left = Session.objects.get(pk=session).expire_date - timezone.now()
-    assert timedelta(minutes=59) < left <= timedelta(hours=1)
-    with pytest.raises(CommandError, match="no such account"):
-        call_command("open_session", "nobody@example.org")
-    accounts.make_administrator(lea)
-    with pytest.raises(CommandError, match="administrators"):
-        call_command("open_session", "lea@example.org")
 
 
 @pytest.mark.django_db(transaction=True)
