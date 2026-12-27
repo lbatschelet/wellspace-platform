@@ -2,7 +2,6 @@
   "long": {},
   "ignored": {
     "checks/speed.py": 1,
-    "server/src/wellspace/config/management/commands/demo.py": 1,
     "server/src/wellspace/questiontypes/choice.py": 1,
     "server/tests/test_a_participants.py": 1,
     "worker/src/wellspace_worker/area/terrain.py": 1,
