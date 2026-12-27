@@ -160,7 +160,7 @@ def main() -> None:
         compose("down", "--volumes")
         compose("up", "--detach", "--no-build")
         wait_for("the new start", 90, lambda: Browser(ADDRESS).send("GET", "/health"))
-        subprocess.run([REPOSITORY / "scripts/restore.sh", backup], check=True, capture_output=True)
+        subprocess.run([REPOSITORY / "scripts/restore.sh", backup], check=True)
         wait_for("the restored start", 60, lambda: Browser(ADDRESS).send("GET", "/health"))
     owner = Browser(ADDRESS)
     owner.sign_in(EMAIL, PASSWORD)

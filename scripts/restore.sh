@@ -14,7 +14,8 @@ fi
 docker compose stop server caretaker
 docker compose exec -T db pg_restore -U wellspace --clean --if-exists --single-transaction -d wellspace < "$source/database.dump"
 # Backups from before there were photos have no folder for them.
-tar -C "$source/files" -cf - . | docker compose run --rm -T --no-deps server tar -C /data -xf -
+# Folder by folder: the one around them belongs to the program and cannot be changed.
+(cd "$source/files" && tar -cf - -- *) | docker compose run --rm -T --no-deps server tar -C /data -xf -
 # The backup may come from an older version.
 docker compose run --rm -T --no-deps migrate
 # What people deleted later must not come back. The backups beside this one know it. An owner may have brought
