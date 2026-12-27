@@ -7,7 +7,6 @@ import numpy as np
 from wellspace_worker.scene import Floats, Mask
 
 MARGIN_M = 40.0
-CORNERS = 4
 
 
 @dataclass(frozen=True)
