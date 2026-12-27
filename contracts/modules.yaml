@@ -354,6 +354,7 @@ surveys:
     Published.number: {text: "Which one it is, starting at 1"}
     Published.at: {text: When}
     Published.changed: {text: Whether the draft differs from it now}
+    Published.place: {text: The version of the place that it shows}
     Summary: {text: A survey in a list}
     Summary.id: {text: Its number}
     Summary.key: {text: Its web address}
@@ -454,7 +455,14 @@ answers:
     others: {text: What participants see of each other}
     counts: {text: How many submissions every survey of a project has}
     submissions: {text: "All submissions on a shelf, the oldest first"}
-    page: {text: "Part of a shelf, the newest first, and how many there are"}
+    page: {text: "Part of the submissions somebody asked for, and how many of them every shelf has"}
+    Wanted: {text: Which submissions somebody asks for}
+    Wanted.shelf: {text: The shelf they are on}
+    Wanted.search: {text: Words that all have to appear}
+    Wanted.station: {text: "The station the visit began at. Empty for none, nothing for any"}
+    Wanted.first_day: {text: "The first day they were saved on, in Switzerland"}
+    Wanted.last_day: {text: "The last one, which counts as a whole"}
+    Wanted.oldest_first: {text: "Otherwise the newest come first"}
     decide: {text: Whether other participants may see these submissions}
     set_aside: {text: Leaves submissions out of the analysis}
     take_back: {text: Undoes that}
@@ -472,6 +480,7 @@ answers:
     N10: {text: "Lists take the same number of questions to the database, however long they are"}
     N11: {text: Erasing removes all answers of one project and none of any other}
     N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
+    N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it", open: built next}
 export:
   offers:
     File: {text: A file for the browser}
