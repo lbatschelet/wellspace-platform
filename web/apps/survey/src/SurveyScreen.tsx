@@ -7,12 +7,13 @@ import { AnswerDialog } from './AnswerDialog'
 import type { AppProps, Services } from './services'
 import { ConsentDialog, DoneDialog, InfoDialog, ReadDialog } from './dialogs'
 import { MapControls, Status } from './MapControls'
-import { markers } from './markers'
+import { markers, ownSpots } from './markers'
 import type { Sent } from './outbox'
 import { speaker, startLanguage } from './survey'
-import { type Answering, useAnswering } from './useAnswering'
+import { type Answering, type Mode, useAnswering } from './useAnswering'
 import { useOutbox } from './useOutbox'
-import { usePlace } from './usePlace'
+import { type Shown, usePlace } from './usePlace'
+import { type Pointing, usePointing } from './usePointing'
 import { type Words, wordsOf } from './words'
 
 export interface SurveyScreenProps {
@@ -42,6 +43,35 @@ function look({ project }: Survey): CSSProperties {
   return schemeStyle({ field: project.field, onField: project.on_field }) as CSSProperties
 }
 
+/** What the place shows, apart from the markers and the floor. */
+function attention(mode: Mode, pointing: Pointing | null): Omit<Shown, 'markers' | 'floor'> {
+  if (pointing) return { draft: pointing.at, closeUp: null, placing: true }
+  const position = 'position' in mode ? mode.position : null
+  return {
+    draft: position,
+    closeUp: position && { spot: position, coveredBelow: mode.kind !== 'confirming' },
+    placing: mode.kind === 'choosing' || mode.kind === 'confirming',
+  }
+}
+
+/** Everybody's markers, or while one points at a spot only what one has said oneself. */
+function useMarkers(
+  { survey, others }: SurveyScreenProps,
+  sent: readonly Sent[],
+  words: Words,
+  mode: Mode,
+  pointing: Pointing | null,
+) {
+  const all = useMemo(() => markers(survey, others, sent, words), [survey, others, sent, words])
+  const position = 'position' in mode ? mode.position : null
+  const spots = pointing?.others
+  const own = useMemo(
+    () => position && spots && ownSpots(survey, position, spots, words),
+    [survey, position, spots, words],
+  )
+  return { all, shown: own ?? all }
+}
+
 export function SurveyScreen(props: SurveyScreenProps) {
   const { address, services, survey, others, onReady, onNextPerson } = props
   const { language, setLanguage, words, say } = useLanguage(props)
@@ -49,20 +79,22 @@ export function SurveyScreen(props: SurveyScreenProps) {
   const answering = useAnswering({ address, services, survey, outbox, language, words })
   const { mode, status } = answering
   const [floor, setFloor] = useState<number | null>(null)
-  const shown = {
-    markers: useMemo(() => markers(survey, others, sent, words), [survey, others, sent, words]),
-    draft: 'position' in mode ? mode.position : null,
-    closeUp: 'position' in mode ? { spot: mode.position, coveredBelow: mode.kind !== 'confirming' } : null,
-    placing: mode.kind === 'choosing' || mode.kind === 'confirming',
-    floor,
-  }
+  const pointing = usePointing()
+  const { all, shown: visible } = useMarkers(props, sent, words, mode, pointing.now)
+  const shown = { markers: visible, ...attention(mode, pointing.now), floor }
   const { attach, ...place } = usePlace(services.createViewer, survey, address.station, shown, {
-    onPlace: answering.choose,
+    onPlace: (position) => {
+      if (pointing.now) {
+        answering.say(null)
+        pointing.move(position)
+      } else answering.choose(position)
+    },
     onOutside: () => {
       answering.say(words.outside)
     },
     onMarker: (id) => {
-      answering.open({ kind: 'reading', id })
+      // Reading would close the question that waits for the spot.
+      if (!pointing.now) answering.open({ kind: 'reading', id })
     },
   })
 
@@ -74,8 +106,9 @@ export function SurveyScreen(props: SurveyScreenProps) {
         onFloor={setFloor}
         onLanguage={setLanguage}
         {...{ answering, onNextPerson }}
+        pointing={pointing.now}
         newHere={sent.length === 0}
-        legend={shown.markers.length > 0}
+        legend={all.length > 0}
         onInfo={() => {
           answering.open({ kind: 'info' })
         }}
@@ -84,10 +117,13 @@ export function SurveyScreen(props: SurveyScreenProps) {
         text={mode.kind === 'done' ? null : status}
         closeLabel={words.close}
         onClose={() => {
-          answering.look()
+          answering.say(null)
         }}
       />
-      <Dialogs {...{ survey, words, say, answering, sent, others, onNextPerson }} kiosk={address.kiosk} />
+      <Dialogs
+        {...{ survey, words, say, answering, pointing, sent, others, onNextPerson }}
+        kiosk={address.kiosk}
+      />
     </main>
   )
 }
@@ -97,13 +133,14 @@ interface DialogsProps {
   words: Words
   say: (text: Text) => string
   answering: Answering
+  pointing: ReturnType<typeof usePointing>
   sent: readonly Sent[]
   others: OthersAnswer[]
   kiosk: boolean
   onNextPerson: (() => void) | undefined
 }
 
-function Dialogs({ answering, sent, others, kiosk, onNextPerson, ...shared }: DialogsProps) {
+function Dialogs({ answering, pointing, sent, others, kiosk, onNextPerson, ...shared }: DialogsProps) {
   const { mode, look } = answering
   const close = () => {
     look()
@@ -127,6 +164,8 @@ function Dialogs({ answering, sent, others, kiosk, onNextPerson, ...shared }: Di
           known={mode.known}
           onCancel={close}
           textOnly={kiosk}
+          pointAt={pointing.pointAt}
+          pointing={pointing.now !== null}
           onSend={(answers, files) => void answering.send(mode.position, mode.visit, answers, files)}
         />
       )

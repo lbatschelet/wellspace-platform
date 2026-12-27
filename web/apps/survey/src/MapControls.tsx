@@ -12,8 +12,10 @@ import {
 
 import { markerScale } from './markers'
 import { NextStep } from './NextStep'
+import { PointingStep } from './PointingStep'
 import type { Answering } from './useAnswering'
 import type { PlaceState } from './usePlace'
+import type { Pointing } from './usePointing'
 import { languageName, type Words } from './words'
 
 export interface MapControlsProps {
@@ -26,6 +28,7 @@ export interface MapControlsProps {
   floor: number | null
   onFloor: (floor: number | null) => void
   answering: Answering
+  pointing: Pointing | null
   /** Has not answered anything yet. */
   newHere: boolean
   /** Whether there is anything on the map that a legend explains. */
@@ -37,7 +40,7 @@ export interface MapControlsProps {
 
 /** Everything that floats above the 3D place. */
 export function MapControls(props: MapControlsProps) {
-  const { words, place, answering, newHere, legend, onNextPerson } = props
+  const { words, place, answering, pointing, newHere, legend, onNextPerson } = props
   if (!place.place && !place.failed)
     return (
       <>
@@ -52,8 +55,12 @@ export function MapControls(props: MapControlsProps) {
       <Header {...props} />
       <Floors {...props} />
       <footer className="controls-bottom">
-        <NextStep {...{ words, answering, newHere, onNextPerson }} ready={place.place !== null} />
-        {legend && answering.mode.kind !== 'confirming' && <Legend {...props} />}
+        {pointing ? (
+          <PointingStep {...{ words, pointing }} />
+        ) : (
+          <NextStep {...{ words, answering, newHere, onNextPerson }} ready={place.place !== null} />
+        )}
+        {legend && !pointing && answering.mode.kind !== 'confirming' && <Legend {...props} />}
       </footer>
       {place.failed && (
         <div className="problem">
@@ -64,7 +71,7 @@ export function MapControls(props: MapControlsProps) {
   )
 }
 
-function Header({ survey, words, place, language, onLanguage, onInfo }: MapControlsProps) {
+function Header({ survey, words, place, language, pointing, onLanguage, onInfo }: MapControlsProps) {
   const { name, slanted } = survey.project
   return (
     <header className="controls-top">
@@ -73,17 +80,20 @@ function Header({ survey, words, place, language, onLanguage, onInfo }: MapContr
           <ProjectName slanted={slanted}>{name.slice(slanted.length)}</ProjectName>
         </button>
       </h1>
-      <Tray>
-        {survey.languages.length > 1 && (
-          <LanguagePicker
-            label={words.language}
-            languages={survey.languages.map((code) => ({ code, name: languageName(code) }))}
-            value={language}
-            onChange={onLanguage}
-          />
-        )}
-        <IconButton icon="info" kind="quiet" label={words.info} onClick={onInfo} />
-      </Tray>
+      {/* Opening the info would close the question that waits for the spot. */}
+      {!pointing && (
+        <Tray>
+          {survey.languages.length > 1 && (
+            <LanguagePicker
+              label={words.language}
+              languages={survey.languages.map((code) => ({ code, name: languageName(code) }))}
+              value={language}
+              onChange={onLanguage}
+            />
+          )}
+          <IconButton icon="info" kind="quiet" label={words.info} onClick={onInfo} />
+        </Tray>
+      )}
     </header>
   )
 }

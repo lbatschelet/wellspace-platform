@@ -1,7 +1,7 @@
 import type { OthersAnswer, Survey } from '@wellspace/api'
 import { scaleColour } from '@wellspace/design'
 import { scaleOf } from '@wellspace/questions'
-import type { Marker } from '@wellspace/viewer'
+import type { Marker, Position } from '@wellspace/viewer'
 
 import type { Sent } from './outbox'
 import type { Words } from './words'
@@ -50,5 +50,23 @@ export function markers(
         label: words.mySpot,
         waiting: item.state === 'waiting' || item.needsApproval,
       })),
+  ]
+}
+
+/** While one points at a spot: only the marker one talks about and the spots given so far, nobody else's. */
+export function ownSpots(
+  survey: Survey,
+  marker: Position,
+  spots: readonly Position[],
+  words: Words,
+): Marker[] {
+  return [
+    { id: 'marker', position: marker, color: NO_VALUE, label: words.mySpot },
+    ...spots.map((position, index) => ({
+      id: `spot-${index}`,
+      position,
+      color: survey.project.field,
+      label: words.spotsName.replace('{n}', String(index + 1)),
+    })),
   ]
 }
