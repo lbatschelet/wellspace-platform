@@ -38,12 +38,17 @@ export const GERMAN = {
   'Option {n} ({language})': 'Antwortmöglichkeit {n} ({language})',
   Options: 'Antwortmöglichkeiten',
   Photo: 'Foto',
+  'Places to give away': 'Plätze zu vergeben',
+  'Putting many things in order is hard, above all on a phone. Offer about six at most.':
+    'Vieles zu ordnen ist schwierig, vor allem auf dem Handy. Biete höchstens etwa sechs an.',
   'Question block': 'Frageblock',
+  Ranking: 'Rangfolge',
   'Remove {name}': '{name} entfernen',
   'Right end': 'Rechtes Ende',
   'Right end (+1)': 'Rechtes Ende (+1)',
   'Several statements on the same scale, one after the other':
     'Mehrere Aussagen mit derselben Skala, eine nach der anderen',
+  'Show the options in a random order': 'Antwortmöglichkeiten in zufälliger Reihenfolge zeigen',
   'Show the statements in a random order': 'Aussagen in zufälliger Reihenfolge zeigen',
   Slider: 'Schieberegler',
   'Statement {n} ({language})': 'Aussage {n} ({language})',
@@ -52,6 +57,7 @@ export const GERMAN = {
   'Steps with names, from one end to the other': 'Stufen mit Namen, von einem Ende zum anderen',
   'Switched off options are no longer offered. Answers that use them stay.':
     'Ausgeschaltete werden nicht mehr angeboten. Antworten damit bleiben.',
+  'Tap what comes first, second and third': 'Antippen, was zuerst, als Zweites und als Drittes kommt',
   Text: 'Text',
   'Tick what matters, then rate it': 'Ankreuzen, was zählt, und dann bewerten',
   'Voice memo': 'Sprachmemo',

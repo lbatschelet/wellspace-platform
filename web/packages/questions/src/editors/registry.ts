@@ -6,6 +6,7 @@ import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
+import { RankingEditor } from '../ranking/editor'
 import { ScaleEditor } from '../scale/ScaleEditor'
 import { TextEditor } from '../text/editor'
 import { VoiceEditor } from '../voice/editor'
@@ -74,6 +75,12 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     options: [],
     low: {},
     high: {},
+  }),
+  ranking: info(t('Ranking'), t('Tap what comes first, second and third'), RankingEditor, {
+    type: 'ranking',
+    options: [],
+    places: 3,
+    random: true,
   }),
   text: info(t('Text'), t('An open answer'), TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
   photo: info(t('Photo'), t('A photo, or words instead'), PhotoEditor, { type: 'photo', max_length: 1000 }),

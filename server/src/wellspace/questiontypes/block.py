@@ -6,6 +6,7 @@ from pydantic import Field, JsonValue, ValidationError
 from wellspace.common.errors import Problem
 from wellspace.common.schema import Strict, Text
 from wellspace.questiontypes.base import Cell, Holds, InvalidAnswerError, Option, Written
+from wellspace.questiontypes.mixed import MixedQuestion
 from wellspace.questiontypes.scale import ScaleQuestion
 
 
@@ -16,13 +17,11 @@ class BlockAnswer(Strict):
     order: list[str] | None = None
 
 
-class BlockQuestion(ScaleQuestion):
+class BlockQuestion(ScaleQuestion, MixedQuestion):
     """Several statements on the same scale, such as a tested questionnaire. They are shown one by one."""
 
     type: Literal["block"]
     statements: Annotated[list[Option], Field(max_length=30)] = []
-    # A new order for everybody, so that none of the statements always comes first.
-    random: bool = False
 
     @property
     def _asked(self) -> set[str]:
@@ -58,10 +57,7 @@ class BlockQuestion(ScaleQuestion):
             raise InvalidAnswerError(f"{self.key}: no statement, or an unknown one")
         for step in answer.steps.values():
             self.take(step)
-        if self.random != (answer.order is not None):
-            raise InvalidAnswerError(f"{self.key}: the order belongs to statements in random order")
-        if answer.order is not None and sorted(answer.order) != sorted(self._asked):
-            raise InvalidAnswerError(f"{self.key}: the order has to name every statement once")
+        self.take_order(answer.order, self._asked)
         steps = {s.key: answer.steps[s.key] for s in self.statements if s.key in answer.steps}
         return BlockAnswer(steps=steps, order=answer.order).model_dump()
 
@@ -70,7 +66,7 @@ class BlockQuestion(ScaleQuestion):
 
     def columns(self) -> list[str]:
         of_each = [part for s in self.statements for part in (s.key, f"{s.key}__number")]
-        return [*of_each, *(["shown_order"] if self.random else [])]
+        return [*of_each, *self.order_columns()]
 
     def cells(self, value: JsonValue) -> list[Cell]:
         answer = self._read(value)
@@ -78,7 +74,7 @@ class BlockQuestion(ScaleQuestion):
         for statement in self.statements:
             given = statement.key in answer.steps
             cells += self.step_cells(answer.steps[statement.key]) if given else [None, None]
-        return [*cells, *(["|".join(answer.order or [])] if self.random else [])]
+        return [*cells, *self.order_cells(answer.order)]
 
     def meaning(self) -> dict[str, object]:
         return {

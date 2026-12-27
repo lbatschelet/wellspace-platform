@@ -17,6 +17,7 @@ import {
   Notice,
   LoadingBar,
   Progress,
+  RankedChoice,
   RatedChoice,
   Scale,
   SchemePicker,
@@ -45,6 +46,19 @@ it('reads an error out loud', () => {
     </Field>,
   )
   expect(screen.getByRole('alert')).toHaveTextContent('Please fill in')
+})
+
+it('shows the place of a choice, and takes no tap once all places are given away', () => {
+  const onTap = vi.fn()
+  const props = { label: 'Shade', placeLabel: 'Place 2', onTap }
+  const { rerender } = render(<RankedChoice {...props} place={null} full={false} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Shade', pressed: false }))
+  rerender(<RankedChoice {...props} place={2} full />)
+  expect(screen.getByText('2')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Shade Place 2', pressed: true }))
+  expect(onTap).toHaveBeenCalledTimes(2)
+  rerender(<RankedChoice {...props} place={null} full />)
+  expect(screen.getByRole('button', { name: 'Shade' })).toBeDisabled()
 })
 
 it('reports a ticked choice', () => {

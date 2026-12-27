@@ -10,6 +10,7 @@ import {
   Field,
   IconButton,
   Notice,
+  RankedChoice,
   RatedChoice,
   Scale,
   type ScaleName,
@@ -87,6 +88,7 @@ function Sliders({ scale }: { scale: ScaleName }) {
 function Choices() {
   const [one, setOne] = useState('Every day')
   const [many, setMany] = useState(['Trees'])
+  const [first, setFirst] = useState(['Water'])
   return (
     <Card title="Choices">
       <Field label="One answer">
@@ -120,6 +122,23 @@ function Choices() {
             >
               {name}
             </Choice>
+          ))}
+        </ChoiceList>
+      </Field>
+      <Field label="Two places to give away">
+        <ChoiceList inOrder>
+          {['Trees', 'Water', 'Benches'].map((name) => (
+            <RankedChoice
+              key={name}
+              label={name}
+              place={first.includes(name) ? first.indexOf(name) + 1 : null}
+              placeLabel={`Place ${first.indexOf(name) + 1}`}
+              full={first.length === 2}
+              onTap={() => {
+                const others = first.filter((other) => other !== name)
+                setFirst(first.includes(name) ? others : [...others, name])
+              }}
+            />
           ))}
         </ChoiceList>
       </Field>

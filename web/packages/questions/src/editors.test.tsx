@@ -30,7 +30,7 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'block', 'choice', 'influence', 'text', 'photo', 'voice'] as const)(
+it.each(['slider', 'steps', 'block', 'choice', 'influence', 'ranking', 'text', 'photo', 'voice'] as const)(
   '[W4] a new %s has nothing answered',
   (type) => {
     const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
@@ -121,6 +121,15 @@ it('[W4] edits a question block', async () => {
   })
   await userEvent.click(screen.getByRole('switch', { name: 'Show the statements in a random order' }))
   expect(question()).toMatchObject({ random: true })
+})
+
+it('[W4] edits a ranking', async () => {
+  const question = edit('ranking')
+  expect(question()).toMatchObject({ places: 3, random: true })
+  await addOption('Schatten')
+  number('Places to give away', 2)
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the options in a random order' }))
+  expect(question()).toMatchObject({ options: [{ key: 'schatten' }], places: 2, random: false })
 })
 
 it('[W4] renames, switches off and removes options', async () => {

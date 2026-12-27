@@ -990,6 +990,10 @@ Q2:
   file: server/src/wellspace/questiontypes/scale.py
   change: 'elif self.unsure is None:'
   to: 'elif False:'
+- what: A ranking may leave places empty
+  file: server/src/wellspace/questiontypes/ranking.py
+  change: 'if len(answer.ranking) != self.places:'
+  to: 'if len(answer.ranking) > self.places:'
 - what: A statement no longer asked is answered
   file: server/src/wellspace/questiontypes/block.py
   change: for statement in self.statements if not statement.retired}
@@ -1012,10 +1016,10 @@ Q3:
   file: server/src/wellspace/questiontypes/scale.py
   change: enumerate(self.options, start=1)
   to: enumerate(self.offered, start=1)
-- what: The order of the statements is not in the download
-  file: server/src/wellspace/questiontypes/block.py
-  change: '*(["shown_order"] if self.random else [])]'
-  to: ']'
+- what: A random order is not in the download
+  file: server/src/wellspace/questiontypes/mixed.py
+  change: return ["shown_order"] if self.random else []
+  to: return []
 Q4:
 - what: An empty scale is not noticed
   file: server/src/wellspace/questiontypes/slider.py

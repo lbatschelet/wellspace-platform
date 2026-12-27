@@ -23,6 +23,8 @@ const WORDS = {
   photoRemove: t('Remove photo'),
   photoTake: t('Take a photo'),
   photoWords: t('Write something, also without a photo'),
+  rankingHint: t('Tap {n} answers one after the other, place 1 first. Tap again to take one back.'),
+  rankingPlace: t('Place {n}'),
   sliderHint: t('Tap the scale'),
   voice: t('Voice memo'),
   voiceDenied: t('The microphone is blocked. Allow it in the browser, or write instead.'),

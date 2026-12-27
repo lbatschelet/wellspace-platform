@@ -1,51 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
-const SURVEY = '/s/turbinenplatz'
-
-async function open(page: Page, address = SURVEY) {
-  await page.goto(address)
-  await page.getByRole('button', { name: 'Los geht’s' }).click()
-}
-
-/** Marks the middle of the place and agrees to take part. */
-async function markSpot(page: Page) {
-  await page.getByRole('button', { name: 'Ort markieren' }).click()
-  const place = await page.locator('.place').boundingBox()
-  if (!place) throw new Error('no place')
-  await page.mouse.click(place.x + place.width / 2, place.y + place.height / 2)
-  await page.getByRole('button', { name: 'Ja, weiter' }).click()
-}
-
-/** Goes on to the question, past those that nobody has to answer. */
-async function goTo(page: Page, question: string) {
-  const group = page.getByRole('group', { name: question })
-  while (!(await group.isVisible())) await page.getByRole('button', { name: 'Weiter', exact: true }).click()
-}
-
-/** Answers the first four questions and stays at the last of them. */
-async function answer(page: Page) {
-  await page.getByRole('slider', { name: 'Wie wohl fühlst du dich hier?' }).press('End')
-  await goTo(page, 'Wie empfindest du die Temperatur gerade?')
-  await page.getByRole('radio', { name: 'heiss', exact: true }).check()
-  await goTo(page, 'Was beeinflusst das?')
-  await page.getByRole('checkbox', { name: 'Schatten' }).check()
-  await goTo(page, 'Was machst du hier?')
-  await page.getByRole('radio', { name: 'Etwas anderes' }).check()
-  await page.getByRole('textbox', { name: 'Bitte angeben' }).fill('Zmittag ässe')
-}
-
-/** Goes past the questions that are left and sends the answers. */
-async function send(page: Page) {
-  const button = page.getByRole('button', { name: 'Absenden' })
-  while (!(await button.isVisible())) await page.getByRole('button', { name: 'Weiter', exact: true }).click()
-  await button.click()
-}
-
-async function accessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
-}
+import { accessible, answer, goTo, markSpot, open, send, SURVEY } from './survey'
 
 test('a person marks a spot, answers, and takes the answer back', async ({ page }) => {
   await page.goto(SURVEY)
@@ -196,7 +151,7 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
-  expect(first).toHaveLength(10)
+  expect(first).toHaveLength(11)
   expect(await questions(page, 'Next')).toEqual(first)
 })
 
@@ -239,33 +194,6 @@ test('[A16] a slider shows no handle until one taps it, and follows the finger',
   await page.mouse.up()
   await expect(slider).toHaveValue('75')
   await expect.poll(async () => Math.round((await middle()) - (box.x + 38 + 15 * step))).toBe(0)
-})
-
-test('statements of a question block come one by one and keep their answers', async ({ page }) => {
-  await open(page)
-  await markSpot(page)
-  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
-  await answer(page)
-  await goTo(page, 'Wie klingt es hier?')
-  const statement = page.getByRole('group', { name: /^Die Geräusche sind/ })
-  const given: Record<string, string> = {}
-  for (const step of ['wenig', 'sehr', 'Weiss nicht']) {
-    await expect(statement).toHaveCount(1)
-    await accessible(page)
-    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
-    await page.getByRole('radio', { name: step, exact: true }).check()
-    given[(await statement.locator('legend').textContent()) ?? ''] = step
-    await page.getByRole('button', { name: 'Weiter', exact: true }).click()
-  }
-  expect(Object.keys(given)).toHaveLength(3)
-  await page.getByRole('button', { name: 'Zurück' }).click()
-  await expect(page.getByRole('radio', { name: 'Weiss nicht' })).toBeChecked()
-  await send(page)
-  await page.getByRole('button', { name: 'Fertig' }).click()
-  await page.getByRole('button', { name: 'Deine Stelle' }).click()
-  for (const [name, step] of Object.entries(given)) {
-    await expect(page.getByText(`${name}: ${step}`)).toBeVisible()
-  }
 })
 
 test('unsaved answers are not thrown away without asking', async ({ page }) => {

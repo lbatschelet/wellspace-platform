@@ -1762,6 +1762,58 @@ export interface components {
        */
       slots: (components['schemas']['FixedSlot'] | components['schemas']['PoolSlot'])[]
     }
+    /**
+     * RankingQuestion
+     * @description Put the first few of a list of options in order.
+     */
+    RankingQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Options
+       * @default []
+       */
+      options: components['schemas']['Option'][]
+      /**
+       * Places
+       * @default 3
+       */
+      places: number
+      /**
+       * Random
+       * @default false
+       */
+      random: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ranking'
+    }
     /** RemoveIn */
     RemoveIn: {
       /** Reason */
@@ -2137,6 +2189,7 @@ export interface components {
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
+        | components['schemas']['RankingQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2190,6 +2243,7 @@ export interface components {
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
         | components['schemas']['InfluenceQuestion']
+        | components['schemas']['RankingQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2337,6 +2391,15 @@ export interface components {
           [key: string]: string
         }
         questionOf: {
+          [key: string]: string
+        }
+        rankingHint: {
+          [key: string]: string
+        }
+        rankingMissing: {
+          [key: string]: string
+        }
+        rankingPlace: {
           [key: string]: string
         }
         refused: {
