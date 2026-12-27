@@ -195,7 +195,7 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
-  expect(first).toHaveLength(7)
+  expect(first).toHaveLength(10)
   expect(await questions(page, 'Next')).toEqual(first)
 })
 
@@ -238,6 +238,33 @@ test('[A16] a slider shows no handle until one taps it, and follows the finger',
   await page.mouse.up()
   await expect(slider).toHaveValue('75')
   await expect.poll(async () => Math.round((await middle()) - (box.x + 38 + 15 * step))).toBe(0)
+})
+
+test('statements of a question block come one by one and keep their answers', async ({ page }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await goTo(page, 'Wie klingt es hier?')
+  const statement = page.getByRole('group', { name: /^Die Geräusche sind/ })
+  const given: Record<string, string> = {}
+  for (const step of ['wenig', 'sehr', 'Weiss nicht']) {
+    await expect(statement).toHaveCount(1)
+    await accessible(page)
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+    await page.getByRole('radio', { name: step, exact: true }).check()
+    given[(await statement.locator('legend').textContent()) ?? ''] = step
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click()
+  }
+  expect(Object.keys(given)).toHaveLength(3)
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  await expect(page.getByRole('radio', { name: 'Weiss nicht' })).toBeChecked()
+  await send(page)
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await page.getByRole('button', { name: 'Deine Stelle' }).click()
+  for (const [name, step] of Object.entries(given)) {
+    await expect(page.getByText(`${name}: ${step}`)).toBeVisible()
+  }
 })
 
 test('unsaved answers are not thrown away without asking', async ({ page }) => {

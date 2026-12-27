@@ -10,3 +10,25 @@ def test_every_slider_has_21_steps() -> None:
     sliders = [question for question in questions if question["type"] == "slider"]
     assert sliders
     assert {round((one["max"] - one["min"]) / one["step"]) + 1 for one in sliders} == {21}
+
+
+def test_every_list_offers_what_it_should() -> None:
+    questions = demo_survey.document(uuid4()).model_dump()["questions"]
+    offered = {
+        (question["key"], name): " ".join(entry["key"] for entry in question[name])
+        for question in questions
+        for name in ("options", "statements")
+        if name in question
+    }
+    assert offered == {
+        ("heat", "options"): ("very-cold cold cool slightly-cool neutral slightly-warm warm hot very-hot"),
+        ("reasons", "options"): "shade water wind surface",
+        ("activity", "options"): "passing resting meeting",
+        ("sounds", "statements"): "pleasant lively annoying",
+        ("sounds", "options"): "not-at-all slightly moderately very extremely",
+    }
+
+
+def test_statements_come_in_a_random_order() -> None:
+    questions = demo_survey.document(uuid4()).model_dump()["questions"]
+    assert [question["key"] for question in questions if question.get("random")] == ["sounds"]
