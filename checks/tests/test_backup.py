@@ -1,7 +1,9 @@
 """Backup and restore, with a stand-in for docker that works on folders of this computer."""
 
 import os
+import shlex
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -108,6 +110,27 @@ def test_a_backup_that_hangs_ends_and_says_so(stage: Stage) -> None:
     assert ended.returncode != 0
     assert f"The backup failed. Nothing was saved to {stage.backups}/monday." in ended.stderr
     assert list(stage.backups.iterdir()) == []
+
+
+def test_the_nightly_backup_keeps_thirty_days_and_nothing_of_others(stage: Stage) -> None:
+    (stage.folder / "scripts").symlink_to(SCRIPTS)
+    for name, days in {"nightly-old": 31, "nightly-recent": 28, "by-hand": 31}.items():
+        (stage.backups / name).mkdir()
+        then = time.time() - days * 24 * 3600
+        os.utime(stage.backups / name, (then, then))
+    unit = (SCRIPTS.parent / "deploy/wellspace-backup.service").read_text()
+    environment = {
+        **os.environ,
+        "PATH": f"{stage.folder / 'tools'}:{os.environ['PATH']}",
+        "STAGE": str(stage.folder),
+    }
+    for line in unit.splitlines():
+        if line.startswith("ExecStart"):
+            command = shlex.split(line.partition("=")[2].replace("%%", "%"))
+            subprocess.run(command, cwd=stage.folder, env=environment, check=True)
+    kept = {folder.name for folder in stage.backups.iterdir()}
+    assert kept == {"nightly-recent", "by-hand", time.strftime("nightly-%Y-%m-%d")}
+    assert files(stage.backups / time.strftime("nightly-%Y-%m-%d") / "files") == files(stage.data)
 
 
 def test_every_backup_stands_alone(stage: Stage) -> None:

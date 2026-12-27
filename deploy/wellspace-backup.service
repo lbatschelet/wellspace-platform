@@ -1,0 +1,11 @@
+# Copies everything every night, and deletes copies after 30 days. See docs/running.md.
+[Unit]
+Description=Wellspace: the nightly backup
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/wellspace
+ExecStart=/bin/sh -c 'exec scripts/backup.sh "backups/nightly-$(date +%%F)"'
+# Only after a backup that worked, so that the last good ones stay if backups begin to fail.
+ExecStartPost=/usr/bin/find backups -mindepth 1 -maxdepth 1 -name 'nightly-*' -mtime +29 -exec rm -rf {} +
