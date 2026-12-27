@@ -26,7 +26,7 @@
 }
 .ws-button[data-kind='danger'] {
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-danger);
 }
 .ws-button[data-kind='quiet'] {
   background: transparent;

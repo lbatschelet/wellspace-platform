@@ -43,6 +43,14 @@ export async function send(page: Page) {
 }
 
 export async function accessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
+  const { violations, incomplete } = await new AxeBuilder({ page }).analyze()
+  // Text in the colour of its ground: the tool only calls that unsure, because it could be on purpose.
+  const unseen = incomplete.map((result) => ({
+    ...result,
+    nodes: result.nodes.filter(({ any }) =>
+      any.some(({ data }) => (data as { messageKey?: string } | null)?.messageKey === 'equalRatio'),
+    ),
+  }))
+  const found = [...violations, ...unseen]
+  expect(found.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
 }

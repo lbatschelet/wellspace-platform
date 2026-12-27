@@ -23,6 +23,7 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
   await page.getByRole('button', { name: 'Deine Stelle' }).click()
   await expect(page.getByText('Zmittag ässe')).toBeVisible()
   await expect(page.getByText('heiss', { exact: true })).toBeVisible()
+  await accessible(page)
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).click()
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).last().click()
   await expect(page.getByText('Deine Antwort ist gelöscht.')).toBeVisible()
