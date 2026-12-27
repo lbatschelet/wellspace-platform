@@ -1,16 +1,15 @@
-import { type Submission, type SurveyDocument, textIn } from '@wellspace/api'
-import { Badge, Card, Empty, Segments, Table } from '@wellspace/design'
-import { describe, typeOf } from '@wellspace/questions'
+import { Card, Empty, Segments } from '@wellspace/design'
+import { typeOf } from '@wellspace/questions'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { PAGE, read, type Shelf } from '../data'
 import { nameOf } from '../editor/document'
-import { formatTime, Page, Pager, useProject } from '../ui/parts'
+import { Page, Pager, useProject } from '../ui/parts'
 import { Actions } from './Actions'
 import { AnswerSearch } from './AnswerSearch'
-import { FileOfAnswer } from './FileOfAnswer'
+import { AnswerTable } from './AnswerTable'
 import { t } from '../words'
 
 const SHELVES: Record<Shelf, string> = {
@@ -21,12 +20,6 @@ const SHELVES: Record<Shelf, string> = {
   set_aside: t('Set aside'),
 }
 const SHELF_OPTIONS = Object.entries(SHELVES).map(([value, label]) => ({ value: value as Shelf, label }))
-const APPROVAL = {
-  waiting: { kind: 'neutral', label: t('Waiting') },
-  approved: { kind: 'success', label: t('Approved') },
-  rejected: { kind: 'warning', label: t('Rejected') },
-} as const
-const STATES = { answered: t('Answered'), skipped: t('Not answered'), untouched: t('Not touched') }
 
 export function AnswersPage() {
   const project = useProject()
@@ -117,97 +110,5 @@ function NoAnswers({ searched }: { searched: boolean }) {
     <Empty title={t('Nothing found')}>{t('No answer contains all these words.')}</Empty>
   ) : (
     <Empty title={t('No answers here')}>{t('They appear as soon as someone has sent one.')}</Empty>
-  )
-}
-
-interface AnswerTableProps {
-  items: Submission[]
-  survey: SurveyDocument
-  chosen: ReadonlySet<string>
-  onChoose: (chosen: ReadonlySet<string>) => void
-}
-
-function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProps) {
-  const all = items.every((item) => chosen.has(item.id))
-  return (
-    <Table label={t('Answers')}>
-      <thead>
-        <tr>
-          <th>
-            <input
-              type="checkbox"
-              aria-label={t('Choose all on this page')}
-              checked={all}
-              onChange={() => {
-                onChoose(new Set(all ? [] : items.map((item) => item.id)))
-              }}
-            />
-          </th>
-          <th>{t('Time')}</th>
-          <th>{t('Answers')}</th>
-          <th>{t('State')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item) => (
-          <tr key={item.id}>
-            <td>
-              <input
-                type="checkbox"
-                aria-label={t('Choose the answer of {time}', { time: formatTime(item.created_at) })}
-                checked={chosen.has(item.id)}
-                onChange={() => {
-                  const next = new Set(chosen)
-                  if (!next.delete(item.id)) next.add(item.id)
-                  onChoose(next)
-                }}
-              />
-            </td>
-            <td>
-              {formatTime(item.created_at)}
-              {item.station && <small> · {item.station}</small>}
-            </td>
-            <td>
-              <AnswerList item={item} survey={survey} />
-            </td>
-            <td>
-              <Badge kind={APPROVAL[item.approval].kind}>{APPROVAL[item.approval].label}</Badge>
-              {item.set_aside && <p>{t('Set aside: {reason}', { reason: item.set_aside })}</p>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )
-}
-
-function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument }) {
-  const say = (text: Record<string, string>) => textIn(text, survey.default_language, survey.default_language)
-  return (
-    <dl className="answers">
-      {item.answers.map((answer) => {
-        const question = survey.questions.find((entry) => entry.key === answer.question)
-        const given = question && answer.state === 'answered'
-        return (
-          <div key={answer.question}>
-            <dt>{question ? say(question.label) : answer.question}</dt>
-            <dd>
-              {given ? (
-                describe(question, answer.value, say, { photo: t('Photo'), voice: t('Voice memo') })
-              ) : (
-                <i>{STATES[answer.state]}</i>
-              )}
-            </dd>
-            {item.files
-              .filter((file) => file.question === answer.question)
-              .map((file) => (
-                <dd key={file.id}>
-                  <FileOfAnswer file={file} />
-                </dd>
-              ))}
-          </div>
-        )
-      })}
-    </dl>
   )
 }

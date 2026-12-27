@@ -7,26 +7,27 @@ import { ErrorNotice } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { t } from '../words'
 import { ReasonDialog } from './ReasonDialog'
-
-const SUBMISSIONS = '/api/studio/projects/{project}/surveys/{survey}/submissions'
+import { SUBMISSIONS, useDecision } from './useDecision'
 
 interface ActionsProps {
   project: string
   survey: string
   chosen: string[]
-  onDone: () => void
+  /** Says how many answers it was about. */
+  onDone: (count: number) => void
 }
 
 /** What an owner can do with the chosen answers. */
 export function Actions({ project, survey, chosen: submissions, onDone }: ActionsProps) {
   const [asking, setAsking] = useState(false)
   const params = { path: { project, survey } }
-  const options = { refresh: ['project', project], onDone }
-  const decide = useAction(
-    (approval: 'approved' | 'rejected') =>
-      unwrap(api.POST(`${SUBMISSIONS}/approval`, { params, body: { submissions, approval } })),
-    options,
-  )
+  const options = {
+    refresh: ['project', project],
+    onDone: () => {
+      onDone(submissions.length)
+    },
+  }
+  const decide = useDecision(project, survey, onDone)
   const setAside = useAction(
     (reason: string) =>
       unwrap(api.POST(`${SUBMISSIONS}/set-aside`, { params, body: { submissions, reason } })),
@@ -46,7 +47,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
           size="small"
           disabled={none}
           onClick={() => {
-            decide.run('approved')
+            decide.run({ submissions, approval: 'approved' })
           }}
         >
           {t('Approve')}
@@ -55,7 +56,7 @@ export function Actions({ project, survey, chosen: submissions, onDone }: Action
           size="small"
           disabled={none}
           onClick={() => {
-            decide.run('rejected')
+            decide.run({ submissions, approval: 'rejected' })
           }}
         >
           {t('Reject')}
