@@ -1,0 +1,16 @@
+# Proposes newer versions of what we build on, once a month.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    # A new main version needs somebody who reads what it changes.
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: python, update-types: ["version-update:semver-minor"] }
+    groups: { images: { patterns: ["*"] } }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+    groups: { images: { patterns: ["*"] } }

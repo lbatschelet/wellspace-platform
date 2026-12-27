@@ -23,6 +23,7 @@ case "$*" in
     [ -e "$STAGE/interrupt" ] && { /bin/sleep 5 & kill -9 $PPID; }
     [ ! -e "$STAGE/offline" ] && cat name > "$STAGE/images/wellspace-server" ;;
   "image inspect"*) [ -e "$STAGE/images/$3" ] ;;
+  "pull"*) [ ! -e "$STAGE/no-images" ] && touch "$STAGE/images/${!#}" ;;
   "tag"*) [ "${2%%:*}" = wellspace-worker ] || cp "$STAGE/images/$2" "$STAGE/images/$3" ;;
 esac
 """
@@ -184,6 +185,21 @@ def test_a_failed_build_is_tried_again(stage: Stage) -> None:
     assert stage.runs(good, "good")
 
 
+def test_images_of_others_are_fetched_before_anything_stops(stage: Stage) -> None:
+    good = stage.release("good")
+    stage.happens("no-images")
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    assert "wellspace-server:" in stage.calls, "it went back"
+    stage.passes("no-images")
+    assert stage.update() == 0
+    assert stage.runs(good, "good")
+    assert stage.calls.index("pull --quiet postgres:17-alpine") < stage.calls.index("compose up")
+    stage.release("better")
+    assert stage.update() == 0
+    assert "pull" not in stage.calls, "it is there already"
+
+
 def test_an_interrupted_update_is_finished_the_next_time(stage: Stage) -> None:
     good = stage.release("good")
     stage.happens("interrupt")
@@ -208,6 +224,15 @@ def test_after_an_interruption_the_old_images_are_still_there_to_go_back_to(stag
 def test_a_release_that_was_not_tested_is_refused(stage: Stage) -> None:
     stage.release("untested")
     stage.git("branch", "--force", "tested", stage.first)
+    assert stage.update() == 1
+    assert stage.runs(stage.first, "first")
+    assert stage.calls == ""
+
+
+def test_a_release_that_is_not_on_main_is_refused(stage: Stage) -> None:
+    """Main cannot be changed without its checks. The branch `tested` has no such protection."""
+    stage.git("switch", "--quiet", "--create", "elsewhere")
+    stage.release("smuggled")
     assert stage.update() == 1
     assert stage.runs(stage.first, "first")
     assert stage.calls == ""

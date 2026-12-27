@@ -3,7 +3,7 @@
 # not come up.
 #   scripts/update.sh
 # Only releases on the branch `tested` count: GitHub moves it to a version on `main` once all its checks are
-# green. The version that runs is the one in state/public/version, not the one checked out: an update may have
+# green. They must be on `main` too, which nobody can change without these checks. The version that runs is the one in state/public/version, not the one checked out: an update may have
 # been interrupted.
 # The database is never set back, because that would lose the answers given since.
 set -euo pipefail
@@ -31,11 +31,21 @@ wanted() {
   python3 -I scripts/choose_release.py "$follows" <<< "$releases"
 }
 
+on() { git merge-base --is-ancestor "$new" "origin/$1"; }
+
 # Keeps the images of the version that runs. Those kept before an interrupted update stay as they are.
 keep() {
   local name
   for name in $(names); do
     docker image inspect "$name:$1" > /dev/null 2>&1 || docker tag "$name" "$name:$1"
+  done
+}
+
+# Images of others, before anything stops: without them, nothing is replaced.
+fetch() {
+  local name
+  for name in $(docker compose config --images | grep -v '^wellspace-' | sort -u); do
+    docker image inspect "$name" > /dev/null 2>&1 || docker pull --quiet "$name" > /dev/null || return 1
   done
 }
 
@@ -82,9 +92,10 @@ main() {
   tag=$(wanted)
   if [ -z "$tag" ]; then exit 0; fi
   # Without a plus before the tag: git then refuses one that was moved to another version later.
-  git fetch --quiet origin +refs/heads/tested:refs/remotes/origin/tested "refs/tags/$tag:refs/tags/$tag"
+  git fetch --quiet origin "+refs/heads/main:refs/remotes/origin/main" \
+    "+refs/heads/tested:refs/remotes/origin/tested" "refs/tags/$tag:refs/tags/$tag"
   new=$(git rev-parse "$tag^{commit}") old=$(cat "$VERSION")
-  if ! git merge-base --is-ancestor "$new" origin/tested; then
+  if ! on tested || ! on main; then
     echo "$tag has not passed all checks on main. Nothing was installed." >&2
     exit 1
   fi
@@ -95,7 +106,7 @@ main() {
   scripts/backup.sh "backups/before-${new:0:12}"
   keep "$old"
   # Every image is built once: several services share one, and building it twice at a time fails.
-  if ! { git checkout --quiet --detach "$new" && docker compose build server worker-models; }; then
+  if ! { git checkout --quiet --detach "$new" && docker compose build server worker-models && fetch; }; then
     echo "$tag could not be built. The next update tries again." >&2
     go_back "$old" "$new"
   fi

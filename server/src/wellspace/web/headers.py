@@ -38,4 +38,7 @@ class SecurityHeaders:
         response = self.get_response(request)
         response.setdefault("Content-Security-Policy", POLICY)
         response.setdefault("Permissions-Policy", _devices(request.path))
+        if request.path.startswith("/api/studio/"):
+            # On a shared computer, nothing of a study stays behind in the browser.
+            response.setdefault("Cache-Control", "no-store")
         return response

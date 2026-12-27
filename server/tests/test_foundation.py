@@ -13,6 +13,12 @@ def test_health_and_protective_headers(client: Client) -> None:
     assert reply["X-Content-Type-Options"] == "nosniff"
 
 
+@pytest.mark.django_db
+def test_browsers_keep_nothing_that_the_studio_reads(client: Client) -> None:
+    assert client.get("/api/studio/session")["Cache-Control"] == "no-store"
+    assert "Cache-Control" not in client.get("/health")
+
+
 @pytest.fixture
 def built_pages() -> None:
     for app in ("survey", "studio"):

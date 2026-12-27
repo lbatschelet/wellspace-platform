@@ -1,11 +1,12 @@
 """The second lock: the database itself keeps projects apart, even from code that forgets to ask."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from django.apps import apps
+from django.core.management import call_command
 from django.db import ProgrammingError, connection, transaction
 from django.http import HttpResponse
 from django.test import Client, RequestFactory
@@ -13,7 +14,7 @@ from django.test import Client, RequestFactory
 from tests.world import INSIDE, Visit, World
 from wellspace.answers.models import Answer, SetAside, Submission
 from wellspace.answers.models import Visit as VisitRow
-from wellspace.common.lock import OneProjectPerRequest
+from wellspace.common.lock import SERVER, OneProjectPerRequest
 from wellspace.files.models import File
 from wellspace.places.models import Place, PlaceVersion
 from wellspace.projects import contract as projects
@@ -164,3 +165,47 @@ def test_the_next_request_starts_closed(two: World) -> None:
     in_request(lambda: projects.access(two.owner, two.project.id))
     assert not any(in_request(counts))
     assert all(counts()), "outside of requests, housekeeping sees everything"
+
+
+@pytest.fixture
+def as_server(two: World) -> Iterator[World]:
+    """Signed in to the database as the application on a real server."""
+    for _start in range(2):
+        call_command("admit_server")
+    with connection.cursor() as cursor:
+        cursor.execute("SET SESSION AUTHORIZATION wellspace_server")
+        yield two
+        cursor.execute("RESET SESSION AUTHORIZATION")
+
+
+@pytest.mark.promise("B2")
+def test_the_application_answers_requests_without_owning_the_database(as_server: World) -> None:
+    seen = in_request(lambda: (projects.access(as_server.owner, as_server.project.id), counts())[1])
+    assert all(seen)
+    assert not any(counts()), "outside of requests, it does not see all projects either"
+
+
+@pytest.mark.promise("B2")
+@pytest.mark.parametrize(
+    "trick",
+    [
+        "SET ROLE wellspace",
+        "ALTER TABLE surveys_survey DISABLE ROW LEVEL SECURITY",
+        "COPY answers_answer TO PROGRAM 'cat'",
+    ],
+)
+def test_tricking_the_application_does_not_open_the_database(as_server: World, trick: str) -> None:
+    with pytest.raises(ProgrammingError), transaction.atomic(), connection.cursor() as cursor:
+        cursor.execute(trick)
+
+
+@pytest.mark.promise("B2")
+def test_the_application_signs_in_with_a_password_of_its_own(as_server: World) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("RESET SESSION AUTHORIZATION")
+        cursor.execute(
+            "SELECT rolsuper, rolbypassrls, rolpassword FROM pg_authid WHERE rolname = %s", [SERVER]
+        )
+        is_all_powerful, sees_everything, password = cursor.fetchone()
+    assert (is_all_powerful, sees_everything) == (False, False)
+    assert password.startswith("SCRAM-SHA-256$")
