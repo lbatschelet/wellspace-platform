@@ -70,8 +70,9 @@ def check_model(upload: UploadedFile[bytes] | None) -> str:
     if upload is None or upload.size is None:
         raise refuse("model_missing", "Choose a model file.", "file")
     if upload.size > settings.MAX_MODEL_BYTES:
+        most = settings.MAX_MODEL_BYTES // 1_000_000
         raise refuse(
-            "model_too_large", "The model is larger than 30 MB. Export it with fewer details.", "file"
+            "model_too_large", f"The model is larger than {most} MB. Export it with fewer details.", "file"
         )
     digest, first = hashlib.sha256(), b""
     for chunk in upload.chunks():

@@ -142,6 +142,26 @@ it('lists who did what, page by page', async () => {
   expect(await screen.findByRole('cell', { name: 'from 0' })).toBeVisible()
 })
 
+it('tells why and how often something was done', async () => {
+  const change = { at: NOON, person: 'Ada', subject: 'hitze' }
+  openStudio('/projects/p1/changes', {
+    'GET /changes': () => ({
+      total: 3,
+      items: [
+        { ...change, action: 'answers.set_aside', details: { answers: ['a1', 'a2'], reason: 'Test' } },
+        { ...change, action: 'survey.published', details: { version: 4, reason: 7 } },
+        { ...change, action: 'survey.closed', details: {} },
+      ],
+    }),
+  })
+  expect(await screen.findByText('2 answers · Test')).toBeVisible()
+  expect(screen.getByText('Version 4')).toBeVisible()
+  const closed = around(screen.getByRole('cell', { name: 'Survey closed' }), 'tr')
+  const cell = closed.getByRole('cell', { name: 'hitze' })
+  expect(cell).toHaveTextContent(/^hitze$/)
+  expect(cell.children).toHaveLength(0)
+})
+
 it('creates a survey with an address of its own', async () => {
   const { user, changes } = openStudio('/projects/p1', {
     'POST /projects/p1/surveys': () => SURVEY,
