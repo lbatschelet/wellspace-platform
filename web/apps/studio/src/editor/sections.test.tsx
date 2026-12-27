@@ -151,6 +151,13 @@ it('shows a photo question as participants see it', async () => {
   expect(screen.getByText(/Please show no faces and write no names/)).toBeVisible()
 })
 
+it('shows what follows once somebody has pointed at a spot, without a map', async () => {
+  const spots = QUESTION_TYPES.spots.create('hot', { de: 'Wo ist es heiss?' })
+  await part('Questionnaires', withQuestion(newSurvey('Hitze'), spots))
+  fireEvent.click(screen.getByRole('button', { name: 'Point at a spot on the map' }))
+  expect(await screen.findByRole('textbox', { name: 'Spot 1: Why this spot?' })).toBeVisible()
+})
+
 it('shows every statement of a question block, as participants see them one by one', async () => {
   const option = (key: string) => ({ key, label: { de: key }, retired: false })
   const block = {

@@ -30,21 +30,20 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'block', 'choice', 'influence', 'ranking', 'text', 'photo', 'voice'] as const)(
-  '[W4] a new %s has nothing answered',
-  (type) => {
-    const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
-    expect(question).toMatchObject({
-      type,
-      key: 'new',
-      label: { de: 'Neu' },
-      help: {},
-      about_person: false,
-      retired: false,
-    })
-    expect(typeOf(question).finish(typeOf(question).begin(question), question)).toMatchObject({ value: null })
-  },
-)
+const TYPES = Object.keys(QUESTION_TYPES) as Question['type'][]
+
+it.each(TYPES)('[W4] a new %s has nothing answered', (type) => {
+  const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
+  expect(question).toMatchObject({
+    type,
+    key: 'new',
+    label: { de: 'Neu' },
+    help: {},
+    about_person: false,
+    retired: false,
+  })
+  expect(typeOf(question).finish(typeOf(question).begin(question), question)).toMatchObject({ value: null })
+})
 
 it('[W4] a new slider goes from 0 to 100 in 21 steps', () => {
   const question = edit('slider')
@@ -130,6 +129,16 @@ it('[W4] edits a ranking', async () => {
   number('Places to give away', 2)
   await userEvent.click(screen.getByRole('switch', { name: 'Show the options in a random order' }))
   expect(question()).toMatchObject({ options: [{ key: 'schatten' }], places: 2, random: false })
+})
+
+it('[W4] edits a question about spots', async () => {
+  const question = edit('spots')
+  expect(question()).toMatchObject({ most: 3, reasons: true, max_length: 500 })
+  number('Spots at most', 1)
+  number('Longest text, in characters', 200)
+  await userEvent.click(screen.getByRole('switch', { name: 'Ask why, for every spot' }))
+  expect(question()).toMatchObject({ most: 1, reasons: false, max_length: 200 })
+  expect(screen.queryByRole('spinbutton', { name: 'Longest text, in characters' })).toBeNull()
 })
 
 it('[W4] renames, switches off and removes options', async () => {

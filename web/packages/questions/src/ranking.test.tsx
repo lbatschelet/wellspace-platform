@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { WORDS } from '../../../tests/question-words'
+import { noMap, WORDS } from '../../../tests/question-words'
 import { describe, QuestionField, typeOf } from '.'
 
 const option = (key: string, name: string, retired = false) => ({ key, label: { de: name }, retired })
@@ -35,6 +35,7 @@ function show(asked: QuestionOf<'ranking'>) {
         {...{ question: asked, value, say }}
         onChange={setValue}
         words={WORDS}
+        pointAt={noMap}
         required={false}
         requiredLabel="nötig"
       />

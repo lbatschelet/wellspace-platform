@@ -8,6 +8,7 @@ import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
 import { RankingEditor } from '../ranking/editor'
 import { ScaleEditor } from '../scale/ScaleEditor'
+import { SpotsEditor } from '../spots/editor'
 import { TextEditor } from '../text/editor'
 import { VoiceEditor } from '../voice/editor'
 import type { EditorProps } from './types'
@@ -81,6 +82,12 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     options: [],
     places: 3,
     random: true,
+  }),
+  spots: info(t('Spots on the map'), t('Point at spots in the 3D place, and say why'), SpotsEditor, {
+    type: 'spots',
+    most: 3,
+    reasons: true,
+    max_length: 500,
   }),
   text: info(t('Text'), t('An open answer'), TextEditor, { type: 'text', rows: 3, max_length: 1000 }),
   photo: info(t('Photo'), t('A photo, or words instead'), PhotoEditor, { type: 'photo', max_length: 1000 }),

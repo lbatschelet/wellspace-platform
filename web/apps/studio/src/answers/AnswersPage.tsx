@@ -187,7 +187,11 @@ function AnswerList({ item, survey }: { item: Submission; survey: SurveyDocument
             <dt>{question ? say(question.label) : answer.question}</dt>
             <dd>
               {given ? (
-                describe(question, answer.value, say, { photo: t('Photo'), voice: t('Voice memo') })
+                describe(question, answer.value, say, {
+                  photo: t('Photo'),
+                  spotsName: t('Spot {n}'),
+                  voice: t('Voice memo'),
+                })
               ) : (
                 <i>{STATES[answer.state]}</i>
               )}

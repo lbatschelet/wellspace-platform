@@ -8,6 +8,9 @@ export const GERMAN = {
   Add: 'Hinzufügen',
   'Allow several answers': 'Mehrere Antworten erlauben',
   'An open answer': 'Eine offene Antwort',
+  'Ask for one clear thing, such as the hottest spot. The reason tells you more than the spot alone.':
+    'Frag nach einer klaren Sache, etwa der heissesten Stelle. Der Grund sagt mehr als die Stelle allein.',
+  'Ask why, for every spot': 'Bei jeder Stelle nach dem Grund fragen',
   'Height in lines': 'Höhe in Zeilen',
   'Highest value': 'Höchster Wert',
   'Each one is shown on a screen of its own, with the scale below it.':
@@ -39,6 +42,7 @@ export const GERMAN = {
   Options: 'Antwortmöglichkeiten',
   Photo: 'Foto',
   'Places to give away': 'Plätze zu vergeben',
+  'Point at spots in the 3D place, and say why': 'Stellen im 3D-Ort zeigen und sagen, warum',
   'Putting many things in order is hard, above all on a phone. Offer about six at most.':
     'Vieles zu ordnen ist schwierig, vor allem auf dem Handy. Biete höchstens etwa sechs an.',
   'Question block': 'Frageblock',
@@ -51,6 +55,8 @@ export const GERMAN = {
   'Show the options in a random order': 'Antwortmöglichkeiten in zufälliger Reihenfolge zeigen',
   'Show the statements in a random order': 'Aussagen in zufälliger Reihenfolge zeigen',
   Slider: 'Schieberegler',
+  'Spots at most': 'Höchstens so viele Stellen',
+  'Spots on the map': 'Stellen auf der Karte',
   'Statement {n} ({language})': 'Aussage {n} ({language})',
   Statements: 'Aussagen',
   Step: 'Schritt',

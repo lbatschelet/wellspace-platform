@@ -26,6 +26,12 @@ const WORDS = {
   rankingHint: t('Tap {n} answers one after the other, place 1 first. Tap again to take one back.'),
   rankingPlace: t('Place {n}'),
   sliderHint: t('Tap the scale'),
+  spotsAnother: t('Point at another spot'),
+  spotsMost: t('You can point at up to {n} spots.'),
+  spotsName: t('Spot {n}'),
+  spotsPoint: t('Point at a spot on the map'),
+  spotsRemove: t('Remove spot {n}'),
+  spotsWhy: t('Why this spot?'),
   voice: t('Voice memo'),
   voiceDenied: t('The microphone is blocked. Allow it in the browser, or write instead.'),
   voiceFailed: t('The recording did not work. Please try again, or write instead.'),
@@ -36,6 +42,9 @@ const WORDS = {
   voiceStop: t('Stop recording'),
   voiceWords: t('Write something, also without a recording'),
 }
+
+/** There is no map here. What follows is shown as if somebody had pointed at a spot. */
+const pretend = () => Promise.resolve({ e: 2_600_000, n: 1_200_000, h: 0 })
 
 interface AskedProps {
   question: Question
@@ -54,6 +63,7 @@ function Asked({ question, required, writing }: AskedProps) {
       onChange={setValue}
       say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
       words={WORDS}
+      pointAt={pretend}
     />
   ))
 }
