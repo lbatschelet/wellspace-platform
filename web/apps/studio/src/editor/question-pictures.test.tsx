@@ -17,7 +17,7 @@ it('[W4] adds pictures to a question, describes them, and shows them as particip
   const question = QUESTION_TYPES.pictures.create('view', { de: 'Wo?' })
   let current = { ...SURVEY, document: withQuestion(newSurvey('Hitze'), question) }
   let sent = 0
-  const { user } = openStudio('/projects/p1/surveys/s1', {
+  const { user } = openStudio('/projects/p1/surveys/s1/edit', {
     'GET /surveys/s1': () => current,
     'PUT /draft': ({ body }) =>
       (current = { ...current, ...(body as object), revision: current.revision + 1 }),
