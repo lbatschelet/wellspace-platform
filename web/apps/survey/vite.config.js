@@ -7,5 +7,5 @@ export default defineConfig({
   base: '/static/survey/',
   plugins: [react()],
   build: { sourcemap: true },
-  server: { port: 5173, proxy: { '/api': server, '/places': server } },
+  server: { port: 5173, proxy: { '/api': server, '/places': server, '/pictures': server } },
 })

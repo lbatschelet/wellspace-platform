@@ -57,6 +57,8 @@ const GERMAN: Partial<Record<string, string>> = {
   not_the_beginning: 'Der schräge Teil muss der Anfang des Projektnamens sein, aber nicht der ganze Name.',
   outside: 'Die Station liegt ausserhalb des Orts.',
   outside_the_source: 'Die Kartenquelle deckt nicht das ganze Gebiet ab. Wähle eine andere.',
+  no_space_for_picture: 'Im Moment hat es keinen Platz für weitere Bilder.',
+  picture_not_ready: 'Ein Bild ist noch nicht bereit. Warte einen Moment oder wähle es neu.',
   picture_too_large: 'Ein Bild im Modell ist grösser als 8192 mal 8192 Pixel. Verkleinere es.',
   place_missing: 'Wähle einen Ort, dessen Import fertig ist.',
   place_too_large:

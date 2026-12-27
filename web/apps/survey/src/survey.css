@@ -95,6 +95,17 @@ body,
 .prose {
   white-space: pre-line;
 }
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+.logos img {
+  max-width: min(100%, 200px);
+  max-height: 64px;
+  object-fit: contain;
+}
 .summary {
   display: grid;
   gap: var(--space-4);

@@ -25,6 +25,7 @@ export const SURVEY: Survey = {
   languages: ['de', 'en'],
   default_language: 'de',
   info: { de: 'Worum es geht' },
+  logos: [],
   consent: {},
   project: { name: 'wellspace zürich', slanted: 'wellspace', field: '#1f7a5c', on_field: '#ffffff' },
   place: '/places/1/place.json',

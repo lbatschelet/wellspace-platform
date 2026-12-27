@@ -14,6 +14,7 @@ export const A_TO_M = {
     'Zur Person: nur einmal gefragt, bei der ersten Stelle',
   Accounts: 'Konten',
   Actions: 'Aktionen',
+  'Add a logo': 'Logo hinzufügen',
   'Add a passkey': 'Passkey hinzufügen',
   'Add a question': 'Frage hinzufügen',
   'Add a question …': 'Frage hinzufügen …',
@@ -158,6 +159,8 @@ export const A_TO_M = {
     'Gib Leuten ohne Passkey wieder Zugang oder sperre ein Konto.',
   'Link for {name}': 'Link für {name}',
   'Listen to the recording': 'Aufnahme anhören',
+  Logo: 'Logo',
+  Logos: 'Logos',
   Look: 'Aussehen',
   'Lost your passkey? Whoever runs this Wellspace can give you a new link to your account.':
     'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',

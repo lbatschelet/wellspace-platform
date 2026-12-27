@@ -28,6 +28,13 @@ export function InfoDialog({
   return (
     <Dialog title={say(survey.title)} closeLabel={words.close} onClose={onClose} footer={footer}>
       <Prose text={say(survey.info)} links={links} />
+      {survey.logos.length > 0 && (
+        <div className="logos">
+          {survey.logos.map(({ url, name }) => (
+            <img key={url} src={url} alt={say(name)} />
+          ))}
+        </div>
+      )}
     </Dialog>
   )
 }

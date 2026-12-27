@@ -252,3 +252,21 @@ it.each([
   await screen.findByRole('button', { name: words.start })
   expect(screen.queryAllByRole('link', { name: 'https://x.ch' })).toHaveLength(links)
 })
+
+it('[U9] shows the logos below the information, and says whose they are', async () => {
+  const logos = [
+    { url: '/pictures/a', name: { de: 'Universität Bern' } },
+    { url: '/pictures/b', name: { de: 'Stadt Zürich', en: 'City of Zurich' } },
+  ]
+  const { view } = open({ survey: { logos } })
+  await screen.findByRole('button', { name: words.start })
+  expect(screen.getAllByRole('img').map((logo) => logo.getAttribute('src'))).toEqual([
+    '/pictures/a',
+    '/pictures/b',
+  ])
+  expect(screen.getByRole('img', { name: 'Universität Bern' })).toBeVisible()
+  view.unmount()
+  open()
+  await screen.findByRole('button', { name: words.start })
+  expect(document.querySelector('.logos')).toBeNull()
+})

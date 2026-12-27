@@ -2,10 +2,12 @@ import { Card, Field, Select, Switch } from '@wellspace/design'
 import { LocalText } from '@wellspace/questions/editors'
 
 import { LANGUAGES, withLanguage } from './document'
+import { LogosCard } from './LogosCard'
 import type { SectionProps } from './section'
 import { t } from '../words'
 
-export function TextsSection({ survey, onChange, writing }: SectionProps) {
+export function TextsSection(props: SectionProps) {
+  const { survey, onChange, writing } = props
   return (
     <>
       <Card title={t('Texts')}>
@@ -38,6 +40,7 @@ export function TextsSection({ survey, onChange, writing }: SectionProps) {
           }}
         />
       </Card>
+      <LogosCard {...props} />
       <Card title={t('Languages')}>
         {LANGUAGES.map(({ code, name }) => (
           <Switch
