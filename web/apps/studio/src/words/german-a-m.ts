@@ -164,6 +164,7 @@ export const A_TO_M = {
   Main: 'Hauptfragebogen',
   'Make default': 'Als Standard setzen',
   'Map for drawing the area': 'Karte zum Zeichnen des Gebiets',
+  'Map of the place with the spot of this answer': 'Karte des Ortes mit der Stelle dieser Antwort',
   Model: 'Modell',
   'Model X': 'Modell X',
   'Model Y': 'Modell Y',

@@ -337,3 +337,47 @@ button.line-main {
 .row-toggle[aria-expanded='true'] .ws-icon {
   transform: none;
 }
+
+/* Where an answer was given. */
+.answer-popup {
+  position: fixed;
+  z-index: 10;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
+}
+.answer-map {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 320px;
+  margin: 0;
+}
+.answer-map svg,
+.answer-map-empty {
+  width: 100%;
+  aspect-ratio: 320 / 220;
+  border-radius: var(--radius-s);
+  background: var(--surface-sunken);
+}
+.answer-map figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: var(--size-s);
+  font-variant-numeric: tabular-nums;
+}
+.answer-area {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.answer-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+/* The map is only there to recognise the place. */
+.answer-map g {
+  opacity: 0.6;
+}

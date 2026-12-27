@@ -14,6 +14,8 @@ export interface Window {
 
 const ORIGIN: Corner = [2_420_000, 1_350_000]
 const TILE_PX = 256
+/** How much of a fitted window its corners may take up. The rest shows what is around. */
+const FILLED = 0.85
 /** Metres per pixel, by the number the service gives each zoom level. */
 export const RESOLUTIONS = [
   { zoom: 15, metres: 500 },
@@ -79,6 +81,18 @@ export function tilesFor(window: Window, size: Size): Tile[] {
       ...toPixel(window, size, corner),
     }
   })
+}
+
+/** The closest window that shows all of these corners. */
+export function fit(corners: readonly Corner[], size: Size): Window {
+  const [es, ns] = [corners.map(([e]) => e), corners.map(([, n]) => n)]
+  const [west, east] = [Math.min(...es), Math.max(...es)]
+  const [south, north] = [Math.min(...ns), Math.max(...ns)]
+  const level = RESOLUTIONS.findLastIndex(
+    ({ metres }) =>
+      (east - west) / metres <= size.width * FILLED && (north - south) / metres <= size.height * FILLED,
+  )
+  return { e: (west + east) / 2, n: (south + north) / 2, level }
 }
 
 /** Square metres. */

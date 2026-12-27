@@ -9,7 +9,7 @@ import { answers, AS_REVIEWER, openStudio, refusal } from '../../../tests/studio
 const button = (name: string) => screen.getByRole('button', { name })
 
 it('[V8] approves or rejects a single answer in its line', async () => {
-  const { user, changes } = openStudio(PAGE, {
+  const { user, changes, asked } = openStudio(PAGE, {
     ...survey,
     'GET /submissions': () =>
       answers([
@@ -20,16 +20,19 @@ it('[V8] approves or rejects a single answer in its line', async () => {
   })
   const buttons = (name: RegExp) => screen.queryAllByRole('button', { name })
   await row('Approved')
-  expect(buttons(/^Approve the answer of/)).toHaveLength(2)
-  await user.click(nth(buttons(/^Approve the answer of/), 1))
+  expect(buttons(/^Approve the answer of \d.*2027/)).toHaveLength(2)
+  await user.click(nth(buttons(/^Approve the answer of \d.*2027/), 1))
   await waitFor(() => {
-    expect(nth(buttons(/^Reject the answer of/), 0)).toBeEnabled()
+    expect(nth(buttons(/^Reject the answer of \d.*2027/), 0)).toBeEnabled()
   })
-  await user.click(nth(buttons(/^Reject the answer of/), 0))
-  expect(changes().map(([, body]) => body)).toEqual([
-    { submissions: ['a1'], approval: 'approved' },
-    { submissions: ['a0'], approval: 'rejected' },
+  await user.click(nth(buttons(/^Reject the answer of \d.*2027/), 0))
+  const path = 'POST /projects/p1/surveys/s1/submissions/approval'
+  expect(changes()).toEqual([
+    [path, { submissions: ['a1'], approval: 'approved' }],
+    [path, { submissions: ['a0'], approval: 'rejected' }],
   ])
+  // Only this project is read again.
+  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
 })
 
 it('[V8] takes one decision at a time, and says why one was refused', async () => {
@@ -39,10 +42,10 @@ it('[V8] takes one decision at a time, and says why one was refused', async () =
     'GET /submissions': () => answers(many(1)),
     'POST /approval': () => said.promise,
   })
-  const approve = await screen.findByRole('button', { name: /^Approve the answer of/ })
+  const approve = await screen.findByRole('button', { name: /^Approve the answer of \d.*2027/ })
   await user.click(approve)
   expect(approve).toBeDisabled()
-  expect(screen.getByRole('button', { name: /^Reject the answer of/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^Reject the answer of \d.*2027/ })).toBeDisabled()
   said.resolve(refusal('Not now.'))
   expect(await screen.findByText('Not now.')).toBeVisible()
   expect(approve).toBeEnabled()
@@ -50,7 +53,7 @@ it('[V8] takes one decision at a time, and says why one was refused', async () =
 
 it('[V8] approves, rejects, sets aside and puts back only what is chosen', async () => {
   const done = () => null
-  const { user, changes } = openStudio(PAGE, {
+  const { user, changes, asked } = openStudio(PAGE, {
     ...survey,
     'GET /submissions': () => answers(many(3)),
     ...{ 'POST /approval': done, 'POST /set-aside': done, 'POST /take-back': done },
@@ -65,8 +68,10 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
     expect(await screen.findByText(`${count} chosen`)).toBeVisible()
   }
   await user.click(await box(0))
+  expect(await box(0)).toBeChecked()
   await user.click(await box(1))
   await chosen(2)
+  expect(await box(0)).not.toBeChecked()
   await act('Approve')
   await chosen(0)
   await user.click(await box(3))
@@ -79,19 +84,24 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
   await act('Set aside …')
   expect(button('Set them aside')).toBeDisabled()
   await act('Close')
+  expect(screen.queryByLabelText('Reason')).toBeNull()
   await act('Set aside …')
   await user.type(screen.getByLabelText('Reason'), ' Test ')
   await user.click(inFront('Set them aside'))
   await chosen(0)
+  expect(screen.queryByLabelText('Reason')).toBeNull()
   await user.click(await box(1))
   await act('Put back')
   await chosen(0)
-  expect(changes().map(([what, body]) => [String(what).split('/').at(-1), body])).toEqual([
-    ['approval', { submissions: ['a1', 'a2'], approval: 'approved' }],
-    ['approval', { submissions: ['a2'], approval: 'rejected' }],
-    ['set-aside', { submissions: ['a1'], reason: 'Test' }],
-    ['take-back', { submissions: ['a0'] }],
+  const path = 'POST /projects/p1/surveys/s1/submissions'
+  expect(changes()).toEqual([
+    [`${path}/approval`, { submissions: ['a1', 'a2'], approval: 'approved' }],
+    [`${path}/approval`, { submissions: ['a2'], approval: 'rejected' }],
+    [`${path}/set-aside`, { submissions: ['a1'], reason: 'Test' }],
+    [`${path}/take-back`, { submissions: ['a0'] }],
   ])
+  // Only this project is read again.
+  expect(asked.filter(({ path }) => path.endsWith('/session'))).toHaveLength(1)
 })
 
 it('[V3] says why something could not be approved, and keeps the choice', async () => {
@@ -164,6 +174,27 @@ it('[V8] goes one page back when the last one is sorted out', async () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(51)
   })
   expect(asked.at(-1)?.query).toMatchObject({ shelf: 'waiting', offset: '0' })
+})
+
+it.each([
+  ['some are left on it', 'Waiting (103)', 1, '101–103 of 103'],
+  ['its answers stay in the list', 'All (103)', 0, '101–103 of 103'],
+  ['nothing is left on it, and then goes back by one', 'Waiting (103)', 0, '51–100 of 103'],
+])('[V8] stays on a later page if %s', async (_, shelf, box, shown) => {
+  const { user } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': ({ query }) => answers(many(Math.min(50, 103 - Number(query.offset))), 103),
+    'POST /approval': () => null,
+  })
+  await user.click(await screen.findByRole('radio', { name: shelf }))
+  await user.click(await screen.findByRole('button', { name: 'Older' }))
+  await screen.findByText('51–100 of 103')
+  await user.click(button('Older'))
+  await screen.findByText('101–103 of 103')
+  await user.click(nth(screen.getAllByRole('checkbox'), box))
+  await user.click(button('Approve'))
+  expect(await screen.findByText('0 chosen')).toBeVisible()
+  expect(await screen.findByText(shown)).toBeVisible()
 })
 
 it('[V8] searches once somebody has stopped typing', async () => {

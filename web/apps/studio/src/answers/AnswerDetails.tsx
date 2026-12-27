@@ -3,6 +3,7 @@ import { describe } from '@wellspace/questions'
 
 import { t } from '../words'
 import { FileOfAnswer } from './FileOfAnswer'
+import { SpotMap } from './SpotMap'
 
 const STATES = { answered: t('Answered'), skipped: t('Not answered'), untouched: t('Not touched') }
 
@@ -27,6 +28,7 @@ export function AnswerDetails({ item, survey }: { item: Submission; survey: Stud
   return (
     <div className="answer-details">
       <div>
+        <SpotMap item={item} survey={survey} />
         <p className="hint">
           {t('Survey version {n}, answered in {language}', {
             n: item.survey_version,

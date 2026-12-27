@@ -4,7 +4,7 @@ import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { expect, it } from 'vitest'
 
 import { AT_NOON, DOCUMENT, many, PAGE, row, SUBMISSION, survey } from '../../../tests/answers-world'
-import { around } from '../../../tests/in-front'
+import { around, nth } from '../../../tests/in-front'
 import { answers, openStudio, SURVEY } from '../../../tests/studio-world'
 import { withQuestion } from './editor/document'
 
@@ -29,7 +29,7 @@ it('[N13] shows each answer in one line, with a column for each question', async
     },
     { ...SUBMISSION, id: 'a3', set_aside: 'Test', answers: [] },
   ]
-  openStudio(PAGE, {
+  const { user } = openStudio(PAGE, {
     'GET /surveys/s1': () => ({ ...SURVEY, document }),
     'GET /submissions': () => answers(items),
   })
@@ -39,13 +39,25 @@ it('[N13] shows each answer in one line, with a column for each question', async
     '/studio/projects/p1/surveys/s1',
   )
   const words = (of: 'columnheader' | 'cell') => screen.getAllByRole(of).map((cell) => cell.textContent)
-  expect(words('columnheader')).toEqual(['', 'Time', 'State', 'Station', 'Wunsch'])
+  expect(words('columnheader')).toEqual(['', 'Time', 'State', 'Place', 'Station', 'Wunsch'])
   const time = expect.stringMatching(AT_NOON) as string
   expect(words('cell')).toEqual([
-    ...['', time, 'Approved', 'Brunnen', 'Bäume'],
-    ...['', time, 'Rejected', 'gone', '–'],
-    ...['', time, 'Set aside', '', ''],
+    ...['', time, 'Approved', '', 'Brunnen', 'Bäume'],
+    ...['', time, 'Rejected', '', 'gone', '–'],
+    ...['', time, 'Set aside', '', '', ''],
   ])
+  expect(screen.getAllByRole('checkbox', { name: /^Choose the answer of \d.*2027/ })).toHaveLength(3)
+  await user.click(nth(screen.getAllByRole('button', { name: AT_NOON }), 0))
+  const whole = around(screen.getByText('Survey version 1, answered in DE'), 'tr')
+  expect(whole.getByRole('cell')).toHaveAttribute('colspan', '6')
+})
+
+it('leaves out the stations where there are none', async () => {
+  openStudio(PAGE, { ...survey, 'GET /submissions': () => answers([SUBMISSION]) })
+  await row('Bäume')
+  expect(screen.getAllByRole('columnheader')).toHaveLength(5)
+  expect(screen.getAllByRole('cell')).toHaveLength(5)
+  expect(screen.queryByLabelText('Station')).toBeNull()
 })
 
 it('opens a line to show everything, also what is not in the survey any more', async () => {
@@ -64,6 +76,7 @@ it('opens a line to show everything, also what is not in the survey any more', a
   expect(toggle).toHaveAttribute('aria-expanded', 'true')
   const whole = around(screen.getByText('Not answered'), 'tr')
   expect(whole.getByText('gone')).toBeVisible()
+  expect(whole.getByRole('cell')).toHaveAttribute('colspan', '5')
   expect(whole.getByText('Not touched')).toBeVisible()
   expect(whole.getByText('Set aside: Test')).toBeVisible()
   expect(whole.getByText('Survey version 1, answered in DE')).toBeVisible()
@@ -102,6 +115,8 @@ it('[N13] lists the answers of a station or of some days, and the oldest first',
   }
   const station = await screen.findByLabelText('Station')
   await query({})
+  expect(station).toHaveDisplayValue('All stations')
+  expect(asked.at(-1)?.path).toBe('/api/studio/projects/p1/surveys/s1/submissions')
   expect(screen.queryByText(/download ignores/)).toBeNull()
   await user.selectOptions(station, 'Brunnen')
   await query({ station: 'brunnen' })

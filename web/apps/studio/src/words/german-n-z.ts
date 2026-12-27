@@ -128,6 +128,7 @@ export const N_TO_Z = {
   'Set them aside': 'Ausnehmen',
   Settings: 'Einstellungen',
   'Show only missing texts ({count})': 'Nur fehlende Texte zeigen ({count})',
+  'Show where the answer of {time} was given': 'Zeigen, wo die Antwort vom {time} gegeben wurde',
   'Sign in': 'Anmelden',
   'Sign in with a passkey': 'Mit Passkey anmelden',
   'Sign out': 'Abmelden',

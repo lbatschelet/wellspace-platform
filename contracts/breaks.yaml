@@ -2166,6 +2166,15 @@ L11:
   file: server/src/wellspace/places/shade.py
   change: '            if self.grids[cell] > at:'
   to: '            if self.grids[cell] / 2 > at:'
+V10:
+- what: Tells swisstopo which answer somebody looks at
+  file: web/apps/studio/src/answers/SpotMap.tsx
+  change: fit(boundary, SPOT_MAP)
+  to: fit([spot], SPOT_MAP)
+- what: Shows the place of another version
+  file: web/apps/studio/src/answers/SpotMap.tsx
+  change: number === item.survey_version
+  to: number !== item.survey_version
 V9:
 - what: Missing texts are not pointed out
   file: web/apps/studio/src/texts/entries.ts

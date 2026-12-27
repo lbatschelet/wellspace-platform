@@ -6,6 +6,7 @@ import { nameOf } from '../editor/document'
 import { formatTime } from '../ui/parts'
 import { t } from '../words'
 import { AnswerDetails, inWords, sayIn } from './AnswerDetails'
+import { SpotButton } from './SpotButton'
 import type { Decision } from './useDecision'
 
 const APPROVAL = {
@@ -52,6 +53,7 @@ export function AnswerTable(props: AnswerTableProps) {
               {t('Time')}
             </SortHead>
             <th>{t('State')}</th>
+            <th>{t('Place')}</th>
             {document.stations.length > 0 && <th>{t('Station')}</th>}
             {questions.map((question) => (
               <th key={question.key} title={sayIn(document)(question.label)}>
@@ -125,6 +127,9 @@ function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowP
         <td>
           <State {...{ item, time, onDecide, busy }} />
         </td>
+        <td>
+          <SpotButton item={item} survey={survey} />
+        </td>
         {document.stations.length > 0 && <td>{stationName(document, item.station)}</td>}
         {cells.map(({ key, words }) => (
           <td key={key} title={words}>
@@ -134,7 +139,7 @@ function Row({ item, survey, questions, chosen, onChoose, onDecide, busy }: RowP
       </tr>
       {open && (
         <tr className="row-details">
-          <td colSpan={cells.length + 4}>
+          <td colSpan={cells.length + (document.stations.length > 0 ? 5 : 4)}>
             <AnswerDetails item={item} survey={survey} />
           </td>
         </tr>
