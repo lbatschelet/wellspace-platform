@@ -12,8 +12,8 @@ The pull request as a whole:
 
 - Changes of rules are pointed out.
 - The numbers in checks/known.json fall.
-- The version before still works on a database that the new migrations have changed: after a failed update it
-  runs there again.
+- The version on main and the releases that servers run still work on a database that the new migrations have
+  changed: after a failed update they run there again.
 
 Of a commit that merges two branches only the lines count that are in neither of them.
 """
@@ -32,6 +32,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
+import released
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,13 +182,20 @@ class Change:
         """Runs the server's old tests with the old code, on a database with the new migrations."""
         if not any(MIGRATION.fullmatch(name) for name in self.lines):
             return []
-        with old_code(self.base) as old:
+        versions = {self.base: "The version before"}
+        for tag in released.tags(ROOT):
+            versions.setdefault(git("rev-parse", f"{tag}^{{commit}}").strip(), tag)
+        problems = []
+        advice = "Only add now, as `null` or with a `db_default`, and remove once no release uses it any more"
+        for version, name in versions.items():
+            # Anew for each, because old tests may have emptied tables.
             if not all_pass("server", ["--create-db", "--reuse-db", PREPARES], ROOT):
                 return ["The new migrations do not run"]
-            if all_pass("server", ["--reuse-db", "-p", "later_tables"], old):
-                return []
-        advice = "Only add now, as `null` or with a `db_default`, and remove in a later release"
-        return [f"The version before does not work with the new migrations. {advice}"]
+            with old_code(version) as old:
+                add_packages(old / "server")
+                if not all_pass("server", ["--reuse-db", "-p", "later_tables"], old):
+                    problems.append(f"{name} does not work with the new migrations. {advice}")
+        return problems
 
 
 @contextmanager
@@ -200,6 +208,11 @@ def old_code(version: str) -> Iterator[Path]:
             yield old
         finally:
             git("worktree", "remove", "--force", str(old))
+
+
+def add_packages(folder: Path) -> None:
+    """Those that this version runs with. A release may be older than the packages of today."""
+    subprocess.run(["uv", "sync", "--quiet", "--locked"], cwd=folder, check=True)
 
 
 def _exceptions(tools: dict[str, Any]) -> set[tuple[str, str]]:
@@ -223,7 +236,8 @@ def all_pass(part: str, tests: list[str], folder: Path) -> bool:
         return subprocess.run(command, cwd=folder / part, env=environment, check=False).returncode
 
     if part != "web":
-        python = str(ROOT / part / ".venv" / "bin" / "python")
+        own, ours = (root / part / ".venv" / "bin" / "python" for root in (folder, ROOT))
+        python = str(own if own.exists() else ours)
         return run(python, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *tests) == 0
     if run("pnpm", "install", "--prefer-offline", "--frozen-lockfile"):
         sys.exit("The packages of the old code could not be installed")

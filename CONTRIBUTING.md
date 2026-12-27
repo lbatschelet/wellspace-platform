@@ -63,7 +63,8 @@ test's name.
 
 - Published surveys, finished places and saved answers never change. The database refuses it too.
 - A database change is a migration that works while the previous version still runs: add first, remove
-  in a later release. `make pull-request` runs the tests of the previous version on the changed database.
+  once no release uses it any more. `make pull-request` runs old tests on the changed database: those of `main`,
+  of the newest release and of the newest full release. After a failed update, that version runs there again.
 
 ## Pull requests
 

@@ -196,17 +196,25 @@ def test_only_code_or_only_tests_need_no_comparison(
 
 
 @pytest.mark.parametrize(
-    ("migrates", "works", "problem"),
+    ("migrates", "fails", "problems"),
     [
-        (True, True, None),
-        (True, False, "The version before does not work with the new migrations"),
-        (False, False, "The new migrations do not run"),
+        (True, [], []),
+        (True, ["x = 1\n"], ["The version before does not work with the new migrations"]),
+        (True, ["x = 0\n"], ["v0.1.0 does not work with the new migrations"]),
+        (False, [], ["The new migrations do not run"]),
     ],
 )
-def test_the_version_before_has_to_work_with_new_migrations(
-    repository: Write, monkeypatch: pytest.MonkeyPatch, migrates: bool, works: bool, problem: str | None
+def test_main_and_the_releases_have_to_work_with_new_migrations(
+    repository: Write, monkeypatch: pytest.MonkeyPatch, migrates: bool, fails: list[str], problems: list[str]
 ) -> None:
     monkeypatch.setitem(NAMES, "migration", "server/src/wellspace/places/migrations/0003_more.py")
+    # Two releases: one is older, and the other is what stands on main.
+    repository(code="x = 0\n")
+    for command in ("tag v0.1.0", "checkout main", "tag v0.2.0", "checkout -B work"):
+        subprocess.run(["git", *command.split()], cwd=pull_request.ROOT, check=True)
+    monkeypatch.setattr(pull_request.released, "tags", lambda _root: ["v0.1.0", "v0.2.0"])
+    prepared: list[Path] = []
+    monkeypatch.setattr(pull_request, "add_packages", prepared.append)
     ran: list[tuple[str, bool]] = []
 
     def run(_part: str, words: list[str], folder: Path) -> bool:
@@ -214,15 +222,19 @@ def test_the_version_before_has_to_work_with_new_migrations(
         assert "--reuse-db" in words
         # Old tests may empty the database, although it has tables that they do not know.
         assert ("later_tables" in words) == (folder != pull_request.ROOT)
-        return migrates if folder == pull_request.ROOT else works
+        if folder == pull_request.ROOT:
+            return migrates
+        assert prepared[-1] == folder / "server"
+        return ran[-1][0] not in fails
 
     monkeypatch.setattr(pull_request, "all_pass", run)
     repository(code="x = 2\n")
     assert pull_request.Change("main").can_go_back() == ran == []
     repository(migration="add\n")
-    problems = pull_request.Change("main").can_go_back()
-    assert ran == [("x = 2\n", True), ("x = 1\n", False)][: 1 + migrates]
-    assert [text.startswith(problem or "never") for text in problems] == [True] * bool(problem)
+    found = pull_request.Change("main").can_go_back()
+    each = [("x = 2\n", True), ("x = 1\n", False), ("x = 2\n", True), ("x = 0\n", False)]
+    assert ran == (each if migrates else each[:1])
+    assert [text.partition(". ")[0] for text in found] == problems
 
 
 def test_old_tests_can_empty_tables_that_later_ones_point_to() -> None:
