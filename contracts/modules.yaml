@@ -426,7 +426,7 @@ surveys:
     S11: {text: "Publishing freezes what the app itself says too, and needs all of it in every language of the survey. Texts that only came later are said as they are now"}
     S12: {text: "A picture is public exactly as long as participants can take part in a survey that shows it, and otherwise only members see it"}
     S13: {text: "A survey is published only once every picture it shows is ready"}
-    S14: {text: "A survey is published only if each of its floors has a name in every language and ends above where it begins", open: "comes next"}
+    S14: {text: "A survey is published only if each of its floors has a name in every language and ends above where it begins"}
 answers:
   offers:
     Shown: {text: A question that a visit was shown}
@@ -518,7 +518,7 @@ answers:
     N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
     N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it"}
     N14: {text: "The overview counts every visit on the day it began, every submission on the day it was saved, and nothing that was taken back"}
-    N15: {text: "Where a survey has floors, every answer names one of them and keeps it, in every list and in the download. Elsewhere none has a floor", open: "comes next"}
+    N15: {text: "Where a survey has floors, every answer names one of them and keeps it, in every list and in the download. Elsewhere none has a floor"}
 export:
   offers:
     File: {text: A file for the browser}
