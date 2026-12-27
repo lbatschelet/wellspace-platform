@@ -25,7 +25,7 @@ if [ "${#lists[@]}" -gt 0 ]; then
   gone=$(sed -n -E '/^(submission|file) /p' "${lists[@]}" | sort -u; sed -n '/^project /p' "${lists[-1]}")
   # Docker sometimes does not pass on that an empty list has ended, and the server would wait for ever.
   if [ -n "$gone" ]; then
-    docker compose run --rm -T --no-deps server python manage.py gone --delete-again <<< "$gone"
+    docker compose run --rm -T --no-deps caretaker python manage.py gone --delete-again <<< "$gone"
   fi
 fi
 docker compose start server caretaker

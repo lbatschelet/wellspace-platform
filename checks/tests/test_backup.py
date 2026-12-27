@@ -13,7 +13,7 @@ SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 # The real docker sometimes does not pass on that its input has ended. This one never does for that of tar.
 DOCKER = """#!/bin/bash
 cd "$STAGE/data"
-until [ "$1" = db ] || [ "$1" = server ] || [ "$1" = migrate ] || [ $# = 0 ]; do shift; done
+until [[ $1 =~ ^(db|server|migrate|caretaker)$ || $# = 0 ]]; do shift; done
 shift
 [ ! -e ../hangs ] || exec sleep 5
 case "$*" in

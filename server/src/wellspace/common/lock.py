@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from django.db import connection
 from django.db.migrations.operations.special import RunSQL
-from psycopg.sql import SQL, Identifier
+from psycopg.sql import SQL, Identifier, Literal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from django.http.response import HttpResponseBase
 
 ROLE = "wellspace_request"
+SERVER = "wellspace_server"
 # All databases of one PostgreSQL share its roles, so it may exist already.
 CREATE_ROLE = f"""
 DO $$ BEGIN
@@ -67,6 +68,18 @@ def finder(name: str, argument: str, query: str) -> RunSQL:
         f"SET search_path = public, pg_temp AS $$ {query} $$;",
         f"DROP FUNCTION {name}({argument});",
     )
+
+
+def admit_server(password: str) -> None:
+    """Gives the application that strangers talk to its own account. It can become what a request may be,
+    and nothing more: whatever they trick it into, it neither owns the database nor sees all projects."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [SERVER])
+        what = SQL("ALTER") if cursor.fetchone() else SQL("CREATE")
+        cursor.execute(
+            SQL("{} ROLE {} LOGIN PASSWORD {}").format(what, Identifier(SERVER), Literal(password))
+        )
+        cursor.execute(SQL("GRANT {} TO {}").format(Identifier(ROLE), Identifier(SERVER)))
 
 
 def open_project(project: UUID) -> None:

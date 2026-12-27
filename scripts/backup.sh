@@ -52,7 +52,7 @@ if [ -s "$part/new.list" ]; then
 fi
 
 # What people deleted. An older backup that is restored one day does not know it: see restore.sh.
-docker compose exec -T server python manage.py gone > "$part/gone.list"
+docker compose exec -T caretaker python manage.py gone > "$part/gone.list"
 
 # What was deleted meanwhile may be missing, and nothing else.
 list | LC_ALL=C comm -12 "$part/first.list" - > "$part/files.list"

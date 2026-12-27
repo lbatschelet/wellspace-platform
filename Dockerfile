@@ -1,12 +1,14 @@
 # One file for both programs: `server` (application and web apps) and `worker` (3D imports and photos).
+# What they are built on is named down to the last byte, so a real server gets just what was tried before.
+# Dependabot proposes newer ones.
 
-FROM node:22-slim AS web
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS web
 WORKDIR /build/web
 RUN npm install --global pnpm@10.28.0
 COPY web/ ./
 RUN pnpm install --frozen-lockfile && pnpm run build
 
-FROM python:3.13-slim-bookworm AS python
+FROM python:3.13.18-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 AS python
 RUN pip install --no-cache-dir uv==0.11.32
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 
@@ -18,7 +20,7 @@ COPY server/ ./
 RUN uv sync --locked --no-dev
 
 # The larger image brings a compiler, which one package of the worker needs. It stays behind.
-FROM python:3.13-bookworm AS worker-packages
+FROM python:3.13.18-bookworm@sha256:13fd93ea124518ab0c504b2eabd13e11d22706a958c82c0091b0399f22c2f82f AS worker-packages
 RUN pip install --no-cache-dir uv==0.11.32
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app/worker
@@ -27,7 +29,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY worker/ ./
 RUN uv sync --locked --no-dev
 
-FROM python:3.13-slim-bookworm AS base
+FROM python:3.13.18-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 AS base
 RUN useradd --uid 10001 --create-home wellspace && install -d -o wellspace \
   /data /data/jobs /data/originals /data/places /data/exchange /data/exchange/incoming /data/exchange/cleaned /data/files
 COPY contracts/ /app/contracts/
