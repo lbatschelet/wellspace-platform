@@ -455,6 +455,15 @@ answers:
     withdraw_again: {text: Takes back markers that an old backup brought back}
     others: {text: What participants see of each other}
     counts: {text: How many submissions every survey of a project has}
+    overview: {text: "What came in for a survey, by day and by station"}
+    Overview: {text: The numbers of one survey}
+    Overview.shelves: {text: How many submissions are on each shelf}
+    Overview.days: {text: "The numbers of every day in Switzerland on which something came in, the first one first"}
+    Overview.stations: {text: "The numbers of every station somebody began at. Empty for none"}
+    Numbers: {text: What came in on one day or at one station}
+    Numbers.begun: {text: How many visits began}
+    Numbers.sent: {text: "How many of these visits sent at least one submission that was not taken back"}
+    Numbers.answers: {text: How many submissions came in}
     submissions: {text: "All submissions on a shelf, the oldest first"}
     page: {text: "Part of the submissions somebody asked for, and how many of them every shelf has"}
     Wanted: {text: Which submissions somebody asks for}
@@ -482,6 +491,7 @@ answers:
     N11: {text: Erasing removes all answers of one project and none of any other}
     N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
     N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it"}
+    N14: {text: "The overview counts every visit on the day it began, every submission on the day it was saved, and nothing that was taken back", open: built next}
 export:
   offers:
     File: {text: A file for the browser}
