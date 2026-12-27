@@ -99,6 +99,7 @@ def bodies(values: dict[str, str]) -> dict[str, Any]:
         "set-aside": {"submissions": chosen, "reason": "x"},
         "removal": {"reason": "x"},
         "take-back": {"submissions": chosen},
+        "{report}": {"done": True},
         "words": {"changes": [{"key": "save", "language": "de", "before": "", "text": "Los"}]},
     }
 

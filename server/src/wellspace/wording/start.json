@@ -293,6 +293,84 @@
     "fr": "Une réponse n’a pas pu être enregistrée.",
     "it": "Non è stato possibile salvare una risposta."
   },
+  "report": {
+    "de": "Problem oder Idee melden",
+    "en": "Report a problem or an idea",
+    "fr": "Signaler un problème ou une idée",
+    "it": "Segnala un problema o un’idea"
+  },
+  "reportContact": {
+    "de": "Deine E-Mail-Adresse, falls wir nachfragen dürfen (freiwillig)",
+    "en": "Your email address, if we may ask back (optional)",
+    "fr": "Ton adresse e-mail, si nous pouvons te recontacter (facultatif)",
+    "it": "Il tuo indirizzo e-mail, se possiamo ricontattarti (facoltativo)"
+  },
+  "reportDetails": {
+    "de": "Das schicken wir mit, um das Problem zu finden",
+    "en": "We add this to find the problem",
+    "fr": "Nous ajoutons ceci pour trouver le problème",
+    "it": "Aggiungiamo questo per trovare il problema"
+  },
+  "reportHelp": {
+    "de": "Was hast du gemacht, und was ist dann passiert?",
+    "en": "What did you do, and what happened then?",
+    "fr": "Qu’as-tu fait, et que s’est-il passé ensuite ?",
+    "it": "Che cosa hai fatto e che cosa è successo dopo?"
+  },
+  "reportIdea": {
+    "de": "Eine Idee",
+    "en": "An idea",
+    "fr": "Une idée",
+    "it": "Un’idea"
+  },
+  "reportKind": {
+    "de": "Worum geht es?",
+    "en": "What is it about?",
+    "fr": "De quoi s’agit-il ?",
+    "it": "Di che cosa si tratta?"
+  },
+  "reportOther": {
+    "de": "Etwas anderes",
+    "en": "Something else",
+    "fr": "Autre chose",
+    "it": "Qualcos’altro"
+  },
+  "reportProblem": {
+    "de": "Etwas klappt nicht",
+    "en": "Something does not work",
+    "fr": "Quelque chose ne marche pas",
+    "it": "Qualcosa non funziona"
+  },
+  "reportSend": {
+    "de": "Senden",
+    "en": "Send",
+    "fr": "Envoyer",
+    "it": "Invia"
+  },
+  "reportText": {
+    "de": "Was möchtest du uns sagen?",
+    "en": "What would you like to tell us?",
+    "fr": "Que veux-tu nous dire ?",
+    "it": "Che cosa vuoi dirci?"
+  },
+  "reportThanks": {
+    "de": "Danke! Deine Meldung ist angekommen.",
+    "en": "Thank you! Your report has arrived.",
+    "fr": "Merci ! Ton message est bien arrivé.",
+    "it": "Grazie! La tua segnalazione è arrivata."
+  },
+  "reportTooMany": {
+    "de": "Von hier kamen gerade viele Meldungen. Bitte versuche es in einer Stunde noch einmal.",
+    "en": "Many reports came from here just now. Please try again in an hour.",
+    "fr": "Beaucoup de messages viennent d’arriver d’ici. Réessaie dans une heure.",
+    "it": "Da qui sono appena arrivate molte segnalazioni. Riprova tra un’ora."
+  },
+  "reportWho": {
+    "de": "Das lesen die Leute, die Wellspace betreiben, und nicht das Team dieser Umfrage.",
+    "en": "This is read by the people who run Wellspace, not by the team of this survey.",
+    "fr": "Ce message est lu par les personnes qui gèrent Wellspace, et non par l’équipe de ce sondage.",
+    "it": "Questo messaggio viene letto da chi gestisce Wellspace, non dal team di questo sondaggio."
+  },
   "required": {
     "de": "nötig",
     "en": "required",

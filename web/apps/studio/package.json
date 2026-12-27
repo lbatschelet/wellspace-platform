@@ -13,6 +13,7 @@
     "@wellspace/api": "workspace:*",
     "@wellspace/design": "workspace:*",
     "@wellspace/questions": "workspace:*",
+    "@wellspace/report": "workspace:*",
     "@wellspace/viewer": "workspace:*",
     "@wellspace/words": "workspace:*",
     "react": "^19.3.1",

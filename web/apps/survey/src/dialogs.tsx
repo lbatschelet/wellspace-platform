@@ -1,5 +1,6 @@
 import type { OthersAnswer, Survey, Text } from '@wellspace/api'
 import { Button, ConfirmDialog, Dialog, Notice, Prose } from '@wellspace/design'
+import { ReportForm, type ReportFormProps } from '@wellspace/report'
 import { type ReactNode, useState } from 'react'
 
 import { AnswerSummary } from './AnswerSummary'
@@ -18,7 +19,8 @@ export function InfoDialog({
   say,
   links,
   onClose,
-}: Shared & { links: boolean; onClose: () => void }) {
+  onReport,
+}: Shared & { links: boolean; onClose: () => void; onReport: () => void }) {
   const footer = (
     <Button kind="primary" onClick={onClose}>
       {words.start}
@@ -34,6 +36,25 @@ export function InfoDialog({
           ))}
         </div>
       )}
+      <p>
+        <Button size="small" onClick={onReport}>
+          {words.report}
+        </Button>
+      </p>
+    </Dialog>
+  )
+}
+
+export interface ReportDialogProps extends Pick<ReportFormProps, 'api' | 'written' | 'onWrite'> {
+  words: Words
+  language: string
+  onClose: () => void
+}
+
+export function ReportDialog({ words, onClose, ...form }: ReportDialogProps) {
+  return (
+    <Dialog title={words.report} closeLabel={words.close} onClose={onClose}>
+      <ReportForm {...form} words={words} page={window.location.pathname} />
     </Dialog>
   )
 }

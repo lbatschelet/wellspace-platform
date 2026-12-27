@@ -59,6 +59,7 @@ const USUAL: Record<string, Reply> = {
   'GET /session': () => ({ person: PERSON }),
   'GET /studio/projects': () => [PROJECT],
   'GET /deleted-projects': () => [],
+  'GET /studio/reports': () => [],
   [`GET ${P}`]: () => PROJECT,
   [`GET ${P}/members`]: () => [{ id: 'me', name: 'Ada', email: 'ada@example.org', role: 'owner' }],
   [`GET ${P}/invitations`]: () => [],

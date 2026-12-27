@@ -6,6 +6,26 @@
   padding: 0;
   border: 0;
 }
+/* Several fields to fill in and send. */
+.ws-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ws-form > .ws-button {
+  justify-self: start;
+}
+.ws-facts {
+  margin: 0;
+  padding: 0;
+  color: var(--text-soft);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
 .ws-field-label {
   margin-bottom: var(--space-2);
   padding: 0;

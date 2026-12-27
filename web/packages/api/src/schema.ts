@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+  '/api/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Report */
+    post: operations['wellspace_web_reports_api_report']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/access': {
     parameters: {
       query?: never
@@ -822,6 +839,41 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Reports */
+    get: operations['wellspace_web_reports_api_list_reports']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/reports/{report}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Settle Report */
+    put: operations['wellspace_web_reports_api_settle_report']
+    post?: never
+    /** Delete Report */
+    delete: operations['wellspace_web_reports_api_delete_report']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/session': {
     parameters: {
       query?: never
@@ -1166,6 +1218,19 @@ export interface components {
       /** Name */
       name: string
     }
+    /** Details */
+    Details: {
+      /** Browser */
+      browser: string
+      /** Language */
+      language: string
+      /** Page */
+      page: string
+      /** Screen */
+      screen: string
+      /** Version */
+      version: string
+    }
     /** DraftIn */
     DraftIn: {
       document: components['schemas']['SurveyDocument']
@@ -1455,6 +1520,27 @@ export interface components {
       name: string
       /** Secret */
       secret: string
+    }
+    /** NewReport */
+    NewReport: {
+      /**
+       * Contact
+       * @default
+       */
+      contact: string
+      details: components['schemas']['Details']
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'problem' | 'idea' | 'other'
+      /** Text */
+      text: string
+      /**
+       * Website
+       * @default
+       */
+      website: string
     }
     /** NewSubmission */
     NewSubmission: {
@@ -2037,6 +2123,28 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** ReportOut */
+    ReportOut: {
+      /** Contact */
+      contact: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      details: components['schemas']['Details']
+      /** Done */
+      done: boolean
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Kind */
+      kind: string
+      /** Text */
+      text: string
+    }
     /** RoleIn */
     RoleIn: {
       /**
@@ -2092,6 +2200,11 @@ export interface components {
       reason: string
       /** Submissions */
       submissions: string[]
+    }
+    /** SettledIn */
+    SettledIn: {
+      /** Done */
+      done: boolean
     }
     /**
      * ShelvesOut
@@ -2706,6 +2819,45 @@ export interface components {
         refused: {
           [key: string]: string
         }
+        report: {
+          [key: string]: string
+        }
+        reportContact: {
+          [key: string]: string
+        }
+        reportDetails: {
+          [key: string]: string
+        }
+        reportHelp: {
+          [key: string]: string
+        }
+        reportIdea: {
+          [key: string]: string
+        }
+        reportKind: {
+          [key: string]: string
+        }
+        reportOther: {
+          [key: string]: string
+        }
+        reportProblem: {
+          [key: string]: string
+        }
+        reportSend: {
+          [key: string]: string
+        }
+        reportText: {
+          [key: string]: string
+        }
+        reportThanks: {
+          [key: string]: string
+        }
+        reportTooMany: {
+          [key: string]: string
+        }
+        reportWho: {
+          [key: string]: string
+        }
         required: {
           [key: string]: string
         }
@@ -2980,6 +3132,28 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  wellspace_web_reports_api_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewReport']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   wellspace_web_accounts_api_see_link: {
     parameters: {
       query?: never
@@ -4332,6 +4506,70 @@ export interface operations {
         'application/json': components['schemas']['AppTextsIn']
       }
     }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_reports_api_list_reports: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReportOut'][]
+        }
+      }
+    }
+  }
+  wellspace_web_reports_api_settle_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SettledIn']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  wellspace_web_reports_api_delete_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
     responses: {
       /** @description No Content */
       204: {

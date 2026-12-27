@@ -16,21 +16,25 @@ const ALONE = {
   de: {
     failed: 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
     notFound: 'Unter dieser Adresse gibt es keine Umfrage.',
+    report: 'Problem melden',
     retry: 'Noch einmal versuchen',
   },
   en: {
     failed: 'That did not work. Please try again.',
     notFound: 'There is no survey at this address.',
+    report: 'Report a problem',
     retry: 'Try again',
   },
   fr: {
     failed: 'Cela n’a pas marché. Essaie encore une fois.',
     notFound: 'Il n’y a pas de sondage à cette adresse.',
+    report: 'Signaler un problème',
     retry: 'Réessayer',
   },
   it: {
     failed: 'Non ha funzionato. Riprova.',
     notFound: 'A questo indirizzo non c’è nessun sondaggio.',
+    report: 'Segnala un problema',
     retry: 'Riprova',
   },
 }

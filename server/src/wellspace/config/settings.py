@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "wellspace.common",
     "wellspace.accounts",
+    "wellspace.reports",
     "wellspace.projects",
     "wellspace.wording",
     "wellspace.files",

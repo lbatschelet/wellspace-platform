@@ -1,12 +1,13 @@
 import type { Floor, OthersAnswer, Survey, Text } from '@wellspace/api'
 import { schemeStyle } from '@wellspace/design'
+import { NOTHING } from '@wellspace/report'
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 
 import type { Address } from './address'
 import { AnswerDialog } from './AnswerDialog'
 import { startFloor } from './floors'
 import type { AppProps, Services } from './services'
-import { ConsentDialog, DoneDialog, InfoDialog, ReadDialog } from './dialogs'
+import { ConsentDialog, DoneDialog, InfoDialog, ReadDialog, ReportDialog } from './dialogs'
 import { MapControls, Status } from './MapControls'
 import { markers, ownSpots } from './markers'
 import type { Sent } from './outbox'
@@ -137,6 +138,8 @@ export function SurveyScreen(props: SurveyScreenProps) {
       <Dialogs
         {...{ survey, words, say, answering, pointing, sent, others, onNextPerson }}
         kiosk={address.kiosk}
+        api={services.api}
+        language={language}
       />
     </main>
   )
@@ -151,17 +154,41 @@ interface DialogsProps {
   sent: readonly Sent[]
   others: OthersAnswer[]
   kiosk: boolean
+  api: Services['api']
+  language: string
   onNextPerson: (() => void) | undefined
 }
 
-function Dialogs({ answering, pointing, sent, others, kiosk, onNextPerson, ...shared }: DialogsProps) {
+function Dialogs(props: DialogsProps) {
+  const { answering, pointing, sent, others, kiosk, api, language, onNextPerson, ...shared } = props
   const { mode, look } = answering
+  // Stays here while the form is closed.
+  const [written, onWrite] = useState(NOTHING)
   const close = () => {
     look()
   }
   switch (mode.kind) {
     case 'info':
-      return <InfoDialog {...shared} links={!kiosk} onClose={answering.closeInfo} />
+      return (
+        <InfoDialog
+          {...shared}
+          links={!kiosk}
+          onClose={answering.closeInfo}
+          onReport={() => {
+            answering.open({ kind: 'report' })
+          }}
+        />
+      )
+    case 'report':
+      return (
+        <ReportDialog
+          {...{ api, language, written, onWrite }}
+          words={shared.words}
+          onClose={() => {
+            answering.open({ kind: 'info' })
+          }}
+        />
+      )
     case 'consent':
       return (
         <ConsentDialog {...shared} onCancel={close} onAgree={() => void answering.begin(mode.spot, true)} />

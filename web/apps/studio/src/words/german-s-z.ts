@@ -3,9 +3,12 @@ export const S_TO_Z = {
   Save: 'Speichern',
   'Search in the answers': 'Antworten durchsuchen',
   'See all accounts': 'Alle Konten ansehen',
+  'See all reports': 'Alle Meldungen ansehen',
   'See answers': 'Antworten ansehen',
+  'See {count} new reports': 'Offene Meldungen ansehen ({count})',
   'Seeing what others said can influence an answer. That is why this is off at first.':
     'Wer sieht, was andere gesagt haben, antwortet vielleicht anders. Darum ist das zu Beginn ausgeschaltet.',
+  Send: 'Senden',
   'Send this link yourself. It works once, until {time}, and is not shown again.':
     'Verschicke diesen Link selbst. Er gilt einmal, bis {time}, und wird nicht noch einmal gezeigt.',
   'Set aside': 'Ausgenommen',
@@ -22,6 +25,8 @@ export const S_TO_Z = {
   'Sign in with a passkey': 'Mit Passkey anmelden',
   'Sign out': 'Abmelden',
   'Size when printed': 'Grösse beim Drucken',
+  'Something does not work': 'Etwas klappt nicht',
+  'Something else': 'Etwas anderes',
   'Something went wrong.': 'Etwas ist schiefgegangen.',
   'Spot {n}': 'Stelle {n}',
   'Spot {n}, {field}': 'Stelle {n}, {field}',
@@ -44,6 +49,8 @@ export const S_TO_Z = {
   'Take a photo': 'Foto machen',
   'Take out {name}': '{name} herausnehmen',
   Texts: 'Texte',
+  'Thank you! Your report has arrived.': 'Danke! Deine Meldung ist angekommen.',
+  'That did not work. Please try again.': 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
   'The buttons, hints and messages of the survey app. What you leave empty stays as it is in all projects.':
     'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt wie in allen Projekten.',
   'The buttons, hints and messages of the survey app. What you leave empty stays as Wellspace brings it along.':
@@ -95,6 +102,7 @@ export const S_TO_Z = {
     'Die Person sieht die Umfragen und Antworten nicht mehr. Du kannst sie jederzeit wieder einladen.',
   'This browser cannot use passkeys. Try a newer one, or another device.':
     'Dieser Browser kennt keine Passkeys. Versuche es mit einem neueren oder auf einem anderen Gerät.',
+  'This goes along': 'Das kommt mit',
   'This invitation is no longer valid': 'Diese Einladung gilt nicht mehr',
   'This link is no longer valid': 'Dieser Link gilt nicht mehr',
   'This page cannot be shown': 'Diese Seite kann nicht angezeigt werden',
@@ -104,6 +112,7 @@ export const S_TO_Z = {
   'The download ignores the search and the filters.': 'Suche und Filter gelten nicht für das Herunterladen.',
   Time: 'Zeit',
   Title: 'Titel',
+  'To do ({count})': 'Offen ({count})',
   'To your projects': 'Zu deinen Projekten',
   Uncomfortable: 'Unangenehm',
   'Upload the model': 'Modell hochladen',
@@ -123,9 +132,18 @@ export const S_TO_Z = {
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
+  'We add this to find the problem': 'Das schicken wir mit, um das Problem zu finden',
   'Web address': 'Webadresse',
+  'What did you do, and what happened then?': 'Was hast du gemacht, und was ist dann passiert?',
+  'What happens, and what should happen instead?': 'Was passiert, und was sollte stattdessen passieren?',
+  'What is it about?': 'Worum geht es?',
+  'What people report from a survey or from the studio appears here.':
+    'Hier erscheint, was jemand aus einer Umfrage oder aus dem Studio meldet.',
+  'What the person wrote stays here': 'Was die Person geschrieben hat, bleibt hier',
+  'What would you like to tell us?': 'Was möchtest du uns sagen?',
   'What you changed since publishing works only once you publish it.':
     'Was du seit dem Veröffentlichen geändert hast, funktioniert erst, wenn du es veröffentlichst.',
+  'Which reports': 'Welche Meldungen',
   'Without a station': 'Ohne Station',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
   'Welcome, {name}': 'Willkommen, {name}',
@@ -160,6 +178,8 @@ export const S_TO_Z = {
   'Your changes will be lost.': 'Deine Änderungen gehen verloren.',
   'Your device asks for your face, your finger or its code. There is no password.':
     'Dein Gerät fragt nach deinem Gesicht, deinem Finger oder seinem Code. Ein Passwort gibt es nicht.',
+  'Your email address, if we may ask back (optional)':
+    'Deine E-Mail-Adresse, falls wir nachfragen dürfen (freiwillig)',
   'Your later changes are not visible to them yet.': 'Deine späteren Änderungen sehen sie noch nicht.',
   'Your name': 'Dein Name',
   'Your projects': 'Deine Projekte',

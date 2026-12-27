@@ -25,7 +25,7 @@ from wellspace.projects import contract as projects
 from wellspace.projects.models import Project
 from wellspace.wording import contract as wording
 
-STAYS = {"User", "Attempts", "StandardText"}
+STAYS = {"User", "Attempts", "StandardText", "StoredReport"}
 
 
 def rows_of_projects() -> dict[str, int]:

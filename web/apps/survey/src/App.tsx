@@ -25,11 +25,17 @@ export function App({ address, services, onReady }: AppProps) {
   if (state.kind === 'open' && address)
     return <People {...{ address, services, onReady }} survey={state.survey} others={state.others} />
   if (state.kind === 'closed') return <Message title={state.title}>{state.message}</Message>
-  if (state.kind === 'missing') return <Message>{words.notFound}</Message>
+  const report = <a href={`/studio/report?from=${window.location.pathname}`}>{words.report}</a>
+  if (state.kind === 'missing')
+    return (
+      <Message>
+        {words.notFound} {report}
+      </Message>
+    )
   if (state.kind === 'failed')
     return (
       <Message>
-        {words.failed}
+        {words.failed} {report}
         <Button
           kind="primary"
           onClick={() => {

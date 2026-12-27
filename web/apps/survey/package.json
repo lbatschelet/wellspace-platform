@@ -11,6 +11,7 @@
     "@wellspace/api": "workspace:*",
     "@wellspace/design": "workspace:*",
     "@wellspace/questions": "workspace:*",
+    "@wellspace/report": "workspace:*",
     "@wellspace/viewer": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.0"

@@ -7,6 +7,7 @@ import { Link, type LinkProps, Navigate, Outlet, useLocation, useNavigate } from
 import { api, read } from './data'
 import { LanguageChoice } from './ui/LanguageChoice'
 import { useProject } from './ui/parts'
+import { ReportLink } from './ui/ReportLink'
 import { useAction } from './ui/useAction'
 import { t } from './words'
 
@@ -60,6 +61,9 @@ function SignedIn() {
           <Outlet />
         </Suspense>
       </main>
+      <footer className="foot">
+        <ReportLink />
+      </footer>
     </Person>
   )
 }

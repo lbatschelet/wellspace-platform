@@ -498,6 +498,20 @@ B14:
   file: server/src/wellspace/web/accounts_api.py
   change: guard.administrator(request).id == account
   to: guard.administrator(request).id is None
+B15:
+- what: Everybody who is signed in reads the reports
+  file: server/src/wellspace/web/reports_api.py
+  change: "guard.administrator(request)\n    return ["
+  to: "return ["
+- what: Only people with an account can report something
+  file: server/src/wellspace/web/reports_api.py
+  change: 'telling = Router(tags=["reports"])'
+  to: 'telling = Router(tags=["reports"], auth=guard.signed_in)'
+B16:
+- what: Reports are not counted
+  file: server/src/wellspace/web/reports_api.py
+  change: guard.limit(request, guard.REPORTS)
+  to: pass
 C1:
 - what: The application waits for ever
   file: server/src/wellspace/places/imports.py
@@ -2120,6 +2134,25 @@ V16:
   file: web/apps/studio/src/places/PlaceChanges.tsx
   change: 'change.run({ retired: !retired })'
   to: 'change.run({ retired })'
+V17:
+- what: Only who is signed in can report something
+  file: web/apps/studio/src/router.tsx
+  change: |2
+        { path: '/studio/report', element: <ReportPage /> },
+  to: ''
+- what: The secret of a link goes along
+  file: web/apps/studio/src/ui/ReportLink.tsx
+  change: const { pathname } = useLocation()
+  to: const pathname = Object.values(useLocation()).join('')
+V18:
+- what: The words of the person become public
+  file: web/apps/studio/src/reports/issue.ts
+  change: "[problem, '', ...facts]"
+  to: "[problem, report.text, ...facts]"
+- what: The page becomes public
+  file: web/apps/studio/src/reports/issue.ts
+  change: '`Browser: ${browser}`'
+  to: '`Browser: ${browser} ${page}`'
 V2:
 - what: Reviewers can write in the survey
   file: web/apps/studio/src/editor/SurveyPage.tsx
@@ -2334,8 +2367,36 @@ U11:
   file: web/apps/survey/src/floors.ts
   change: 'return floor === open?.key ||'
   to: 'return true ||'
+U12:
+- what: The information no longer leads to the form
+  file: web/apps/survey/src/dialogs.tsx
+  change: onClick={onReport}
+  to: ''
+- what: What is written goes with the closed form
+  file: web/apps/survey/src/SurveyScreen.tsx
+  change: '{...{ api, language, written, onWrite }}'
+  to: '{...{ api, language, written: NOTHING, onWrite }}'
+- what: The form does not show which page goes along
+  file: web/packages/report/src/ReportForm.tsx
+  change: const known = [page, browser,
+  to: const known = [browser,
 V13:
 - what: The place stays closed while a floor is measured
   file: web/apps/studio/src/editor/FloorDialog.tsx
   change: 'loaded?.viewer.setFloor({ lowest, highest })'
   to: 'undefined'
+M1:
+- what: A report is confirmed and not stored
+  file: server/src/wellspace/reports/services.py
+  change: StoredReport.objects.create(**report.model_dump(exclude={"website"}))
+  to: pass
+M2:
+- what: What programs send is stored too
+  file: server/src/wellspace/reports/services.py
+  change: if not report.website
+  to: if report
+M3:
+- what: The oldest stand on top
+  file: server/src/wellspace/reports/services.py
+  change: '"-created_at"'
+  to: '"created_at"'

@@ -1,6 +1,6 @@
 import { unwrap } from '@wellspace/api'
 import { Badge, Button, Card, Empty, Notice } from '@wellspace/design'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 
 import { api, read } from '../data'
@@ -35,27 +35,41 @@ export function ProjectsPage() {
       </div>
       {person.can_create_projects && <NewProject />}
       {deleted.length > 0 && <Deleted projects={deleted} />}
-      {person.is_administrator && (
-        <Card title={t('App texts')}>
-          <p>{t('The buttons, hints and messages that every survey begins with.')}</p>
-          <Link to="texts">{t('Change the texts for all projects')}</Link>
-        </Card>
-      )}
-      {person.is_administrator && (
-        <Card title={t('Accounts')}>
-          <p>{t('Let someone in again who lost their passkey, or switch an account off.')}</p>
-          <Link to="accounts">{t('See all accounts')}</Link>
-        </Card>
-      )}
-      {person.is_administrator && (
-        <Card title={t('Invite someone to Wellspace')}>
-          <p>{t('They get their own account and can create projects.')}</p>
-          <InviteForm
-            invite={({ email }) => unwrap(api.POST('/api/studio/invitations', { body: { email } }))}
-          />
-        </Card>
-      )}
+      {person.is_administrator && <ForAdministrators />}
     </Page>
+  )
+}
+
+function ForAdministrators() {
+  return (
+    <>
+      <Reports />
+      <Card title={t('App texts')}>
+        <p>{t('The buttons, hints and messages that every survey begins with.')}</p>
+        <Link to="texts">{t('Change the texts for all projects')}</Link>
+      </Card>
+      <Card title={t('Accounts')}>
+        <p>{t('Let someone in again who lost their passkey, or switch an account off.')}</p>
+        <Link to="accounts">{t('See all accounts')}</Link>
+      </Card>
+      <Card title={t('Invite someone to Wellspace')}>
+        <p>{t('They get their own account and can create projects.')}</p>
+        <InviteForm
+          invite={({ email }) => unwrap(api.POST('/api/studio/invitations', { body: { email } }))}
+        />
+      </Card>
+    </>
+  )
+}
+
+function Reports() {
+  const { data: reports } = useSuspenseQuery(read.reports())
+  const count = reports.filter(({ done }) => !done).length
+  return (
+    <Card title={t('Reports')}>
+      <p>{t('Problems and ideas that people told you.')}</p>
+      <Link to="reports">{count > 0 ? t('See {count} new reports', { count }) : t('See all reports')}</Link>
+    </Card>
   )
 }
 

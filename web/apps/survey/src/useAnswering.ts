@@ -18,7 +18,7 @@ export interface Spot {
 
 /** What the person is doing right now. */
 export type Mode =
-  | { kind: 'looking' | 'choosing' | 'info' | 'done' }
+  | { kind: 'looking' | 'choosing' | 'info' | 'report' | 'done' }
   /** The spot can still be moved. */
   | { kind: 'confirming'; spot: Spot }
   | { kind: 'consent'; spot: Spot }
