@@ -18,6 +18,7 @@ questiontypes:
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
     BaseQuestion.takes: {text: "Which kind of file it takes, or nothing"}
     BaseQuestion.files: {text: The numbers of the files that an answer names}
+    BaseQuestion.spots: {text: "The spots that an answer points at, which lie in the area of the survey"}
     BaseQuestion.for_others: {text: "What other participants may see of an answer, or nothing"}
     BaseQuestion.texts: {text: "Every text that participants read, with its place"}
     BaseQuestion.problems: {text: What has to be fixed before publishing}
