@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.files import disk
-from wellspace.files.models import File, Kind, State
+from wellspace.files.models import File, Kind, Picture, State
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -31,6 +31,7 @@ MOST_BYTES_PER_PROJECT = 5 * GB
 # The database needs room too, or no answer could be saved any more.
 KEPT_FREE = 10 * GB
 UNUSED = timedelta(hours=24)
+ALL: tuple[type[File | Picture], ...] = (File, Picture)
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,16 +90,22 @@ def _check_space(purpose: Purpose, size: int) -> None:
     )
     if of_visit["count"] >= MOST_PER_VISIT or of_visit["bytes"] + size > MOST_BYTES_PER_VISIT:
         raise refuse("too_many_files", "No more files fit into this visit. The answers can still be sent.")
-    if (
-        _bytes(purpose.project) + size > MOST_BYTES_PER_PROJECT
-        or disk.waiting() + size > MOST_BYTES_WAITING
-        or disk.free() - size < KEPT_FREE
-    ):
+    if no_room(purpose.project, size):
         raise refuse("no_space", "There is no room for files at the moment. The answers can still be sent.")
 
 
+def no_room(project: UUID, size: int) -> bool:
+    return (
+        _bytes(project) + size > MOST_BYTES_PER_PROJECT
+        or disk.waiting() + size > MOST_BYTES_WAITING
+        or disk.free() - size < KEPT_FREE
+    )
+
+
 def _bytes(project: UUID) -> int:
-    total: int = File.objects.filter(project_id=project).aggregate(bytes=Sum("bytes", default=0))["bytes"]
+    total = 0
+    for model in ALL:
+        total += model.objects.filter(project_id=project).aggregate(bytes=Sum("bytes", default=0))["bytes"]
     return total
 
 
@@ -112,33 +119,35 @@ def claim(submission: UUID, visit: UUID, question: str, numbers: Iterable[UUID])
 
 def forget(submissions: Iterable[UUID]) -> None:
     """Deletes the files of answers that were taken back."""
-    _delete(submission__in=list(submissions))
+    _delete(File, submission__in=list(submissions))
 
 
 def erase(project: UUID) -> None:
-    """Removes the files of a deleted project."""
-    _delete(project_id=project)
+    """Removes the files and pictures of a deleted project."""
+    for model in ALL:
+        _delete(model, project_id=project)
 
 
 def sweep() -> None:
     """Deletes files whose answer never came, and what a crash left on the disk."""
     limit = timezone.now() - UNUSED
-    _delete(submission=None, created_at__lt=limit)
-    known = {str(row.pk) for row in File.objects.exclude(state=State.REMOVED)}
+    _delete(File, submission=None, created_at__lt=limit)
+    known = {str(row.pk) for model in ALL for row in model.objects.exclude(state=State.REMOVED)}
     for path in disk.older_than(limit.timestamp()):
         if path.stem not in known or path.suffix == ".part":
             path.unlink()
     # The disk failed, or a backup was restored: it never holds what was not cleaned yet.
-    waiting = File.objects.filter(state=State.ARRIVED, created_at__lt=limit)
-    lost = [row.pk for row in waiting if not disk.arrived(row.pk, row.kind).exists()]
-    File.objects.filter(pk__in=lost).update(state=State.UNREADABLE, bytes=0)
+    for model in ALL:
+        waiting = model.objects.filter(state=State.ARRIVED, created_at__lt=limit)
+        lost = [row.pk for row in waiting if not disk.arrived(row.pk, row.kind).exists()]
+        model.objects.filter(pk__in=lost).update(state=State.UNREADABLE, bytes=0)
 
 
 @transaction.atomic
-def _delete(**which: object) -> None:
-    rows = File.objects.select_for_update().filter(**which)
+def _delete(model: type[File | Picture], **which: object) -> None:
+    rows = model.objects.select_for_update().filter(**which)
     gone = [row.pk for row in rows]
-    File.objects.filter(pk__in=gone).delete()
+    model.objects.filter(pk__in=gone).delete()
     # The files go last: if the database changes its mind, they are still needed.
     for number in gone:
         transaction.on_commit(partial(disk.delete, number))

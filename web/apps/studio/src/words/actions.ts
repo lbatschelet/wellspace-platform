@@ -12,6 +12,7 @@ const GERMAN: Partial<Record<string, string>> = {
   'member.invited': 'Person eingeladen',
   'member.joined': 'Person beigetreten',
   'member.uninvited': 'Einladung zurückgezogen',
+  'picture.added': 'Bild hinzugefügt',
   'place.changed': 'Ort geändert',
   'place.created': 'Ort angelegt',
   'place.import_started': 'Import gestartet',

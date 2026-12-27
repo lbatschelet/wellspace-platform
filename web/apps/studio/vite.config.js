@@ -7,5 +7,5 @@ export default defineConfig({
   base: '/static/studio/',
   plugins: [react()],
   build: { sourcemap: true },
-  server: { port: 5174, proxy: { '/api': server, '/places': server } },
+  server: { port: 5174, proxy: { '/api': server, '/places': server, '/pictures': server } },
 })

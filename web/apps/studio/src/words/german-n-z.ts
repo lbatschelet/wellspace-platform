@@ -1,5 +1,6 @@
 /** The studio in German, English texts from N to Z, then those that begin with a value. */
 export const N_TO_Z = {
+  'Name of logo {n}': 'Name von Logo {n}',
   Name: 'Name',
   'Name of a new station': 'Name der neuen Station',
   'Name, for you only': 'Name, nur für dich',
@@ -31,6 +32,8 @@ export const N_TO_Z = {
   'Not translated yet.': 'Noch nicht übersetzt.',
   'Nothing found.': 'Nichts gefunden.',
   'Nothing found': 'Nichts gefunden',
+  'Of whoever is behind the survey, such as a university or a city. They stand below the information.':
+    'Von allen, die hinter der Umfrage stehen, etwa eine Hochschule oder eine Stadt. Sie stehen unter den Informationen.',
   'Official 3D map': 'Amtliche 3D-Karte',
   Older: 'Ältere',
   'Once someone invites you to a project, you find it here.':
@@ -39,6 +42,8 @@ export const N_TO_Z = {
   'Only owners can change the settings of this project.':
     'Nur die Projektleitung kann die Einstellungen ändern.',
   'Only questions with a scale can give a colour.': 'Nur Fragen mit einer Skala können eine Farbe geben.',
+  'Only secure web addresses work, such as https://www.example.ch.':
+    'Es gehen nur sichere Webadressen, zum Beispiel https://www.example.ch.',
   Open: 'Offen',
   'Open it again': 'Wieder öffnen',
   'Open survey': 'Umfrage öffnen',
@@ -84,6 +89,7 @@ export const N_TO_Z = {
   Questionnaires: 'Fragebögen',
   Questions: 'Fragen',
   'Random draw from {count} questions': 'Zufällige Auswahl aus {count} Fragen',
+  'Read out to people who cannot see it.': 'Wird Leuten vorgelesen, die es nicht sehen können.',
   Ready: 'Bereit',
   Reason: 'Grund',
   'Reason, for example: a face can be seen': 'Grund, zum Beispiel: Ein Gesicht ist zu sehen',
@@ -97,6 +103,7 @@ export const N_TO_Z = {
   Reject: 'Ablehnen',
   'Reject the answer of {time}': 'Antwort vom {time} ablehnen',
   Rejected: 'Abgelehnt',
+  'Remove logo {n}': 'Logo {n} entfernen',
   'Remove photo': 'Foto entfernen',
   'Remove photo …': 'Foto entfernen …',
   Remove: 'Entfernen',
@@ -173,6 +180,10 @@ export const N_TO_Z = {
   'The owners have not created one yet.': 'Die Projektleitung hat noch keine angelegt.',
   'The photo could not be read.': 'Das Foto liess sich nicht lesen.',
   'The photo is being prepared.': 'Das Foto wird vorbereitet.',
+  'The picture could not be read. Choose a JPEG, PNG or WebP file.':
+    'Das Bild liess sich nicht lesen. Wähle eine Datei im Format JPEG, PNG oder WebP.',
+  'The picture is being prepared.': 'Das Bild wird vorbereitet.',
+  'The picture is being uploaded.': 'Das Bild wird hochgeladen.',
   'The place could not be loaded.': 'Der Ort konnte nicht geladen werden.',
   'The recording could not be read.': 'Die Aufnahme liess sich nicht lesen.',
   'The recording did not work. Please try again, or write instead.':
@@ -186,6 +197,7 @@ export const N_TO_Z = {
     'Der Server ist nicht erreichbar. Prüfe deine Verbindung.',
   'There is already a passkey for this account here.': 'Hier gibt es schon einen Passkey für dieses Konto.',
   'There is no finished place yet.': 'Es gibt noch keinen fertigen Ort.',
+  'There is room for {most} logos.': 'Es haben {most} Logos Platz.',
   'They appear as soon as someone has sent one.': 'Sie erscheinen, sobald jemand eine abgeschickt hat.',
   'They get their own account and can create projects.':
     'Sie bekommt ein eigenes Konto und kann Projekte anlegen.',
@@ -219,6 +231,7 @@ export const N_TO_Z = {
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
+  'Web address': 'Webadresse',
   'Without a station': 'Ohne Station',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
   'Welcome, {name}': 'Willkommen, {name}',
@@ -235,6 +248,8 @@ export const N_TO_Z = {
   'Who made the model? Participants see it at the edge of the 3D view.':
     'Wer hat das Modell gemacht? Teilnehmende sehen es am Rand der 3D-Ansicht.',
   Withdraw: 'Zurückziehen',
+  'Without any, people see the web address.': 'Ohne sehen die Leute die Webadresse.',
+  'Words to press': 'Wörter zum Anklicken',
   'Write something, also without a photo': 'Etwas dazu schreiben, auch ohne Foto',
   'Write something, also without a recording': 'Etwas dazu schreiben, auch ohne Aufnahme',
   'You already have an account. Sign in to join.': 'Du hast schon ein Konto. Melde dich an, um beizutreten.',
@@ -259,6 +274,7 @@ export const N_TO_Z = {
   '{count} chosen': '{count} ausgewählt',
   '{email} as {role}, open until {time}': '{email} als {role}, offen bis {time}',
   '{first}–{last} of {total}': '{first}–{last} von {total}',
+  '“{name}” as people see it': '«{name}», wie es die Leute sehen',
   '{name}, deleted {time}': '{name}, gelöscht am {time}',
   '{person} has invited {email}.': '{person} hat {email} eingeladen.',
 }

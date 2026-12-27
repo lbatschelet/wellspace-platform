@@ -10,6 +10,7 @@ from ninja import File, Form, Query, Router, Status, UploadedFile
 from pydantic import ValidationError
 
 from wellspace.common.errors import Problem, RefusedError
+from wellspace.files import contract as files
 from wellspace.places import contract as places
 from wellspace.projects import contract as projects
 from wellspace.web import guard, links
@@ -152,3 +153,13 @@ def import_model(
             [Problem("invalid", e["msg"], ".".join(map(str, e["loc"]))) for e in error.errors()]
         ) from error
     return Status(202, s.PlaceVersionOut.of(places.start_import(who, place, parsed, file)))
+
+
+@router.post("/projects/{project}/pictures", response={201: s.PictureOut})
+def add_picture(request: HttpRequest, project: UUID, file: File[UploadedFile]) -> Status[s.PictureOut]:
+    return Status(201, s.PictureOut.of(files.add_picture(guard.enter(request, project), file)))
+
+
+@router.get("/projects/{project}/pictures/{picture}", response=s.PictureOut)
+def get_picture(request: HttpRequest, project: UUID, picture: UUID) -> s.PictureOut:
+    return s.PictureOut.of(files.picture(guard.enter(request, project), picture))
