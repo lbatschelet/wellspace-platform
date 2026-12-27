@@ -68,6 +68,7 @@ def filled(visit: dict) -> dict:
             "ranking": ["trees", "water", "benches"],
             "order": ["water", "sails", "benches", "meadow", "trees"],
         },
+        "hottest": [{"e": 2_681_410, "n": 1_249_330, "h": 403, "reason": "Asphalt"}],
         "view": {"photo": None, "words": "Der Brunnen"},
         "say": {"voice": None, "words": "Den Brunnen"},
         "wish": "Mehr Bäume",
