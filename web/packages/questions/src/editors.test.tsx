@@ -275,7 +275,8 @@ it('[W4] sorts options, and names one without a translation by its key', async (
   await userEvent.type(screen.getByRole('button', { name: 'Move vent, 2 of 4' }), '{ArrowUp}')
   const keys = () => (question() as QuestionOf<'choice'>).options.map(({ key }) => key)
   expect(keys()).toEqual(['vent', 'ombre', 'vent-2', 'vent-3'])
-  await userEvent.type(screen.getByRole('button', { name: 'Move ombre, 2 of 4' }), '{ArrowDown}')
+  // Not typed: the handle that was moved last takes the focus back a moment later.
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Move ombre, 2 of 4' }), { key: 'ArrowDown' })
   expect(keys()).toEqual(['vent', 'vent-2', 'ombre', 'vent-3'])
   await userEvent.clear(field('Option 1 (fr)'))
   expect(question()).toMatchObject({ options: [{ label: { fr: '' } }, {}, {}, {}] })
