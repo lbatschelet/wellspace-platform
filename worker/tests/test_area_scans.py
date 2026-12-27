@@ -131,13 +131,13 @@ def test_the_catalogue_is_asked_for_the_window_in_degrees() -> None:
 
 
 @pytest.mark.promise("E8")
-def test_the_newest_scan_that_can_be_read_in_pieces_counts() -> None:
+def test_the_newest_scan_counts() -> None:
     old = copc((2681000, 1249000), {(0, 0, 0, 0): spots((2681150, 1249250, 100))})
     items = [
         item(2024, "2681-1249", LAZ),
         item(2018, "2681-1249", LAZ),
-        item(2030, "2681-1249", ".las.zip"),
         item(2031, "without-a-corner", LAZ),
+        item(2032, "2681-1249", ".txt"),
     ]
     for listed in (items, items[::-1]):
         files = SCAN | {ITEMS: catalogue(*listed), file_name(2018, "2681-1249"): old}

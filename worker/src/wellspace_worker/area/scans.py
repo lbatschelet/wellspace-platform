@@ -1,15 +1,19 @@
 """Points measured by laser from an aeroplane.
 
-They come from a catalogue of tiles as swisstopo offers it (STAC and COPC). Tiles are large, so of each we
-read only the pieces that the window touches."""
+They come from a catalogue of tiles as swisstopo offers it (STAC). Many tiles can be read in pieces (COPC): of
+those we fetch only what the window touches. Others are one packed file (LAS in a ZIP) of about 130 MB.
+It passes through once, and only the points of the window stay in memory."""
 
 import io
 import json
 import math
 import re
+import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
+import laspy
 import numpy as np
 from laspy import Bounds, CopcReader
 
@@ -23,6 +27,10 @@ from wellspace_worker.scene import Floats
 GROUND, PLANTS = 2, 3
 """Kinds of points, numbered as in every laser scan (LAS)."""
 KILOMETRE = 1000
+IN_PIECES, PACKED = ".copc.laz", ".las.zip"
+AT_A_TIME = 8 * 2**20
+"""Bytes of a packed file."""
+POINTS_AT_A_TIME = 1_000_000
 TILE = re.compile(r"_(\d{4})-(\d{4})$")
 """An item is named after the kilometres of its south-west corner."""
 
@@ -37,7 +45,7 @@ class Scan:
 
 
 def read_scan(fetcher: Fetcher, address: str, spacing: float, window: Window) -> Scan | None:
-    """None where the source has no scan of the whole window in a form that can be read in pieces."""
+    """None where the source has no scan of the whole window."""
     tiles = _newest(_items(fetcher, address, window))
     wanted = {
         (e, n)
@@ -46,7 +54,7 @@ def read_scan(fetcher: Fetcher, address: str, spacing: float, window: Window) ->
     }
     if not wanted <= tiles.keys():
         return None
-    points = [_points(fetcher, tiles[tile][1], spacing, window) for tile in sorted(wanted)]
+    points = [_points(fetcher, tiles[tile][-1], spacing, window) for tile in sorted(wanted)]
     found = np.concatenate(points)
     return Scan(found[:, :3], found[:, 3], max(tiles[tile][0] for tile in wanted))
 
@@ -60,31 +68,47 @@ def _items(fetcher: Fetcher, address: str, window: Window) -> list[dict[str, Any
         raise changed("its list of laser scans looks different") from error
 
 
-def _newest(items: list[dict[str, Any]]) -> dict[tuple[int, int], tuple[str, str]]:
-    """Year and address of the newest scan of each tile. Older ones often exist only as one packed file."""
-    newest: dict[tuple[int, int], tuple[str, str]] = {}
+def _newest(items: list[dict[str, Any]]) -> dict[tuple[int, int], tuple[str, bool, str]]:
+    """Year and address of the newest scan of each tile. Between them stands if it can be read in pieces:
+    such a file wins over a packed one of the same year."""
+    newest: dict[tuple[int, int], tuple[str, bool, str]] = {}
     try:
         for item in items:
             corner = TILE.search(item["id"])
-            files = [file["href"] for file in item["assets"].values() if file["href"].endswith(".copc.laz")]
-            if corner and files:
-                tile, year = (int(corner[1]), int(corner[2])), item["properties"]["datetime"][:4]
-                newest[tile] = max(newest.get(tile, ("", "")), (year, files[0]))
+            for url in [file["href"] for file in item["assets"].values()]:
+                if corner and url.endswith((IN_PIECES, PACKED)):
+                    tile, year = (int(corner[1]), int(corner[2])), item["properties"]["datetime"][:4]
+                    file = (year, url.endswith(IN_PIECES), url)
+                    newest[tile] = max(newest.get(tile, file), file)
     except (AttributeError, KeyError, TypeError) as error:
         raise changed("its list of laser scans looks different") from error
     return newest
 
 
 def _points(fetcher: Fetcher, url: str, spacing: float, window: Window) -> Floats:
-    file = io.BufferedReader(_Remote(fetcher, url))
-    bounds = Bounds(np.array([window.west, window.south]), np.array([window.east, window.north]))
     try:
-        found = CopcReader(file).query(bounds, resolution=spacing)
-        return np.column_stack([found.x, found.y, found.z, found.classification])
+        if url.endswith(IN_PIECES):
+            bounds = Bounds(np.array([window.west, window.south]), np.array([window.east, window.north]))
+            file = io.BufferedReader(_Remote(fetcher, url))
+            return _table(CopcReader(file).query(bounds, resolution=spacing))
+        parts = [part[window.holds(part)] for part in _unpacked(_RemoteWhole(fetcher, url))]
+        return np.concatenate(parts)
     except Failed:
         raise
     except Exception as error:
         raise changed("a laser scan cannot be read") from error
+
+
+def _unpacked(file: "_RemoteWhole") -> Iterator[Floats]:
+    """All points one after the other: there is no coarser choice of them."""
+    with zipfile.ZipFile(io.BufferedReader(file, AT_A_TIME)) as archive:
+        content = archive.open(archive.namelist()[0])
+        with content, laspy.open(content) as scan:
+            yield from map(_table, scan.chunk_iterator(POINTS_AT_A_TIME))
+
+
+def _table(points: laspy.ScaleAwarePointRecord) -> Floats:
+    return np.column_stack([points.x, points.y, points.z, points.classification])
 
 
 class _Remote(io.RawIOBase):
@@ -113,3 +137,17 @@ class _Remote(io.RawIOBase):
         buffer[: len(data)] = data
         self.place += len(data)
         return len(data)
+
+
+class _RemoteWhole(_Remote):
+    """Knows where it ends: the list of what a ZIP file contains is its last part."""
+
+    def __init__(self, fetcher: Fetcher, url: str) -> None:
+        super().__init__(fetcher, url)
+        self.size = fetcher.size(url)
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        return super().seek(offset + self.size) if whence == io.SEEK_END else super().seek(offset, whence)
+
+    def readinto(self, buffer: Any) -> int:
+        return super().readinto(buffer) if self.place < self.size else 0
