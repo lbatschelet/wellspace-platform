@@ -9,18 +9,19 @@ export interface PlaceView {
   failed: boolean
 }
 
-/** Shows a place in 3D, in which spots can be clicked. */
-export function usePlaceView(address: string, onSpot: (spot: Position) => void): PlaceView {
+/** Shows a place in 3D. With `onSpot`, spots in it can be clicked. */
+export function usePlaceView(address: string, onSpot?: (spot: Position) => void): PlaceView {
   const [element, attach] = useState<HTMLDivElement | null>(null)
   const [loaded, setLoaded] = useState<PlaceView['loaded']>(null)
   const [failed, setFailed] = useState(false)
   const onPlace = useEffectEvent((spot: Position) => {
-    onSpot(spot)
+    onSpot?.(spot)
   })
+  const placing = onSpot !== undefined
   useEffect(() => {
     if (!element) return
     const viewer = createViewer(element, { onPlace })
-    viewer.setPlacing(true)
+    viewer.setPlacing(placing)
     viewer.load(address).then(
       (place) => {
         setLoaded({ viewer, place })
@@ -32,6 +33,6 @@ export function usePlaceView(address: string, onSpot: (spot: Position) => void):
     return () => {
       viewer.dispose()
     }
-  }, [element, address])
+  }, [element, address, placing])
   return { attach, loaded, failed }
 }

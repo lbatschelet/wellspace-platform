@@ -287,6 +287,8 @@ button.line-main {
   padding-block: var(--space-3);
 }
 .spot-map {
+  /* The names of the sources stand in its corner. */
+  position: relative;
   height: 340px;
   overflow: hidden;
   border-radius: var(--radius);

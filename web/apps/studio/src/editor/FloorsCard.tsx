@@ -13,7 +13,7 @@ import { usePlaces } from './usePlaces'
 /** The floors of a building, for studies inside it. */
 export function FloorsCard({ survey, onChange, writing }: SectionProps) {
   const [measuring, setMeasuring] = useState<string | null>(null)
-  const place = usePlaces().find(({ id }) => id === survey.place)
+  const place = usePlaces(survey.place).find(({ id }) => id === survey.place)
   const { floors } = survey
   const set = (changed: Floor[]) => {
     onChange({ ...survey, floors: changed })

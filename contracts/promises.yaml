@@ -107,3 +107,4 @@ V: # Studio
   V13: {text: "Floors are named and measured in the place itself, and look there as participants will see them"}
   V14: {text: "What is missing before one can publish stands above the survey, and leads to where it is missing"}
   V15: {text: "A question or a whole survey can be copied, and the copy is changed on its own"}
+  V16: {text: "A place can be looked at, renamed and retired, and a survey that uses it keeps it"}

@@ -186,6 +186,8 @@ export const A_TO_M = {
   Logo: 'Logo',
   Logos: 'Logos',
   Look: 'Aussehen',
+  'Look at it': 'Ansehen',
+  'Look at version {n}': 'Version {n} ansehen',
   'Lost your passkey? Whoever runs this Wellspace can give you a new link to your account.':
     'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',
   Main: 'Hauptfragebogen',

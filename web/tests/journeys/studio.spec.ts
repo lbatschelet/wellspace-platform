@@ -47,6 +47,14 @@ async function drawPlace(page: Page) {
   await accessible(page)
   await page.getByRole('button', { name: 'Create this place' }).click()
   await expect(page.getByText('Ready')).toBeVisible()
+  await page.getByRole('button', { name: 'Look at version 1' }).click()
+  await expect(page.locator('.spot-map svg')).toBeVisible()
+  await accessible(page)
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Rename' }).click()
+  await page.getByLabel('New name').fill('Limmatplatz West')
+  await page.getByRole('dialog').getByRole('button', { name: 'Rename' }).click()
+  await expect(page.getByRole('heading', { name: 'Limmatplatz West' })).toBeVisible()
 }
 
 async function addQuestion(page: Page, type: string, label: string) {
@@ -92,7 +100,7 @@ async function writeSurvey(page: Page) {
   await page.getByRole('button', { name: 'Done' }).click()
 
   await page.getByText('Place and display').click()
-  await page.getByLabel('Where people leave their answers').selectOption('Limmatplatz')
+  await page.getByLabel('Where people leave their answers').selectOption('Limmatplatz West')
 
   await page.getByText('Stations', { exact: true }).click()
   await page.getByLabel('Name of a new station').fill('Brunnen')

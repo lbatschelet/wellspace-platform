@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { messageOf } from '../ui/useAction'
 import { A_TO_M } from './german-a-m'
-import { N_TO_Z } from './german-n-z'
+import { N_TO_R } from './german-n-r'
+import { S_TO_Z } from './german-s-z'
 import { WITH_VALUES } from './german-values'
 import { actionName, explain, t } from '.'
 
@@ -32,7 +33,15 @@ it('says a text in German or English', () => {
 })
 
 describe('the German texts', () => {
-  const entries = Object.entries({ ...A_TO_M, ...N_TO_Z, ...WITH_VALUES })
+  const entries = Object.entries({ ...A_TO_M, ...N_TO_R, ...S_TO_Z, ...WITH_VALUES })
+
+  it('stand in the file of their first letter', () => {
+    const letters = (words: object) => [...new Set(Object.keys(words).map((text) => text.charAt(0)))].join('')
+    expect(letters(A_TO_M)).toMatch(/^[A-M]+$/i)
+    expect(letters(N_TO_R)).toMatch(/^[N-R]+$/i)
+    expect(letters(S_TO_Z)).toMatch(/^[S-Z]+$/i)
+    expect(letters(WITH_VALUES)).toMatch(/^[^A-Z]+$/i)
+  })
 
   it('are all used', () => {
     const code = source(STUDIO, '.ts') + source(STUDIO, '.tsx')

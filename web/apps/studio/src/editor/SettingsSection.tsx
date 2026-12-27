@@ -22,7 +22,7 @@ const PALETTES: Record<SurveyDocument['palette'], string> = {
 
 export function SettingsSection(props: SectionProps) {
   const { survey, onChange, writing } = props
-  const places = usePlaces()
+  const places = usePlaces(survey.place)
   const set = (changes: Partial<SurveyDocument>) => {
     onChange({ ...survey, ...changes })
   }

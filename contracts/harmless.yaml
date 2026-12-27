@@ -312,3 +312,11 @@
   change: 'const last = end < until ? end : until'
   to: 'const last = end <= until ? end : until'
   because: Of two equal days either is the earlier one.
+- file: web/apps/studio/src/editor/usePlaceView.ts
+  change: onSpot?.(spot)
+  to: onSpot(spot)
+  because: The view names a spot only while one is being placed, and that is off without somebody to tell.
+- file: web/apps/studio/src/places/PlaceChanges.tsx
+  change: "refresh: ['project', project],"
+  to: "refresh: [],"
+  because: Then everything is read again, also what belongs to other projects. The page shows the same.

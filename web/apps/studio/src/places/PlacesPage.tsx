@@ -7,6 +7,8 @@ import { api, read } from '../data'
 import { ErrorNotice, formatTime, NameForm, Page, useProject } from '../ui/parts'
 import { useAction } from '../ui/useAction'
 import { ImportForm } from './ImportForm'
+import { PlaceChanges } from './PlaceChanges'
+import { PlaceDialog } from './PlaceDialog'
 import { explain, t } from '../words'
 
 type Version = StudioPlace['versions'][number]
@@ -40,9 +42,11 @@ export function PlacesPage() {
           )}
         </Empty>
       )}
-      {places.map((place) => (
-        <PlaceCard key={place.id} place={place} />
-      ))}
+      {[...places.filter(({ retired }) => !retired), ...places.filter(({ retired }) => retired)].map(
+        (place) => (
+          <PlaceCard key={place.id} place={place} />
+        ),
+      )}
       {project.isOwner && (
         <Card title={t('New place')}>
           <ErrorNotice error={create.error} />
@@ -61,26 +65,31 @@ export function PlacesPage() {
 function PlaceCard({ place }: { place: StudioPlace }) {
   const { id: project, isOwner } = useProject()
   const [importing, setImporting] = useState(place.versions.length === 0)
+  const { retired } = place
+  const mayImport = isOwner && !retired
   return (
     <Card
       title={place.name}
       actions={
-        isOwner && (
-          <Button
-            size="small"
-            onClick={() => {
-              setImporting(!importing)
-            }}
-          >
-            {importing ? t('Close') : t('New version')}
-          </Button>
-        )
+        <div className="line">
+          {retired && <Badge kind="warning">{t('Retired')}</Badge>}
+          {mayImport && (
+            <Button
+              size="small"
+              onClick={() => {
+                setImporting(!importing)
+              }}
+            >
+              {importing ? t('Close') : t('New version')}
+            </Button>
+          )}
+        </div>
       }
     >
       {place.versions.map((version) => (
-        <VersionLine key={version.id} version={version} />
+        <VersionLine key={version.id} name={place.name} version={version} />
       ))}
-      {importing && isOwner && (
+      {importing && mayImport && (
         <ImportForm
           project={project}
           place={place.id}
@@ -89,18 +98,40 @@ function PlaceCard({ place }: { place: StudioPlace }) {
           }}
         />
       )}
+      {isOwner && <PlaceChanges place={place} />}
     </Card>
   )
 }
 
-function VersionLine({ version }: { version: Version }) {
+function VersionLine({ name, version }: { name: string; version: Version }) {
   const { kind, text } = STATES[version.state]
+  const [looking, setLooking] = useState(false)
   return (
     <div>
       <div className="line">
         <span>{t('Version {n}, {time}', { n: version.number, time: formatTime(version.created_at) })}</span>
         <Badge kind={kind}>{text}</Badge>
+        {version.url && (
+          <Button
+            size="small"
+            aria-label={t('Look at version {n}', { n: version.number })}
+            onClick={() => {
+              setLooking(true)
+            }}
+          >
+            {t('Look at it')}
+          </Button>
+        )}
       </div>
+      {looking && version.url && (
+        <PlaceDialog
+          name={name}
+          address={version.url}
+          onClose={() => {
+            setLooking(false)
+          }}
+        />
+      )}
       {version.problems.map((problem) => (
         <Notice key={problem.code} kind="error">
           {explain(problem)}
