@@ -18,7 +18,7 @@ const FULL = [MOOD, WISH, WHY].reduce(withQuestion, newSurvey('Hitze'))
 /** Opens a part of the editor. `saved` presses the button and gives what the server then has. */
 async function part(name: string, document: SurveyDocument = FULL) {
   let current = { ...SURVEY, document }
-  const studio = openStudio('/projects/p1/surveys/s1', {
+  const studio = openStudio('/projects/p1/surveys/s1/edit', {
     'GET /surveys/s1': () => current,
     'PUT /draft': ({ body }) =>
       (current = { ...current, ...(body as object), revision: current.revision + 1 }),

@@ -30,6 +30,8 @@ export const N_TO_Z = {
   'Not answered': 'Nicht beantwortet',
   'Not touched': 'Nicht berührt',
   'Not translated yet.': 'Noch nicht übersetzt.',
+  'Nothing at the moment.': 'Im Moment nichts.',
+  'Nothing came in yet': 'Noch nichts eingegangen',
   'Nothing found.': 'Nichts gefunden.',
   'Nothing found': 'Nichts gefunden',
   'Of whoever is behind the survey, such as a university or a city. They stand below the information.':
@@ -51,6 +53,7 @@ export const N_TO_Z = {
     'Erscheint beim ersten Besuch. Lass zwischen Absätzen eine Zeile leer.',
   'Orange to purple': 'Orange bis Violett',
   'Outline only': 'Nur Umriss',
+  Overview: 'Überblick',
   'Own 3D model': 'Eigenes 3D-Modell',
   Owner: 'Projektleitung',
   'Owner, may do everything': 'Projektleitung, darf alles',
@@ -150,6 +153,7 @@ export const N_TO_Z = {
   Station: 'Station',
   Stations: 'Stationen',
   'Stay here': 'Hier bleiben',
+  'Still to do': 'Noch zu tun',
   'Stop recording': 'Aufnahme beenden',
   Sun: 'Sonne',
   'Surveys that are already published change when they are published again.':
@@ -199,6 +203,7 @@ export const N_TO_Z = {
     'Die Suche antwortet nicht. Verschiebe die Karte von Hand.',
   'The server cannot be reached. Check your connection.':
     'Der Server ist nicht erreichbar. Prüfe deine Verbindung.',
+  'The survey is ready, but not published yet.': 'Die Umfrage ist bereit, aber noch nicht veröffentlicht.',
   'There is already a passkey for this account here.': 'Hier gibt es schon einen Passkey für dieses Konto.',
   'There is no finished place yet.': 'Es gibt noch keinen fertigen Ort.',
   'There is room for {most} logos.': 'Es haben {most} Logos Platz.',
@@ -232,6 +237,8 @@ export const N_TO_Z = {
   'Used where a translation is missing.': 'Gilt, wo eine Übersetzung fehlt.',
   'Version {n}': 'Version {n}',
   'Version {n}, {time}': 'Version {n}, {time}',
+  'Visits begun': 'Begonnene Besuche',
+  'Visits with answers': 'Besuche mit Antworten',
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
@@ -279,8 +286,10 @@ export const N_TO_Z = {
     'Antworten: {answers}, davon warten {waiting} auf Freigabe',
   '{count} chosen': '{count} ausgewählt',
   '{email} as {role}, open until {time}': '{email} als {role}, offen bis {time}',
+  '{first} to {last}': '{first} bis {last}',
   '{first}–{last} of {total}': '{first}–{last} von {total}',
   '“{name}” as people see it': '«{name}», wie es die Leute sehen',
   '{name}, deleted {time}': '{name}, gelöscht am {time}',
   '{person} has invited {email}.': '{person} hat {email} eingeladen.',
+  '{when}: {answers} answers': '{when}: {answers} Antworten',
 }

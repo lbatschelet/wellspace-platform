@@ -14,6 +14,7 @@ from wellspace.files import contract as files
 from wellspace.surveys import contract as surveys
 from wellspace.web import guard
 from wellspace.web import schemas as s
+from wellspace.web.overview_schemas import OverviewOut
 
 router = Router(tags=["surveys"], auth=guard.signed_in)
 SURVEYS = "/projects/{project}/surveys"
@@ -70,6 +71,11 @@ def publish_survey(request: HttpRequest, project: UUID, survey: UUID, body: s.Pu
 @router.put(SURVEY + "/open", response=s.SurveyOut)
 def open_or_close(request: HttpRequest, project: UUID, survey: UUID, body: s.OpenIn) -> s.SurveyOut:
     return s.SurveyOut.of(surveys.set_open(guard.enter(request, project), survey, is_open=body.open))
+
+
+@router.get(SURVEY + "/overview", response=OverviewOut)
+def see_overview(request: HttpRequest, project: UUID, survey: UUID) -> OverviewOut:
+    return OverviewOut.of(answers.overview(guard.enter(request, project), survey))
 
 
 @router.get(SURVEY + "/submissions", response=s.SubmissionsOut)

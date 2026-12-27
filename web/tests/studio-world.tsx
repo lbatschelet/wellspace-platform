@@ -67,6 +67,9 @@ const USUAL: Record<string, Reply> = {
   [`GET ${P}/surveys`]: () => [],
   [`GET ${P}/surveys/s1`]: () => SURVEY,
   [`GET ${P}/surveys/s1/problems`]: () => ({ problems: [] }),
+  [`GET ${P}/surveys/s1/overview`]: () => ({
+    ...{ shelves: answers([]).shelves, days: [], stations: [] },
+  }),
   [`GET ${P}/surveys/s1/submissions`]: () => answers([]),
 }
 

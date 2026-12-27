@@ -169,7 +169,7 @@ it('creates a survey with an address of its own', async () => {
   expect(await screen.findByText('Give the first one a title to begin.')).toBeVisible()
   await user.type(screen.getByLabelText('Title'), 'Hitze & Schatten{Enter}')
   expect(await screen.findByRole('link', { name: 'See answers' })).toBeVisible()
-  expect(window.location.pathname).toBe('/studio/projects/p1/surveys/s1')
+  expect(window.location.pathname).toBe('/studio/projects/p1/surveys/s1/edit')
   expect(changes()[0]?.[1]).toMatchObject({
     key: expect.stringMatching(/^hitze-schatten-[0-9a-f]{4}$/) as string,
     document: { title: { de: 'Hitze & Schatten' } },

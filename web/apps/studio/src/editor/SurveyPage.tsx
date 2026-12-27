@@ -5,10 +5,10 @@ import { type ComponentType, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { read } from '../data'
-import { StateBadge } from '../projects/SurveysPage'
-import { Page, useProject } from '../ui/parts'
+import { useProject } from '../ui/parts'
 import { LeaveGuard, SaveBar } from '../ui/saving'
-import { LANGUAGES, nameOf } from './document'
+import { SurveyFrame } from '../ui/SurveyFrame'
+import { LANGUAGES } from './document'
 import { PublishCard } from './PublishCard'
 import { QuestionnairesSection } from './QuestionnairesSection'
 import { QuestionsSection } from './QuestionsSection'
@@ -47,18 +47,20 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
   const language = chosen && document.languages.includes(chosen) ? chosen : document.default_language
   const { Section } = SECTIONS[tab]
   return (
-    <Page
-      title={nameOf(document.title, document.default_language, survey.key)}
-      actions={<StateBadge open={survey.open} published={survey.published.length} />}
+    <SurveyFrame
+      survey={survey}
+      document={document}
+      links={
+        <>
+          <Link to=".." relative="path">
+            {t('Overview')}
+          </Link>
+          <Link to="../answers" relative="path">
+            {t('See answers')}
+          </Link>
+        </>
+      }
     >
-      <div className="line">
-        <Link to="answers">{t('See answers')}</Link>
-        {survey.published.length > 0 && (
-          <a href={`/s/${survey.key}`} target="_blank" rel="noreferrer">
-            {t('Open survey')}
-          </a>
-        )}
-      </div>
       <SaveBar
         {...draft}
         mayWrite={isOwner}
@@ -84,6 +86,6 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
       </fieldset>
       <PublishCard {...{ project, draft, isOwner }} />
       <LeaveGuard changed={draft.changed} />
-    </Page>
+    </SurveyFrame>
   )
 }
