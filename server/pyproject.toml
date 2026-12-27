@@ -12,6 +12,7 @@ dependencies = [
   "gunicorn>=27",
   "whitenoise>=6.12",
   "jsonschema>=4.25",
+  "webauthn>=3.1",
 ]
 
 [dependency-groups]
@@ -69,7 +70,7 @@ max-complexity = 8
 python_version = "3.13"
 strict = true
 plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
-mypy_path = "src"
+mypy_path = "src:../checks"
 packages = ["wellspace", "tests"]
 exclude = ["migrations/"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
@@ -85,6 +86,8 @@ django_settings_module = "wellspace.config.settings"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "wellspace.config.settings"
 testpaths = ["tests"]
+# For the device with a passkey that both kinds of tests use.
+pythonpath = ["../checks"]
 addopts = "--strict-markers --strict-config -ra --allow-hosts=127.0.0.1,::1"
 markers = ["promise(id): the test proves this promise from contracts/promises.yaml"]
 filterwarnings = ["error"]

@@ -1,10 +1,12 @@
-"""A small browser for the checks: keeps cookies and speaks JSON. Needs only Python itself."""
+"""A small browser for the checks: keeps cookies and speaks JSON. Needs only Python and `openssl`."""
 
 import http.client
 import json
 import uuid
 from typing import Any
 from urllib.parse import urlsplit
+
+from authenticator import Device
 
 
 class RefusedError(Exception):
@@ -37,9 +39,17 @@ class Browser:
         is_json = "json" in reply.headers.get("Content-Type", "")
         return json.loads(content) if is_json and content else content
 
-    def sign_in(self, email: str, password: str) -> None:
+    def sign_in(self, device: Device) -> None:
         self.send("GET", "/api/studio/session")
-        self.send("POST", "/api/studio/login", {"email": email, "password": password})
+        question = self.send("POST", "/api/studio/login/question")
+        self.send("POST", "/api/studio/login", {"answer": device.use(question)})
+
+    def use_link(self, link: str, device: Device) -> None:
+        """Sets up the passkey of this device, and is signed in then."""
+        secret = {"secret": link.partition("#")[2].strip()}
+        self.send("GET", "/api/studio/session")
+        question = self.send("POST", "/api/studio/access/question", secret)
+        self.send("POST", "/api/studio/access/passkey", {**secret, "answer": device.make(question)})
 
 
 def _multipart(form: dict[str, Any]) -> tuple[bytes, str]:
