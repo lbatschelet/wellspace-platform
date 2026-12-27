@@ -86,7 +86,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
       - run: cd server && uv sync --locked
-      - run: cd web && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - run: cd web && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium webkit
       - run: make journeys
       - run: cd web && pnpm --filter @wellspace/design gallery:test
       - run: make speed
@@ -116,7 +116,14 @@ jobs:
         with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
       - run: cd server && uv sync --locked
       - run: cd worker && uv sync --locked
-      - run: cd web && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - run: cd web && pnpm install --frozen-lockfile
+      - name: Browsers, if changed journeys have to run on the old code
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --quiet "origin/$BASE_REF...HEAD" -- 'web/*.spec.ts' ||
+            (cd web && pnpm exec playwright install --with-deps chromium webkit)
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - name: Rules for the pull request as a whole
         if: github.event_name == 'pull_request'
         run: make pull-request BASE="origin/$BASE_REF"

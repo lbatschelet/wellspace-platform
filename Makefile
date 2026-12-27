@@ -37,16 +37,16 @@ check-rules: ## Test the checks themselves, and the limits every file keeps
 	python3 checks/limits.py code
 
 BASE ?= origin/main
-pull-request: ## Check this branch as a whole against BASE. Needs PostgreSQL and Chromium
+pull-request: ## Check this branch as a whole against BASE. Needs PostgreSQL and both browsers of `make journeys`
 	server/.venv/bin/python checks/pull_request.py $(BASE)
 
 record: ## After `make check`: write down which old files now keep more of the limits
 	for part in code server worker web; do python3 checks/limits.py $$part --record; done
 
-journeys: ## Go through whole surveys in a real browser. Needs PostgreSQL and Chromium
+journeys: ## Go through whole surveys in Chromium and in Safari's engine. Needs PostgreSQL
 	cd web && pnpm run build && pnpm run size && pnpm exec playwright test
 
-breaks: ## Break every promise on purpose. Its tests must notice. Needs PostgreSQL and Chromium
+breaks: ## Break every promise on purpose. Its tests must notice. Needs PostgreSQL
 	server/.venv/bin/python checks/breaks.py $(ONLY)
 
 faults: ## Put small faults into the changed lines. Tests must notice. Needs PostgreSQL
