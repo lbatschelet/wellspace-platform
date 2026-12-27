@@ -2,14 +2,16 @@
 
     make breaks                          everything
     make breaks ONLY="A7 C4"             some promises
-    make breaks ONLY="--since main"      only those that the changes since then touch
+    make breaks ONLY="--since main"      only those that the changes since then can reach
 
-A pull request makes only the breaks that it touches. Once it is merged, main makes all of them, because a
-change may also reach a test through other code. The breaks are listed in contracts/breaks.yaml. They are made
-in copies, never in the repository itself.
+A pull request makes every break that it can reach, also through other code: for Python all of the server or
+of the worker, for the web apps those whose tests import a changed file, however far away. If it is not clear
+what a file reaches, it makes all. The breaks are listed in contracts/breaks.yaml. They are made in copies,
+never in the repository itself.
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -18,6 +20,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from queue import SimpleQueue
 
@@ -26,10 +29,21 @@ import yaml
 REPOSITORY = Path(__file__).resolve().parents[1]
 LIST = "contracts/breaks.yaml"
 LONGEST_S = 300
+PARTS = ("server", "worker", "web")
+WITHOUT_REACH = re.compile(
+    r"(docs|deploy|scripts|examples|\.github)/.*|[^/]*\.md|compose.*\.yaml|Caddyfile|Dockerfile|Makefile|LICENSE"
+    r"|\.\w+ignore|\.editorconfig|checks/(?!breaks\.py).*|contracts/(README\.md|openapi\.json)"
+    r"|contracts/(breaks|harmless|modules|promises)\.yaml|web/tests/journeys/.*"
+)
+"""No test that names a promise reads these. New breaks count anyway."""
+SHARED = re.compile(r"web/packages/viewer/testdata/.*")
+"""The worker's tests read these too."""
+GRAPH = re.compile(r"web/(apps|packages|tests)/(?!setup\.ts|offline\.ts).*")
+"""Files that other files import. The rest of `web` are settings, which reach every test there."""
 NOTICED, UNNOTICED = 1, 0
-"""What pytest, vitest and playwright return when a test failed, and when none did."""
-A_TEST_FAILED = re.compile(r"^ *(Tests +)?\d+ failed", re.MULTILINE)
-"""The last two return the same if they could not even start a test, so they also have to say this."""
+"""What pytest and vitest return when a test failed, and when none did."""
+A_TEST_FAILED = re.compile(r"^ *Tests +\d+ failed", re.MULTILINE)
+"""vitest returns the same if it could not even start a test, so it also has to say this."""
 
 
 @dataclass(frozen=True)
@@ -39,7 +53,6 @@ class Break:
     file: str
     change: str
     to: str
-    in_a_browser: bool = False
 
     @property
     def part(self) -> str:
@@ -55,35 +68,52 @@ def git(*words: str) -> str:
     return subprocess.run(["git", *words], cwd=REPOSITORY, check=True, capture_output=True, text=True).stdout
 
 
-def touched_since(base: str, breaks: list[Break]) -> list[Break]:
+def reached_since(base: str, breaks: list[Break]) -> list[Break]:
     start = git("merge-base", base, "HEAD").strip()
-    changed = set(git("diff", "--name-only", start, "HEAD").splitlines())
-    return touched(breaks, changed, read(git("show", f"{start}:{LIST}")), REPOSITORY)
+    changed = set(git("diff", "--name-only", "--no-renames", start, "HEAD").splitlines())
+    before = read(git("show", f"{start}:{LIST}"))
+    return [broken for broken in breaks if broken not in before or reaches(changed, broken, start)]
 
 
-def touched(breaks: list[Break], changed: set[str], before: list[Break], repository: Path) -> list[Break]:
-    """New breaks, and those whose code or tests changed."""
-    return [
-        broken
-        for broken in breaks
-        if broken not in before
-        or broken.file in changed
-        or any(f"{broken.part}/{test}" in changed for test in tests_of(broken, repository))
-    ]
+def reaches(changed: set[str], broken: Break, start: str) -> bool:
+    """Whether one of these changes can make a difference to the tests of this break."""
+    for name in changed:
+        if WITHOUT_REACH.fullmatch(name):
+            continue
+        part = name.split("/", maxsplit=1)[0]
+        if part not in PARTS or SHARED.match(name):
+            return True
+        if part == broken.part and (part != "web" or not GRAPH.match(name)):
+            return True
+    return broken.part == "web" and not importing(start).isdisjoint(tests_of(broken, REPOSITORY))
+
+
+@cache
+def importing(start: str) -> set[str]:
+    """The tests of the web apps that import what has changed since then, and those that read files."""
+    command = ["pnpm", "exec", "vitest", "list", "--changed", start, "--filesOnly", "--json"]
+    done = subprocess.run(command, cwd=REPOSITORY / "web", check=True, capture_output=True, text=True)
+    web = REPOSITORY / "web"
+    found = {str(Path(each["file"]).relative_to(web)) for each in json.loads(done.stdout)}
+    return found | {name for name in web_tests(web) if "node:fs" in (web / name).read_text()}
 
 
 def tests_of(broken: Break, repository: Path) -> list[str]:
     """The files with tests of this promise. The others need not even start."""
     folder = repository / broken.part
-    if broken.part != "web":
-        files, name = folder.glob("tests/**/test_*.py"), f'"{broken.promise}"'
-    elif broken.in_a_browser:
-        files, name = folder.glob("tests/journeys/*.spec.ts"), f"[{broken.promise}]"
+    if broken.part == "web":
+        files, name = web_tests(folder), f"[{broken.promise}]"
     else:
-        groups = ("tests", "apps/*/src", "packages/*/src")
-        files = (file for group in groups for file in folder.glob(f"{group}/**/*.test.ts*"))
-        name = f"[{broken.promise}]"
-    return sorted(str(file.relative_to(folder)) for file in files if name in file.read_text())
+        files = [str(file.relative_to(folder)) for file in folder.glob("tests/**/test_*.py")]
+        name = f'"{broken.promise}"'
+    return sorted(file for file in files if name in (folder / file).read_text())
+
+
+def web_tests(folder: Path) -> list[str]:
+    groups = ("tests", "apps/*/src", "packages/*/src")
+    return [
+        str(file.relative_to(folder)) for group in groups for file in folder.glob(f"{group}/**/*.test.ts*")
+    ]
 
 
 def seen(part: str, code: int, output: str) -> str | None:
@@ -102,6 +132,11 @@ class Copy:
         self.folder, self.number = folder, number
         ignored = shutil.ignore_patterns(".git", ".venv", "data", "coverage", "test-results", ".*_cache")
         shutil.copytree(REPOSITORY, folder, symlinks=True, ignore=ignored)
+        # Python keeps what it has compiled, or every break would compile all packages again. This mode
+        # looks at what the files say and not at their age, so a broken file never counts as the repaired one.
+        for part in ("server", "worker"):
+            command = [sys.executable, "-m", "compileall", "-q", "-f", "--invalidation-mode", "checked-hash"]
+            subprocess.run([*command, folder / part / "src"], check=True)
 
     def problem(self, broken: Break) -> str | None:
         """Why this break is not noticed, or None if it is."""
@@ -118,33 +153,27 @@ class Copy:
             path.write_text(original)
 
     def _run(self, broken: Break) -> str | None:
-        for command in self._commands(broken):
-            try:
-                done = subprocess.run(
-                    command,
-                    cwd=self.folder / broken.part,
-                    env=self._environment(broken.part),
-                    capture_output=True,
-                    text=True,
-                    timeout=LONGEST_S,
-                    check=False,
-                )
-            except subprocess.TimeoutExpired:
-                return "the tests never ended"
+        try:
+            done = subprocess.run(
+                self._command(broken),
+                cwd=self.folder / broken.part,
+                env=self._environment(broken.part),
+                capture_output=True,
+                text=True,
+                timeout=LONGEST_S,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return "the tests never ended"
         return seen(broken.part, done.returncode, done.stdout + done.stderr)
 
-    def _commands(self, broken: Break) -> list[list[str]]:
+    def _command(self, broken: Break) -> list[str]:
         files = tests_of(broken, self.folder)
-        if broken.part != "web":
-            python = str(REPOSITORY / broken.part / ".venv" / "bin" / "python")
-            options = ["-x", "-q", "-p", "no:cacheprovider", "--promise", broken.promise]
-            return [[python, "-m", "pytest", *options, *files]]
-        name = rf"\[{broken.promise}\]"
-        if broken.in_a_browser:
-            # One journey that fails is enough. The others would wait half a minute each for what never comes.
-            journeys = ["playwright", "test", "--max-failures", "1", "--grep", name, *files]
-            return [["pnpm", "run", "build"], ["pnpm", "exec", *journeys]]
-        return [["pnpm", "exec", "vitest", "run", "--testNamePattern", name, *files]]
+        if broken.part == "web":
+            return ["pnpm", "exec", "vitest", "run", "--testNamePattern", rf"\[{broken.promise}\]", *files]
+        python = str(REPOSITORY / broken.part / ".venv" / "bin" / "python")
+        options = ["-x", "-q", "-p", "no:cacheprovider", "--promise", broken.promise]
+        return [python, "-m", "pytest", *options, *files]
 
     def _environment(self, part: str) -> dict[str, str]:
         return {
@@ -153,7 +182,6 @@ class Copy:
             "WELLSPACE_DEBUG": "1",
             "WELLSPACE_DB_NAME": f"wellspace_breaks_{self.number}",
             "PYTHONPATH": str(self.folder / part / "src"),
-            "PYTHONDONTWRITEBYTECODE": "1",
         }
 
 
@@ -164,12 +192,9 @@ def main() -> None:
     chosen = parser.parse_args()
     breaks = [b for b in read() if not chosen.promises or b.promise in chosen.promises]
     if chosen.since:
-        breaks = touched_since(chosen.since, breaks)
-    # A browser needs all processors, so these run alone, afterwards.
-    quick = [b for b in breaks if not b.in_a_browser]
+        breaks = reached_since(chosen.since, breaks)
     with tempfile.TemporaryDirectory(prefix="wellspace-breaks-") as folder:
-        problems = _all(quick, Path(folder), os.cpu_count() or 1)
-        problems += _all([b for b in breaks if b.in_a_browser], Path(folder) / "browser", 1)
+        problems = _all(breaks, Path(folder), os.cpu_count() or 1)
     sys.stdout.write(f"{len(breaks) - problems} of {len(breaks)} deliberate breaks were noticed.\n")
     sys.exit(bool(problems))
 
