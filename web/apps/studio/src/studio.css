@@ -6,7 +6,16 @@
   background: var(--surface);
 }
 .top-person {
+  overflow: hidden;
   margin-inline-start: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .top {
+    gap: var(--space-2);
+    padding-inline: var(--space-4) var(--space-2);
+  }
 }
 .top-person,
 .hint {
@@ -53,10 +62,10 @@
 .editor-bar {
   justify-content: space-between;
 }
-.editor-bar .ws-segments {
-  overflow-x: auto;
+.page .ws-segments {
+  flex-wrap: wrap;
 }
-.editor-bar .ws-segment {
+.page .ws-segment {
   flex: none;
 }
 .save-bar {
