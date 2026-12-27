@@ -79,6 +79,37 @@ export function withQuestion(survey: SurveyDocument, question: Question): Survey
   }
 }
 
+function namedAsCopy(text: Text, language: string, key: string): Text {
+  return { ...text, [language]: t('{name} (copy)', { name: nameOf(text, language, key) }) }
+}
+
+/** Puts a copy of a question behind it, and has it asked wherever the question is asked. */
+export function withCopy(survey: SurveyDocument, question: Question, copyKey: string): SurveyDocument {
+  const copy = {
+    ...question,
+    key: copyKey,
+    label: namedAsCopy(question.label, survey.default_language, question.key),
+  }
+  const both = (key: string) => (key === question.key ? [key, copyKey] : [key])
+  return {
+    ...survey,
+    questions: survey.questions.flatMap((entry) => (entry.key === question.key ? [entry, copy] : [entry])),
+    questionnaires: survey.questionnaires.map((entry) => ({
+      ...entry,
+      slots: entry.slots.flatMap((slot): Slot[] =>
+        slot.kind === 'pool'
+          ? [{ ...slot, questions: slot.questions.flatMap(both) }]
+          : both(slot.question).map((key) => ({ ...slot, question: key })),
+      ),
+    })),
+  }
+}
+
+/** The same survey under another title, to be changed on its own. */
+export function copied(survey: SurveyDocument): SurveyDocument {
+  return { ...survey, title: namedAsCopy(survey.title, survey.default_language, t('Survey')) }
+}
+
 /** Removes a question everywhere it is used. */
 export function withoutQuestion(survey: SurveyDocument, key: string): SurveyDocument {
   return {

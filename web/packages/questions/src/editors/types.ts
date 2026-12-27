@@ -1,7 +1,7 @@
 import type { Question } from '@wellspace/api'
 import type { ComponentType } from 'react'
 
-/** Which language is being written, and which one is shown as a hint where the text is still missing. */
+/** Which language is being written, and which one it is translated from. */
 export interface Writing {
   language: string
   defaultLanguage: string

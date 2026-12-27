@@ -85,12 +85,22 @@ it('adds a question of any type, and edits it at once', async () => {
   ])
 })
 
+it('[V15] copies a question and opens the copy', async () => {
+  const { user, saved } = await part('Questions')
+  await user.click(button('Wunsch'))
+  await user.click(button('Copy question'))
+  expect(screen.getByRole('dialog', { name: 'Wunsch (copy)' })).toBeVisible()
+  await user.click(button('Done'))
+  expect((await saved()).questions.map(({ key }) => key)).toEqual(['mood', 'wish', 'wish-2', 'why'])
+})
+
 it('[V5] deletes one question, and only that one', async () => {
   const { user, saved } = await part('Questions')
   await user.click(button('Wunsch'))
   await user.click(dialog().getByRole('button', { name: 'Close' }))
   await user.click(button('Wunsch'))
   await user.click(button('Delete'))
+  expect(screen.queryByRole('dialog')).toBeNull()
   const { questions, questionnaires } = await saved()
   expect(questions.map(({ key }) => key)).toEqual(['mood', 'why'])
   expect(questionnaires[0]?.slots).toMatchObject([{ question: 'mood' }, { question: 'why' }])

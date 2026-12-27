@@ -80,6 +80,8 @@ export const A_TO_M = {
   Comfortable: 'Angenehm',
   'Consent, optional': 'Einwilligung, freiwillig',
   'Copy link': 'Link kopieren',
+  'Copy question': 'Frage kopieren',
+  'Copy survey': 'Umfrage kopieren',
   'Copy the link': 'Link kopieren',
   'Copy the link for a tablet': 'Link für ein Tablet kopieren',
   'Create a passkey to get into your account. Passkeys you had before stop working.':

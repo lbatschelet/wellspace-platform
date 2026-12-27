@@ -9,10 +9,11 @@ import { useProject } from '../ui/parts'
 import { LeaveGuard, SaveBar } from '../ui/saving'
 import { SurveyFrame } from '../ui/SurveyFrame'
 import { LANGUAGES } from './document'
+import type { SectionName, Spot } from './missing'
 import { PublishCard } from './PublishCard'
 import { QuestionnairesSection } from './QuestionnairesSection'
 import { QuestionsSection } from './QuestionsSection'
-import type { SectionProps } from './section'
+import type { QuestionsProps } from './section'
 import { SettingsSection } from './SettingsSection'
 import { StationsSection } from './StationsSection'
 import { TextsSection } from './TextsSection'
@@ -25,9 +26,7 @@ const SECTIONS = {
   questionnaires: { label: t('Questionnaires'), Section: QuestionnairesSection },
   stations: { label: t('Stations'), Section: StationsSection },
   settings: { label: t('Place and display'), Section: SettingsSection },
-} satisfies Record<string, { label: string; Section: ComponentType<SectionProps> }>
-
-type SectionName = keyof typeof SECTIONS
+} satisfies Record<SectionName, { label: string; Section: ComponentType<QuestionsProps> }>
 
 const TABS = Object.entries(SECTIONS).map(([value, { label }]) => ({ value: value as SectionName, label }))
 
@@ -45,7 +44,13 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
   const [tab, setTab] = useState<SectionName>('texts')
   const [chosen, setChosen] = useState<string | null>(null)
   const language = chosen && document.languages.includes(chosen) ? chosen : document.default_language
+  const [open, setOpen] = useState<string | null>(null)
   const { Section } = SECTIONS[tab]
+  const show = ({ section, question, language: missing }: Spot) => {
+    setTab(section)
+    setOpen(question)
+    if (missing) setChosen(missing)
+  }
   return (
     <SurveyFrame
       survey={survey}
@@ -67,6 +72,7 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
         onSave={() => void draft.save()}
         onReload={() => void draft.reload()}
       />
+      <PublishCard {...{ project, draft, isOwner }} onShow={show} />
       <div className="editor-bar">
         <Segments label={t('Parts of the survey')} options={TABS} value={tab} onChange={setTab} />
         <LanguagePicker
@@ -79,11 +85,12 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
       <fieldset className="editor" disabled={!isOwner}>
         <Section
           survey={document}
+          open={open}
           onChange={change}
+          onOpen={setOpen}
           writing={{ language, defaultLanguage: document.default_language }}
         />
       </fieldset>
-      <PublishCard {...{ project, draft, isOwner }} />
       <LeaveGuard changed={draft.changed} />
     </SurveyFrame>
   )

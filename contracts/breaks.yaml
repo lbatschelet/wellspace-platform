@@ -2093,6 +2093,24 @@ V1:
   file: web/apps/studio/src/ui/parts.tsx
   change: if (worked && props.start === undefined)
   to: if (props.start === undefined)
+V14:
+- what: The language of the missing text is not chosen
+  file: web/apps/studio/src/editor/SurveyPage.tsx
+  change: if (missing) setChosen(missing)
+  to: if (!missing) setChosen(missing)
+- what: Leads to the questions but opens none
+  file: web/apps/studio/src/editor/missing.ts
+  change: "question: section === 'questions' ? key : null,"
+  to: "question: null,"
+V15:
+- what: The copy is not asked anywhere
+  file: web/apps/studio/src/editor/document.ts
+  change: 'const both = (key: string) => (key === question.key ? [key, copyKey] : [key])'
+  to: 'const both = (key: string) => [key]'
+- what: The new survey is empty
+  file: web/apps/studio/src/projects/SurveysPage.tsx
+  change: return copied(document)
+  to: return newSurvey('')
 V2:
 - what: Reviewers can write in the survey
   file: web/apps/studio/src/editor/SurveyPage.tsx

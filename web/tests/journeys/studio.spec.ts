@@ -60,6 +60,9 @@ async function writeSurvey(page: Page) {
   await page.getByLabel('Title').fill('Hitze am Limmatplatz')
   await page.getByRole('button', { name: 'Create survey' }).click()
   await expect(page.getByText('Before you can publish')).toBeVisible()
+  await page.getByRole('button', { name: 'Place', exact: true }).click()
+  await expect(page.getByLabel('Where people leave their answers')).toBeVisible()
+  await page.getByText('Texts', { exact: true }).click()
 
   const info = page.getByRole('textbox', { name: /^Information/ })
   await info.fill('Worum geht es hier?')
@@ -98,6 +101,22 @@ async function writeSurvey(page: Page) {
   await page.locator('.spot-map svg').click()
   await page.getByRole('button', { name: 'Use this spot and view' }).click()
   await accessible(page)
+}
+
+/** The next survey begins as a copy of the first, and gets a second language. */
+async function copyAndTranslate(page: Page) {
+  await page.getByRole('link', { name: 'Surveys' }).click()
+  await page.getByRole('button', { name: 'Copy survey' }).click()
+  await expect(page.getByRole('heading', { name: 'Hitze am Limmatplatz (copy)' })).toBeVisible()
+  await expect(page.getByText('Nobody can see this survey yet.')).toBeVisible()
+  await page.getByText('French', { exact: true }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Wie wohl fühlst du dich?' }).click()
+  await expect(page.getByLabel('Question (de)')).toHaveValue('Wie wohl fühlst du dich?')
+  await page.getByLabel('Question (fr)').fill('Comment te sens-tu ici ?')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Copy question' }).click()
+  await expect(page.getByLabel('Question (de)')).toHaveValue('Wie wohl fühlst du dich? (copy)')
 }
 
 /** In German, although the studio is in English: only this project says it differently. */
@@ -206,6 +225,7 @@ test('an owner makes a place and a survey, someone answers, the owner reviews an
   const download = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download' }).click()
   expect((await download).suggestedFilename()).toMatch(/\.zip$/)
+  await copyAndTranslate(page)
 })
 
 test('unsaved work is not lost by a wrong click', async ({ page, device }) => {

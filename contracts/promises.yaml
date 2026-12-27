@@ -105,3 +105,5 @@ V: # Studio
   V11: {text: "Every survey has a page that says what came in, when and where, and what is still to be done"}
   V12: {text: "Every station in use has its links and its QR code on one page, to copy, to save and to print"}
   V13: {text: "Floors are named and measured in the place itself, and look there as participants will see them"}
+  V14: {text: "What is missing before one can publish stands above the survey, and leads to where it is missing"}
+  V15: {text: "A question or a whole survey can be copied, and the copy is changed on its own"}

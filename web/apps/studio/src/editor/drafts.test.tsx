@@ -1,11 +1,13 @@
 import type { StudioSurvey } from '@wellspace/api'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { expect, it } from 'vitest'
 
 import { inFront } from '../../../../tests/in-front'
 import { later } from '../../../../tests/later'
 import type { Reply } from '../../../../tests/server'
 import { AS_REVIEWER, openStudio, PUBLISHED, refusal, SURVEY } from '../../../../tests/studio-world'
+import { withQuestion } from './document'
 
 const button = (name: string) => screen.getByRole('button', { name })
 const title = () => screen.getByLabelText('Title (de)')
@@ -130,6 +132,7 @@ it('[V4] takes what somebody else has saved if nothing was written here', async 
 it('publishes what is on the screen, and closes and opens the survey', async () => {
   const { user, changes } = await editing()
   expect(screen.getByText('Nobody can see this survey yet.')).toBeVisible()
+  expect(screen.queryByText(/^Before you can publish/)).toBeNull()
   expect(screen.queryByRole('link', { name: 'Open survey' })).toBeNull()
   await user.type(title(), '!')
   await user.click(button('Publish'))
@@ -149,19 +152,50 @@ it('publishes what is on the screen, and closes and opens the survey', async () 
   expect(screen.getByText(/Your later changes are not visible to them yet/)).toBeVisible()
 })
 
-it('[V3] lists everything that is missing before one can publish', async () => {
-  const problems = [
-    { code: 'no_questions', message: 'Add at least one question.', where: 'questions' },
-    { code: 'no_place', message: 'Choose a place.', where: 'place' },
-  ]
+it('[V3] says what is missing before one can publish', async () => {
+  const problems = [{ code: 'no_place', message: 'Choose a place.', where: 'place' }]
   const { user } = await editing({}, { 'GET /problems': () => ({ problems }) })
-  expect(await screen.findByText('Add at least one question.')).toBeVisible()
-  expect(screen.getAllByRole('listitem').at(-1)).toHaveTextContent('Choose a place. place')
+  expect((await screen.findByText(/Choose a place\./)).textContent).toBe('Place: Choose a place.')
   expect(button('Publish')).toBeDisabled()
   // The list is about the saved version.
   await user.type(title(), '!')
-  expect(screen.queryByText('Add at least one question.')).toBeNull()
+  expect(screen.queryByText(/Choose a place\./)).toBeNull()
   expect(button('Publish')).toBeEnabled()
+})
+
+it('[V14] leads to where something is missing', async () => {
+  const missing = (language: string, where: string) => ({
+    ...{ code: 'text_missing', message: `The text is missing in “${language}”.` },
+    where: `${where}.${language}`,
+  })
+  const problems = [
+    missing('fr', 'questions.mood.label'),
+    missing('fr', 'questions.mood.low'),
+    { code: 'place_missing', message: 'Choose a place.', where: 'place' },
+    { code: 'words_missing', message: '3 app texts are missing.', where: 'words.fr' },
+  ]
+  const mood = QUESTION_TYPES.slider.create('mood', { de: 'Stimmung' })
+  const document = withQuestion({ ...SURVEY.document, languages: ['de', 'fr'] }, mood)
+  const { user } = await editing({ document }, { 'GET /problems': () => ({ problems }) })
+
+  await user.click(await screen.findByRole('button', { name: 'Place' }))
+  expect(screen.getByRole('radio', { name: 'Place and display' })).toBeChecked()
+  expect(screen.queryByLabelText('Title (de)')).toBeNull()
+
+  await user.click(button('Stimmung'))
+  expect(screen.getByRole('radio', { name: 'Questions' })).toBeChecked()
+  expect(within(screen.getByRole('dialog')).getByLabelText('Question (fr)')).toBeVisible()
+  await user.click(button('Done'))
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  // What is no text leaves the language as it is.
+  await user.click(button('Place'))
+  expect(screen.getByLabelText('Language you are writing in')).toHaveValue('fr')
+
+  // Beside the one in the navigation.
+  const links = screen.getAllByRole('link', { name: 'App texts' })
+  expect(links).toHaveLength(2)
+  expect(links[1]).toHaveAttribute('href', '/studio/projects/p1/texts')
 })
 
 it('[V2] lets reviewers look at every part and change none', async () => {

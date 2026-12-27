@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { PictureUpload } from '../pictures/PictureUpload'
 import { StoredPicture } from '../pictures/StoredPicture'
 import { NameForm } from '../ui/parts'
-import { keysOf, nameOf, withChanged, withoutQuestion, withQuestion } from './document'
+import { keysOf, nameOf, withChanged, withCopy, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
-import type { SectionProps } from './section'
+import type { QuestionsProps, SectionProps } from './section'
 import { t } from '../words'
 
 type Type = Question['type']
@@ -16,17 +16,14 @@ type Type = Question['type']
 const PICTURES = { Upload: PictureUpload, Stored: StoredPicture }
 
 /** The project's questions. A questionnaire decides which of them are asked where. */
-export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
-  const [open, setOpen] = useState<string | null>(null)
-  const [type, setType] = useState<Type | null>(null)
+export function QuestionsSection({ survey, onChange, writing, open, onOpen }: QuestionsProps) {
   const question = survey.questions.find((entry) => entry.key === open)
   const titleOf = (entry: Question) => nameOf(entry.label, writing.defaultLanguage, entry.key)
 
   const add = (chosen: Type, label: string) => {
     const key = toKey(label, keysOf(survey.questions))
     onChange(withQuestion(survey, QUESTION_TYPES[chosen].create(key, { [writing.defaultLanguage]: label })))
-    setType(null)
-    setOpen(key)
+    onOpen(key)
   }
   return (
     <>
@@ -40,7 +37,7 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
               type="button"
               className="line-main"
               onClick={() => {
-                setOpen(entry.key)
+                onOpen(entry.key)
               }}
             >
               {titleOf(entry)}
@@ -51,6 +48,37 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
           </div>
         ))}
       </Card>
+      <NewQuestion onAdd={add} />
+      {question && (
+        <QuestionDialog
+          question={question}
+          writing={writing}
+          title={titleOf(question)}
+          onChange={(changed) => {
+            onChange(withChanged(survey, changed))
+          }}
+          onCopy={() => {
+            const key = toKey(question.key, keysOf(survey.questions))
+            onChange(withCopy(survey, question, key))
+            onOpen(key)
+          }}
+          onDelete={() => {
+            onChange(withoutQuestion(survey, question.key))
+          }}
+          onClose={() => {
+            onOpen(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+/** Chooses a type, then writes the question. */
+function NewQuestion({ onAdd }: { onAdd: (type: Type, label: string) => void }) {
+  const [type, setType] = useState<Type | null>(null)
+  return (
+    <>
       <Card title={t('New question')}>
         <div className="cards">
           {(Object.keys(QUESTION_TYPES) as Type[]).map((entry) => (
@@ -81,27 +109,11 @@ export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
             button={t('Add question')}
             busy={false}
             onSubmit={(label) => {
-              add(type, label)
+              onAdd(type, label)
+              setType(null)
             }}
           />
         </Dialog>
-      )}
-      {question && (
-        <QuestionDialog
-          question={question}
-          writing={writing}
-          title={titleOf(question)}
-          onChange={(changed) => {
-            onChange(withChanged(survey, changed))
-          }}
-          onDelete={() => {
-            onChange(withoutQuestion(survey, question.key))
-            setOpen(null)
-          }}
-          onClose={() => {
-            setOpen(null)
-          }}
-        />
       )}
     </>
   )
@@ -112,17 +124,27 @@ interface QuestionDialogProps {
   title: string
   writing: SectionProps['writing']
   onChange: (question: Question) => void
+  onCopy: () => void
   onDelete: () => void
   onClose: () => void
 }
 
-function QuestionDialog({ question, title, writing, onChange, onDelete, onClose }: QuestionDialogProps) {
+function QuestionDialog({
+  question,
+  title,
+  writing,
+  onChange,
+  onCopy,
+  onDelete,
+  onClose,
+}: QuestionDialogProps) {
   const { Editor } = QUESTION_TYPES[question.type]
   const footer = (
     <>
       <Button kind="danger" onClick={onDelete}>
         {t('Delete')}
       </Button>
+      <Button onClick={onCopy}>{t('Copy question')}</Button>
       <Button kind="primary" onClick={onClose}>
         {t('Done')}
       </Button>
