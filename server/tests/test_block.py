@@ -80,10 +80,10 @@ def block(**changes: Any) -> BlockQuestion:
     [
         ("no", "sound: not an answer to statements"),
         ({"steps": {}}, "sound: no statement, or an unknown one"),
-        ({"steps": {"calm": "no"}}, "sound: the order belongs to statements in random order"),
+        ({"steps": {"calm": "no"}}, "sound: the order belongs to a question in random order"),
         (
             {"steps": {"calm": "no"}, "order": ["calm", "calm"]},
-            "sound: the order has to name every statement once",
+            "sound: the order has to name everything shown once",
         ),
     ],
 )
