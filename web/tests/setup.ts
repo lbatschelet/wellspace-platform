@@ -7,6 +7,9 @@ import { afterEach } from 'vitest'
 
 afterEach(cleanup)
 
+// The simulated browser cannot keep a finger on the element where it began.
+Element.prototype.setPointerCapture = () => undefined
+
 // The simulated browser has no modal windows.
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true

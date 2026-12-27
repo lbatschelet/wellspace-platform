@@ -25,6 +25,7 @@ def _questions() -> list[dict[str, object]]:
         {
             "key": "comfort",
             "type": "slider",
+            "step": 5,
             "label": _both("Wie wohl fühlst du dich hier?", "How comfortable do you feel here?"),
             "low": _both("unwohl", "uncomfortable"),
             "high": _both("wohl", "comfortable"),

@@ -25,7 +25,7 @@ file format that Wellspace cannot read yet.
 | `wmts-photo` | Aerial images in tiles, in Swiss coordinates | `zoom`, `metres_per_dot`, `years` (newest first) |
 | `3d-tiles-buildings` | Buildings from a 3D Tiles service | `colors`: which colour of the source becomes which |
 | `3d-tiles-trees` | Trees from a 3D Tiles service: position and size, drawn in our own shape. Skipped if a layer before it brought trees | |
-| `laser-scan-trees` | Laser scans from a STAC catalogue of COPC tiles of one kilometre, named after their corner. Finds single trees with their height and width | `metres_per_point`: 0.5 is enough for crowns |
+| `laser-scan-trees` | Laser scans from a STAC catalogue of tiles of one kilometre (`.copc.laz` or `.las.zip`), named after their corner. Finds single trees with their height and width | `metres_per_point`: 0.5 is enough for crowns |
 
 ## Traps
 
@@ -33,7 +33,7 @@ file format that Wellspace cannot read yet.
   above the ellipsoid. The difference is 47 m in Zurich. Another source may do it by the book, so a known
   point with a height belongs on every sheet.
 - **Moderate use.** The import asks for at most six files at once. Do not raise this.
-- **Laser scans.** swisstopo offers many tiles only as one packed file of 150 MB and more. We skip those: only
-  `.copc.laz` files can be read in pieces. Scans are flown in winter, so crowns look a little smaller than in
+- **Laser scans.** swisstopo offers many tiles, as in Bern and Basel, only as one packed file of about 130 MB.
+  Such a tile passes through as a whole, which takes about ten seconds. Scans are flown in winter, so crowns look a little smaller than in
   summer.
 - **Dates.** A date in the address (`/20250101/`) is passed on as the date of the data.

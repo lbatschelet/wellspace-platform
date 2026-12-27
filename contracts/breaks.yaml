@@ -227,8 +227,8 @@ A16:
   to: 'value === null ? { state: ''answered'', value: 50 }'
 - what: A tap beside the middle of a slider counts as the middle
   file: web/packages/design/src/Slider.tsx
-  change: else onChange(tapped(event, min, max))
-  to: else touch(event.currentTarget)
+  change: input.value = String(min + under(event) * (max - min))
+  to: ''
 A17:
 - what: The shared tablet writes answers down
   file: web/apps/survey/src/main.tsx
@@ -783,8 +783,12 @@ E8:
   to: '10.0'
 - what: An older scan is taken
   file: worker/src/wellspace_worker/area/scans.py
-  change: 'newest[tile] = max(newest.get(tile, ("", "")), (year, files[0]))'
-  to: 'newest[tile] = (year, files[0])'
+  change: 'newest[tile] = max(newest.get(tile, file), file)'
+  to: 'newest[tile] = file'
+- what: Scans that come as one packed file are passed over
+  file: worker/src/wellspace_worker/area/scans.py
+  change: 'url.endswith((IN_PIECES, PACKED))'
+  to: 'url.endswith(IN_PIECES)'
 E9:
 - what: Houses around the place are missing
   file: worker/src/wellspace_worker/area/skyline.py
@@ -1311,7 +1315,13 @@ L3:
   to: ''
 - what: What failed once stays failed
   file: server/src/wellspace/places/imports.py
-  change: ', state__in=[State.WORKING, State.READY]'
+  change: |2
+            state__in=[State.WORKING, State.READY],
+  to: ''
+- what: A place never gets a newer map
+  file: server/src/wellspace/places/imports.py
+  change: |2
+            created_at__gt=timezone.now() - PATIENCE,
   to: ''
 L4:
 - what: Waits for a whole day

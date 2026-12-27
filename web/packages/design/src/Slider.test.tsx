@@ -1,53 +1,109 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 
 import { Slider } from '.'
 
 const slider = { label: 'Mood', min: 0, max: 100, step: 1, low: 'bad', high: 'good' }
 
+const whole = () => screen.getByRole('slider').closest<HTMLElement>('.ws-slider')
+const handle = () => document.querySelector('.ws-slider-handle')
+
 it('shows no handle on an untouched slider and reports no value', () => {
   const onChange = vi.fn()
   const { rerender } = render(<Slider {...slider} value={null} onChange={onChange} />)
-  const rail = () => screen.getByRole('slider').closest('.ws-slider')
   expect(screen.getByRole('slider', { name: 'Mood' })).toHaveValue('50')
   expect(onChange).not.toHaveBeenCalled()
-  expect(rail()).toHaveAttribute('data-handle', 'false')
+  expect(whole()).toHaveAttribute('data-touched', 'false')
+  expect(handle()).toBeNull()
   rerender(<Slider {...slider} value={50} onChange={onChange} />)
-  expect(rail()).toHaveAttribute('data-handle', 'true')
+  expect(whole()).toHaveAttribute('data-touched', 'true')
+  expect(handle()).toBeInTheDocument()
 })
 
 /** A slider from 100 to 400 on the screen, whose handle is 60 wide. */
-function onScreen(value: number | null, onChange: (value: number) => void, resting = false) {
-  render(<Slider {...slider} step={5} min={-100} {...{ value, onChange, resting }} />)
-  const input = screen.getByRole('slider')
+function onScreen(onChange: (value: number) => void) {
+  function Example() {
+    const [value, setValue] = useState<number | null>(null)
+    const change = (next: number) => {
+      onChange(next)
+      setValue(next)
+    }
+    return <Slider {...slider} min={-100} step={5} value={value} onChange={change} />
+  }
+  render(<Example />)
+  const input = screen.getByRole<HTMLInputElement>('slider')
   input.style.setProperty('--thumb', '60px')
   input.getBoundingClientRect = () => new DOMRect(100, 0, 300, 88)
   return input
 }
 
 it.each([
+  [90, -100],
   [130, -100],
   [190, -50],
   [280, 25],
   [370, 100],
   [395, 100],
-])('[A16] takes the first tap at %s where the finger was, as %s', (clientX, taken) => {
+])('[A16] takes a tap at %s where the finger was, as %s', (clientX, taken) => {
   const onChange = vi.fn()
-  fireEvent.click(onScreen(null, onChange), { clientX, detail: 1 })
+  const input = onScreen(onChange)
+  const capture = vi.spyOn(input, 'setPointerCapture')
+  fireEvent.pointerDown(input, { clientX, pointerId: 7 })
+  expect(capture).toHaveBeenCalledWith(7)
+  // The browser has an opinion of its own, on every step.
+  fireEvent.change(input, { target: { value: '15' } })
+  expect(onChange).not.toHaveBeenCalled()
+  fireEvent.pointerUp(input, { clientX })
   expect(onChange.mock.calls).toEqual([[taken]])
+  fireEvent.click(input)
+  expect(onChange).toHaveBeenLastCalledWith(taken)
 })
 
-it.each([
-  ['a screen reader clicks', null, false, 0, 0],
-  ['the handle is there from the start', null, true, 1, 0],
-  ['there is an answer', 40, false, 1, 40],
-])('leaves the value to the browser if %s', (_, value, resting, detail, taken) => {
+it('lets the handle follow the finger, and gives an answer only once the finger lets go', () => {
   const onChange = vi.fn()
-  fireEvent.click(onScreen(value, onChange, resting), { clientX: 190, detail })
-  expect(onChange.mock.calls).toEqual([[taken]])
+  const input = onScreen(onChange)
+  const at = () => Number(whole()?.style.getPropertyValue('--at'))
+  fireEvent.pointerMove(input, { clientX: 190 })
+  expect(handle()).toBeNull()
+  fireEvent.pointerDown(input, { clientX: 190 })
+  expect(whole()).toHaveAttribute('data-held', 'false')
+  fireEvent.pointerMove(input, { clientX: 193 })
+  expect(at()).toBeCloseTo(0.2625)
+  expect(handle()).toBeInTheDocument()
+  expect(whole()).toHaveAttribute('data-held', 'true')
+  expect(onChange).not.toHaveBeenCalled()
+  fireEvent.pointerUp(input, { clientX: 280 })
+  expect(onChange.mock.calls).toEqual([[25]])
+  expect(at()).toBeCloseTo(0.625)
+  expect(whole()).toHaveAttribute('data-held', 'false')
+  fireEvent.pointerMove(input, { clientX: 130 })
+  expect(at()).toBeCloseTo(0.625)
+  // From then on the keyboard counts again.
+  fireEvent.change(input, { target: { value: '30' } })
+  expect(onChange).toHaveBeenLastCalledWith(30)
 })
 
-it('counts a tap on the middle of a slider as an answer', () => {
+it('gives no answer if the finger scrolls the page', () => {
+  const onChange = vi.fn()
+  const input = onScreen(onChange)
+  fireEvent.pointerDown(input, { clientX: 190 })
+  fireEvent.pointerMove(input, { clientX: 193 })
+  fireEvent.pointerCancel(input)
+  fireEvent.pointerMove(input, { clientX: 280 })
+  expect(handle()).toBeNull()
+  expect(onChange).not.toHaveBeenCalled()
+})
+
+it('says what to do, to the eye and to a screen reader', () => {
+  const { rerender } = render(<Slider {...slider} value={null} onChange={vi.fn()} hint="Tap the scale" />)
+  expect(screen.getByText('Tap the scale')).toBeVisible()
+  expect(screen.getByRole('slider')).toHaveAccessibleDescription('Tap the scale')
+  rerender(<Slider {...slider} value={null} onChange={vi.fn()} />)
+  expect(document.querySelector('.ws-slider-hint')).toBeNull()
+})
+
+it('counts the click of a screen reader as an answer', () => {
   const onChange = vi.fn()
   render(<Slider {...slider} value={null} onChange={onChange} />)
   fireEvent.click(screen.getByRole('slider'))

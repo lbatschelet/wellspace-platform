@@ -45,7 +45,7 @@ function Mood({ text, answers, change, error, scale }: QuestionProps & { error: 
         label={text.mood}
         min={0}
         max={100}
-        step={1}
+        step={5}
         value={answers.mood}
         onChange={(mood) => {
           change({ mood })
