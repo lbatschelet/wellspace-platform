@@ -31,7 +31,7 @@ class Collected:
     ground: Part | None = None
     photo: Material | None = None
     buildings: list[Part] = field(default_factory=list)
-    trees: Floats | None = None
+    trees: Floats = field(default_factory=lambda: np.zeros((0, 5)))
     shade_map: ShadeMap | None = None
     contributions: list["Contribution"] = field(default_factory=list)
 
@@ -86,7 +86,7 @@ def _assemble(collected: Collected) -> tuple[Floats, Scene]:
     parts = [terrain.base(ground, at_origin, Material(tiles3d.from_hex("#d9d2c5")))]
     parts.append(terrain.drape(ground, at_origin, collected.photo) if collected.photo else ground)
     parts += [replace(part, positions=part.positions - origin) for part in collected.buildings]
-    return origin, Scene(parts, [] if collected.trees is None else trees(collected.trees - [*origin, 0, 0]))
+    return origin, Scene(parts, trees(collected.trees - [*origin, 0, 0]))
 
 
 def _shifted(window: Window, origin: Floats) -> Window:
@@ -133,21 +133,18 @@ def _read_buildings(fetcher: Fetcher, layer: Layer, collected: Collected) -> Non
     collected.contributions.append(Contribution(layer, _edition(urls)))
 
 
-def _read_scanned_trees(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
-    window, around = collected.window, collected.window.wider(skyline.REACH_M)
+def _read_scan(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
+    around = collected.window.wider(skyline.REACH_M)
     # More than the trees need: houses around the place throw shade too.
     scan = scans.read_scan(fetcher, layer.address, layer.options["metres_per_point"], around)
     if scan is None:
         return
-    found = crowns.find_trees(scan)
-    collected.trees = found[window.holds(found)]
+    collected.trees = crowns.measured(collected.trees, scan)
     collected.shade_map = skyline.shade_map(scan, around)
     collected.contributions.append(Contribution(layer, scan.date))
 
 
 def _read_trees(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
-    if collected.trees is not None:
-        return
     urls = tiles3d.find_tiles(fetcher, layer.address, collected.window)
     found = tiles3d.read_trees(fetcher, urls)
     collected.trees = found[collected.window.holds(found)]
@@ -170,7 +167,7 @@ def _read_photo(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
 READERS: dict[str, Callable[[Fetcher, Layer, Collected], None]] = {
     "3d-tiles-buildings": _read_buildings,
     "3d-tiles-trees": _read_trees,
-    "laser-scan-trees": _read_scanned_trees,
+    "laser-scan": _read_scan,
     "quantized-mesh": _read_terrain,
     "wmts-photo": _read_photo,
 }
