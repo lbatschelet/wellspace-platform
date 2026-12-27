@@ -81,7 +81,6 @@ function SurveyEditor(props: { project: string; survey: StudioSurvey; isOwner: b
           survey={document}
           onChange={change}
           writing={{ language, defaultLanguage: document.default_language }}
-          address={survey.key}
         />
       </fieldset>
       <PublishCard {...{ project, draft, isOwner }} />

@@ -23,7 +23,7 @@ function edit() {
     const [survey, setSurvey] = useState<SurveyDocument>(current)
     current = survey
     const writing = { language: 'de', defaultLanguage: 'de' }
-    return <SettingsSection {...{ survey, writing }} onChange={setSurvey} address="" />
+    return <SettingsSection {...{ survey, writing }} onChange={setSurvey} />
   }
   render(<Example />, { wrapper: MemoryRouter })
   return () => current

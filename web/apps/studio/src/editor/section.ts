@@ -6,6 +6,4 @@ export interface SectionProps {
   survey: SurveyDocument
   onChange: (survey: SurveyDocument) => void
   writing: Writing
-  /** The part of the web address that belongs to this survey. */
-  address: string
 }
