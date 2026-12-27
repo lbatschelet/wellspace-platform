@@ -86,8 +86,14 @@ keeps running. Every folder is a whole backup. Still, a file that the backup bef
 again: both folders name the same file on the disk. The folders contain the answers, so they need the same care
 as the answers themselves.
 
-Let the server do it every night, and copy the folders to **another** place, since a backup on the same server
-is lost together with it. `--hard-links` keeps files single there too:
+Let the server do it every night at 03:15. With the code in `/opt/wellspace`:
+
+    cp deploy/wellspace-backup.* /etc/systemd/system/
+    systemctl enable --now wellspace-backup.timer
+
+It keeps each copy for 30 days, so that withdrawn answers disappear there too. What happened is in
+`journalctl -u wellspace-backup`. Copy the folders to **another** place as well, since a backup on the same
+server is lost together with it. `--hard-links` keeps files single there too:
 
     rsync --archive --hard-links --delete backups/ <other computer>:wellspace-backups/
 
@@ -96,8 +102,8 @@ behind that looks like a backup. Look now and then whether the newest folder is 
 
 Photos and recordings that arrived in the last moments are missing in it: they are never copied before they were cleaned.
 
-People may withdraw their answers. Delete backups after 30 days, so that withdrawn answers disappear there too.
-Deleting one folder never harms the others.
+People may withdraw their answers. Delete backups you made or copied yourself after 30 days as well. Deleting
+one folder never harms the others.
 
 `scripts/restore.sh backups/<date>` puts a backup into a new, empty platform. Answers and projects
 that people deleted after that backup are deleted again, if a newer backup lies beside it: every backup has a

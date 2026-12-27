@@ -1,0 +1,10 @@
+[Unit]
+Description=Wellspace: start the backup every night
+
+[Timer]
+OnCalendar=*-*-* 03:15
+# Makes up for a night in which the server was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
