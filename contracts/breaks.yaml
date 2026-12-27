@@ -257,8 +257,8 @@ A18:
   to: 'known: []'
 - what: Leaves the person out from the second spot on
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: 'onSend([...answers, ...known], filesOf(entries, drafts))'
-  to: onSend(answers, filesOf(entries, drafts))
+  change: 'onSend([...answers.values(), ...known], filesOf(entries, drafts))'
+  to: onSend([...answers.values()], filesOf(entries, drafts))
 A19:
 - what: Lets a survey show others what is about the person
   file: server/src/wellspace/surveys/checks.py
@@ -1966,8 +1966,8 @@ U1:
 U2:
 - what: Throws answers away without asking
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: if (Object.keys(drafts).length > 0) setLeaving(true)
-  to: if (Object.keys(drafts).length > 99) setLeaving(true)
+  change: if (drafts !== begun) setLeaving(true)
+  to: if (false) setLeaving(true)
 - what: A refused answer looks like one that waits
   file: web/apps/survey/src/useAnswering.ts
   change: 'refused: words.refused'
@@ -1986,8 +1986,8 @@ U3:
   to: entries
 - what: Sends without a required answer
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: required && finished.state !== 'answered'
-  to: '!required && finished.state !== ''answered'''
+  change: return given ? finished : 'required'
+  to: return finished
 U4:
 - what: Other people's answers can be taken back
   file: web/apps/survey/src/dialogs.tsx
