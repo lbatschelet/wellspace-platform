@@ -449,6 +449,45 @@
         "title": "DeletedProjectOut",
         "type": "object"
       },
+      "Details": {
+        "additionalProperties": false,
+        "properties": {
+          "browser": {
+            "maxLength": 500,
+            "title": "Browser",
+            "type": "string"
+          },
+          "language": {
+            "maxLength": 500,
+            "title": "Language",
+            "type": "string"
+          },
+          "page": {
+            "maxLength": 500,
+            "title": "Page",
+            "type": "string"
+          },
+          "screen": {
+            "maxLength": 500,
+            "title": "Screen",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 500,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "browser",
+          "screen",
+          "language",
+          "version"
+        ],
+        "title": "Details",
+        "type": "object"
+      },
       "DraftIn": {
         "additionalProperties": false,
         "properties": {
@@ -1032,6 +1071,48 @@
           "role"
         ],
         "title": "MemberOut",
+        "type": "object"
+      },
+      "NewReport": {
+        "additionalProperties": false,
+        "properties": {
+          "contact": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Contact",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
+          "kind": {
+            "enum": [
+              "problem",
+              "idea",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "website": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "details"
+        ],
+        "title": "NewReport",
         "type": "object"
       },
       "NewSubmission": {
@@ -2248,6 +2329,51 @@
         "title": "RemoveIn",
         "type": "object"
       },
+      "ReportOut": {
+        "additionalProperties": false,
+        "properties": {
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "contact",
+          "details",
+          "created_at",
+          "done"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
       "RoleIn": {
         "additionalProperties": false,
         "properties": {
@@ -2393,6 +2519,20 @@
           "reason"
         ],
         "title": "SetAsideIn",
+        "type": "object"
+      },
+      "SettledIn": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "SettledIn",
         "type": "object"
       },
       "ShelvesOut": {
@@ -4339,6 +4479,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/reports": {
+      "post": {
+        "operationId": "wellspace_web_reports_api_report",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Report",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/studio/access": {
       "post": {
         "operationId": "wellspace_web_accounts_api_see_link",
@@ -6630,6 +6795,92 @@
         "summary": "Change Project Words",
         "tags": [
           "words"
+        ]
+      }
+    },
+    "/api/studio/reports": {
+      "get": {
+        "operationId": "wellspace_web_reports_api_list_reports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Reports",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/studio/reports/{report}": {
+      "delete": {
+        "operationId": "wellspace_web_reports_api_delete_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Report",
+        "tags": [
+          "reports"
+        ]
+      },
+      "put": {
+        "operationId": "wellspace_web_reports_api_settle_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettledIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Settle Report",
+        "tags": [
+          "reports"
         ]
       }
     },

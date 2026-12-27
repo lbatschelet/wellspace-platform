@@ -36,8 +36,8 @@ B: # Studio and application
   B12: {text: "An invitation works once, for one person, and expires"}
   B13: {text: "People enter the studio with a passkey and nothing else, and look after their passkeys themselves"}
   B14: {text: "Administrators switch accounts off at once, and let people in again who lost their passkey"}
-  B15: {text: "Everybody can report a problem or an idea, also without an account. Only administrators read it", open: comes next}
-  B16: {text: "At most ten reports an hour are taken from one address, and none says which address it came from", open: comes next}
+  B15: {text: "Everybody can report a problem or an idea, also without an account. Only administrators read it"}
+  B16: {text: "At most ten reports an hour are taken from one address, and none says which address it came from"}
 C: # Application and 3D worker
   C1: {text: "Every job ends: finished, refused or failed"}
   C2: {text: The same job twice gives one result}

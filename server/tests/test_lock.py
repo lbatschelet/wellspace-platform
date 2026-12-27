@@ -38,8 +38,8 @@ LOCKED: list[Any] = [
     File,
     Picture,
 ]
-# People belong to several projects, invitations and links are found by their secret alone, and the standard
-# texts are for everybody.
+# People belong to several projects, invitations and links are found by their secret alone, the standard
+# texts are for everybody, and reports come from anybody.
 OPEN = {
     "accounts_user",
     "accounts_passkey",
@@ -54,6 +54,7 @@ OPEN = {
     "projects_membership",
     "projects_invitation",
     "wording_standardtext",
+    "reports_storedreport",
 }
 
 

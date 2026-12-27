@@ -97,7 +97,6 @@ accounts:
     G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
     G8: {text: "A link works once and for one day. Whoever uses it has the only passkey from then on, and is signed out everywhere else"}
 reports:
-  open: comes next
   offers:
     NewReport: {text: "A problem or an idea, as somebody sends it"}
     NewReport.kind: {text: "A problem, an idea or something else"}

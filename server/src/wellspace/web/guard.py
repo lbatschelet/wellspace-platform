@@ -25,6 +25,8 @@ VISITS = Limit("visits", 1000, timedelta(hours=1))
 SUBMISSIONS = Limit("submissions", 2000, timedelta(hours=1))
 # Enough for a class of thirty with ten files each.
 FILES = Limit("files", 300, timedelta(hours=1))
+# Few people report anything, and this is open to all. A whole office may still do it at once.
+REPORTS = Limit("reports", 10, timedelta(hours=1))
 # Nobody can guess a passkey or a link, but trying costs us work. A whole office may come at once.
 ENTRANCE = Limit("entrance", 100, timedelta(minutes=15))
 
