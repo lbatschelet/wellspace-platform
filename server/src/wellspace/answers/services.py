@@ -196,7 +196,7 @@ def _files(version: Version, answer: Answer) -> list[UUID]:
 
 def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]:
     boundary = places.boundary(version.place)
-    if not geometry.contains(boundary, (new.position.e, new.position.n)):
+    if _outside(boundary, [new.position]):
         raise refuse("outside", "This spot lies outside the area of the survey.", "position")
     shown = {entry["question"]: entry["required"] for entry in visit.shown}
     given = {answer.question: answer for answer in new.answers}
@@ -207,12 +207,20 @@ def _checked(visit: Visit, version: Version, new: NewSubmission) -> list[Answer]
     for key, required in shown.items():
         answer = given.get(key, GivenAnswer(question=key, state="skipped"))
         try:
-            rows.append(_row(questions[key], answer, required=required))
+            row = _row(questions[key], answer, required=required)
         except InvalidAnswerError as error:
             found.append(Problem("invalid_answer", str(error), f"answers.{key}"))
+            continue
+        if row.state == Answer.State.ANSWERED and _outside(boundary, questions[key].spots(row.value)):
+            found.append(Problem("outside", "A spot lies outside the area.", f"answers.{key}"))
+        rows.append(row)
     if found:
         raise RefusedError(found)
     return rows
+
+
+def _outside(boundary: list[geometry.Point], spots: list[Position]) -> bool:
+    return not all(geometry.contains(boundary, (spot.e, spot.n)) for spot in spots)
 
 
 def _row(question: Question, answer: GivenAnswer, *, required: bool) -> Answer:

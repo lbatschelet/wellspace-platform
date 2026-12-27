@@ -1,6 +1,6 @@
 import type { GivenAnswer, Question, Survey, Text, Visit } from '@wellspace/api'
 import { Button, ConfirmDialog, Dialog, Progress } from '@wellspace/design'
-import { type Finished, QuestionField, typeOf, type Unfinished } from '@wellspace/questions'
+import { type Finished, type PointAt, QuestionField, typeOf, type Unfinished } from '@wellspace/questions'
 import { useState } from 'react'
 
 import type { Attached } from './files'
@@ -16,6 +16,9 @@ export interface AnswerDialogProps {
   onCancel: () => void
   /** On a shared tablet, where nothing may remain. */
   textOnly: boolean
+  pointAt: PointAt
+  /** While one points at a spot, the place is in front. */
+  pointing: boolean
   onSend: (answers: GivenAnswer[], files: Attached[]) => void
 }
 
@@ -75,7 +78,7 @@ function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
 
 /** The questions about one spot, one after the other. */
 export function AnswerDialog(props: AnswerDialogProps) {
-  const { known, say, words, textOnly, onCancel, onSend } = props
+  const { known, say, words, textOnly, pointAt, pointing, onCancel, onSend } = props
   const entries = entriesOf(props)
   const [step, setStep] = useState(0)
   const [begun] = useState(() => begin(entries))
@@ -102,25 +105,15 @@ export function AnswerDialog(props: AnswerDialogProps) {
     if (last) onSend([...answers.values(), ...known], filesOf(entries, drafts))
     else setStep(step + 1)
   }
+  const goBack = () => {
+    setChecked(false)
+    setStep(step - 1)
+  }
   const cancel = () => {
     if (drafts !== begun) setLeaving(true)
     else onCancel()
   }
-  const footer = (
-    <StepButtons
-      words={words}
-      last={last}
-      onNext={goOn}
-      onBack={
-        step > 0
-          ? () => {
-              setChecked(false)
-              setStep(step - 1)
-            }
-          : null
-      }
-    />
-  )
+  const footer = <StepButtons words={words} last={last} onNext={goOn} onBack={step > 0 ? goBack : null} />
   const progress = words.questionOf
     .replace('{n}', String(step + 1))
     .replace('{total}', String(entries.length))
@@ -133,6 +126,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
         position="beside"
         footer={footer}
         page={step}
+        away={pointing}
       >
         {entries.length > 0 && <Progress label={progress} value={step + 1} max={entries.length} />}
         {visible.map((entry) => (
@@ -149,7 +143,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
                 // Photos arrive later than the click, when other answers may have changed.
                 setDrafts((now) => ({ ...now, [entry.question.key]: value }))
               }}
-              {...{ say, words, textOnly }}
+              {...{ say, words, textOnly, pointAt }}
             />
           </div>
         ))}

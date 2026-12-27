@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { nth } from '../../../tests/in-front'
 import { later } from '../../../tests/later'
-import { WORDS } from '../../../tests/question-words'
+import { noMap, WORDS } from '../../../tests/question-words'
 import { microphone, noMicrophone, Recorder } from '../../../tests/recorder'
 import { describe, QuestionField, typeOf } from '.'
 import { record } from './voice/record'
@@ -37,6 +37,7 @@ function show(textOnly = false) {
         }}
         say={(texts) => texts.de ?? ''}
         words={WORDS}
+        pointAt={noMap}
         required={false}
         requiredLabel="nötig"
       />
@@ -51,7 +52,7 @@ const start = async () => {
   await userEvent.click(button(WORDS.voiceRecord))
   await screen.findByRole('button', { name: WORDS.voiceStop })
 }
-const NAMES = { photo: 'Foto', voice: 'Sprachmemo' }
+const NAMES = { ...WORDS, photo: 'Foto', voice: 'Sprachmemo' }
 const SKIPPED = { state: 'skipped', value: null }
 
 it('[W1] records a voice memo, plays it, and names it in the answer', async () => {

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { later } from '../../../tests/later'
-import { WORDS } from '../../../tests/question-words'
+import { noMap, WORDS } from '../../../tests/question-words'
 import { describe, QuestionField, typeOf } from '.'
 import { LONGEST_SIDE, shrink } from './photo/shrink'
 
@@ -54,6 +54,7 @@ function show(textOnly = false) {
         onChange={setValue}
         say={(texts) => texts.de ?? ''}
         words={WORDS}
+        pointAt={noMap}
         required={false}
         requiredLabel="nötig"
       />
@@ -148,7 +149,11 @@ it('notices if the browser cannot write the copy', async () => {
 
 it('[W2] describes a photo and its words', () => {
   const said = (photo: string | null, words: string | null) =>
-    describe(question, { photo, words, lost: false }, String, { photo: 'Foto', voice: 'Sprachmemo' })
+    describe(question, { photo, words, lost: false }, String, {
+      ...WORDS,
+      photo: 'Foto',
+      voice: 'Sprachmemo',
+    })
   expect(said('n', null)).toBe('Foto')
   expect(said('n', 'Ein Baum')).toBe('Foto: Ein Baum')
   expect(said(null, 'Ein Baum')).toBe('Ein Baum')

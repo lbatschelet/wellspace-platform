@@ -53,3 +53,35 @@ test('a ranking is made by tapping, and every place has to be given away', async
   await page.getByRole('button', { name: 'Deine Stelle' }).click()
   await expect(page.getByText('1. Bäume, 2. Sonnensegel, 3. Wasser')).toBeVisible()
 })
+
+test('a spot is pointed at in the place while the question waits', async ({ page }) => {
+  await open(page)
+  await markSpot(page)
+  await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
+  await answer(page)
+  await goTo(page, 'Wo ist es am heissesten?')
+  await accessible(page)
+  await page.getByRole('button', { name: 'Stelle auf der Karte zeigen' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Wo ist es am heissesten?' })).toBeVisible()
+  await accessible(page)
+  const place = await page.locator('.place').boundingBox()
+  if (!place) throw new Error('no place')
+  await page.mouse.click(place.x + place.width / 2 + 40, place.y + place.height / 2 - 40)
+  await page.getByRole('button', { name: 'Ja, weiter' }).click()
+  await page.getByRole('textbox', { name: 'Stelle 1: Warum diese Stelle?' }).fill('Asphalt')
+  await expect(page.getByRole('button', { name: 'Weitere Stelle zeigen' })).toBeVisible()
+  await accessible(page)
+  const saved = page.waitForResponse((reply) => reply.request().method() === 'PUT' && reply.ok())
+  await send(page)
+  const { position, answers } = (await saved).request().postDataJSON() as {
+    position: { e: number }
+    answers: { question: string; value: { e: number; reason: string }[] }[]
+  }
+  const [spot] = answers.find(({ question }) => question === 'hottest')?.value ?? []
+  expect(spot?.reason).toBe('Asphalt')
+  expect(spot?.e).toBeGreaterThan(position.e)
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await page.getByRole('button', { name: 'Deine Stelle' }).click()
+  await expect(page.getByText('Stelle 1: Asphalt')).toBeVisible()
+})

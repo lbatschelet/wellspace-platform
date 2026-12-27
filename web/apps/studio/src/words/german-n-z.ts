@@ -80,6 +80,8 @@ export const N_TO_Z = {
   'Place {n}': 'Platz {n}',
   'Please specify': 'Bitte angeben',
   Plum: 'Pflaume',
+  'Point at a spot on the map': 'Stelle auf der Karte zeigen',
+  'Point at another spot': 'Weitere Stelle zeigen',
   Position: 'Position',
   'Preparing the photo …': 'Das Foto wird vorbereitet …',
   Preview: 'Vorschau',
@@ -115,6 +117,7 @@ export const N_TO_Z = {
   Remove: 'Entfernen',
   'Remove recording': 'Aufnahme löschen',
   'Remove recording …': 'Aufnahme entfernen …',
+  'Remove spot {n}': 'Stelle {n} entfernen',
   'Remove the last corner': 'Letzte Ecke entfernen',
   Rename: 'Umbenennen',
   Required: 'Pflicht',
@@ -148,6 +151,7 @@ export const N_TO_Z = {
   'Sign out': 'Abmelden',
   'Size when printed': 'Grösse beim Drucken',
   'Something went wrong.': 'Etwas ist schiefgegangen.',
+  'Spot {n}': 'Stelle {n}',
   'Spot {n}, {field}': 'Stelle {n}, {field}',
   State: 'Zustand',
   Station: 'Station',
@@ -260,6 +264,7 @@ export const N_TO_Z = {
     'Wer hat das gezeichnet? Teilnehmende sehen es am Kartenrand.',
   'Who made the model? Participants see it at the edge of the 3D view.':
     'Wer hat das Modell gemacht? Teilnehmende sehen es am Rand der 3D-Ansicht.',
+  'Why this spot?': 'Warum diese Stelle?',
   Withdraw: 'Zurückziehen',
   'Without any, people see the web address.': 'Ohne sehen die Leute die Webadresse.',
   'Words to press': 'Wörter zum Anklicken',
@@ -268,6 +273,7 @@ export const N_TO_Z = {
   'You already have an account. Sign in to join.': 'Du hast schon ein Konto. Melde dich an, um beizutreten.',
   'You are a reviewer. You can look at everything but not change it.':
     'Du hast Einsicht: Du kannst alles ansehen, aber nichts ändern.',
+  'You can point at up to {n} spots.': 'Du kannst bis zu {n} Stellen zeigen.',
   'You have unsaved changes.': 'Du hast ungespeicherte Änderungen.',
   'You no longer see its surveys and answers until someone invites you again.':
     'Du siehst seine Umfragen und Antworten erst wieder, wenn dich jemand neu einlädt.',

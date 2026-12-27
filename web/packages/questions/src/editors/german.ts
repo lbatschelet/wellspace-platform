@@ -6,8 +6,13 @@ export const GERMAN = {
     'Eine Stimme ist erkennbar. Sag im Informationstext, wer sie anhört.',
   'A voice memo, or words instead': 'Ein Sprachmemo, oder Worte stattdessen',
   Add: 'Hinzufügen',
+  'Add a picture': 'Bild hinzufügen',
   'Allow several answers': 'Mehrere Antworten erlauben',
   'An open answer': 'Eine offene Antwort',
+  'Ask for one clear thing, such as the hottest spot. The reason tells you more than the spot alone.':
+    'Frag nach einer klaren Sache, etwa der heissesten Stelle. Der Grund sagt mehr als die Stelle allein.',
+  'Ask why, for every spot': 'Bei jeder Stelle nach dem Grund fragen',
+  'Choose one of two to four pictures': 'Eines von zwei bis vier Bildern wählen',
   'Height in lines': 'Höhe in Zeilen',
   'Highest value': 'Höchster Wert',
   'Each one is shown on a screen of its own, with the scale below it.':
@@ -21,6 +26,8 @@ export const GERMAN = {
   'Longest recording': 'Längste Aufnahme',
   'Longest text, in characters': 'Längster Text, in Zeichen',
   'Lowest value': 'Tiefster Wert',
+  'More than {most} pictures are hard to compare on a phone.':
+    'Mehr als {most} Bilder lassen sich auf dem Handy schlecht vergleichen.',
   'Move {name}, {n} of {total}': '{name} verschieben, {n} von {total}',
   'Multiple choice': 'Auswahl',
   'Name every step, in order from one end to the other. Five to seven steps usually work best.':
@@ -38,7 +45,11 @@ export const GERMAN = {
   'Option {n} ({language})': 'Antwortmöglichkeit {n} ({language})',
   Options: 'Antwortmöglichkeiten',
   Photo: 'Foto',
+  'Picture choice': 'Bildauswahl',
+  'Picture {n}': 'Bild {n}',
+  Pictures: 'Bilder',
   'Places to give away': 'Plätze zu vergeben',
+  'Point at spots in the 3D place, and say why': 'Stellen im 3D-Ort zeigen und sagen, warum',
   'Putting many things in order is hard, above all on a phone. Offer about six at most.':
     'Vieles zu ordnen ist schwierig, vor allem auf dem Handy. Biete höchstens etwa sechs an.',
   'Question block': 'Frageblock',
@@ -46,20 +57,29 @@ export const GERMAN = {
   'Remove {name}': '{name} entfernen',
   'Right end': 'Rechtes Ende',
   'Right end (+1)': 'Rechtes Ende (+1)',
+  'Say what each one shows, without judging it. It is read out to people who cannot see it.':
+    'Sag bei jedem, was es zeigt, ohne zu werten. Wer es nicht sieht, bekommt das vorgelesen.',
   'Several statements on the same scale, one after the other':
     'Mehrere Aussagen mit derselben Skala, eine nach der anderen',
+  'Show the descriptions below the pictures': 'Beschreibungen unter den Bildern zeigen',
   'Show the options in a random order': 'Antwortmöglichkeiten in zufälliger Reihenfolge zeigen',
+  'Show the pictures in a random order': 'Bilder in zufälliger Reihenfolge zeigen',
   'Show the statements in a random order': 'Aussagen in zufälliger Reihenfolge zeigen',
   Slider: 'Schieberegler',
+  'Spots at most': 'Höchstens so viele Stellen',
+  'Spots on the map': 'Stellen auf der Karte',
   'Statement {n} ({language})': 'Aussage {n} ({language})',
   Statements: 'Aussagen',
   Step: 'Schritt',
   'Steps with names, from one end to the other': 'Stufen mit Namen, von einem Ende zum anderen',
   'Switched off options are no longer offered. Answers that use them stay.':
     'Ausgeschaltete werden nicht mehr angeboten. Antworten damit bleiben.',
+  'Take pictures that differ only in what you ask about: same view, same light, same distance.':
+    'Nimm Bilder, die sich nur in dem unterscheiden, wonach du fragst: gleicher Blick, gleiches Licht, gleiche Entfernung.',
   'Tap what comes first, second and third': 'Antippen, was zuerst, als Zweites und als Drittes kommt',
   Text: 'Text',
   'Tick what matters, then rate it': 'Ankreuzen, was zählt, und dann bewerten',
   'Voice memo': 'Sprachmemo',
+  'What picture {n} shows ({language})': 'Was Bild {n} zeigt ({language})',
   '{n} seconds': '{n} Sekunden',
 }

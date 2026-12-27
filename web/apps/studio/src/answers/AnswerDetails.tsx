@@ -13,7 +13,8 @@ type Given = Submission['answers'][number]
 export function inWords(survey: SurveyDocument, { question: key, state, value }: Given): string | null {
   const question = survey.questions.find((entry) => entry.key === key)
   if (!question || state !== 'answered') return null
-  return describe(question, value, sayIn(survey), { photo: t('Photo'), voice: t('Voice memo') })
+  const names = { photo: t('Photo'), spotsName: t('Spot {n}'), voice: t('Voice memo') }
+  return describe(question, value, sayIn(survey), names)
 }
 
 export const sayIn =

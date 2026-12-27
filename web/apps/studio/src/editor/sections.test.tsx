@@ -1,4 +1,4 @@
-import type { SurveyDocument } from '@wellspace/api'
+import type { QuestionOf, SurveyDocument } from '@wellspace/api'
 import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
@@ -151,10 +151,17 @@ it('shows a photo question as participants see it', async () => {
   expect(screen.getByText(/Please show no faces and write no names/)).toBeVisible()
 })
 
+it('shows what follows once somebody has pointed at a spot, without a map', async () => {
+  const spots = QUESTION_TYPES.spots.create('hot', { de: 'Wo ist es heiss?' })
+  await part('Questionnaires', withQuestion(newSurvey('Hitze'), spots))
+  fireEvent.click(screen.getByRole('button', { name: 'Point at a spot on the map' }))
+  expect(await screen.findByRole('textbox', { name: 'Spot 1: Why this spot?' })).toBeVisible()
+})
+
 it('shows every statement of a question block, as participants see them one by one', async () => {
   const option = (key: string) => ({ key, label: { de: key }, retired: false })
   const block = {
-    ...QUESTION_TYPES.block.create('sound', { de: 'Klang' }),
+    ...(QUESTION_TYPES.block.create('sound', { de: 'Klang' }) as QuestionOf<'block'>),
     options: [option('nein'), option('ja')],
     statements: [option('ruhig'), option('laut')],
   }

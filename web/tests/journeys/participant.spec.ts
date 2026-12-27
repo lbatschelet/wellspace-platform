@@ -23,6 +23,7 @@ test('a person marks a spot, answers, and takes the answer back', async ({ page 
   await page.getByRole('button', { name: 'Deine Stelle' }).click()
   await expect(page.getByText('Zmittag ässe')).toBeVisible()
   await expect(page.getByText('heiss', { exact: true })).toBeVisible()
+  await accessible(page)
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).click()
   await page.getByRole('button', { name: 'Antwort zurückziehen' }).last().click()
   await expect(page.getByText('Deine Antwort ist gelöscht.')).toBeVisible()
@@ -151,7 +152,7 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
-  expect(first).toHaveLength(11)
+  expect(first).toHaveLength(12)
   expect(await questions(page, 'Next')).toEqual(first)
 })
 

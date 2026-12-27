@@ -158,8 +158,12 @@ A10:
 A11:
 - what: Outside is taken
   file: server/src/wellspace/answers/services.py
-  change: '    if not geometry.contains(boundary, (new.position.e, new.position.n)):'
+  change: '    if _outside(boundary, [new.position]):'
   to: '    if False:'
+- what: A spot outside is taken as an answer
+  file: server/src/wellspace/answers/services.py
+  change: _outside(boundary, questions[key].spots(row.value))
+  to: 'False'
 A12:
 - what: Answers can be changed in the database
   file: server/src/wellspace/answers/migrations/0002_protect_answers.py
@@ -994,10 +998,18 @@ Q2:
   file: server/src/wellspace/questiontypes/ranking.py
   change: 'if len(answer.ranking) != self.places:'
   to: 'if len(answer.ranking) > self.places:'
+- what: More spots than asked for are taken
+  file: server/src/wellspace/questiontypes/spots.py
+  change: 'if not 1 <= len(given) <= self.most:'
+  to: 'if not 1 <= len(given):'
 - what: A statement no longer asked is answered
   file: server/src/wellspace/questiontypes/block.py
   change: for statement in self.statements if not statement.retired}
   to: for statement in self.statements}
+- what: A picture is chosen that was not offered
+  file: server/src/wellspace/questiontypes/pictures.py
+  change: 'self.known([answer.option])'
+  to: 'pass'
 Q3:
 - what: The column for the own words is missing
   file: server/src/wellspace/questiontypes/choice.py
@@ -1096,6 +1108,10 @@ W1:
   file: web/packages/questions/src/steps/view.tsx
   change: (value === null ? SKIPPED
   to: '(!value?.step ? SKIPPED'
+- what: Nobody learns in which order the pictures were shown
+  file: web/packages/questions/src/pictures/view.tsx
+  change: 'const order = question.random ? shown(question, value).map(({ key }) => key) : null'
+  to: 'const order = null'
 W2:
 - what: Options no longer offered are read as their key
   file: web/packages/questions/src/labelOf.ts
@@ -1109,6 +1125,10 @@ W2:
   file: web/apps/survey/src/AnswerSummary.tsx
   change: 'ends.named || '
   to: ''
+- what: A chosen picture is described by its key
+  file: web/packages/questions/src/pictures/view.tsx
+  change: 'labelOf(options, (value as { option: string }).option, say)'
+  to: '(value as { option: string }).option'
 W3:
 - what: The lowest value of the scale is forgotten
   file: web/packages/questions/src/slider/view.tsx
@@ -1141,6 +1161,10 @@ W4:
               setTyped(null)
   to: |2
               setTyped(typed)
+- what: Every picture gets the same key
+  file: web/packages/questions/src/pictures/editor.tsx
+  change: '`picture-${picture.slice(0, 8)}`'
+  to: "'picture'"
 G1:
 - what: Large letters make another account
   file: server/src/wellspace/accounts/services.py
@@ -2250,6 +2274,14 @@ S13:
   file: server/src/wellspace/surveys/checks.py
   change: '        if logo.picture not in ready:'
   to: '        if False:'
+- what: Nobody asks for the pictures of a question
+  file: server/src/wellspace/questiontypes/pictures.py
+  change: 'return [option.picture for option in self.options]'
+  to: 'return []'
+- what: Nobody looks whether the picture of a question is ready
+  file: server/src/wellspace/surveys/checks.py
+  change: 'if not set(question.pictures()) <= set(ready):'
+  to: 'if False:'
 U9:
 - what: Nobody hears whose logo it is
   file: web/apps/survey/src/dialogs.tsx

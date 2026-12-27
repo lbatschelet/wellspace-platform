@@ -29,7 +29,7 @@ def problems(document: SurveyDocument, around: Around) -> list[Problem]:
         *_texts(document),
         *_logos(document, around.ready_pictures),
         *_words(document, around.words),
-        *_questions(document),
+        *_questions(document, around.ready_pictures),
         *_questionnaires(document),
         *_stations(document, boundary),
         *_markers(document),
@@ -68,9 +68,11 @@ def _logos(document: SurveyDocument, ready: Collection[UUID]) -> Iterator[Proble
         where = f"logos.{number}"
         yield from _missing(document, logo.name, f"{where}.name")
         if logo.picture not in ready:
-            yield Problem(
-                "picture_not_ready", "A picture is not ready. Wait a moment, or choose it again.", where
-            )
+            yield _not_ready(where)
+
+
+def _not_ready(where: str) -> Problem:
+    return Problem("picture_not_ready", "A picture is not ready. Wait a moment, or choose it again.", where)
 
 
 def _words(document: SurveyDocument, words: wording.Words) -> Iterator[Problem]:
@@ -84,7 +86,7 @@ def _active(document: SurveyDocument) -> list[Questionnaire]:
     return [entry for entry in document.questionnaires if not entry.retired]
 
 
-def _questions(document: SurveyDocument) -> Iterator[Problem]:
+def _questions(document: SurveyDocument, ready: Collection[UUID]) -> Iterator[Problem]:
     """Only questions somebody will see. Drafts in the library may stay unfinished."""
     used = {key for questionnaire in _active(document) for key in questionnaire.questions()}
     for question in document.questions:
@@ -95,6 +97,8 @@ def _questions(document: SurveyDocument) -> Iterator[Problem]:
             yield from _missing(document, text, f"{where}.{place}")
         for problem in question.problems():
             yield Problem(problem.code, problem.message, f"{where}.{problem.where}")
+        if not set(question.pictures()) <= set(ready):
+            yield _not_ready(where)
 
 
 def _questionnaires(document: SurveyDocument) -> Iterator[Problem]:

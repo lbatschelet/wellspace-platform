@@ -1639,6 +1639,31 @@ export interface components {
        */
       type: 'photo'
     }
+    /**
+     * PictureOption
+     * @description Its label says what the picture shows, for people who cannot see it.
+     */
+    PictureOption: {
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Picture
+       * Format: uuid
+       */
+      picture: string
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+    }
     /** PictureOut */
     PictureOut: {
       /**
@@ -1653,6 +1678,58 @@ export interface components {
       state: 'arrived' | 'ready' | 'unreadable'
       /** Url */
       url: string
+    }
+    /**
+     * PicturesQuestion
+     * @description Choose one of a few pictures.
+     */
+    PicturesQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Captions
+       * @default false
+       */
+      captions: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Options
+       * @default []
+       */
+      options: components['schemas']['PictureOption'][]
+      /**
+       * Random
+       * @default false
+       */
+      random: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'pictures'
     }
     /** PlaceChangeIn */
     PlaceChangeIn: {
@@ -2080,6 +2157,58 @@ export interface components {
       type: 'slider'
     }
     /**
+     * SpotsQuestion
+     * @description Point at one or more spots in the 3D place, and say of each why.
+     */
+    SpotsQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Max Length
+       * @default 500
+       */
+      max_length: number
+      /**
+       * Most
+       * @default 3
+       */
+      most: number
+      /**
+       * Reasons
+       * @default true
+       */
+      reasons: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'spots'
+    }
+    /**
      * Station
      * @description A spot with its own link and QR code.
      */
@@ -2319,8 +2448,10 @@ export interface components {
         | components['schemas']['StepsQuestion']
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
+        | components['schemas']['PicturesQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
+        | components['schemas']['SpotsQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2375,8 +2506,10 @@ export interface components {
         | components['schemas']['StepsQuestion']
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
+        | components['schemas']['PicturesQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
+        | components['schemas']['SpotsQuestion']
         | components['schemas']['TextQuestion']
         | components['schemas']['PhotoQuestion']
         | components['schemas']['VoiceQuestion']
@@ -2557,6 +2690,24 @@ export interface components {
           [key: string]: string
         }
         sliderHint: {
+          [key: string]: string
+        }
+        spotsAnother: {
+          [key: string]: string
+        }
+        spotsMost: {
+          [key: string]: string
+        }
+        spotsName: {
+          [key: string]: string
+        }
+        spotsPoint: {
+          [key: string]: string
+        }
+        spotsRemove: {
+          [key: string]: string
+        }
+        spotsWhy: {
           [key: string]: string
         }
         start: {

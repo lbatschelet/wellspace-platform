@@ -8,6 +8,23 @@ import { scaleOf, typeOf } from '.'
 import { QUESTION_TYPES } from './editors'
 import { OptionsEditor } from './editors/OptionsEditor'
 import { toKey } from './editors/keys'
+import type { PictureTools } from './editors/types'
+
+/** A project with two pictures: the first press adds one of them, the second the other. */
+const NUMBERS = ['0a1b2c3d-1', '4e5f6a7b-2']
+const pictures: PictureTools = {
+  Upload: ({ label, onDone }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onDone(NUMBERS[screen.queryAllByRole('img').length % 2] ?? '')
+      }}
+    >
+      {label}
+    </button>
+  ),
+  Stored: ({ id, alt }) => <img src={id} alt={alt} />,
+}
 
 /** Opens the editor of a new question and returns the question as it is at this moment. */
 function edit(type: Question['type'], writing = { language: 'de', defaultLanguage: 'de' }) {
@@ -16,7 +33,7 @@ function edit(type: Question['type'], writing = { language: 'de', defaultLanguag
   function Example() {
     const [question, setQuestion] = useState(current)
     current = question
-    return <Editor {...{ question, writing }} onChange={setQuestion} />
+    return <Editor {...{ question, writing, pictures }} onChange={setQuestion} />
   }
   render(<Example />)
   return () => current
@@ -30,21 +47,20 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'block', 'choice', 'influence', 'ranking', 'text', 'photo', 'voice'] as const)(
-  '[W4] a new %s has nothing answered',
-  (type) => {
-    const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
-    expect(question).toMatchObject({
-      type,
-      key: 'new',
-      label: { de: 'Neu' },
-      help: {},
-      about_person: false,
-      retired: false,
-    })
-    expect(typeOf(question).finish(typeOf(question).begin(question), question)).toMatchObject({ value: null })
-  },
-)
+const TYPES = Object.keys(QUESTION_TYPES) as Question['type'][]
+
+it.each(TYPES)('[W4] a new %s has nothing answered', (type) => {
+  const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
+  expect(question).toMatchObject({
+    type,
+    key: 'new',
+    label: { de: 'Neu' },
+    help: {},
+    about_person: false,
+    retired: false,
+  })
+  expect(typeOf(question).finish(typeOf(question).begin(question), question)).toMatchObject({ value: null })
+})
 
 it('[W4] a new slider goes from 0 to 100 in 21 steps', () => {
   const question = edit('slider')
@@ -64,7 +80,7 @@ it('[W4] edits a slider', async () => {
 
 it('[W4] edits a choice', async () => {
   const question = edit('choice')
-  await addOption('Schatten')
+  await addOption(' Schatten ')
   await addOption('Lärm')
   await userEvent.click(screen.getByRole('switch', { name: 'Allow several answers' }))
   await userEvent.click(screen.getByRole('switch', { name: 'Offer “Other” with a text field' }))
@@ -130,6 +146,53 @@ it('[W4] edits a ranking', async () => {
   number('Places to give away', 2)
   await userEvent.click(screen.getByRole('switch', { name: 'Show the options in a random order' }))
   expect(question()).toMatchObject({ options: [{ key: 'schatten' }], places: 2, random: false })
+})
+
+it('[W4] edits a choice of pictures', async () => {
+  const question = edit('pictures')
+  expect(question()).toMatchObject({ options: [], captions: false, random: true })
+  const add = () => userEvent.click(screen.getByRole('button', { name: 'Add a picture' }))
+  await add()
+  await add()
+  expect(screen.getByRole('img', { name: 'Picture 2' })).toHaveAttribute('src', NUMBERS[1])
+  await userEvent.type(field('What picture 2 shows (de)'), 'Platz')
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the descriptions below the pictures' }))
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the pictures in a random order' }))
+  expect(question()).toMatchObject({
+    options: [
+      { key: 'picture-0a1b2c3d', label: {}, retired: false, picture: NUMBERS[0] },
+      { key: 'picture-4e5f6a7b', label: { de: 'Platz' }, retired: false, picture: NUMBERS[1] },
+    ],
+    ...{ captions: true, random: false },
+  })
+})
+
+it('[W4] takes four pictures at most, not counting those switched off', () => {
+  const { create, Editor } = QUESTION_TYPES.pictures
+  const show = (offered: number) => {
+    const options = Array.from({ length: 5 }, (_, n) => ({
+      ...{ key: `p${n}`, label: {}, picture: `${n}`, retired: n >= offered },
+    }))
+    const question = { ...create('new', {}), options } as Question
+    const writing = { language: 'de', defaultLanguage: 'de' }
+    return <Editor {...{ question, writing, pictures }} onChange={vi.fn()} />
+  }
+  const { rerender } = render(show(3))
+  expect(screen.getByRole('button', { name: 'Add a picture' })).toBeVisible()
+  expect(screen.queryByRole('status')).toBeNull()
+  rerender(show(4))
+  expect(screen.queryByRole('button', { name: 'Add a picture' })).toBeNull()
+  expect(screen.getByRole('status')).toHaveTextContent('More than 4 pictures are hard to compare on a phone.')
+})
+
+it('[W4] edits a question about spots', async () => {
+  const question = edit('spots')
+  expect(question()).toMatchObject({ most: 3, reasons: true, max_length: 500 })
+  number('Spots at most', 1)
+  number('Longest text, in characters', 200)
+  await userEvent.click(screen.getByRole('switch', { name: 'Ask why, for every spot' }))
+  expect(question()).toMatchObject({ most: 1, reasons: false, max_length: 200 })
+  expect(screen.queryByRole('spinbutton', { name: 'Longest text, in characters' })).toBeNull()
 })
 
 it('[W4] renames, switches off and removes options', async () => {
@@ -210,8 +273,11 @@ it('[W4] sorts options, and names one without a translation by its key', async (
   await addOption('Vent')
   await addOption('Vent')
   await userEvent.type(screen.getByRole('button', { name: 'Move vent, 2 of 4' }), '{ArrowUp}')
-  const { options } = question() as QuestionOf<'choice'>
-  expect(options.map(({ key }) => key)).toEqual(['vent', 'ombre', 'vent-2', 'vent-3'])
+  const keys = () => (question() as QuestionOf<'choice'>).options.map(({ key }) => key)
+  expect(keys()).toEqual(['vent', 'ombre', 'vent-2', 'vent-3'])
+  // Not typed: the handle that was moved last takes the focus back a moment later.
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Move ombre, 2 of 4' }), { key: 'ArrowDown' })
+  expect(keys()).toEqual(['vent', 'vent-2', 'ombre', 'vent-3'])
   await userEvent.clear(field('Option 1 (fr)'))
   expect(question()).toMatchObject({ options: [{ label: { fr: '' } }, {}, {}, {}] })
 })

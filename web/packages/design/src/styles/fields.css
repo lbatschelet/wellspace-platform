@@ -173,6 +173,51 @@ textarea.ws-input {
   transform: scale(1);
 }
 
+.ws-pictures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.ws-pictures[data-few='true'] {
+  grid-template-columns: 1fr;
+}
+.ws-picture {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 6px;
+  border-radius: 22px;
+}
+/* Keeps its room while it loads, so that nothing moves under the finger. */
+.ws-picture img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  object-fit: contain;
+}
+/* Low enough that nobody has to scroll between the two. */
+.ws-pictures[data-few='true'] img {
+  max-height: 19dvh;
+}
+@media (min-width: 700px) {
+  .ws-pictures[data-few='true'] img {
+    max-height: 26dvh;
+  }
+}
+.ws-picture > span {
+  padding: var(--space-2);
+}
+/* Lies on the picture, so it cannot rely on the colour behind it. */
+.ws-picture input {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  border-color: #111111;
+  background: #ffffff;
+}
+
 .ws-ranked {
   border: 0;
   color: inherit;
@@ -303,6 +348,21 @@ textarea.ws-input {
   max-width: 100%;
   max-height: 320px;
   border-radius: var(--radius);
+}
+.ws-spot {
+  display: grid;
+  gap: var(--space-2);
+}
+.ws-spot + .ws-spot {
+  margin-top: var(--space-3);
+}
+.ws-spot-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ws-spot-head > strong {
+  flex: 1;
 }
 .ws-voice {
   display: grid;

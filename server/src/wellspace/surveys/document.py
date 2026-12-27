@@ -127,7 +127,8 @@ class SurveyDocument(Strict):
         return self
 
     def pictures(self) -> list[UUID]:
-        return [logo.picture for logo in self.logos]
+        shown = [picture for question in self.questions for picture in question.pictures()]
+        return [*(logo.picture for logo in self.logos), *shown]
 
     def question(self, key: str) -> Question | None:
         return next((question for question in self.questions if question.key == key), None)

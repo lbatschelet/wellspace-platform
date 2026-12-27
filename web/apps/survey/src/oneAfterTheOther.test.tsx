@@ -24,6 +24,10 @@ it('[U3] points out a missing answer and does not go on without it', async () =>
   await app.user.click(button(words.save))
   expect(screen.getByText(words.requiredMissing)).toBeInTheDocument()
   expect(sent(app)).toEqual([])
+  // Going back is no reason to complain about the question before.
+  await app.user.click(button(words.back))
+  await app.user.clear(screen.getByRole('textbox'))
+  expect(screen.queryByText(words.requiredMissing)).toBeNull()
 })
 
 it('[U3] asks one question after the other', async () => {

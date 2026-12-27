@@ -296,6 +296,10 @@
   change: if (typeof result !== 'string') return undefined
   to: if (false) return undefined
   because: A finished answer is no name of a problem, so there are no words for it either. The line is there for the compiler.
+- file: web/apps/studio/src/editor/Preview.tsx
+  change: 'const pretend = () => Promise.resolve({ e: 2_600_000, n: 1_200_000, h: 0 })'
+  to: 'const pretend = () => Promise.resolve({})'
+  because: The preview shows no coordinates and sends nothing. The numbers are there because a spot has some.
 - file: web/apps/studio/src/places/ModelForm.tsx
   change: "props.onChange(event.target.files?.[0] ?? null)"
   to: "props.onChange(event.target.files[0] ?? null)"

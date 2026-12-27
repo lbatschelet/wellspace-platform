@@ -6,6 +6,7 @@ type Schemas = components['schemas']
 export type Question = Schemas['SurveyDocument']['questions'][number]
 export type QuestionOf<Type extends Question['type']> = Extract<Question, { type: Type }>
 export type Option = Schemas['Option']
+export type Position = Schemas['Position']
 export type Survey = Schemas['SurveyForParticipants']
 export type Visit = Schemas['VisitOut']
 export type NewSubmission = Schemas['NewSubmission']

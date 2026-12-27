@@ -17,7 +17,9 @@ questiontypes:
     BaseQuestion.can_stay_untouched: {text: "Whether it shows an answer before anybody gave one, as a slider does"}
     BaseQuestion.can_colour_markers: {text: Whether its answer is a place on a scale that markers can take their colour from}
     BaseQuestion.takes: {text: "Which kind of file it takes, or nothing"}
+    BaseQuestion.pictures: {text: The numbers of the pictures that the question shows}
     BaseQuestion.files: {text: The numbers of the files that an answer names}
+    BaseQuestion.spots: {text: "The spots that an answer points at, which lie in the area of the survey"}
     BaseQuestion.for_others: {text: "What other participants may see of an answer, or nothing"}
     BaseQuestion.texts: {text: "Every text that participants read, with its place"}
     BaseQuestion.problems: {text: What has to be fixed before publishing}
@@ -602,9 +604,11 @@ web/packages/questions:
     QuestionField: {text: One question as participants see it}
     typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
     Finished: {text: An answer as it is sent}
+    PointAt: {text: "How the app lets somebody point at a spot in the 3D place, for questions that ask where"}
     Unfinished: {text: What keeps an answer from being sent}
     Attachment: {text: "A file that belongs to an answer, and the answer instead if the file cannot be sent"}
     describe: {text: A stored answer in words}
+    spotsOf: {text: "The spots that a stored answer points at, in the order in which `describe` numbers them"}
     scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none"}
     editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}
     editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}

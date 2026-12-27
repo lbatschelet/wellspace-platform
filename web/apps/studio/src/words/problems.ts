@@ -86,6 +86,7 @@ const GERMAN: Partial<Record<string, string>> = {
   too_many_files: 'Mehr Dateien haben hier keinen Platz. Die Antworten kommen trotzdem an.',
   too_many_objects:
     'Das Modell hat zu viele einzelne Objekte. Füge sie zusammen und versuche es noch einmal.',
+  too_many_pictures: 'Biete höchstens {0} Bilder an.',
   too_much_work:
     'Der Import dauerte zu lange oder brauchte zu viel Speicher, darum haben wir ihn abgebrochen. Nimm ein einfacheres Modell oder ein kleineres Gebiet.',
   type_changed: '«{0}» wurde schon als andere Art veröffentlicht. Lege eine neue Frage an.',

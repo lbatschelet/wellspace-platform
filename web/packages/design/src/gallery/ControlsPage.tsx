@@ -10,6 +10,9 @@ import {
   Field,
   IconButton,
   Notice,
+  PointedSpot,
+  PictureChoice,
+  PictureList,
   RankedChoice,
   RatedChoice,
   Scale,
@@ -23,6 +26,8 @@ import {
   TextInput,
   Tray,
 } from '..'
+import desk from './place-desk.webp'
+import phone from './place-phone.webp'
 
 const SHADE = { min: 0, max: 100, step: 5, low: 'Negative', high: 'Positive' }
 
@@ -141,6 +146,32 @@ function Choices() {
             />
           ))}
         </ChoiceList>
+      </Field>
+      <Field label="A few pictures">
+        <PictureList>
+          {['The square seen from a phone', 'The square on a wide screen'].map((name, index) => (
+            <PictureChoice
+              key={name}
+              name="pictures"
+              label={name}
+              src={[phone, desk][index] ?? ''}
+              caption
+              checked={one === name}
+              onChoose={() => {
+                setOne(name)
+              }}
+            />
+          ))}
+        </PictureList>
+      </Field>
+      <Field label="Spots on the map">
+        <PointedSpot name="Spot 1" removeLabel="Remove spot 1" onRemove={() => undefined}>
+          <TextArea aria-label="Why this spot?" placeholder="Why this spot?" />
+        </PointedSpot>
+        <PointedSpot name="Spot 2" removeLabel="Remove spot 2" onRemove={() => undefined} />
+        <div>
+          <Button icon="pinAdd">Point at another spot</Button>
+        </div>
       </Field>
     </Card>
   )

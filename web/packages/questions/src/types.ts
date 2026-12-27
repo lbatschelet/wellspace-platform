@@ -1,4 +1,4 @@
-import type { GivenAnswer, Question, Text } from '@wellspace/api'
+import type { GivenAnswer, Position, Question, Text } from '@wellspace/api'
 import type { ComponentType } from 'react'
 
 /** Words the question types need from the app, in the participant's language. */
@@ -16,6 +16,12 @@ interface QuestionWords {
   rankingHint: string
   rankingPlace: string
   sliderHint: string
+  spotsAnother: string
+  spotsMost: string
+  spotsName: string
+  spotsPoint: string
+  spotsRemove: string
+  spotsWhy: string
   voice: string
   voiceDenied: string
   voiceFailed: string
@@ -27,6 +33,9 @@ interface QuestionWords {
   voiceWords: string
 }
 
+/** Lets the person point at a spot in the 3D place. Null: they gave it up. */
+export type PointAt = (title: string, others: readonly Position[]) => Promise<Position | null>
+
 export interface ViewProps<Q extends Question, Draft> {
   question: Q
   value: Draft
@@ -35,6 +44,7 @@ export interface ViewProps<Q extends Question, Draft> {
   words: QuestionWords
   /** On a shared device: no photos and no recordings, only words. */
   textOnly?: boolean | undefined
+  pointAt: PointAt
   /** Which part is shown, for types that are asked in several parts. */
   part?: number | undefined
 }
@@ -65,7 +75,7 @@ export interface Attachment {
   without: unknown
 }
 
-export type AnswerNames = Pick<QuestionWords, 'photo' | 'voice'>
+export type AnswerNames = Pick<QuestionWords, 'photo' | 'spotsName' | 'voice'>
 
 /** What a question type brings along for participants. */
 export interface QuestionType<Q extends Question, Draft> {
@@ -84,6 +94,8 @@ export interface QuestionType<Q extends Question, Draft> {
   files?: (value: Draft) => Attachment[]
   /** A stored answer in words. `names` says what stands for what words cannot show. */
   describe: (question: Q, value: unknown, say: Say, names: AnswerNames) => string
+  /** Only types whose answers point at spots have this. In the order in which `describe` numbers them. */
+  spots?: (value: unknown) => readonly Position[] | null
   /** Only types with a scale have this. Markers can take their colour from it. */
   scale?: (question: Q) => AnswerScale
   /** Help that every question of this type gets, below its own. */

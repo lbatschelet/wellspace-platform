@@ -13,6 +13,12 @@ export const WORDS = {
   rankingHint: 'Tippe {n} an',
   rankingPlace: 'Platz {n}',
   sliderHint: 'Skala antippen',
+  spotsAnother: 'Noch eine Stelle',
+  spotsMost: 'Höchstens {n}',
+  spotsName: 'Stelle {n}',
+  spotsPoint: 'Stelle zeigen',
+  spotsRemove: 'Stelle {n} weg',
+  spotsWhy: 'Warum hier?',
   voice: 'Sprachmemo',
   voiceDenied: 'Mikrofon gesperrt',
   voiceFailed: 'Nicht geklappt',
@@ -23,3 +29,6 @@ export const WORDS = {
   voiceStop: 'Beenden',
   voiceWords: 'In Worten, ohne Ton',
 }
+
+/** For questions that nobody answers on a map. */
+export const noMap = () => Promise.resolve(null)

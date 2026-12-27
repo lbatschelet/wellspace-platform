@@ -14,6 +14,8 @@ import {
   IconButton,
   LanguagePicker,
   Navigation,
+  PictureChoice,
+  PictureList,
   Notice,
   LoadingBar,
   Progress,
@@ -35,6 +37,32 @@ beforeAll(() => {
   HTMLDialogElement.prototype.close = function () {
     this.open = false
   }
+})
+
+it.each([
+  [2, 'true'],
+  [3, 'false'],
+])('keeps %i pictures in sight together', (count, few) => {
+  const pictures = Array.from({ length: count }, (_, n) => (
+    <PictureChoice
+      key={n}
+      name="p"
+      label={`P${n}`}
+      src={`/${n}`}
+      caption={n === 0}
+      checked={n === 1}
+      onChoose={vi.fn()}
+    />
+  ))
+  render(<PictureList>{pictures}</PictureList>)
+  expect(screen.getAllByRole('radio')).toHaveLength(count)
+  expect(document.querySelector('.ws-pictures')).toHaveAttribute('data-few', few)
+  // Read out once, whether everybody sees it or not.
+  expect(screen.getByRole('radio', { name: 'P0', checked: false })).toBeVisible()
+  expect(screen.getByText('P0')).toBeVisible()
+  expect(screen.getByRole('radio', { name: 'P1', checked: true })).toBeVisible()
+  expect(screen.getByRole('img', { name: 'P1' })).toHaveAttribute('src', '/1')
+  expect(screen.queryByText('P1')).toBeNull()
 })
 
 const slider = { label: 'Mood', min: 0, max: 100, step: 1, low: 'bad', high: 'good' }

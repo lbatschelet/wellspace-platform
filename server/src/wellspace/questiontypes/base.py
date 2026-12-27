@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Annotated, ClassVar
 from uuid import UUID
@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field, JsonValue
 
 from wellspace.common.errors import Problem
+from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict, Text
 
 Cell = str | int | float | None
@@ -69,8 +70,16 @@ class BaseQuestion(Strict, ABC):
         """Where a word may be found in the answers to this question. Numbers are not searched."""
         yield from ()
 
+    def pictures(self) -> list[UUID]:
+        """The numbers of the pictures that the question shows."""
+        return []
+
     def files(self, _value: JsonValue) -> list[UUID]:
         """The numbers of the files that a stored answer names."""
+        return []
+
+    def spots(self, _value: JsonValue) -> list[Position]:
+        """The spots that a stored answer points at. They must lie in the area of the survey."""
         return []
 
     def for_others(self, value: JsonValue) -> JsonValue:
@@ -113,7 +122,7 @@ class NamedEndsQuestion(BaseQuestion):
 class OptionQuestion(BaseQuestion):
     """Shared by types that offer a list of options."""
 
-    options: Annotated[list[Option], Field(max_length=100)] = []
+    options: Annotated[Sequence[Option], Field(max_length=100)] = []
 
     @property
     def offered(self) -> list[Option]:
