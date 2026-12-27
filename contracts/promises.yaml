@@ -88,7 +88,7 @@ U: # Survey app
   U6: {text: "The place opens where the visit began, and one can always return there"}
   U7: {text: "The app always says what to do next, and a spot can be moved until it is confirmed"}
   U8: {text: "On a shared tablet the next person starts at once and sees nothing of the one before, and no answer is lost"}
-  U9: {open: comes next, text: "The information shows the logos of a survey, each also in words for those who cannot see it"}
+  U9: {text: "The information shows the logos of a survey, each also in words for those who cannot see it"}
 V: # Studio
   V1: {text: "What somebody has typed is not lost: not by leaving, not while saving, not by a refusal"}
   V2: {text: "Who may only look sees everything, and nothing that would change it"}

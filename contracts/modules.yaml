@@ -228,14 +228,14 @@ files:
     remove: {text: "Removes a file for good, with a reason. Only for project owners"}
     removed: {text: The numbers of all removed files}
     remove_again: {text: Removes files that a backup brought back}
-    Picture: {open: comes next, text: "A picture that a project shows to participants, such as a logo"}
-    Picture.id: {open: comes next, text: Its number}
-    Picture.state: {open: comes next, text: "arrived, ready or unreadable"}
-    add_picture: {open: comes next, text: Stores a picture from the studio. Only for project owners}
-    picture: {open: comes next, text: "What became of a picture, for members of its project"}
-    ready_pictures: {open: comes next, text: Which of these pictures the project has ready}
-    unlock_picture: {open: comes next, text: Opens the project of a picture somebody asks for. Whether they may have it is decided afterwards}
-    locate_picture: {open: comes next, text: Where the clean copy of a picture lies}
+    Picture: {text: "A picture that a project shows to participants, such as a logo"}
+    Picture.id: {text: Its number}
+    Picture.state: {text: "arrived, ready or unreadable"}
+    add_picture: {text: Stores a picture from the studio. Only for project owners}
+    picture: {text: "What became of a picture, for members of its project"}
+    ready_pictures: {text: Which of these pictures the project has ready}
+    unlock_picture: {text: Opens the project of a picture somebody asks for. Whether they may have it is decided afterwards}
+    locate_picture: {text: Where the clean copy of a picture lies}
   promises:
     K1: {text: "The same file sent twice is stored once and never answers to another visit. The same number with another content is refused"}
     K2: {text: "A file is accepted only for a question that was shown to this visit and takes files, and only while the survey is open"}
@@ -253,7 +253,7 @@ files:
     K14: {text: Erasing a project leaves none of its files behind. Those of others stay}
     K15: {text: "If a file is removed, taken back or erased while the helper works on it, the result is thrown away"}
     K16: {text: "Files of answers that were set aside stay, but are downloaded only together with the answers that were set aside"}
-    K17: {open: comes next, text: "A picture of a project is cleaned like a file of a participant before anybody sees it, and its number never stands for another one"}
+    K17: {text: "A picture of a project is cleaned like a file of a participant before anybody sees it, and its number never stands for another one"}
 places:
   offers:
     Place: {text: A place that surveys can use}
@@ -399,9 +399,9 @@ surveys:
     unlock: {text: Opens the project a survey belongs to}
     version: {text: "The version that a visit began with, also if it is not the newest any more"}
     is_public: {text: Whether participants may see this version of a place}
-    shows_picture: {open: comes next, text: Whether participants may see this picture}
-    SurveyDocument.logos: {open: comes next, text: The logos below the information}
-    SurveyDocument.pictures: {open: comes next, text: The numbers of all pictures it shows}
+    shows_picture: {text: Whether participants may see this picture}
+    SurveyDocument.logos: {text: The logos below the information}
+    SurveyDocument.pictures: {text: The numbers of all pictures it shows}
     erase: {text: Removes the surveys of a deleted project}
     version_ids: {text: "The numbers of all versions in a project, for erasing what belongs to them"}
   promises:
@@ -416,8 +416,8 @@ surveys:
     S9: {text: A place is public exactly as long as participants can take part in a survey that shows it}
     S10: {text: "Lists take the same number of questions to the database, however long they are"}
     S11: {text: "Publishing freezes what the app itself says too, and needs all of it in every language of the survey. Texts that only came later are said as they are now"}
-    S12: {open: comes next, text: "A picture is public exactly as long as participants can take part in a survey that shows it, and otherwise only members see it"}
-    S13: {open: comes next, text: "A survey is published only once every picture it shows is ready"}
+    S12: {text: "A picture is public exactly as long as participants can take part in a survey that shows it, and otherwise only members see it"}
+    S13: {text: "A survey is published only once every picture it shows is ready"}
 answers:
   offers:
     Shown: {text: A question that a visit was shown}
