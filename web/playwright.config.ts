@@ -30,7 +30,7 @@ export default defineConfig({
     { name: 'phone', testMatch: /participant/, use: { ...devices['Pixel 7'], locale: 'de-CH' } },
     {
       name: 'desktop',
-      testMatch: /participant|studio|offline/,
+      testMatch: /participant|studio|offline|shadows/,
       use: { viewport: { width: 1280, height: 800 } },
     },
   ],
