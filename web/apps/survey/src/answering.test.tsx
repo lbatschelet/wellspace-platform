@@ -123,6 +123,8 @@ it('[U1] asks for consent before the first answer, and never without it', async 
   expect(within(dialog).queryByRole('link')).toBeNull()
   expect(app.viewer.told.focus).toHaveBeenLastCalledWith(SPOT, true)
   await app.user.click(button(words.cancel))
+  // Back in the middle: near the upper edge, a message would hide it.
+  expect(app.viewer.told.focus).toHaveBeenLastCalledWith(SPOT, false)
   expect(app.asked.some(({ method }) => method === 'POST')).toBe(false)
   app.tap('onPlace', SPOT)
   await app.user.click(button(words.confirm))
