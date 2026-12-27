@@ -22,22 +22,35 @@ For trying things out, 2 processors and 4 GB are enough if imports take turns: a
 
        mkdir -p state/public && git rev-parse HEAD > state/public/version
 
-3. Create the first account. It asks for a password:
+3. Create the first account. It prints a link that works once and for one day:
 
        docker compose exec server python manage.py create_administrator you@example.org "Your name"
 
-4. Open `https://<domain>/studio`. From here on, people are invited in the studio.
+4. Open the link on your own device and create a passkey. From here on, people are invited in the studio.
+   Then choose your name at the top and add a second passkey on another device.
+
+## Who gets in
+
+People sign in with a passkey: their device or password manager keeps it and asks for a face, a finger or a code.
+There are no passwords. [Why](decisions/0006-passkeys-only.md).
+
+- **Somebody lost their passkey:** an administrator opens “See all accounts” in the studio and makes a new link.
+  Whoever has it gets into the account, so be sure who asks. Once it is used, the passkeys from before are gone and the
+  account is signed out everywhere else.
+- **Nobody can sign in any more:** the command of step 3 prints a new link for an account that exists, too.
+- **Somebody should not get in any more:** “Switch off” in the same list. It works at once.
+- **The domain changes:** passkeys belong to the domain, so all of them stop working. Everybody needs a new link then.
 
 ## Updates
 
 A server installs only releases that are published on GitHub. Merging alone changes no server. `WELLSPACE_UPDATES`
 in `.env` says which releases it takes:
 
-| Value | The server installs | Meant for |
-| --- | --- | --- |
-| `pre-releases` | every new release, also a pre-release | the test server |
-| `releases` | every new full release | servers without a running study |
-| `v0.4.0` (an example) | this version, and then no other | **every server with a running study** |
+| Value                 | The server installs                   | Meant for                             |
+| --------------------- | ------------------------------------- | ------------------------------------- |
+| `pre-releases`        | every new release, also a pre-release | the test server                       |
+| `releases`            | every new full release                | servers without a running study       |
+| `v0.4.0` (an example) | this version, and then no other       | **every server with a running study** |
 
 So before a study starts, set the version that you tried out. Nothing you publish reaches its participants then.
 To move on, for example because of a security problem, put the new version there at a quiet hour: the platform is
@@ -119,10 +132,10 @@ Both scripts are tested with every change: `checks/whole_platform.py` loses ever
 
 ## When something is wrong
 
-| What | Where to look |
-| --- | --- |
-| Is everything running? | `docker compose ps` |
-| What did the application say? | `docker compose logs server --tail 100` |
-| An import is stuck | `docker compose logs worker-models worker-areas caretaker --tail 100` |
-| Photos or recordings stay “being prepared” | `docker compose logs files caretaker --tail 100` |
-| Does a map source still deliver? | `docker compose run --rm worker-areas --check-source swisstopo` |
+| What                                       | Where to look                                                         |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| Is everything running?                     | `docker compose ps`                                                   |
+| What did the application say?              | `docker compose logs server --tail 100`                               |
+| An import is stuck                         | `docker compose logs worker-models worker-areas caretaker --tail 100` |
+| Photos or recordings stay “being prepared” | `docker compose logs files caretaker --tail 100`                      |
+| Does a map source still deliver?           | `docker compose run --rm worker-areas --check-source swisstopo`       |
