@@ -4,12 +4,12 @@ import numpy as np
 
 from wellspace_worker.area.crowns import HIGHEST_LEAF_M, LOWEST_LEAF_M
 from wellspace_worker.area.grids import filled, highest, lowest
-from wellspace_worker.area.scans import GROUND, PLANTS, Scan
+from wellspace_worker.area.scans import GROUND, HOUSE, PLANTS, Scan
 from wellspace_worker.area.window import Window
 from wellspace_worker.scene import Floats, Mask
 from wellspace_worker.shade_map import ShadeMap
 
-HOUSE, BRIDGE = 6, 17
+BRIDGE = 17
 CELL_M = 0.5
 REACH_M = 100.0
 """So far around the window houses count. With the sun 10 degrees high, 17 m throw a shadow of that length."""

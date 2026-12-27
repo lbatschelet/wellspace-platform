@@ -24,7 +24,7 @@ from wellspace_worker.area.window import Window
 from wellspace_worker.problems import Failed
 from wellspace_worker.scene import Floats
 
-GROUND, PLANTS = 2, 3
+GROUND, PLANTS, HOUSE = 2, 3, 6
 """Kinds of points, numbered as in every laser scan (LAS)."""
 KILOMETRE = 1000
 IN_PIECES, PACKED = ".copc.laz", ".las.zip"

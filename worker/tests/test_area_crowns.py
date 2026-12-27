@@ -3,12 +3,10 @@
 import numpy as np
 import pytest
 
-from tests.scans import PLANTS, crown, field
+from tests.scans import HOUSE, PLANTS, crown, field
 from wellspace_worker.area import crowns, scans
 from wellspace_worker.area.window import Window
 from wellspace_worker.scene import Floats
-
-HOUSE = 6
 
 
 def listed(*trees: tuple[float, float, float]) -> Floats:
@@ -18,7 +16,9 @@ def listed(*trees: tuple[float, float, float]) -> Floats:
 
 def measured(trees: Floats, *points: Floats) -> Floats:
     everything = np.concatenate(points)
-    return crowns.measured(trees, scans.Scan(everything[:, :3], everything[:, 3], "2024"))
+    leaves = crowns.leaves(scans.Scan(everything[:, :3], everything[:, 3], "2024"))
+    assert leaves is not None
+    return crowns.measured(trees, leaves)[0]
 
 
 @pytest.mark.promise("E8")
@@ -141,10 +141,9 @@ def test_a_single_bird_does_not_make_a_tree_higher() -> None:
     assert tree[4] == pytest.approx(10, abs=0.1)
 
 
-def test_without_any_ground_the_list_stays_as_it_is() -> None:
-    trees = listed((20, 20, 9))
-    assert measured(trees, crown(20, 20, 6, 10)).tolist() == trees.tolist()
-    assert measured(trees, np.zeros((0, 4))).tolist() == trees.tolist()
+def test_without_any_ground_nothing_can_be_measured() -> None:
+    for points in (crown(20, 20, 6, 10), np.zeros((0, 4))):
+        assert crowns.leaves(scans.Scan(points[:, :3], points[:, 3], "2024")) is None
 
 
 def test_a_window_grows_on_all_sides() -> None:
