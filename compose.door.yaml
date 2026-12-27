@@ -1,4 +1,0 @@
-# Only on a test server: lets the proxy pass on what is for deploy/door.py. See docs/running.md.
-services:
-  proxy:
-    volumes: [./deploy/door.caddy:/etc/caddy/extra/door.caddy:ro, ./state/door:/srv/door]

@@ -1,4 +1,0 @@
-# What reaches deploy/door.py. Only compose.door.yaml brings it into the proxy.
-handle /door/* {
-	reverse_proxy unix//srv/door/door.sock
-}
