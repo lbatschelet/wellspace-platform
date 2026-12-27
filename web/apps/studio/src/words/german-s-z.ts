@@ -3,7 +3,9 @@ export const S_TO_Z = {
   Save: 'Speichern',
   'Search in the answers': 'Antworten durchsuchen',
   'See all accounts': 'Alle Konten ansehen',
+  'See all reports': 'Alle Meldungen ansehen',
   'See answers': 'Antworten ansehen',
+  'See {count} new reports': 'Offene Meldungen ansehen ({count})',
   'Seeing what others said can influence an answer. That is why this is off at first.':
     'Wer sieht, was andere gesagt haben, antwortet vielleicht anders. Darum ist das zu Beginn ausgeschaltet.',
   Send: 'Senden',
@@ -100,6 +102,7 @@ export const S_TO_Z = {
     'Die Person sieht die Umfragen und Antworten nicht mehr. Du kannst sie jederzeit wieder einladen.',
   'This browser cannot use passkeys. Try a newer one, or another device.':
     'Dieser Browser kennt keine Passkeys. Versuche es mit einem neueren oder auf einem anderen Gerät.',
+  'This goes along': 'Das kommt mit',
   'This invitation is no longer valid': 'Diese Einladung gilt nicht mehr',
   'This link is no longer valid': 'Dieser Link gilt nicht mehr',
   'This page cannot be shown': 'Diese Seite kann nicht angezeigt werden',
@@ -109,6 +112,7 @@ export const S_TO_Z = {
   'The download ignores the search and the filters.': 'Suche und Filter gelten nicht für das Herunterladen.',
   Time: 'Zeit',
   Title: 'Titel',
+  'To do ({count})': 'Offen ({count})',
   'To your projects': 'Zu deinen Projekten',
   Uncomfortable: 'Unangenehm',
   'Upload the model': 'Modell hochladen',
@@ -131,10 +135,15 @@ export const S_TO_Z = {
   'We add this to find the problem': 'Das schicken wir mit, um das Problem zu finden',
   'Web address': 'Webadresse',
   'What did you do, and what happened then?': 'Was hast du gemacht, und was ist dann passiert?',
+  'What happens, and what should happen instead?': 'Was passiert, und was sollte stattdessen passieren?',
   'What is it about?': 'Worum geht es?',
+  'What people report from a survey or from the studio appears here.':
+    'Hier erscheint, was jemand aus einer Umfrage oder aus dem Studio meldet.',
+  'What the person wrote stays here': 'Was die Person geschrieben hat, bleibt hier',
   'What would you like to tell us?': 'Was möchtest du uns sagen?',
   'What you changed since publishing works only once you publish it.':
     'Was du seit dem Veröffentlichen geändert hast, funktioniert erst, wenn du es veröffentlichst.',
+  'Which reports': 'Welche Meldungen',
   'Without a station': 'Ohne Station',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
   'Welcome, {name}': 'Willkommen, {name}',

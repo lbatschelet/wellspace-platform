@@ -1,20 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
-import { type Device, expect, newDevice, test } from './device'
+import { expect, newDevice, test } from './device'
+import { accessible, signIn } from './signed-in'
 
 test.use({ locale: 'en-GB' })
-
-async function accessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`))).toEqual([])
-}
-
-async function signIn(page: Page, device: Device | null) {
-  await page.goto('/studio')
-  if (device) await page.getByRole('button', { name: 'Sign in with a passkey' }).click()
-  await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
-}
 
 async function chooseLook(page: Page) {
   await page.getByRole('link', { name: 'Settings' }).click()

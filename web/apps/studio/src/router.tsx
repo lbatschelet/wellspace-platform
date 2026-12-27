@@ -6,6 +6,7 @@ import { PasskeysPage } from './account/PasskeysPage'
 import { AccessPage, LoginPage } from './Entrance'
 import { InvitationPage } from './InvitationPage'
 import { ReportPage } from './reports/ReportPage'
+import { ReportsPage } from './reports/ReportsPage'
 import { ProjectFrame, StudioFrame } from './Frame'
 import { CodesPage } from './stations/CodesPage'
 import { PlacesPage } from './places/PlacesPage'
@@ -33,6 +34,7 @@ export function createRouter() {
         { index: true, element: <ProjectsPage /> },
         { path: 'account', element: <PasskeysPage />, errorElement: <Problem /> },
         { path: 'accounts', element: <AccountsPage />, errorElement: <Problem /> },
+        { path: 'reports', element: <ReportsPage />, errorElement: <Problem /> },
         { path: 'texts', element: <StandardTextsPage />, errorElement: <Problem /> },
         {
           path: 'projects/:project',

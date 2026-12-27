@@ -112,12 +112,14 @@ export const A_TO_M = {
   'Delete the station {name}': 'Station {name} löschen',
   'Delete this photo for good?': 'Dieses Foto endgültig löschen?',
   'Delete this recording for good?': 'Diese Aufnahme endgültig löschen?',
+  'Delete this report?': 'Diese Meldung löschen?',
   'Delete “{name}”?': '«{name}» löschen?',
   'Deleted projects': 'Gelöschte Projekte',
   'Deleted projects are erased for good after 30 days.':
     'Gelöschte Projekte werden nach 30 Tagen endgültig entfernt.',
   'Discard my changes and load the other version': 'Meine Änderungen verwerfen und die andere Fassung laden',
   Done: 'Fertig',
+  'Done ({count})': 'Erledigt ({count})',
   Download: 'Herunterladen',
   'Download QR code': 'QR-Code herunterladen',
   'Download with photos and recordings': 'Mit Fotos und Aufnahmen herunterladen',
@@ -130,6 +132,8 @@ export const A_TO_M = {
   East: 'Ost',
   'Edit survey': 'Umfrage bearbeiten',
   Email: 'E-Mail',
+  'Everybody can read an issue. Say in your own words what is wrong, without names or quotes.':
+    'Ein Issue können alle lesen. Beschreibe das Problem in eigenen Worten, ohne Namen und Zitate.',
   'Everything is saved.': 'Alles ist gespeichert.',
   Example: 'Beispiel',
   Failed: 'Fehlgeschlagen',
@@ -144,6 +148,7 @@ export const A_TO_M = {
   'Format “{name}”': '«{name}» formatieren',
   'GLB files normally have Y pointing up.': 'In GLB-Dateien zeigt normalerweise Y nach oben.',
   'Give the first one a title to begin.': 'Gib der ersten einen Titel, um anzufangen.',
+  'Go on to GitHub': 'Weiter zu GitHub',
   'Go to an address or a place': 'Adresse oder Ort suchen',
   From: 'Von',
   Height: 'Höhe',
@@ -161,6 +166,8 @@ export const A_TO_M = {
   'Invitation link': 'Einladungslink',
   'Invite someone to Wellspace': 'Jemanden zu Wellspace einladen',
   'Invite someone to this project': 'Jemanden in dieses Projekt einladen',
+  'It is gone for good, also the address of the person.':
+    'Sie ist dann endgültig weg, auch die Adresse der Person.',
   'It may have been deleted, or you no longer belong to the project.':
     'Vielleicht wurde sie gelöscht, oder du gehörst nicht mehr zum Projekt.',
   'Its surveys go offline at once. You can bring the project back for 30 days.':
@@ -192,11 +199,13 @@ export const A_TO_M = {
   'Lost your passkey? Whoever runs this Wellspace can give you a new link to your account.':
     'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',
   Main: 'Hauptfragebogen',
+  'Make an issue of it': 'Issue daraus machen',
   'Make default': 'Als Standard setzen',
   'Many reports came from here just now. Please try again in an hour.':
     'Von hier kamen gerade viele Meldungen. Bitte versuche es in einer Stunde noch einmal.',
   'Map for drawing the area': 'Karte zum Zeichnen des Gebiets',
   'Map of the place with the spot of this answer': 'Karte des Ortes mit der Stelle dieser Antwort',
+  'Mark as done': 'Als erledigt markieren',
   'Missing before you can publish: {missing}': 'Das fehlt noch vor dem Veröffentlichen: {missing}',
   Model: 'Modell',
   'Model X': 'Modell X',
