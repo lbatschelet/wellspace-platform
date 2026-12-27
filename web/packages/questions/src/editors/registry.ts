@@ -5,7 +5,7 @@ import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
-import { StepsEditor } from '../steps/editor'
+import { ScaleEditor } from '../scale/ScaleEditor'
 import { TextEditor } from '../text/editor'
 import { VoiceEditor } from '../voice/editor'
 import type { EditorProps } from './types'
@@ -51,7 +51,7 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     low: {},
     high: {},
   }),
-  steps: info(t('Labelled scale'), t('Steps with names, from one end to the other'), StepsEditor, {
+  steps: info(t('Labelled scale'), t('Steps with names, from one end to the other'), ScaleEditor, {
     type: 'steps',
     options: [],
     unsure: null,
