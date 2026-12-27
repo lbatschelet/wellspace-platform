@@ -15,6 +15,7 @@ For trying things out, 2 processors and 4 GB are enough if imports take turns: a
        WELLSPACE_DB_PASSWORD=<output of: openssl rand -hex 32>
        WELLSPACE_UPDATES=<which releases to install, see below>
 
+   Only its owner may read it: `chmod 600 .env`.
    Keep a copy of this file in a password manager. Nobody else needs it, and it never goes into the repository.
 
 2. Start everything: `docker compose up --build --detach`. Then write down which version runs, for the updates:
@@ -70,6 +71,11 @@ This works in the browser of a phone too.
 
 Numbers start with `0.` until the first real study. The middle one rises with new features, the last one with
 corrections only. A server refuses a version that did not pass all checks, and a tag that was moved to another version.
+
+The database, the web server and what our own programs are built on are named by exact version in `compose.yaml`,
+`compose.production.yaml` and `Dockerfile`. Once a month Dependabot proposes newer ones as a pull request. So they
+reach a server only with a release, after they were tried. If one of them has a known security hole, do not wait for
+the end of the month.
 
 ### A test server can keep the examples up to date
 

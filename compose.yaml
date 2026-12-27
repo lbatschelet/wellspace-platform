@@ -2,10 +2,20 @@
 # For a real server, add compose.production.yaml. See docs/running.md.
 name: wellspace
 
+# No program needs more than this. Whoever tricks one of them gets no further.
+x-guarded: &guarded
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # Docker keeps what a program says for ever, until the disk is full.
+  logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+
 # Several services share an image. Only one of them builds it: two at once get in each other's way.
 x-server: &server
+  <<: *guarded
   image: wellspace-server
-  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
   environment: &settings
     WELLSPACE_SECRET_KEY: ${WELLSPACE_SECRET_KEY:-only-for-this-computer}
     WELLSPACE_PUBLIC_URL: ${WELLSPACE_PUBLIC_URL:-http://localhost:8080}
@@ -22,20 +32,20 @@ x-server: &server
   networks: [inside]
 
 x-worker: &worker
+  <<: *guarded
   image: wellspace-worker
-  restart: unless-stopped
   environment: { WELLSPACE_TAKE_TURNS: "${WELLSPACE_TAKE_TURNS:-0}" }
   # Only the jobs: no accounts, no answers, not even the finished places.
   volumes: [jobs:/data/jobs]
   read_only: true
   tmpfs: [/tmp]
-  cap_drop: [ALL]
-  security_opt: ["no-new-privileges:true"]
 
 services:
   db:
-    image: postgres:17-alpine
-    restart: unless-stopped
+    <<: *guarded
+    image: postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    # It starts as root, takes over its folder, and then goes on as somebody without rights.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     environment:
       POSTGRES_USER: wellspace
       POSTGRES_DB: wellspace
@@ -50,13 +60,18 @@ services:
   migrate:
     <<: *server
     restart: "no"
-    command: ["python", "manage.py", "migrate"]
+    command: ["sh", "-c", "python manage.py migrate && python manage.py admit_server"]
     healthcheck: { disable: true }
     depends_on: { db: { condition: service_healthy } }
 
   server:
     <<: *server
     build: { context: ., target: server }
+    # Strangers talk to this one, so it does not get the account that owns the database.
+    environment:
+      <<: *settings
+      WELLSPACE_DB_USER: wellspace_server
+      WELLSPACE_DB_PASSWORD: ${WELLSPACE_SECRET_KEY:-only-for-this-computer}
     depends_on: { migrate: { condition: service_completed_successfully } }
     ports: ["127.0.0.1:8080:8000"]
     networks: [inside, outside]
