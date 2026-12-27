@@ -26,6 +26,7 @@ export function OverviewPage() {
         <>
           <Link to="edit">{t('Edit survey')}</Link>
           <Link to="answers">{t('See answers')}</Link>
+          <Link to="qr-codes">{t('Links and QR codes')}</Link>
         </>
       }
     >
