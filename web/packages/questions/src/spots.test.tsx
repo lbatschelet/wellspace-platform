@@ -79,8 +79,9 @@ it('[W1] keeps the answer when somebody gives up pointing', async () => {
 })
 
 it('[W1] asks for one spot without a reason', async () => {
-  const { sent } = show({ ...question, most: 1, reasons: false }, HERE)
-  expect(screen.queryByText(/Höchstens|Keine Namen/)).toBeNull()
+  const bare = { ...question, most: 1, reasons: false }
+  const { sent } = show(bare, HERE)
+  expect(typeOf(bare).reminder?.(WORDS, bare)).toBe('')
   await tap('Stelle zeigen')
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(screen.queryByRole('button', { name: /zeigen|Noch/ })).toBeNull()

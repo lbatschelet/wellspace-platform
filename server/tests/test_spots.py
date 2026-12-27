@@ -77,7 +77,7 @@ def test_every_spot_lies_in_the_area_of_the_survey(world: World, visitor: Client
         (SPOTS, [], "q: expected 1 to 2 spots"),
         (SPOTS, [HERE, HERE, HERE], "q: expected 1 to 2 spots"),
         (SPOTS, [{**INSIDE, "reason": "x" * 21}], "q: this reason is too long or was not asked for"),
-        (BARE_SPOTS, [HERE], "q: this reason is too long or was not asked for"),
+        (BARE_SPOTS, [{**INSIDE, "reason": "x"}], "q: this reason is too long or was not asked for"),
     ],
 )
 def test_wrong_spots_are_refused_and_say_why(question: BaseQuestion, value: JsonValue, why: str) -> None:
