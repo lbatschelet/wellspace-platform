@@ -135,8 +135,17 @@ button.line-main {
 .option-row {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+}
+/* Where there is no room for words, the rest moves below. */
+.option-row > .ws-input {
+  flex: 1 1 180px;
+  width: auto;
+}
+.option-picture {
+  flex-basis: 100%;
 }
 .slot {
   display: grid;

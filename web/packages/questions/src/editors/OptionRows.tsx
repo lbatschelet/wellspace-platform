@@ -13,8 +13,8 @@ export interface OptionRowsProps<Part extends Option> {
   about: string
   /** The name of the field for one entry. */
   one: (n: number, language: string) => string
-  /** What stands before the field of an entry. */
-  before?: (option: Part, n: number) => ReactNode
+  /** The picture of an entry. It stands above its field. */
+  picture?: (option: Part, n: number) => ReactNode
   /** What adds an entry. It stands below the others. */
   children: ReactNode
 }
@@ -26,7 +26,7 @@ export function moved<Item>(items: readonly Item[], from: number, to: number): I
 
 /** What one can choose from: name, sort, switch off, remove. */
 export function OptionRows<Part extends Option>(props: OptionRowsProps<Part>) {
-  const { options, onChange, writing, title, about, one, before, children } = props
+  const { options, onChange, writing, title, about, one, picture, children } = props
   const { language, defaultLanguage } = writing
   const items = options.map((option, index) => {
     const { key, label, retired } = option
@@ -39,7 +39,7 @@ export function OptionRows<Part extends Option>(props: OptionRowsProps<Part>) {
       moveLabel: t('Move {name}, {n} of {total}', { name, n: index + 1, total: options.length }),
       content: (
         <div className="option-row">
-          {before?.(option, index + 1)}
+          {picture && <div className="option-picture">{picture(option, index + 1)}</div>}
           <TextInput
             aria-label={one(index + 1, language)}
             value={label[language] ?? ''}

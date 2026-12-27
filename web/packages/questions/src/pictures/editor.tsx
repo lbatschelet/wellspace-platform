@@ -22,7 +22,7 @@ export function PicturesEditor(props: EditorProps<QuestionOf<'pictures'>>) {
         title={t('Pictures')}
         about={t('Say what each one shows, without judging it. It is read out to people who cannot see it.')}
         one={(n, language) => t('What picture {n} shows ({language})', { n, language })}
-        before={({ picture }, n) => <Stored id={picture} alt={t('Picture {n}', { n })} />}
+        picture={({ picture }, n) => <Stored id={picture} alt={t('Picture {n}', { n })} />}
         onChange={(changed) => {
           onChange({ ...question, options: changed })
         }}
