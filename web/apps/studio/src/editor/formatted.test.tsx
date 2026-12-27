@@ -38,6 +38,18 @@ it('makes chosen words bold, shows it, and keeps them chosen', async () => {
   expect(info()).toHaveValue('Wer wir sind')
 })
 
+it('formats the translation, and leaves the text beside it as it is', async () => {
+  const { user } = await texts('Wer wir sind')
+  await user.selectOptions(screen.getByLabelText('Language you are writing in'), 'fr')
+  const french = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Information (fr)' })
+  await user.type(french, 'Nous')
+  french.setSelectionRange(0, 4)
+  await user.click(tool('Bold'))
+  expect(french).toHaveValue('**Nous**')
+  expect(info()).toHaveValue('Wer wir sind')
+  expect(shown()).toHaveTextContent('Nous')
+})
+
 it('writes a link, and changes it later', async () => {
   const { user } = await texts('Die Stadt hilft')
   info().setSelectionRange(4, 9)

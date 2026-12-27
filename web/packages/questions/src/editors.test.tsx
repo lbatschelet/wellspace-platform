@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 
 import { scaleOf, typeOf } from '.'
-import { QUESTION_TYPES } from './editors'
+import { LocalText, QUESTION_TYPES } from './editors'
 import { OptionsEditor } from './editors/OptionsEditor'
 import { toKey } from './editors/keys'
 import type { PictureTools } from './editors/types'
@@ -288,9 +288,33 @@ it('[W4] shows where a translation is missing, and adds no option without a name
   const options = [{ key: 'shade', label: { de: 'Schatten' }, retired: false }]
   render(<OptionsEditor {...{ options, writing, onChange }} />)
   expect(field('Option 1 (fr)')).toHaveValue('')
-  expect(field('Option 1 (fr)')).toHaveAttribute('placeholder', 'Schatten')
+  expect(field('Option 1 (de)')).toHaveValue('Schatten')
   fireEvent.submit(field('New option'))
   expect(onChange).not.toHaveBeenCalled()
+})
+
+it('[W4] writes a translation beside the text it comes from', async () => {
+  const question = edit('slider', { language: 'fr', defaultLanguage: 'de' })
+  await userEvent.type(field('Left end (de)'), 'leise')
+  await userEvent.type(field('Left end (fr)'), 'calme')
+  expect(question()).toMatchObject({ low: { de: 'leise', fr: 'calme' } })
+  expect(screen.getAllByText('FR')).not.toHaveLength(0)
+})
+
+it('[W4] puts tools and their result only with the language being written', () => {
+  const words = { label: 'Info', text: { de: 'Hitze' }, onChange: vi.fn() }
+  const around = { above: <p>Tools</p>, below: <p>Result</p> }
+  const writing = { language: 'fr', defaultLanguage: 'de' }
+  render(<LocalText {...words} {...around} writing={writing} rows={3} />)
+  const beside = (name: string) => field(name).parentElement
+  expect(beside('Info (fr)')).toHaveTextContent('FRToolsResult')
+  expect(beside('Info (de)')).toHaveTextContent(/^DEHitze$/)
+})
+
+it('[W4] shows one field while the default language is written', () => {
+  edit('slider', { language: 'de', defaultLanguage: 'de' })
+  expect(screen.getAllByLabelText(/^Left end/)).toHaveLength(1)
+  expect(screen.queryByText('DE')).toBeNull()
 })
 
 it('[W4] makes a key of any name', () => {

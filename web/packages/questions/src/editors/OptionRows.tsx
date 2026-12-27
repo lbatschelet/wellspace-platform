@@ -2,6 +2,7 @@ import type { Option } from '@wellspace/api'
 import { Field, IconButton, SortableList, Switch, TextInput } from '@wellspace/design'
 import type { ReactNode } from 'react'
 
+import { side } from './LocalText'
 import type { Writing } from './types'
 import { t } from './words'
 
@@ -27,7 +28,7 @@ export function moved<Item>(items: readonly Item[], from: number, to: number): I
 /** What one can choose from: name, sort, switch off, remove. */
 export function OptionRows<Part extends Option>(props: OptionRowsProps<Part>) {
   const { options, onChange, writing, title, about, one, picture, children } = props
-  const { language, defaultLanguage } = writing
+  const { defaultLanguage } = writing
   const items = options.map((option, index) => {
     const { key, label, retired } = option
     const name = label[defaultLanguage] ?? key
@@ -40,14 +41,17 @@ export function OptionRows<Part extends Option>(props: OptionRowsProps<Part>) {
       content: (
         <div className="option-row">
           {picture && <div className="option-picture">{picture(option, index + 1)}</div>}
-          <TextInput
-            aria-label={one(index + 1, language)}
-            value={label[language] ?? ''}
-            placeholder={label[defaultLanguage] ?? ''}
-            onChange={(event) => {
-              change({ label: { ...label, [language]: event.target.value } })
-            }}
-          />
+          {side(writing).map((language) => (
+            <TextInput
+              key={language}
+              aria-label={one(index + 1, language)}
+              lang={language}
+              value={label[language] ?? ''}
+              onChange={(event) => {
+                change({ label: { ...label, [language]: event.target.value } })
+              }}
+            />
+          ))}
           <Switch
             label={t('Offered')}
             checked={!retired}
