@@ -1108,6 +1108,10 @@ W1:
   file: web/packages/questions/src/steps/view.tsx
   change: (value === null ? SKIPPED
   to: '(!value?.step ? SKIPPED'
+- what: Nobody learns in which order the pictures were shown
+  file: web/packages/questions/src/pictures/view.tsx
+  change: 'const order = question.random ? shown(question, value).map(({ key }) => key) : null'
+  to: 'const order = null'
 W2:
 - what: Options no longer offered are read as their key
   file: web/packages/questions/src/labelOf.ts
@@ -1121,6 +1125,10 @@ W2:
   file: web/apps/survey/src/AnswerSummary.tsx
   change: 'ends.named || '
   to: ''
+- what: A chosen picture is described by its key
+  file: web/packages/questions/src/pictures/view.tsx
+  change: 'labelOf(options, (value as { option: string }).option, say)'
+  to: '(value as { option: string }).option'
 W3:
 - what: The lowest value of the scale is forgotten
   file: web/packages/questions/src/slider/view.tsx
@@ -1153,6 +1161,10 @@ W4:
               setTyped(null)
   to: |2
               setTyped(typed)
+- what: Every picture gets the same key
+  file: web/packages/questions/src/pictures/editor.tsx
+  change: '`picture-${picture.slice(0, 8)}`'
+  to: "'picture'"
 G1:
 - what: Large letters make another account
   file: server/src/wellspace/accounts/services.py

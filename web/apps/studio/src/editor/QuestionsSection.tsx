@@ -3,6 +3,8 @@ import { Badge, Button, Card, Dialog, Empty, Switch } from '@wellspace/design'
 import { LocalText, QUESTION_TYPES, toKey } from '@wellspace/questions/editors'
 import { useState } from 'react'
 
+import { PictureUpload } from '../pictures/PictureUpload'
+import { StoredPicture } from '../pictures/StoredPicture'
 import { NameForm } from '../ui/parts'
 import { keysOf, nameOf, withChanged, withoutQuestion, withQuestion } from './document'
 import { Preview } from './Preview'
@@ -10,6 +12,8 @@ import type { SectionProps } from './section'
 import { t } from '../words'
 
 type Type = Question['type']
+
+const PICTURES = { Upload: PictureUpload, Stored: StoredPicture }
 
 /** The project's questions. A questionnaire decides which of them are asked where. */
 export function QuestionsSection({ survey, onChange, writing }: SectionProps) {
@@ -142,7 +146,7 @@ function QuestionDialog({ question, title, writing, onChange, onDelete, onClose 
           onChange({ ...question, help })
         }}
       />
-      <Editor question={question} onChange={onChange} writing={writing} />
+      <Editor question={question} onChange={onChange} writing={writing} pictures={PICTURES} />
       <Switch
         label={t('About the person: asked only once, with the first spot')}
         checked={question.about_person}

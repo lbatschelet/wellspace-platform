@@ -8,7 +8,8 @@ function mixed<Item>(items: readonly Item[]): Item[] {
   return found
 }
 
-export const offered = (options: readonly Option[]): Option[] => options.filter((option) => !option.retired)
+export const offered = <Part extends Option>(options: readonly Part[]): Part[] =>
+  options.filter((option) => !option.retired)
 
 /** The order for one person, or null if everybody sees the parts as they stand in the question. */
 export function drawOrder(options: readonly Option[], random: boolean): string[] | null {
@@ -16,7 +17,7 @@ export function drawOrder(options: readonly Option[], random: boolean): string[]
 }
 
 /** What is offered, as it is shown. In the studio some may be newer than the order: they come last. */
-export function inOrder(options: readonly Option[], order: string[] | null): Option[] {
+export function inOrder<Part extends Option>(options: readonly Part[], order: string[] | null): Part[] {
   if (!order) return offered(options)
   const place = ({ key }: Option) => (order.includes(key) ? order.indexOf(key) : order.length)
   return offered(options).sort((one, other) => place(one) - place(other))

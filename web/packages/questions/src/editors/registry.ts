@@ -5,6 +5,7 @@ import { BlockEditor } from '../block/editor'
 import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { PhotoEditor } from '../photo/editor'
+import { PicturesEditor } from '../pictures/editor'
 import { SliderEditor } from '../slider/editor'
 import { RankingEditor } from '../ranking/editor'
 import { ScaleEditor } from '../scale/ScaleEditor'
@@ -76,6 +77,12 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     options: [],
     low: {},
     high: {},
+  }),
+  pictures: info(t('Picture choice'), t('Choose one of two to four pictures'), PicturesEditor, {
+    type: 'pictures',
+    options: [],
+    captions: false,
+    random: true,
   }),
   ranking: info(t('Ranking'), t('Tap what comes first, second and third'), RankingEditor, {
     type: 'ranking',
