@@ -167,6 +167,7 @@ export const N_TO_Z = {
   'Still to do': 'Noch zu tun',
   'Stop recording': 'Aufnahme beenden',
   Sun: 'Sonne',
+  Survey: 'Umfrage',
   'Surveys that are already published change when they are published again.':
     'Schon veröffentlichte Umfragen ändern sich erst, wenn du sie neu veröffentlichst.',
   Surveys: 'Umfragen',

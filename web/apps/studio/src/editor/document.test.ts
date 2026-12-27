@@ -3,10 +3,12 @@ import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
+  copied,
   LANGUAGES,
   newQuestionnaire,
   newStation,
   newSurvey,
+  withCopy,
   withLanguage,
   withoutQuestion,
   withQuestion,
@@ -64,6 +66,45 @@ test('[V5] a deleted question disappears everywhere, and nothing else does', () 
   })
   expect(withoutQuestion(used, 'wish').marker_question).toBe('comfort')
   expect(withoutQuestion({ ...used, marker_question: null }, 'wish').marker_question).toBeNull()
+})
+
+test('[V15] a copied question stands behind the first and is asked wherever that one is', () => {
+  const [main] = survey.questionnaires
+  if (!main) throw new Error('A new survey has a questionnaire.')
+  const [, second] = main.slots
+  const pool = { kind: 'pool' as const, questions: ['wish', 'comfort'], draw: 1, required: false }
+  const required = { kind: 'fixed' as const, question: 'comfort', required: true }
+  const before = {
+    ...survey,
+    questionnaires: [
+      { ...main, slots: [required, second, pool].flatMap((slot) => slot ?? []) },
+      { ...main, key: 'other', slots: [second].flatMap((slot) => slot ?? []) },
+    ],
+  }
+  const after = withCopy(before, comfort, 'comfort-2')
+  expect(after.questions).toEqual([
+    comfort,
+    { ...comfort, key: 'comfort-2', label: { de: 'Wie wohl? (copy)' } },
+    wish,
+  ])
+  expect(after.questionnaires).toEqual([
+    {
+      ...main,
+      slots: [
+        required,
+        { ...required, question: 'comfort-2' },
+        second,
+        { ...pool, questions: ['wish', 'comfort', 'comfort-2'] },
+      ],
+    },
+    before.questionnaires[1],
+  ])
+  expect(after.marker_question).toBe('comfort')
+})
+
+test('[V15] a copied survey is the same under another title', () => {
+  const both = { ...survey, title: { de: 'Hitze', fr: 'Chaleur' } }
+  expect(copied(both)).toEqual({ ...both, title: { de: 'Hitze (copy)', fr: 'Chaleur' } })
 })
 
 test('two stations or questionnaires of the same name get different keys', () => {

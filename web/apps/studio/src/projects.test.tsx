@@ -193,6 +193,31 @@ it('[V2] shows reviewers the surveys and their state', async () => {
   expect((await card('B')).getByText('5 answers, 2 waiting for approval')).toBeVisible()
   expect((await card('C')).getByText('Closed')).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Create survey' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Copy survey' })).toBeNull()
+})
+
+it('[V15] copies a survey with everything in it, and opens the copy', async () => {
+  const summary = {
+    ...{ id: 's1', key: 'a', title: { de: 'Hitze' }, published: 0, open: true },
+    ...{ answers: 0, waiting: 0 },
+  }
+  const copy = { ...SURVEY, id: 's2' }
+  const { user, changes } = openStudio('/projects/p1', {
+    'GET /projects/p1/surveys': () => [summary],
+    'POST /projects/p1/surveys': () => copy,
+    'GET /surveys/s2': () => copy,
+  })
+  await user.click(await screen.findByRole('button', { name: 'Copy survey' }))
+  expect(await screen.findByLabelText('Title (de)')).toBeVisible()
+  expect(changes()).toEqual([
+    [
+      'POST /projects/p1/surveys',
+      {
+        key: expect.stringMatching(/^hitze-copy-[0-9a-f]{4}$/) as string,
+        document: { ...SURVEY.document, title: { de: 'Hitze (copy)' } },
+      },
+    ],
+  ])
 })
 
 it('[V2] tells reviewers that there is no survey yet', async () => {

@@ -8,6 +8,7 @@ export const WITH_VALUES = {
   '{first} to {last}': '{first} bis {last}',
   '{first}–{last} of {total}': '{first}–{last} von {total}',
   '{lowest} to {highest} m above sea level': '{lowest} bis {highest} m ü. M.',
+  '{name} (copy)': '{name} (Kopie)',
   '“{name}” as people see it': '«{name}», wie es die Leute sehen',
   '{name}, deleted {time}': '{name}, gelöscht am {time}',
   '{person} has invited {email}.': '{person} hat {email} eingeladen.',
