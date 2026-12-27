@@ -786,10 +786,18 @@ E7:
                 READERS[layer.reader](fetcher, layer, collected)
         check_size(sheet, boundary)
 E8:
-- what: The list of trees is used although there is a scan
-  file: worker/src/wellspace_worker/area/importer.py
-  change: '    if collected.trees is not None:'
-  to: '    if False:'
+- what: Trees that were felled are drawn
+  file: worker/src/wellspace_worker/area/crowns.py
+  change: 'found += [[*foot, *size]] if size else []'
+  to: 'found += [[*foot, *(size or (5.0, 10.0))]]'
+- what: Every leaf belongs to a listed tree, however far away
+  file: worker/src/wellspace_worker/area/crowns.py
+  change: 'REACH = 0.5'
+  to: 'REACH = 50.0'
+- what: The branches of a wide tree are not part of it
+  file: worker/src/wellspace_worker/area/crowns.py
+  change: 'REACH = 0.5'
+  to: 'REACH = 0.1'
 - what: All trees get the same height
   file: worker/src/wellspace_worker/area/crowns.py
   change: 'np.quantile(heights, TOP)'
