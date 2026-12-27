@@ -19,7 +19,7 @@ function View({ question, value, onChange, say, words }: ViewProps<QuestionOf<'s
 }
 
 export const slider: QuestionType<QuestionOf<'slider'>, Draft> = {
-  empty: null,
+  begin: () => null,
   View,
   finish: (value) => (value === null ? { state: 'untouched', value: null } : { state: 'answered', value }),
   describe: (_, value) => String(value),

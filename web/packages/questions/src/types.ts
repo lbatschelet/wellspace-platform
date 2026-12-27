@@ -65,7 +65,8 @@ export type AnswerNames = Pick<QuestionWords, 'photo' | 'voice'>
 
 /** What a question type brings along for participants. */
 export interface QuestionType<Q extends Question, Draft> {
-  empty: Draft
+  /** The answer before anybody gave one. */
+  begin: (question: Q) => Draft
   View: ComponentType<ViewProps<Q, Draft>>
   /** The answer as it is sent, or what is still wrong with it. */
   finish: (value: Draft, question: Q) => Finished | Unfinished

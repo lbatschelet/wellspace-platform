@@ -44,7 +44,7 @@ function signed(value: number): string {
 }
 
 export const influence: QuestionType<QuestionOf<'influence'>, Draft> = {
-  empty: {},
+  begin: () => ({}),
   View,
   finish(value) {
     const ratings = Object.entries(value)

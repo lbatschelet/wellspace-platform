@@ -38,7 +38,7 @@ type Drafts = Record<string, unknown>
 
 function check({ question, required }: Entry, drafts: Drafts): Finished | Unfinished | 'required' {
   const type = typeOf(question)
-  const finished = type.finish(drafts[question.key] ?? type.empty, question)
+  const finished = type.finish(drafts[question.key], question)
   return typeof finished !== 'string' && required && finished.state !== 'answered' ? 'required' : finished
 }
 
@@ -52,7 +52,7 @@ function errorOf(result: ReturnType<typeof check>, words: Words): string | undef
 function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
   return entries.flatMap(({ question }) => {
     const type = typeOf(question)
-    const files = type.files?.(drafts[question.key] ?? type.empty) ?? []
+    const files = type.files?.(drafts[question.key]) ?? []
     return files.map((file) => ({ ...file, question: question.key }))
   })
 }
@@ -62,7 +62,10 @@ export function AnswerDialog(props: AnswerDialogProps) {
   const { known, say, words, textOnly, onCancel, onSend } = props
   const entries = entriesOf(props)
   const [step, setStep] = useState(0)
-  const [drafts, setDrafts] = useState<Drafts>({})
+  const [begun] = useState<Drafts>(() =>
+    Object.fromEntries(entries.map(({ question }) => [question.key, typeOf(question).begin(question)])),
+  )
+  const [drafts, setDrafts] = useState(begun)
   const [checked, setChecked] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const visible = entries.slice(step, step + 1)
@@ -86,7 +89,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
     else setStep(step + 1)
   }
   const cancel = () => {
-    if (Object.keys(drafts).length > 0) setLeaving(true)
+    if (drafts !== begun) setLeaving(true)
     else onCancel()
   }
   const footer = (
@@ -126,7 +129,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
               required={entry.required}
               requiredLabel={words.required}
               error={checked ? errorOf(check(entry, drafts), words) : undefined}
-              value={drafts[entry.question.key] ?? typeOf(entry.question).empty}
+              value={drafts[entry.question.key]}
               onChange={(value) => {
                 // Photos arrive later than the click, when other answers may have changed.
                 setDrafts((now) => ({ ...now, [entry.question.key]: value }))

@@ -24,7 +24,7 @@ const many: Question = { ...one, multiple: true }
 
 /** Shows a question and returns what would be sent at this moment. */
 function show(question: Question) {
-  let current = typeOf(question).empty
+  let current = typeOf(question).begin(question)
   function Example() {
     const [value, setValue] = useState(current)
     current = value

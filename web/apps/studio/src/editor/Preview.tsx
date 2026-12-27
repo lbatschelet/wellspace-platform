@@ -35,26 +35,33 @@ const WORDS = {
   voiceWords: t('Write something, also without a recording'),
 }
 
+interface AskedProps {
+  question: Question
+  required: boolean
+  writing: Writing
+}
+
+function Asked({ question, required, writing }: AskedProps) {
+  const [value, setValue] = useState(() => typeOf(question).begin(question))
+  return (
+    <QuestionField
+      {...{ question, required, value }}
+      requiredLabel={t('required')}
+      onChange={setValue}
+      say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
+      words={WORDS}
+    />
+  )
+}
+
 /** Questions exactly as participants see them. What is entered here goes nowhere. */
 export function Preview({ questions, writing }: PreviewProps) {
   const { look } = useProject()
-  const [values, setValues] = useState<Record<string, unknown>>({})
   if (questions.length === 0) return null
   return (
     <Sheet label={t('Preview')} scheme={{ field: look.field, onField: look.on_field }}>
-      {questions.map(({ question, required }) => (
-        <QuestionField
-          key={question.key}
-          question={question}
-          required={required}
-          requiredLabel={t('required')}
-          value={values[question.key] ?? typeOf(question).empty}
-          onChange={(value) => {
-            setValues((now) => ({ ...now, [question.key]: value }))
-          }}
-          say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
-          words={WORDS}
-        />
+      {questions.map((entry) => (
+        <Asked key={entry.question.key} writing={writing} {...entry} />
       ))}
     </Sheet>
   )

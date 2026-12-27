@@ -36,7 +36,7 @@ function View({ question, value, onChange, say }: ViewProps<QuestionOf<'steps'>,
 }
 
 export const steps: QuestionType<QuestionOf<'steps'>, Draft> = {
-  empty: null,
+  begin: () => null,
   View,
   finish: (value) => (value === null ? SKIPPED : { state: 'answered', value }),
   describe({ options, unsure }, value, say) {

@@ -44,7 +44,7 @@ beforeEach(() => {
 /** Shows the question and returns what would be sent at this moment. */
 function show(textOnly = false) {
   const type = typeOf(question)
-  let current = type.empty
+  let current = type.begin(question)
   function Example() {
     const [value, setValue] = useState(current)
     current = value

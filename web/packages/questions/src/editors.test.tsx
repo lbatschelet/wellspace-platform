@@ -42,7 +42,7 @@ it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo', 'voice'] as 
       about_person: false,
       retired: false,
     })
-    expect(typeOf(question).finish(typeOf(question).empty, question)).toMatchObject({ value: null })
+    expect(typeOf(question).finish(typeOf(question).begin(question), question)).toMatchObject({ value: null })
   },
 )
 
