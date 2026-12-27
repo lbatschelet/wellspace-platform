@@ -96,6 +96,37 @@ accounts:
     G6: {text: "Others learn who somebody is, never anything that opens the account"}
     G7: {text: "Rights are given one by one: starting projects does not include inviting people"}
     G8: {text: "A link works once and for one day. Whoever uses it has the only passkey from then on, and is signed out everywhere else"}
+reports:
+  open: comes next
+  offers:
+    NewReport: {text: "A problem or an idea, as somebody sends it"}
+    NewReport.kind: {text: "A problem, an idea or something else"}
+    NewReport.text: {text: What the person wrote}
+    NewReport.contact: {text: "How to reach them, if they want to say"}
+    NewReport.details: {text: What the app adds}
+    NewReport.website: {text: A field that nobody sees. Only programs fill it}
+    Details: {text: What the app adds to a report}
+    Details.page: {text: The page the person was on}
+    Details.browser: {text: The browser}
+    Details.screen: {text: The size of its window}
+    Details.language: {text: The language of the app}
+    Details.version: {text: "The version of Wellspace, if it is known"}
+    Report: {text: A report as it is stored}
+    Report.id: {text: Its number}
+    Report.kind: {text: "A problem, an idea or something else"}
+    Report.text: {text: What the person wrote}
+    Report.contact: {text: "How to reach them, or empty"}
+    Report.details: {text: What the app added}
+    Report.created_at: {text: When it came}
+    Report.done: {text: Whether it is dealt with}
+    receive: {text: "Stores a report, from anybody"}
+    everything: {text: All reports. Only for administrators}
+    settle: {text: "Says that a report is dealt with, or no longer"}
+    delete: {text: Deletes a report for good}
+  promises:
+    M1: {text: "A report is confirmed only once it is stored, and goes nowhere else by itself"}
+    M2: {text: "What a program sends that fills the field nobody sees is thrown away, and the program is not told"}
+    M3: {text: "What is still to be dealt with comes first, the newest on top, and nothing is left out"}
 projects:
   offers:
     Project: {text: What people work on together}

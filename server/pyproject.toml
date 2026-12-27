@@ -125,6 +125,7 @@ layers = [
   "files",
   "projects",
   "accounts",
+  "(reports)",
   "questiontypes",
   "common",
 ]
