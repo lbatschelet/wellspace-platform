@@ -2224,3 +2224,8 @@ U9:
   file: web/apps/survey/src/dialogs.tsx
   change: 'alt={say(name)}'
   to: 'alt=""'
+U10:
+- what: A link may be code
+  file: web/packages/design/src/Prose.tsx
+  change: '\((https:\/\/[^'
+  to: '\(([^'

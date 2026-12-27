@@ -2,6 +2,7 @@ import { Card, Field, Select, Switch } from '@wellspace/design'
 import { LocalText } from '@wellspace/questions/editors'
 
 import { LANGUAGES, withLanguage } from './document'
+import { FormattedText } from './FormattedText'
 import { LogosCard } from './LogosCard'
 import type { SectionProps } from './section'
 import { t } from '../words'
@@ -19,7 +20,8 @@ export function TextsSection(props: SectionProps) {
             onChange({ ...survey, title })
           }}
         />
-        <LocalText
+        <FormattedText
+          links
           label={t('Information')}
           help={t('Opens when someone visits for the first time. Leave an empty line between paragraphs.')}
           rows={8}
@@ -29,7 +31,8 @@ export function TextsSection(props: SectionProps) {
             onChange({ ...survey, info })
           }}
         />
-        <LocalText
+        <FormattedText
+          links={false}
           label={t('Consent, optional')}
           help={t('If you write something here, people have to agree to it before they can answer.')}
           rows={4}

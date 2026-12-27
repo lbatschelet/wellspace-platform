@@ -191,6 +191,28 @@ button.line-main {
   background: var(--surface-sunken);
   object-fit: cover;
 }
+.format {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-soft);
+}
+.as-shown {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) 20px;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+.as-shown > p {
+  color: var(--text-soft);
+  font-size: var(--size-s);
+}
+.as-shown > div {
+  display: grid;
+  gap: var(--space-5);
+}
 .stored-picture {
   justify-self: start;
   max-width: 100%;

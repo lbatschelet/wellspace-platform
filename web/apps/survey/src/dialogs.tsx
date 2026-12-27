@@ -1,10 +1,9 @@
 import type { OthersAnswer, Survey, Text } from '@wellspace/api'
-import { Button, ConfirmDialog, Dialog, Notice } from '@wellspace/design'
+import { Button, ConfirmDialog, Dialog, Notice, Prose } from '@wellspace/design'
 import { type ReactNode, useState } from 'react'
 
 import { AnswerSummary } from './AnswerSummary'
 import type { Sent } from './outbox'
-import { Prose } from './Prose'
 import type { Words } from './words'
 
 interface Shared {

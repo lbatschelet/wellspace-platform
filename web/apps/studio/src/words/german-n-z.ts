@@ -42,6 +42,8 @@ export const N_TO_Z = {
   'Only owners can change the settings of this project.':
     'Nur die Projektleitung kann die Einstellungen ändern.',
   'Only questions with a scale can give a colour.': 'Nur Fragen mit einer Skala können eine Farbe geben.',
+  'Only secure web addresses work, such as https://www.example.ch.':
+    'Es gehen nur sichere Webadressen, zum Beispiel https://www.example.ch.',
   Open: 'Offen',
   'Open it again': 'Wieder öffnen',
   'Open survey': 'Umfrage öffnen',
@@ -229,6 +231,7 @@ export const N_TO_Z = {
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
+  'Web address': 'Webadresse',
   'Without a station': 'Ohne Station',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
   'Welcome, {name}': 'Willkommen, {name}',
@@ -245,6 +248,8 @@ export const N_TO_Z = {
   'Who made the model? Participants see it at the edge of the 3D view.':
     'Wer hat das Modell gemacht? Teilnehmende sehen es am Rand der 3D-Ansicht.',
   Withdraw: 'Zurückziehen',
+  'Without any, people see the web address.': 'Ohne sehen die Leute die Webadresse.',
+  'Words to press': 'Wörter zum Anklicken',
   'Write something, also without a photo': 'Etwas dazu schreiben, auch ohne Foto',
   'Write something, also without a recording': 'Etwas dazu schreiben, auch ohne Aufnahme',
   'You already have an account. Sign in to join.': 'Du hast schon ein Konto. Melde dich an, um beizutreten.',
@@ -269,6 +274,7 @@ export const N_TO_Z = {
   '{count} chosen': '{count} ausgewählt',
   '{email} as {role}, open until {time}': '{email} als {role}, offen bis {time}',
   '{first}–{last} of {total}': '{first}–{last} von {total}',
+  '“{name}” as people see it': '«{name}», wie es die Leute sehen',
   '{name}, deleted {time}': '{name}, gelöscht am {time}',
   '{person} has invited {email}.': '{person} hat {email} eingeladen.',
 }

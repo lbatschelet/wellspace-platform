@@ -92,9 +92,6 @@ body,
   margin: 20vh auto 0;
   padding: var(--space-4);
 }
-.prose {
-  white-space: pre-line;
-}
 .logos {
   display: flex;
   flex-wrap: wrap;
