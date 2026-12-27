@@ -49,7 +49,7 @@ it('[A16] [W1] sends an untouched slider as not touched', () => {
 
 it('says what to do with a slider, which shows no handle yet', () => {
   show(slider)
-  expect(screen.getByRole('group')).toHaveAccessibleDescription(WORDS.sliderHint)
+  expect(screen.getByRole('slider')).toHaveAccessibleDescription(WORDS.sliderHint)
 })
 
 it('[W1] sends a tapped slider as an answer', async () => {

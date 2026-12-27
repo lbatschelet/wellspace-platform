@@ -199,23 +199,36 @@ test('[A2] the questions stay the same after a reload and in another language', 
   expect(await questions(page, 'Next')).toEqual(first)
 })
 
-test('[A16] a slider shows no handle until one taps it, and takes the spot under the finger', async ({
-  page,
-}) => {
+test('[A16] a slider shows no handle until one taps it, and follows the finger', async ({ page }) => {
   await open(page)
   await markSpot(page)
   await page.getByRole('button', { name: 'Einverstanden, weiter' }).click()
   const slider = page.getByRole('slider')
-  const rail = page.locator('.ws-slider')
-  await expect(rail).toHaveAttribute('data-handle', 'false')
+  const handle = page.locator('.ws-slider-handle')
+  const middle = async () => {
+    const at = await handle.boundingBox()
+    return at ? at.x + at.width / 2 : 0
+  }
+  await expect(handle).toHaveCount(0)
+  await expect(page.getByText('Tippe auf die Skala')).toBeVisible()
   await expect(slider).toHaveAttribute('aria-valuetext', '–')
   const box = await slider.boundingBox()
   if (!box) throw new Error('no slider')
   // Beside the middle, where the browser believes its handle to be.
   await slider.click({ position: { x: box.width / 2 - 25, y: box.height / 2 } })
-  await expect(rail).toHaveAttribute('data-handle', 'true')
-  const expected = 50 - (25 / (box.width - 76)) * 100
-  expect(Math.abs(Number(await slider.inputValue()) - expected)).toBeLessThan(1)
+  await expect(handle).toBeVisible()
+  await expect(page.getByText('Tippe auf die Skala')).toBeHidden()
+  const step = (box.width - 76) / 20
+  await expect(slider).toHaveValue(String(5 * Math.round(10 - 25 / step)))
+  // The handle stays under the finger between two steps, and settles on one of them.
+  const between = box.x + 38 + 15.4 * step
+  await page.mouse.move(await middle(), box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(between, box.y + box.height / 2, { steps: 5 })
+  expect(Math.abs((await middle()) - between)).toBeLessThan(1)
+  await page.mouse.up()
+  await expect(slider).toHaveValue('75')
+  await expect.poll(async () => Math.round((await middle()) - (box.x + 38 + 15 * step))).toBe(0)
 })
 
 test('unsaved answers are not thrown away without asking', async ({ page }) => {

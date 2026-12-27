@@ -46,7 +46,8 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     type: 'slider',
     min: 0,
     max: 100,
-    step: 1,
+    // 21 steps. With about 100, more people stay where a handle stands: doi.org/10.1177/0894439318755336
+    step: 5,
     low: {},
     high: {},
   }),
