@@ -1,6 +1,6 @@
 """All that the rest of the server may use of the surveys. Promises: contracts/modules.yaml, S."""
 
-from wellspace.surveys.document import OthersAnswers, Palette, Questionnaire, Station, SurveyDocument
+from wellspace.surveys.document import Floor, OthersAnswers, Palette, Questionnaire, Station, SurveyDocument
 from wellspace.surveys.published import (
     ClosedError,
     Version,
@@ -29,6 +29,7 @@ from wellspace.surveys.services import (
 
 __all__ = [
     "ClosedError",
+    "Floor",
     "OthersAnswers",
     "Palette",
     "Published",

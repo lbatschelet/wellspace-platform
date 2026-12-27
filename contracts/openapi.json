@@ -602,6 +602,47 @@
         "title": "FixedSlot",
         "type": "object"
       },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "One storey of a building. Participants see the place cut open at its highest point.",
+        "properties": {
+          "highest": {
+            "maximum": 5000,
+            "minimum": -500,
+            "title": "Highest",
+            "type": "number"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "lowest": {
+            "maximum": 5000,
+            "minimum": -500,
+            "title": "Lowest",
+            "type": "number"
+          },
+          "name": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Name",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "lowest",
+          "highest"
+        ],
+        "title": "Floor",
+        "type": "object"
+      },
       "GivenAnswer": {
         "additionalProperties": false,
         "properties": {
@@ -1003,6 +1044,11 @@
             "title": "Answers",
             "type": "array"
           },
+          "floor": {
+            "default": "",
+            "title": "Floor",
+            "type": "string"
+          },
           "position": {
             "$ref": "#/components/schemas/Position"
           },
@@ -1182,6 +1228,10 @@
             "title": "Answers",
             "type": "object"
           },
+          "floor": {
+            "title": "Floor",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1194,6 +1244,7 @@
         "required": [
           "id",
           "position",
+          "floor",
           "answers"
         ],
         "title": "OthersAnswer",
@@ -2814,6 +2865,10 @@
             "title": "Files",
             "type": "array"
           },
+          "floor": {
+            "title": "Floor",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2850,6 +2905,7 @@
           "id",
           "created_at",
           "position",
+          "floor",
           "survey_version",
           "language",
           "station",
@@ -2997,6 +3053,15 @@
               }
             ],
             "title": "Default Questionnaire"
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Floor"
+            },
+            "maxItems": 50,
+            "title": "Floors",
+            "type": "array"
           },
           "format": {
             "const": 1,
@@ -3195,6 +3260,13 @@
           "default_language": {
             "title": "Default Language",
             "type": "string"
+          },
+          "floors": {
+            "items": {
+              "$ref": "#/components/schemas/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
           },
           "info": {
             "patternProperties": {
@@ -3903,6 +3975,7 @@
           "place",
           "questions",
           "stations",
+          "floors",
           "others_shown",
           "others_need_approval",
           "marker_question",

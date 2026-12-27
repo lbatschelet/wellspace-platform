@@ -167,6 +167,7 @@ def _json(body: Any) -> str:
     return json.dumps(body, default=str)
 
 
+NOT_SENT = object()
 ANSWERS: dict[str, dict[str, Any]] = {
     "mood": {"state": "answered", "value": 80},
     "why": {"state": "answered", "value": {"options": ["shade"], "other": None}},
@@ -188,7 +189,9 @@ class Visit:
     def shown(self) -> list[str]:
         return [entry["question"] for entry in self.data["shown"]]
 
-    def submit(self, submission: UUID | None = None, position: Any = None, **changes: Any) -> Any:
+    def submit(
+        self, submission: UUID | None = None, position: Any = None, floor: Any = NOT_SENT, **changes: Any
+    ) -> Any:
         """Answers everything that was shown. `changes` replaces answers, None leaves one out."""
         given = {key: ANSWERS[key] for key in self.shown if key not in changes} | changes
         body = {
@@ -196,6 +199,8 @@ class Visit:
             "position": position or INSIDE,
             "answers": [{"question": key, **answer} for key, answer in given.items() if answer],
         }
+        if floor is not NOT_SENT:
+            body["floor"] = floor
         self.last = submission or uuid4()
         return send(self.client, "PUT", f"/api/survey/{self.key}/submissions/{self.last}", body)
 

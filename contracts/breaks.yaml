@@ -2292,3 +2292,27 @@ U10:
   file: web/packages/design/src/Prose.tsx
   change: '\((https:\/\/[^'
   to: '\(([^'
+N15:
+- what: Any word counts as a floor
+  file: server/src/wellspace/answers/services.py
+  change: '    if new.floor not in ({floor.key for floor in version.document.floors} or {""}):'
+  to: '    if False:'
+- what: The list of answers forgets the floor
+  file: web/apps/studio/src/answers/AnswerTable.tsx
+  change: 'of: ({ floor }: Submission) => floor'
+  to: "of: () => ''"
+S14:
+- what: A floor may end below its beginning
+  file: server/src/wellspace/surveys/checks.py
+  change: '        if floor.lowest >= floor.highest:'
+  to: '        if False:'
+U11:
+- what: The markers of all floors show at once
+  file: web/apps/survey/src/floors.ts
+  change: 'return floor === open?.key ||'
+  to: 'return true ||'
+V13:
+- what: The place stays closed while a floor is measured
+  file: web/apps/studio/src/editor/FloorDialog.tsx
+  change: 'loaded?.viewer.setFloor({ lowest, highest })'
+  to: 'undefined'

@@ -48,6 +48,10 @@ def _version(version: surveys.Version, place: int) -> Iterator[list[Cell]]:
                 yield from _wording(item, part, meaning)
             else:
                 yield [item, part, "", str(meaning)]
+    for floor in document.floors:
+        item = f"floor {floor.key}"
+        yield from _wording(item, "name", floor.name)
+        yield [item, "ln02_h", "", f"{floor.lowest} to {floor.highest}"]
     for questionnaire in document.questionnaires:
         for index, slot in enumerate(questionnaire.slots, start=1):
             yield [f"questionnaire {questionnaire.key}", f"slot {index}", "", slot.model_dump_json()]

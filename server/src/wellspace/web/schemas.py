@@ -311,6 +311,7 @@ class SubmissionOut(Strict):
     id: UUID
     created_at: datetime
     position: Position
+    floor: str
     survey_version: int
     language: str
     station: str
@@ -326,6 +327,7 @@ class SubmissionOut(Strict):
             id=submission.id,
             created_at=submission.created_at,
             position=submission.position,
+            floor=submission.floor,
             survey_version=numbers[submission.version],
             language=submission.language,
             station=submission.station,

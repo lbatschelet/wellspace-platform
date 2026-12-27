@@ -105,6 +105,7 @@ def test_a_submission_is_read_back_exactly_as_it_was_sent(world: World) -> None:
         questionnaire="main",
         shown=visit.shown,
         position=POSITION,
+        floor="",
         created_at=saved.at,
         approval="waiting",
         set_aside=None,
@@ -176,7 +177,7 @@ def test_participants_see_only_what_is_shown_approved_and_not_set_aside(world: W
     answers.set_aside(world.access, survey.survey, [aside], "Test")
     # The question that colours the markers is always part of it, all others only if chosen.
     seen: dict[str, JsonValue] = {"mood": 80, "note": "Schön kühl"}
-    assert answers.others(survey) == [answers.Other(pk, POSITION, seen) for pk in (newer, older)]
+    assert answers.others(survey) == [answers.Other(pk, POSITION, "", seen) for pk in (newer, older)]
     assert waiting in ids(world.access, survey)
 
 
