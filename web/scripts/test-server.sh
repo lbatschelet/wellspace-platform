@@ -10,5 +10,7 @@ export PGHOST=${WELLSPACE_DB_HOST:-localhost} PGUSER=wellspace PGPASSWORD=wellsp
 
 psql -q postgres -c "DROP DATABASE IF EXISTS $WELLSPACE_DB_NAME" -c "CREATE DATABASE $WELLSPACE_DB_NAME"
 uv run manage.py migrate -v0
-uv run manage.py demo
+# Its last line lets the first person in. tests/journeys/first-passkey.spec.ts uses it.
+mkdir -p ../web/tests/journeys/test-results
+uv run manage.py demo | tail -n 1 >../web/tests/journeys/test-results/link
 exec uv run gunicorn wellspace.config.wsgi --bind 127.0.0.1:4200

@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const executablePath = process.env.CHROMIUM_PATH
 
+const DESKTOP = { viewport: { width: 1280, height: 800 } }
+
 /** Whole journeys through the real application, in a real browser. */
 export default defineConfig({
   testDir: './tests/journeys',
@@ -28,10 +30,12 @@ export default defineConfig({
   },
   projects: [
     { name: 'phone', testMatch: /participant/, use: { ...devices['Pixel 7'], locale: 'de-CH' } },
+    { name: 'first-passkey', testMatch: /first-passkey/ },
+    { name: 'studio', testMatch: /studio/, dependencies: ['first-passkey'], use: DESKTOP },
     {
       name: 'desktop',
-      testMatch: /participant|studio|offline|shadows/,
-      use: { viewport: { width: 1280, height: 800 } },
+      testMatch: /participant|offline|shadows/,
+      use: DESKTOP,
     },
   ],
   webServer: {
