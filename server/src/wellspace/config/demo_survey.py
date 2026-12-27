@@ -42,6 +42,23 @@ def _sounds() -> dict[str, object]:
     }
 
 
+def _help() -> dict[str, object]:
+    return {
+        "key": "help",
+        "type": "ranking",
+        "label": _both("Was hilft hier am meisten gegen Hitze?", "What helps most against heat here?"),
+        "places": 3,
+        "random": True,
+        "options": _options(
+            ("trees", "Bäume", "Trees"),
+            ("water", "Wasser", "Water"),
+            ("sails", "Sonnensegel", "Sun sails"),
+            ("meadow", "Wiese statt Asphalt", "Grass instead of asphalt"),
+            ("benches", "Bänke im Schatten", "Benches in the shade"),
+        ),
+    }
+
+
 def _questions() -> list[dict[str, object]]:
     return [
         {
@@ -95,6 +112,7 @@ def _questions() -> list[dict[str, object]]:
             "other": {"label": _both("Etwas anderes", "Something else")},
         },
         _sounds(),
+        _help(),
         {
             "key": "view",
             "type": "photo",
@@ -149,6 +167,7 @@ def document(place: UUID) -> SurveyDocument:
                         {"kind": "fixed", "question": "reasons"},
                         {"kind": "fixed", "question": "activity"},
                         {"kind": "fixed", "question": "sounds"},
+                        {"kind": "fixed", "question": "help"},
                         {"kind": "fixed", "question": "view"},
                         {"kind": "fixed", "question": "say"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},

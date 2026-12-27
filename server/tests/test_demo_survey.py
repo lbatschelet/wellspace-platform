@@ -26,9 +26,15 @@ def test_every_list_offers_what_it_should() -> None:
         ("activity", "options"): "passing resting meeting",
         ("sounds", "statements"): "pleasant lively annoying",
         ("sounds", "options"): "not-at-all slightly moderately very extremely",
+        ("help", "options"): "trees water sails meadow benches",
     }
 
 
-def test_statements_come_in_a_random_order() -> None:
+def test_statements_and_what_is_ranked_come_in_a_random_order() -> None:
     questions = demo_survey.document(uuid4()).model_dump()["questions"]
-    assert [question["key"] for question in questions if question.get("random")] == ["sounds"]
+    assert [question["key"] for question in questions if question.get("random")] == ["sounds", "help"]
+
+
+def test_three_places_are_given_away() -> None:
+    questions = demo_survey.document(uuid4()).model_dump()["questions"]
+    assert [question["places"] for question in questions if question["key"] == "help"] == [3]
