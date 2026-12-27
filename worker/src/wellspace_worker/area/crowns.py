@@ -1,13 +1,15 @@
 """Measures the trees of a list in the points of a laser scan.
 
 The list says which trees there are and where. The scan alone cannot: seen from above, the branches of one
-wide tree look like several trees."""
+wide tree look like several trees. See `lone` for the few that it shows clearly."""
+
+from dataclasses import dataclass
 
 import numpy as np
 
 from wellspace_worker.area.grids import filled, lowest
-from wellspace_worker.area.scans import GROUND, PLANTS, Scan
-from wellspace_worker.scene import Floats, Ints
+from wellspace_worker.area.scans import GROUND, HOUSE, PLANTS, Scan
+from wellspace_worker.scene import Floats, Ints, Mask
 
 CELL_M = 0.5
 GROUND_CELLS = 4
@@ -23,23 +25,47 @@ OUTLINE = 1.27
 """Flown over in winter, a crown shows gaps at its edge. This makes up for them."""
 
 
-def measured(trees: Floats, scan: Scan) -> Floats:
-    """The listed trees, as wide and high as in the scan. Those without leaves there are left out: they have
-    been felled. Rows: east, north, height of the foot, width and height, in metres."""
+@dataclass(frozen=True)
+class Leaves:
+    """What a scan shows of plants, in cells counted from the corner."""
+
+    corner: Floats
+    cells: Ints
+    """Of every leaf the laser hit."""
+    heights: Floats
+    """Above the ground."""
+    ground: Floats
+    houses: Mask
+
+
+def leaves(scan: Scan) -> Leaves | None:
+    """None where the laser hit no ground at all, as on a lake."""
     if not (scan.kinds == GROUND).any():
-        return trees
+        return None
     corner = np.floor(scan.positions.min(axis=0)[:2])
-    places = ((scan.positions[:, :2] - corner) / CELL_M).astype(int)
-    ground = _ground(places // GROUND_CELLS, scan)
-    heights = scan.positions[:, 2] - ground[*(places // GROUND_CELLS).T]
-    leaves = (scan.kinds == PLANTS) & (heights >= LOWEST_LEAF_M) & (heights <= HIGHEST_LEAF_M)
-    cells, cell = np.unique(places[leaves], axis=0, return_inverse=True)
-    owner = _owners(corner + (cells + 0.5) * CELL_M, trees)
+    cells = ((scan.positions[:, :2] - corner) / CELL_M).astype(int)
+    ground = _ground(cells // GROUND_CELLS, scan)
+    heights = scan.positions[:, 2] - ground[*(cells // GROUND_CELLS).T]
+    found = (scan.kinds == PLANTS) & (heights >= LOWEST_LEAF_M) & (heights <= HIGHEST_LEAF_M)
+    houses = np.zeros(cells.max(axis=0) + 1, bool)
+    houses[*cells[scan.kinds == HOUSE].T] = True
+    return Leaves(corner, cells[found], heights[found], ground, houses)
+
+
+def measured(trees: Floats, leaves: Leaves) -> tuple[Floats, Mask]:
+    """The listed trees, as wide and high as in the scan, and the cells that belong to them. Trees without
+    leaves are left out: they have been felled.
+
+    Rows of trees: east, north, height of the foot, width and height, in metres."""
+    cells, cell = np.unique(leaves.cells, axis=0, return_inverse=True)
+    owner = _owners(leaves.corner + (cells + 0.5) * CELL_M, trees)
     found = []
     for number, (*foot, _, _) in enumerate(trees):
-        size = _size(int(np.count_nonzero(owner == number)), heights[leaves][owner[cell] == number])
-        found += [[*foot, *size]] if size else []
-    return np.array(found).reshape(-1, 5)
+        measures = size(int(np.count_nonzero(owner == number)), leaves.heights[owner[cell] == number])
+        found += [[*foot, *measures]] if measures else []
+    taken = np.zeros(leaves.houses.shape, bool)
+    taken[*cells[owner >= 0].T] = True
+    return np.array(found).reshape(-1, 5), taken
 
 
 def _owners(cells: Floats, trees: Floats) -> Ints:
@@ -52,7 +78,7 @@ def _owners(cells: Floats, trees: Floats) -> Ints:
     return owner
 
 
-def _size(covered: int, heights: Floats) -> tuple[float, float] | None:
+def size(covered: int, heights: Floats) -> tuple[float, float] | None:
     """Width and height of a crown, or none if there are too few leaves for a tree."""
     if len(heights) < FEWEST_POINTS or covered < FEWEST_CELLS:
         return None

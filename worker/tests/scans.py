@@ -16,7 +16,7 @@ from wellspace_worker.scene import Floats
 
 CATALOGUE = "https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swisssurface3d/items"
 FILES = "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d"
-GROUND, PLANTS = 2, 3
+GROUND, PLANTS, HOUSE = 2, 3, 6
 """Kinds of points."""
 SPACING = 8.0
 """Of the coarsest level. Each further one halves it, so half a metre is reached at the fifth."""

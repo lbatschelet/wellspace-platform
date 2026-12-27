@@ -25,7 +25,7 @@ file format that Wellspace cannot read yet.
 | `wmts-photo` | Aerial images in tiles, in Swiss coordinates | `zoom`, `metres_per_dot`, `years` (newest first) |
 | `3d-tiles-buildings` | Buildings from a 3D Tiles service | `colors`: which colour of the source becomes which |
 | `3d-tiles-trees` | Trees from a 3D Tiles service: position and size, drawn in our own shape | |
-| `laser-scan` | Laser scans from a STAC catalogue of tiles of one kilometre (`.copc.laz` or `.las.zip`), named after their corner. Measures the trees of the layers before it, and how high houses and crowns stand for shade. It adds no trees itself: one wide crown looks like many trees in a scan | `metres_per_point`: 0.5 is enough for crowns |
+| `laser-scan` | Laser scans from a STAC catalogue of tiles of one kilometre (`.copc.laz` or `.las.zip`), named after their corner. Measures the trees of the layers before it, and how high houses and crowns stand for shade. It adds only trees that clearly stand alone: one wide crown looks like many trees in a scan | `metres_per_point`: 0.5 is enough for crowns |
 
 ## Traps
 
