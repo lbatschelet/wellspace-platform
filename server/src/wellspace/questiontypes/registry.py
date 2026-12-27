@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from wellspace.questiontypes.block import BlockQuestion
 from wellspace.questiontypes.choice import ChoiceQuestion
 from wellspace.questiontypes.influence import InfluenceQuestion
 from wellspace.questiontypes.photo import PhotoQuestion
@@ -15,6 +16,7 @@ from wellspace.questiontypes.voice import VoiceQuestion
 Question = Annotated[
     SliderQuestion
     | StepsQuestion
+    | BlockQuestion
     | ChoiceQuestion
     | InfluenceQuestion
     | TextQuestion

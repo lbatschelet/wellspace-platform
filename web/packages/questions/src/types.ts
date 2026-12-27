@@ -33,6 +33,8 @@ export interface ViewProps<Q extends Question, Draft> {
   words: QuestionWords
   /** On a shared device: no photos and no recordings, only words. */
   textOnly?: boolean | undefined
+  /** Which part is shown, for types that are asked in several parts. */
+  part?: number | undefined
 }
 
 /** Picks the reader's language. */
@@ -65,10 +67,17 @@ export type AnswerNames = Pick<QuestionWords, 'photo' | 'voice'>
 
 /** What a question type brings along for participants. */
 export interface QuestionType<Q extends Question, Draft> {
-  empty: Draft
+  /** The answer before anybody gave one. */
+  begin: (question: Q) => Draft
   View: ComponentType<ViewProps<Q, Draft>>
   /** The answer as it is sent, or what is still wrong with it. */
   finish: (value: Draft, question: Q) => Finished | Unfinished
+  /** Only types that are asked in several parts have this. Every part gets a screen of its own. */
+  parts?: {
+    count: (question: Q) => number
+    /** Whether there is an answer to this part. */
+    given: (value: Draft, question: Q, part: number) => boolean
+  }
   /** Only types that take files have this. */
   files?: (value: Draft) => Attachment[]
   /** A stored answer in words. `names` says what stands for what words cannot show. */

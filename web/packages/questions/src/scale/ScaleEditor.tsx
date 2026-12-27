@@ -6,7 +6,12 @@ import { OptionsEditor } from '../editors/OptionsEditor'
 import type { EditorProps } from '../editors/types'
 import { t } from '../editors/words'
 
-export function StepsEditor({ question, onChange, writing }: EditorProps<QuestionOf<'steps'>>) {
+/** The steps of a scale and “don’t know”, for every type that asks on one. */
+export function ScaleEditor<Q extends QuestionOf<'steps' | 'block'>>({
+  question,
+  onChange,
+  writing,
+}: EditorProps<Q>) {
   const { options, unsure } = question
   return (
     <>

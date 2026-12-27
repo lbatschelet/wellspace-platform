@@ -67,7 +67,7 @@ function View({ question, value, onChange, say, words }: ViewProps<QuestionOf<'c
 }
 
 export const choice: QuestionType<QuestionOf<'choice'>, Draft> = {
-  empty: EMPTY,
+  begin: () => EMPTY,
   View,
   finish(value) {
     if (value.other?.trim() === '') return 'other_missing'

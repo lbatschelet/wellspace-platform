@@ -139,6 +139,10 @@ A10:
         if required:
             raise InvalidAnswerError(f"{answer.question}: an answer is required")
   to: ''
+- what: A required question may leave out a part
+  file: server/src/wellspace/answers/services.py
+  change: 'if required and not question.complete(value):'
+  to: 'if False:'
 - what: Answers to questions not shown are taken
   file: server/src/wellspace/answers/services.py
   change: ' or given.keys() - shown.keys()'
@@ -253,8 +257,8 @@ A18:
   to: 'known: []'
 - what: Leaves the person out from the second spot on
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: 'onSend([...answers, ...known], filesOf(entries, drafts))'
-  to: onSend(answers, filesOf(entries, drafts))
+  change: 'onSend([...answers.values(), ...known], filesOf(entries, drafts))'
+  to: onSend([...answers.values()], filesOf(entries, drafts))
 A19:
 - what: Lets a survey show others what is about the person
   file: server/src/wellspace/surveys/checks.py
@@ -983,9 +987,13 @@ Q2:
   change: '{option.key for option in self.offered}'
   to: '{option.key for option in self.options}'
 - what: “Don't know” is taken although nobody offered it
-  file: server/src/wellspace/questiontypes/steps.py
+  file: server/src/wellspace/questiontypes/scale.py
   change: 'elif self.unsure is None:'
   to: 'elif False:'
+- what: A statement no longer asked is answered
+  file: server/src/wellspace/questiontypes/block.py
+  change: for statement in self.statements if not statement.retired}
+  to: for statement in self.statements}
 Q3:
 - what: The column for the own words is missing
   file: server/src/wellspace/questiontypes/choice.py
@@ -1001,9 +1009,13 @@ Q3:
                 for option in self.options
                 if option.key in rated
 - what: Switching off a step changes the numbers of the others
-  file: server/src/wellspace/questiontypes/steps.py
+  file: server/src/wellspace/questiontypes/scale.py
   change: enumerate(self.options, start=1)
   to: enumerate(self.offered, start=1)
+- what: The order of the statements is not in the download
+  file: server/src/wellspace/questiontypes/block.py
+  change: '*(["shown_order"] if self.random else [])]'
+  to: ']'
 Q4:
 - what: An empty scale is not noticed
   file: server/src/wellspace/questiontypes/slider.py
@@ -1959,8 +1971,8 @@ U1:
 U2:
 - what: Throws answers away without asking
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: if (Object.keys(drafts).length > 0) setLeaving(true)
-  to: if (Object.keys(drafts).length > 99) setLeaving(true)
+  change: if (drafts !== begun) setLeaving(true)
+  to: if (false) setLeaving(true)
 - what: A refused answer looks like one that waits
   file: web/apps/survey/src/useAnswering.ts
   change: 'refused: words.refused'
@@ -1979,8 +1991,8 @@ U3:
   to: entries
 - what: Sends without a required answer
   file: web/apps/survey/src/AnswerDialog.tsx
-  change: required && finished.state !== 'answered'
-  to: '!required && finished.state !== ''answered'''
+  change: "return given ? finished : 'required'"
+  to: return finished
 U4:
 - what: Other people's answers can be taken back
   file: web/apps/survey/src/dialogs.tsx

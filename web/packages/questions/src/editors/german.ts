@@ -10,6 +10,8 @@ export const GERMAN = {
   'An open answer': 'Eine offene Antwort',
   'Height in lines': 'Höhe in Zeilen',
   'Highest value': 'Höchster Wert',
+  'Each one is shown on a screen of its own, with the scale below it.':
+    'Jede steht auf einem eigenen Bildschirm, mit der Skala darunter.',
   Influence: 'Einfluss',
   'Label of “Don’t know”': 'Beschriftung von «Weiss nicht»',
   'Label of “Other”': 'Beschriftung von «Anderes»',
@@ -24,6 +26,7 @@ export const GERMAN = {
   'Name every step, in order from one end to the other. Five to seven steps usually work best.':
     'Gib jeder Stufe einen Namen, der Reihe nach von einem Ende zum anderen. Fünf bis sieben Stufen sind meist am besten.',
   'New option': 'Neue Antwortmöglichkeit',
+  'New statement': 'Neue Aussage',
   'Nobody has to send a photo: writing is always possible instead. Other participants never see it.':
     'Niemand muss ein Foto senden: Schreiben geht immer auch. Andere Teilnehmende sehen es nie.',
   'Nobody has to speak: writing is always possible instead. Other participants never hear a recording.':
@@ -35,10 +38,16 @@ export const GERMAN = {
   'Option {n} ({language})': 'Antwortmöglichkeit {n} ({language})',
   Options: 'Antwortmöglichkeiten',
   Photo: 'Foto',
+  'Question block': 'Frageblock',
   'Remove {name}': '{name} entfernen',
   'Right end': 'Rechtes Ende',
   'Right end (+1)': 'Rechtes Ende (+1)',
+  'Several statements on the same scale, one after the other':
+    'Mehrere Aussagen mit derselben Skala, eine nach der anderen',
+  'Show the statements in a random order': 'Aussagen in zufälliger Reihenfolge zeigen',
   Slider: 'Schieberegler',
+  'Statement {n} ({language})': 'Aussage {n} ({language})',
+  Statements: 'Aussagen',
   Step: 'Schritt',
   'Steps with names, from one end to the other': 'Stufen mit Namen, von einem Ende zum anderen',
   'Switched off options are no longer offered. Answers that use them stay.':

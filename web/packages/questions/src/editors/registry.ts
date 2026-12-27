@@ -1,11 +1,12 @@
 import type { Question, QuestionOf, Text } from '@wellspace/api'
 import type { ComponentType } from 'react'
 
+import { BlockEditor } from '../block/editor'
 import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { PhotoEditor } from '../photo/editor'
 import { SliderEditor } from '../slider/editor'
-import { StepsEditor } from '../steps/editor'
+import { ScaleEditor } from '../scale/ScaleEditor'
 import { TextEditor } from '../text/editor'
 import { VoiceEditor } from '../voice/editor'
 import type { EditorProps } from './types'
@@ -51,11 +52,17 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     low: {},
     high: {},
   }),
-  steps: info(t('Labelled scale'), t('Steps with names, from one end to the other'), StepsEditor, {
+  steps: info(t('Labelled scale'), t('Steps with names, from one end to the other'), ScaleEditor, {
     type: 'steps',
     options: [],
     unsure: null,
   }),
+  block: info(
+    t('Question block'),
+    t('Several statements on the same scale, one after the other'),
+    BlockEditor,
+    { type: 'block', options: [], unsure: null, statements: [], random: false },
+  ),
   choice: info(t('Multiple choice'), t('One or several answers from a list'), ChoiceEditor, {
     type: 'choice',
     multiple: false,

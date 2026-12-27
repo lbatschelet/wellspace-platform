@@ -151,6 +151,21 @@ it('shows a photo question as participants see it', async () => {
   expect(screen.getByText(/Please show no faces and write no names/)).toBeVisible()
 })
 
+it('shows every statement of a question block, as participants see them one by one', async () => {
+  const option = (key: string) => ({ key, label: { de: key }, retired: false })
+  const block = {
+    ...QUESTION_TYPES.block.create('sound', { de: 'Klang' }),
+    options: [option('nein'), option('ja')],
+    statements: [option('ruhig'), option('laut')],
+  }
+  await part('Questionnaires', withQuestion(newSurvey('Hitze'), block))
+  fireEvent.click(within(screen.getByRole('group', { name: 'ruhig' })).getByRole('radio', { name: 'ja' }))
+  const [no, yes] = within(screen.getByRole('group', { name: 'laut' })).getAllByRole('radio')
+  expect(no).not.toBeChecked()
+  expect(yes).not.toBeChecked()
+  expect(screen.getAllByRole('group', { name: 'Klang' })).toHaveLength(2)
+})
+
 it('copes with a questionnaire that has no name and asks for something unknown', async () => {
   await part('Questionnaires', {
     ...FULL,
