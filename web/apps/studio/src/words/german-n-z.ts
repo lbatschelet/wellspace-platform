@@ -203,6 +203,7 @@ export const N_TO_Z = {
   'Use these colours': 'Diese Farben verwenden',
   'Use this spot and view': 'Stelle und Ansicht übernehmen',
   'Used where a translation is missing.': 'Gilt, wo eine Übersetzung fehlt.',
+  'Version {n}': 'Version {n}',
   'Version {n}, {time}': 'Version {n}, {time}',
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
