@@ -1,6 +1,6 @@
 import type { Station, SurveyDocument } from '@wellspace/api'
 import type { Position, View, ViewerEvents } from '@wellspace/viewer'
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { nth } from '../../../../tests/in-front'
@@ -63,7 +63,6 @@ async function stations(document: SurveyDocument) {
 it('[V7] a new station gets a spot and the view that is seen while choosing it', async () => {
   const { user, saved } = await stations(EMPTY)
   await user.type(screen.getByLabelText('Name of a new station'), 'Brunnen{Enter}')
-  expect(screen.getByText('No position yet')).toBeVisible()
   await waitFor(() => {
     expect(button('Set the position')).toBeEnabled()
   })
@@ -74,7 +73,7 @@ it('[V7] a new station gets a spot and the view that is seen while choosing it',
   tap(SPOT)
   expect(viewer.setDraft).toHaveBeenLastCalledWith(SPOT)
   await user.click(button('Use this spot and view'))
-  expect(screen.getByText('2681250 / 1249251')).toBeVisible()
+  expect(button('Move the station')).toBeVisible()
   expect(viewer.dispose).toHaveBeenCalledOnce()
   expect(await saved()).toMatchObject([
     { key: 'brunnen', name: { de: 'Brunnen' }, position: SPOT, view: VIEW },
@@ -132,26 +131,39 @@ it('offers only places that are ready and in use', async () => {
   for (const name of ['Alt', 'Neu']) expect(screen.queryByRole('option', { name })).toBeNull()
 })
 
-it('edits a station, and gives its links and its QR code', async () => {
+it('edits stations in a table, one line for each', async () => {
   const { user, saved } = await stations({ ...EMPTY, stations: [STATION, newStation(EMPTY, 'Bank')] })
-  const name = nth(screen.getAllByLabelText('Name (de)'), 0)
-  await user.type(name, ' 1')
-  const choice = nth(screen.getAllByLabelText('Questionnaire'), 0)
-  await user.selectOptions(choice, 'main')
-  const retired = nth(screen.getAllByRole('switch', { name: 'Retired: its link no longer works' }), 0)
-  await user.click(retired)
-  const phone = `${window.location.origin}/s/hitze-1a2b/brunnen`
-  expect(screen.getByRole('link', { name: phone })).toHaveAttribute('href', phone)
-  expect(screen.getByRole('img', { name: `QR code for ${phone}` })).toBeVisible()
-  expect(screen.getAllByRole('link', { name: 'Download QR code' })[0]).toHaveAttribute(
-    'download',
-    'hitze-1a2b-brunnen.svg',
-  )
+  expect(screen.getAllByRole('columnheader').map((head) => head.textContent)).toEqual([
+    ...['Name', 'Position', 'Questionnaire', 'State'],
+  ])
+  const all = screen.getByRole('region', { name: 'Stations' })
+  const lines = within(all).getAllByRole('row')
+  const [fountain, bench] = [within(nth(lines, 1)), within(nth(lines, 2))]
+  await user.type(fountain.getByLabelText('Name (de)'), ' 1')
+  await user.selectOptions(fountain.getByLabelText('Questionnaire'), 'main')
+  expect(fountain.getByLabelText('Questionnaire')).toHaveValue('main')
+  expect(fountain.getByRole('switch', { name: 'In use' })).toBeChecked()
+  await user.click(fountain.getByRole('switch', { name: 'In use' }))
+  expect(bench.getByRole('switch', { name: 'In use' })).toBeChecked()
   expect(await saved()).toMatchObject([
     { key: 'brunnen', name: { de: 'Brunnen 1' }, questionnaire: 'main', retired: true },
     { key: 'bank', questionnaire: null, retired: false },
   ])
-  await user.selectOptions(choice, 'Default questionnaire')
-  await user.click(nth(screen.getAllByRole('button', { name: 'Delete' }), 1))
-  expect(await saved()).toMatchObject([{ key: 'brunnen', questionnaire: null }])
+  await user.click(fountain.getByRole('switch', { name: 'In use' }))
+  await user.selectOptions(fountain.getByLabelText('Questionnaire'), 'Default questionnaire')
+  await user.click(button('Delete the station Bank'))
+  expect(await saved()).toMatchObject([{ key: 'brunnen', questionnaire: null, retired: false }])
+})
+
+it('has no table before there is a station', async () => {
+  await stations(EMPTY)
+  expect(screen.getByLabelText('Name of a new station')).toBeVisible()
+  expect(screen.queryByRole('region', { name: 'Stations' })).toBeNull()
+  expect(screen.queryByText('Choose a place under “Place and display” first.')).toBeNull()
+})
+
+it('leads to the links and codes', async () => {
+  const { user } = await stations({ ...EMPTY, stations: [STATION] })
+  await user.click(screen.getByRole('link', { name: 'Links and QR codes' }))
+  expect(await screen.findByText('Print the chosen ones')).toBeVisible()
 })

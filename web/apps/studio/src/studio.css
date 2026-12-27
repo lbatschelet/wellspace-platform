@@ -252,12 +252,6 @@ button.line-main {
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: var(--space-2);
 }
-.station-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-}
 .spot-map {
   height: 340px;
   overflow: hidden;
@@ -376,6 +370,24 @@ details > summary {
   padding-inline-start: var(--space-4);
 }
 
+/* The heads of the columns already say what stands in them. */
+.stations-table .ws-field-label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.stations-table :is(td, th) {
+  padding-inline: var(--space-1);
+}
+.stations-table td:first-child {
+  min-width: 180px;
+}
+.stations-table .ws-input {
+  min-height: var(--touch-small);
+  padding-block: 0;
+}
 .codes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
