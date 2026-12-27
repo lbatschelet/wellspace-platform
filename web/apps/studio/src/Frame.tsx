@@ -41,7 +41,9 @@ function SignedIn() {
         <Link to="/studio" className="brand">
           Wellspace
         </Link>
-        <span className="top-person">{person.name}</span>
+        <Link to="/studio/account" className="top-person">
+          {person.name}
+        </Link>
         <LanguageChoice />
         <Button
           size="small"

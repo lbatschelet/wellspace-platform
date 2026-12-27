@@ -12,10 +12,14 @@ export const A_TO_M = {
   'About the person': 'Zur Person',
   'About the person: asked only once, with the first spot':
     'Zur Person: nur einmal gefragt, bei der ersten Stelle',
+  Accounts: 'Konten',
   Actions: 'Aktionen',
+  'Add a passkey': 'Passkey hinzufügen',
   'Add a question': 'Frage hinzufügen',
   'Add a question …': 'Frage hinzufügen …',
   'Add a random draw': 'Zufällige Auswahl hinzufügen',
+  'Add a second passkey on another device, in case you lose this one.':
+    'Füge auf einem anderen Gerät einen zweiten Passkey hinzu, falls du diesen verlierst.',
   'Add question': 'Frage hinzufügen',
   'Add station': 'Station hinzufügen',
   All: 'Alle',
@@ -30,6 +34,8 @@ export const A_TO_M = {
   Approved: 'Freigegeben',
   'Ask the person who invited you for a new link.':
     'Bitte die Person, die dich eingeladen hat, um einen neuen Link.',
+  'Ask whoever runs this Wellspace for a new one.':
+    'Bitte die Person, die dieses Wellspace betreibt, um einen neuen.',
   'Be careful with open texts.': 'Vorsicht bei offenen Texten.',
   'Before you can publish:': 'Das fehlt noch, bevor du veröffentlichen kannst:',
   'Beginning of the name to slant, or empty': 'Anfang des Namens, der schräg steht, oder leer',
@@ -42,7 +48,6 @@ export const A_TO_M = {
   'Change the texts for all projects': 'Texte für alle Projekte ändern',
   Change: 'Änderung',
   Changes: 'Verlauf',
-  'Choose a password to join.': 'Wähle ein Passwort, um beizutreten.',
   'Choose a picture': 'Bild wählen',
   'Choose a place under “Place and display” first.': 'Wähle zuerst unter «Ort und Darstellung» einen Ort.',
   'Choose a place …': 'Ort wählen …',
@@ -64,13 +69,19 @@ export const A_TO_M = {
   Comfortable: 'Angenehm',
   'Consent, optional': 'Einwilligung, freiwillig',
   'Copy link': 'Link kopieren',
+  'Create a passkey to get into your account. Passkeys you had before stop working.':
+    'Erstelle einen Passkey, um in dein Konto zu kommen. Deine bisherigen Passkeys gelten dann nicht mehr.',
   'Create link': 'Link erstellen',
   'Create one': 'Ort anlegen',
+  'Create passkey': 'Passkey erstellen',
+  'Create passkey and join': 'Passkey erstellen und beitreten',
   'Create place': 'Ort anlegen',
   'Create project': 'Projekt anlegen',
   'Create questionnaire': 'Fragebogen anlegen',
   'Create survey': 'Umfrage anlegen',
   'Create this place': 'Diesen Ort erstellen',
+  'Created {created}, last used {used}': 'Erstellt am {created}, zuletzt benutzt am {used}',
+  'Created {created}, not used since': 'Erstellt am {created}, seither nicht benutzt',
   Credit: 'Quelle',
   Default: 'Standard',
   'Default language': 'Standardsprache',
@@ -99,7 +110,6 @@ export const A_TO_M = {
   East: 'Ost',
   'Edit survey': 'Umfrage bearbeiten',
   Email: 'E-Mail',
-  'Enter your password to join.': 'Gib dein Passwort ein, um beizutreten.',
   'Everything is saved.': 'Alles ist gespeichert.',
   Example: 'Beispiel',
   Failed: 'Fehlgeschlagen',
@@ -116,6 +126,8 @@ export const A_TO_M = {
   'How do you feel here?': 'Wie fühlst du dich hier?',
   'How many are asked': 'Wie viele gestellt werden',
   Ice: 'Eis',
+  'If someone lost their passkey, make a new link for them. Whoever has the link gets into the account, so be sure who asks for it.':
+    'Wenn jemand den Passkey verloren hat, erstelle einen neuen Link. Wer den Link hat, kommt ins Konto. Vergewissere dich darum, wer danach fragt.',
   'If you write something here, people have to agree to it before they can answer.':
     'Wenn hier etwas steht, müssen die Leute zustimmen, bevor sie antworten können.',
   Information: 'Informationen',
@@ -138,8 +150,13 @@ export const A_TO_M = {
   'Leave these answers out of the analysis?': 'Diese Antworten aus der Auswertung nehmen?',
   'Leave without saving': 'Ohne Speichern verlassen',
   'Leave without saving?': 'Ohne Speichern verlassen?',
+  'Let someone in again who lost their passkey, or switch an account off.':
+    'Gib Leuten ohne Passkey wieder Zugang oder sperre ein Konto.',
+  'Link for {name}': 'Link für {name}',
   'Listen to the recording': 'Aufnahme anhören',
   Look: 'Aussehen',
+  'Lost your passkey? Whoever runs this Wellspace can give you a new link to your account.':
+    'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',
   Main: 'Hauptfragebogen',
   'Make default': 'Als Standard setzen',
   'Map for drawing the area': 'Karte zum Zeichnen des Gebiets',

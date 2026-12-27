@@ -7,6 +7,9 @@
 }
 .top-person {
   margin-inline-start: auto;
+}
+.top-person,
+.hint {
   color: var(--text-soft);
 }
 .brand {

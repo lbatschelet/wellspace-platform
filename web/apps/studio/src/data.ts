@@ -10,6 +10,10 @@ const inSurvey = (project: string, survey: string) => ({ params: { path: { proje
 export const read = {
   session: () =>
     queryOptions({ queryKey: ['session'], queryFn: () => unwrap(api.GET('/api/studio/session')) }),
+  passkeys: () =>
+    queryOptions({ queryKey: ['passkeys'], queryFn: () => unwrap(api.GET('/api/studio/passkeys')) }),
+  accounts: () =>
+    queryOptions({ queryKey: ['accounts'], queryFn: () => unwrap(api.GET('/api/studio/accounts')) }),
   projects: () =>
     queryOptions({ queryKey: ['projects'], queryFn: () => unwrap(api.GET('/api/studio/projects')) }),
   deletedProjects: () =>

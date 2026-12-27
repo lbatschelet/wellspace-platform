@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 
 import { AnswersPage } from './answers/AnswersPage'
+import { AccountsPage } from './account/AccountsPage'
+import { PasskeysPage } from './account/PasskeysPage'
 import { InvitationPage, LoginPage } from './Entrance'
 import { ProjectFrame, StudioFrame } from './Frame'
 import { PlacesPage } from './places/PlacesPage'
@@ -23,6 +25,8 @@ export function createRouter() {
       errorElement: <Problem />,
       children: [
         { index: true, element: <ProjectsPage /> },
+        { path: 'account', element: <PasskeysPage />, errorElement: <Problem /> },
+        { path: 'accounts', element: <AccountsPage />, errorElement: <Problem /> },
         { path: 'texts', element: <StandardTextsPage />, errorElement: <Problem /> },
         {
           path: 'projects/:project',
