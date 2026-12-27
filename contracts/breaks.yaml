@@ -2209,6 +2209,15 @@ V11:
   file: web/apps/studio/src/overview/NumbersTables.tsx
   change: rows={[...known, ...gone]}
   to: rows={known}
+V12:
+- what: Shows the codes of stations that are out of use
+  file: web/apps/studio/src/stations/CodesPage.tsx
+  change: filter((station) => !station.retired)
+  to: filter(() => true)
+- what: The link for a tablet is the one for phones
+  file: web/apps/studio/src/stations/CodeCard.tsx
+  change: /kiosk/${path}
+  to: /s/${path}
 V9:
 - what: Missing texts are not pointed out
   file: web/apps/studio/src/texts/entries.ts

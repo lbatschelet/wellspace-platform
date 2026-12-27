@@ -6,6 +6,7 @@ import { PasskeysPage } from './account/PasskeysPage'
 import { AccessPage, LoginPage } from './Entrance'
 import { InvitationPage } from './InvitationPage'
 import { ProjectFrame, StudioFrame } from './Frame'
+import { CodesPage } from './stations/CodesPage'
 import { PlacesPage } from './places/PlacesPage'
 import { ProjectTextsPage, StandardTextsPage } from './texts/TextsPages'
 import { ChangesPage } from './projects/ChangesPage'
@@ -44,6 +45,7 @@ export function createRouter() {
             { path: 'settings', element: <SettingsPage /> },
             { path: 'surveys/:survey', element: <OverviewPage /> },
             { path: 'surveys/:survey/edit', element: <SurveyPage /> },
+            { path: 'surveys/:survey/qr-codes', element: <CodesPage /> },
             { path: 'surveys/:survey/answers', element: <AnswersPage /> },
           ],
         },
