@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { inFront } from '../../../../tests/in-front'
 import { later } from '../../../../tests/later'
 import type { Reply } from '../../../../tests/server'
-import { AS_REVIEWER, NOON, openStudio, refusal, SURVEY } from '../../../../tests/studio-world'
+import { AS_REVIEWER, openStudio, PUBLISHED, refusal, SURVEY } from '../../../../tests/studio-world'
 
 const button = (name: string) => screen.getByRole('button', { name })
 const title = () => screen.getByLabelText('Title (de)')
@@ -26,7 +26,7 @@ function keeping(start: Partial<StudioSurvey> = {}): {
         ? change({ document: sent(body).document, revision: survey.revision + 1 })
         : refusal('Somebody else has saved meanwhile.', 'made_up', 409),
     'POST /publish': () =>
-      change({ published: [{ number: survey.published.length + 1, at: NOON, changed: false }], open: true }),
+      change({ published: [{ ...PUBLISHED, number: survey.published.length + 1 }], open: true }),
     'PUT /open': ({ body }) => change({ open: sent(body).open }),
   }
   return { replies, now: () => survey }

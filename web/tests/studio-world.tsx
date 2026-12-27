@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event'
 
 import { newSurvey } from '../apps/studio/src/editor/document'
 import { Studio } from '../apps/studio/src/Studio'
-import type { Project, StudioPlace, StudioSurvey } from '../packages/api/src/index.ts'
+import type { Project, StudioPlace, StudioSurvey, Submission } from '../packages/api/src/index.ts'
 import { type Reply, serve } from './server'
 
 /** A studio with one project, and a server that only writes down what it is asked for. */
@@ -25,6 +25,10 @@ export const SURVEY: StudioSurvey = {
   document: newSurvey('Hitze'),
 }
 
+export const PUBLISHED: StudioSurvey['published'][number] = {
+  ...{ number: 1, at: NOON, changed: false, place: `${location.origin}/places/v1/place.json` },
+}
+
 export const PLACE: StudioPlace = {
   ...{ id: 'place-1', name: 'Turbinenplatz', retired: false },
   versions: [
@@ -42,6 +46,12 @@ export const PLACE: StudioPlace = {
   ],
 }
 
+/** One page of answers. Every shelf holds as many as there are, unless a test says otherwise. */
+export function answers(items: Submission[], total = items.length, shelves: Record<string, number> = {}) {
+  const each = { all: total, waiting: total, approved: total, rejected: total, set_aside: total }
+  return { items, total, shelves: { ...each, ...shelves } }
+}
+
 const P = '/projects/p1'
 
 /** What the server says if a test asks for nothing else. */
@@ -57,7 +67,7 @@ const USUAL: Record<string, Reply> = {
   [`GET ${P}/surveys`]: () => [],
   [`GET ${P}/surveys/s1`]: () => SURVEY,
   [`GET ${P}/surveys/s1/problems`]: () => ({ problems: [] }),
-  [`GET ${P}/surveys/s1/submissions`]: () => ({ items: [], total: 0 }),
+  [`GET ${P}/surveys/s1/submissions`]: () => answers([]),
 }
 
 /** For somebody who may only look. */

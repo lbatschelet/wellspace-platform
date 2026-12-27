@@ -1791,12 +1791,17 @@
           "number": {
             "title": "Number",
             "type": "integer"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
           }
         },
         "required": [
           "number",
           "at",
-          "changed"
+          "changed",
+          "place"
         ],
         "title": "PublishedOut",
         "type": "object"
@@ -2085,6 +2090,41 @@
           "reason"
         ],
         "title": "SetAsideIn",
+        "type": "object"
+      },
+      "ShelvesOut": {
+        "additionalProperties": false,
+        "description": "How many of what was asked for are on each shelf.",
+        "properties": {
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "approved": {
+            "title": "Approved",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "set_aside": {
+            "title": "Set Aside",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "waiting",
+          "approved",
+          "rejected",
+          "set_aside"
+        ],
+        "title": "ShelvesOut",
         "type": "object"
       },
       "Shown": {
@@ -2477,6 +2517,9 @@
             "title": "Items",
             "type": "array"
           },
+          "shelves": {
+            "$ref": "#/components/schemas/ShelvesOut"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -2484,6 +2527,7 @@
         },
         "required": [
           "total",
+          "shelves",
           "items"
         ],
         "title": "SubmissionsOut",
@@ -2492,6 +2536,30 @@
       "SubmissionsPage": {
         "additionalProperties": false,
         "properties": {
+          "first_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
           "limit": {
             "default": 50,
             "maximum": 200,
@@ -2504,6 +2572,11 @@
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
+          },
+          "oldest_first": {
+            "default": false,
+            "title": "Oldest First",
+            "type": "boolean"
           },
           "search": {
             "default": "",
@@ -2522,6 +2595,18 @@
             ],
             "title": "Shelf",
             "type": "string"
+          },
+          "station": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station"
           }
         },
         "title": "SubmissionsPage",
@@ -5615,6 +5700,67 @@
               "maxLength": 200,
               "title": "Search",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "station",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station"
+            }
+          },
+          {
+            "in": "query",
+            "name": "first_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "oldest_first",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Oldest First",
+              "type": "boolean"
             }
           }
         ],

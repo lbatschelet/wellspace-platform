@@ -30,7 +30,7 @@ def test_a_reason_that_was_taken_back_is_not_searched(world: World) -> None:
     number = sent()
 
     def found() -> int:
-        return answers.page(world.access, survey.survey, shelf="all", search="Probe", cut=FIRST)[1]
+        return answers.page(world.access, survey.survey, answers.Wanted(search="Probe"), FIRST)[1]["all"]
 
     answers.set_aside(world.access, survey.survey, [number], "Probe")
     assert found() == 1
@@ -54,8 +54,7 @@ def test_submissions_of_the_same_moment_keep_their_order(world: World, together:
     survey = surveys.for_participants("hitze")
     assert ids(world.access, survey) == together
     pages = [
-        answers.page(world.access, survey.survey, shelf="all", search="", cut=slice(at, at + 4))[0]
-        for at in (0, 4)
+        answers.page(world.access, survey.survey, answers.Wanted(), slice(at, at + 4))[0] for at in (0, 4)
     ]
     assert [entry.id for page in pages for entry in page] == together
     assert [(other.id, other.position) for other in answers.others(survey)] == [
