@@ -14,7 +14,7 @@ export interface QuestionFieldProps extends ViewProps<Question, unknown> {
 export function QuestionField({ required, requiredLabel, error, ...view }: QuestionFieldProps) {
   const { question, say, words } = view
   const { View, parts, reminder } = typeOf(question)
-  const help = [say(question.help), reminder?.(words)].filter(Boolean).join(' ')
+  const help = [say(question.help), reminder?.(words, question)].filter(Boolean).join(' ')
   return (
     // Where there are parts, what stands out is the part and not what they have in common.
     <Field

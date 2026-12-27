@@ -55,10 +55,14 @@ function check({ question, required, part }: Entry, drafts: Drafts): Finished | 
 }
 
 function errorOf(result: ReturnType<typeof check>, words: Words): string | undefined {
-  if (result === 'required') return words.requiredMissing
-  if (result === 'photo_reading') return words.photoReading
-  if (result === 'voice_running') return words.voiceRunning
-  return result === 'other_missing' ? words.otherText : undefined
+  if (typeof result !== 'string') return undefined
+  return {
+    required: words.requiredMissing,
+    other_missing: words.otherText,
+    photo_reading: words.photoReading,
+    ranking_incomplete: words.rankingMissing,
+    voice_running: words.voiceRunning,
+  }[result]
 }
 
 function filesOf(entries: Entry[], drafts: Drafts): Attached[] {

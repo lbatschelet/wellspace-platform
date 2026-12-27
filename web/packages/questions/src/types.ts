@@ -13,6 +13,8 @@ interface QuestionWords {
   photoRemove: string
   photoTake: string
   photoWords: string
+  rankingHint: string
+  rankingPlace: string
   sliderHint: string
   voice: string
   voiceDenied: string
@@ -53,7 +55,7 @@ export interface AnswerScale {
 export type Finished = Pick<GivenAnswer, 'state' | 'value'>
 
 /** What keeps an answer from being sent. */
-export type Unfinished = 'other_missing' | 'photo_reading' | 'voice_running'
+export type Unfinished = 'other_missing' | 'photo_reading' | 'ranking_incomplete' | 'voice_running'
 
 /** A file that belongs to an answer. It is sent before the answer, which only names its number. */
 export interface Attachment {
@@ -85,7 +87,7 @@ export interface QuestionType<Q extends Question, Draft> {
   /** Only types with a scale have this. Markers can take their colour from it. */
   scale?: (question: Q) => AnswerScale
   /** Help that every question of this type gets, below its own. */
-  reminder?: (words: QuestionWords) => string
+  reminder?: (words: QuestionWords, question: Q) => string
 }
 
 export const SKIPPED: Finished = { state: 'skipped', value: null }

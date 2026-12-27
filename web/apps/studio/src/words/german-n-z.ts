@@ -69,6 +69,7 @@ export const N_TO_Z = {
   'Please say no names, and do not record other people talking.':
     'Bitte nenne keine Namen, und nimm keine Gespräche anderer auf.',
   'Please show no faces and write no names.': 'Bitte zeige keine Gesichter und schreibe keine Namen.',
+  'Place {n}': 'Platz {n}',
   'Please specify': 'Bitte angeben',
   Plum: 'Pflaume',
   'Preparing the photo …': 'Das Foto wird vorbereitet …',
@@ -151,6 +152,8 @@ export const N_TO_Z = {
     'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt, wie Wellspace es mitbringt.',
   'The buttons, hints and messages that every survey begins with.':
     'Die Knöpfe, Hinweise und Meldungen, mit denen jede Umfrage beginnt.',
+  'Tap {n} answers one after the other, place 1 first. Tap again to take one back.':
+    'Tippe {n} Antworten der Reihe nach an, Platz 1 zuerst. Nochmals tippen nimmt eine zurück.',
   'Tap the scale': 'Tippe auf die Skala',
   'The answer stays, and says who removed the photo and why. You cannot undo this.':
     'Die Antwort bleibt und sagt, wer das Foto warum entfernt hat. Das lässt sich nicht rückgängig machen.',

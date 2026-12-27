@@ -10,6 +10,8 @@ export const WORDS = {
   photoRemove: 'Foto entfernen',
   photoTake: 'Foto machen',
   photoWords: 'In Worten',
+  rankingHint: 'Tippe {n} an',
+  rankingPlace: 'Platz {n}',
   sliderHint: 'Skala antippen',
   voice: 'Sprachmemo',
   voiceDenied: 'Mikrofon gesperrt',

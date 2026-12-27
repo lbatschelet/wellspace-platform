@@ -292,3 +292,7 @@
   change: 'if (!(object instanceof Mesh)) return'
   to: 'if (false) return'
   because: What is not a shape has no material, and the next lines pass it over for that. The line is there for the compiler.
+- file: web/apps/survey/src/AnswerDialog.tsx
+  change: if (typeof result !== 'string') return undefined
+  to: if (false) return undefined
+  because: A finished answer is no name of a problem, so there are no words for it either. The line is there for the compiler.

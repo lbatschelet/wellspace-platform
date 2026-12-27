@@ -4,6 +4,7 @@ import { block } from './block/view'
 import { choice } from './choice/view'
 import { influence } from './influence/view'
 import { photo } from './photo/view'
+import { ranking } from './ranking/view'
 import { slider } from './slider/view'
 import { steps } from './steps/view'
 import { text } from './text/view'
@@ -24,6 +25,7 @@ const TYPES: Record<Question['type'], AnyType> = {
   block: seal(block),
   choice: seal(choice),
   influence: seal(influence),
+  ranking: seal(ranking),
   text: seal(text),
   photo: seal(photo),
   voice: seal(voice),
