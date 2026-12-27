@@ -3,9 +3,10 @@ import { Badge, Card, Empty, Segments, Table } from '@wellspace/design'
 import { describe, typeOf } from '@wellspace/questions'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { PAGE, read, type Shelf } from '../data'
+import { nameOf } from '../editor/document'
 import { formatTime, Page, Pager, useProject } from '../ui/parts'
 import { Actions } from './Actions'
 import { AnswerSearch } from './AnswerSearch'
@@ -48,7 +49,7 @@ export function AnswersPage() {
       title={t('Answers')}
       actions={
         project.may_download && (
-          <>
+          <div className="line">
             <a className="button-link" href={download}>
               {shelf === 'all' ? t('Download') : t('Download “{shelf}”', { shelf: SHELVES[shelf] })}
             </a>
@@ -57,10 +58,15 @@ export function AnswersPage() {
                 {t('Download with photos and recordings')}
               </a>
             )}
-          </>
+          </div>
         )
       }
     >
+      <p>
+        <Link to=".." relative="path">
+          {nameOf(survey.document.title, survey.document.default_language, survey.key)}
+        </Link>
+      </p>
       <Segments
         label={t('Which answers')}
         options={SHELF_OPTIONS}

@@ -1,5 +1,5 @@
 import { unwrap } from '@wellspace/api'
-import { Button, Field, Select, TextInput } from '@wellspace/design'
+import { Button, Field, Notice, Select, TextInput } from '@wellspace/design'
 import { useState } from 'react'
 
 import { api } from '../data'
@@ -9,6 +9,9 @@ import type { ImportFormProps } from './importing'
 import { complete, EMPTY_POINT, FIELDS, type PointTexts } from './points'
 import { t } from '../words'
 
+/** The server refuses more. Said before the upload, because that takes minutes. */
+const MOST_MB = 100
+
 /** Uploads an own model and says where in Switzerland it stands. */
 export function ModelForm({ project, place, onDone }: ImportFormProps) {
   const [file, setFile] = useState<File | null>(null)
@@ -16,6 +19,7 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
   const [credit, setCredit] = useState('')
   const [points, setPoints] = useState<PointTexts[]>([EMPTY_POINT, EMPTY_POINT, EMPTY_POINT])
   const located = complete(points)
+  const tooLarge = (file?.size ?? 0) > MOST_MB * 1_000_000
   const start = useAction(
     (upload: { file: File; task: string }) =>
       unwrap(
@@ -43,19 +47,7 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
         start.run({ file, task: JSON.stringify(task) })
       }}
     >
-      <Field
-        label={t('Model')}
-        help={t('A GLB file of at most 30 MB. Most 3D programs export it as “glTF binary”.')}
-      >
-        <input
-          type="file"
-          aria-label={t('Model')}
-          accept=".glb,model/gltf-binary"
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null)
-          }}
-        />
-      </Field>
+      <FileField tooLarge={tooLarge} onChange={setFile} />
       <Field label={t('Which way is up in the model?')} help={t('GLB files normally have Y pointing up.')}>
         <Select
           aria-label={t('Which way is up in the model?')}
@@ -83,11 +75,41 @@ export function ModelForm({ project, place, onDone }: ImportFormProps) {
       </Field>
       <ErrorNotice error={start.error} />
       <div>
-        <Button type="submit" kind="primary" disabled={start.busy || !file || !located || !credit.trim()}>
+        <Button
+          type="submit"
+          kind="primary"
+          disabled={start.busy || !file || tooLarge || !located || !credit.trim()}
+        >
           {t('Upload the model')}
         </Button>
       </div>
     </form>
+  )
+}
+
+function FileField(props: { tooLarge: boolean; onChange: (file: File | null) => void }) {
+  const most = MOST_MB
+  return (
+    <>
+      <Field
+        label={t('Model')}
+        help={t('A GLB file of at most {most} MB. Most 3D programs export it as “glTF binary”.', { most })}
+      >
+        <input
+          type="file"
+          aria-label={t('Model')}
+          accept=".glb,model/gltf-binary"
+          onChange={(event) => {
+            props.onChange(event.target.files?.[0] ?? null)
+          }}
+        />
+      </Field>
+      {props.tooLarge && (
+        <Notice kind="error">
+          {t('The model is larger than {most} MB. Export it with fewer details.', { most })}
+        </Notice>
+      )}
+    </>
   )
 }
 

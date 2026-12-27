@@ -300,3 +300,7 @@
   change: 'const pretend = () => Promise.resolve({ e: 2_600_000, n: 1_200_000, h: 0 })'
   to: 'const pretend = () => Promise.resolve({})'
   because: The preview shows no coordinates and sends nothing. The numbers are there because a spot has some.
+- file: web/apps/studio/src/places/ModelForm.tsx
+  change: "props.onChange(event.target.files?.[0] ?? null)"
+  to: "props.onChange(event.target.files[0] ?? null)"
+  because: A field for files always has a list. Only the types do not know it.

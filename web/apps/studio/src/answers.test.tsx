@@ -38,6 +38,10 @@ it('shows what people have answered, and where they have not', async () => {
   ]
   openStudio(PAGE, { ...survey, 'GET /submissions': () => ({ items, total: 2 }) })
   const first = await row('Bäume')
+  expect(screen.getByRole('link', { name: 'Hitze' })).toHaveAttribute(
+    'href',
+    '/studio/projects/p1/surveys/s1',
+  )
   expect(first.getByText('Wunsch')).toBeVisible()
   expect(first.getByText('· brunnen')).toBeVisible()
   expect(first.getByText('Approved')).toBeVisible()

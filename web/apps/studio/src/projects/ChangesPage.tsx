@@ -1,3 +1,4 @@
+import type { StudioChange } from '@wellspace/api'
 import { Card, Table } from '@wellspace/design'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -29,7 +30,10 @@ export function ChangesPage() {
                 <td>{formatTime(change.at)}</td>
                 <td>{change.person}</td>
                 <td>{actionName(change.action)}</td>
-                <td>{change.subject}</td>
+                <td>
+                  {change.subject}
+                  <Details of={change.details} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -38,4 +42,14 @@ export function ChangesPage() {
       </Card>
     </Page>
   )
+}
+
+/** What else was written down: how many answers, which version, and why. */
+function Details({ of: { answers, version, reason } }: { of: StudioChange['details'] }) {
+  const told = [
+    Array.isArray(answers) && t('{answers} answers', { answers: answers.length }),
+    typeof version === 'number' && t('Version {n}', { n: version }),
+    typeof reason === 'string' && reason,
+  ].filter(Boolean)
+  return told.length > 0 && <p className="hint">{told.join(' · ')}</p>
 }
