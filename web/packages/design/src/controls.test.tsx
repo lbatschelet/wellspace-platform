@@ -79,7 +79,7 @@ it('shows the slider of a rated choice only once it is ticked', () => {
   rerender(<RatedChoice {...props} checked />)
   expect(screen.getByRole('slider', { name: 'Shade' })).toBeVisible()
   // Ticked and not rated counts as neither good nor bad, so the handle says so.
-  expect(screen.getByRole('slider').closest('.ws-slider')).toHaveAttribute('data-handle', 'true')
+  expect(document.querySelector('.ws-slider-handle')).toBeInTheDocument()
 })
 
 it('connects the hint of a field and says when it is required', () => {

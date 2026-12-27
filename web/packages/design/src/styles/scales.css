@@ -72,50 +72,49 @@
 .ws-slider input::-webkit-slider-thumb {
   width: var(--thumb);
   height: var(--thumb);
-  border: 0;
-  border-radius: 50%;
-  background: var(--handle);
   appearance: none;
 }
 .ws-slider input::-moz-range-thumb {
   width: var(--thumb);
   height: var(--thumb);
   border: 0;
+}
+/* Drawn by ourselves, because the browser's handle jumps from step to step. */
+.ws-slider-handle {
+  position: absolute;
+  left: calc(var(--inset) + var(--at) * (100% - var(--rail)));
+  width: var(--thumb);
+  height: var(--thumb);
   border-radius: 50%;
   background: var(--handle);
+  pointer-events: none;
+}
+/* Settles on the nearest step once the finger lets go. */
+.ws-slider[data-held='false'] .ws-slider-handle {
+  transition: left var(--calm);
+}
+.ws-slider[data-held='false'] .ws-slider-track::before {
+  transition:
+    left var(--calm),
+    right var(--calm);
 }
 /* On a colour scale the handle is a white ring around the colour the answer will have. */
-.ws-slider[data-scale='true'] input::-webkit-slider-thumb {
-  border: 11px solid #ffffff;
-  background: var(--thumb-colour);
-  box-shadow: 0 0 0 2px #111111;
-}
-.ws-slider[data-scale='true'] input::-moz-range-thumb {
+.ws-slider[data-scale='true'] .ws-slider-handle {
   border: 11px solid #ffffff;
   background: var(--thumb-colour);
   box-shadow: 0 0 0 2px #111111;
 }
 /* Not answered yet, where the middle counts: an empty handle with two arrows that ask to be moved. */
-.ws-slider[data-touched='false'] {
-  --empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8l-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E")
+.ws-slider[data-touched='false'] .ws-slider-handle {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8l-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E")
     center / 62% no-repeat #ffffff;
-}
-.ws-slider[data-touched='false'] input::-webkit-slider-thumb {
-  border: 0;
-  background: var(--empty);
   box-shadow: 0 0 0 2px #111111;
 }
-.ws-slider[data-touched='false'] input::-moz-range-thumb {
-  border: 0;
-  background: var(--empty);
-  box-shadow: 0 0 0 2px #111111;
-}
-/* Not answered yet: nothing that suggests an answer. */
 @media (forced-colors: none) {
-  .ws-slider[data-handle='false'] input::-webkit-slider-thumb {
+  .ws-slider input::-webkit-slider-thumb {
     opacity: 0;
   }
-  .ws-slider[data-handle='false'] input::-moz-range-thumb {
+  .ws-slider input::-moz-range-thumb {
     opacity: 0;
   }
 }
@@ -123,9 +122,21 @@
   .ws-slider input {
     appearance: auto;
   }
-  .ws-slider-track {
+  .ws-slider-track,
+  .ws-slider-handle {
     display: none;
   }
+}
+.ws-slider-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-weight: 650;
+}
+/* Keeps its room, so that nothing moves under the finger. */
+.ws-slider[data-touched='true'] .ws-slider-hint {
+  visibility: hidden;
 }
 .ws-slider-ends {
   display: flex;

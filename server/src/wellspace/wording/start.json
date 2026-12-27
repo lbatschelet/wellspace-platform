@@ -312,10 +312,10 @@
     "it": "Invio …"
   },
   "sliderHint": {
-    "de": "Tippe auf die Skala, wo es für dich passt.",
-    "en": "Tap the scale where it fits for you.",
-    "fr": "Touche l’échelle à l’endroit qui te correspond.",
-    "it": "Tocca la scala nel punto che fa per te."
+    "de": "Tippe auf die Skala",
+    "en": "Tap the scale",
+    "fr": "Touche l’échelle",
+    "it": "Tocca la scala"
   },
   "start": {
     "de": "Los geht’s",

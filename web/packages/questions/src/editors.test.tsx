@@ -46,8 +46,10 @@ it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo', 'voice'] as 
   },
 )
 
-it('[W4] a new slider goes from 0 to 100', () => {
-  expect(scaleOf(edit('slider')())?.at(50)).toBe(0.5)
+it('[W4] a new slider goes from 0 to 100 in 21 steps', () => {
+  const question = edit('slider')
+  expect(scaleOf(question())?.at(50)).toBe(0.5)
+  expect(question()).toMatchObject({ min: 0, max: 100, step: 5 })
 })
 
 it('[W4] edits a slider', async () => {

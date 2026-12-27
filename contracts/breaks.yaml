@@ -229,8 +229,8 @@ A16:
   to: 'value === null ? { state: ''answered'', value: 50 }'
 - what: A tap beside the middle of a slider counts as the middle
   file: web/packages/design/src/Slider.tsx
-  change: else onChange(tapped(event, min, max))
-  to: else touch(event.currentTarget)
+  change: input.value = String(min + under(event) * (max - min))
+  to: ''
   in_a_browser: true
 A17:
 - what: The shared tablet writes answers down

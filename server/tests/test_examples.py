@@ -11,7 +11,7 @@ from django.core.management import call_command
 from pytest_django.fixtures import Settings
 
 from tests.world import BOUNDARY, World, document
-from wellspace.config import environment, examples
+from wellspace.config import demo_survey, environment, examples
 from wellspace.places import contract as places
 from wellspace.places.models import PlaceVersion, State
 from wellspace.projects import contract as projects
@@ -34,6 +34,15 @@ def test_the_surveys_of_an_example_can_be_published(folder: Path) -> None:
         assert (
             list(problems(surveys.SurveyDocument.model_validate(content), task.boundary, wording.START)) == []
         )
+
+
+def test_every_slider_we_bring_along_has_21_steps() -> None:
+    files = [file for folder in FOLDERS for file in folder.glob("*.json") if file.name != "example.json"]
+    brought = [json.loads(file.read_text())["questions"] for file in files]
+    brought.append(demo_survey.document(uuid4()).model_dump()["questions"])
+    sliders = [question for questions in brought for question in questions if question["type"] == "slider"]
+    assert len(sliders) > len(files)
+    assert {round((one["max"] - one["min"]) / one["step"]) + 1 for one in sliders} == {21}
 
 
 def test_a_setting_may_be_missing(monkeypatch: pytest.MonkeyPatch) -> None:
