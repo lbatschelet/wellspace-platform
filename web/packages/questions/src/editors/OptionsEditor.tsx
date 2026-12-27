@@ -10,6 +10,24 @@ export interface OptionsEditorProps {
   options: Option[]
   onChange: (options: Option[]) => void
   writing: Writing
+  /** What the entries are called, if they are not the options of a choice. */
+  words?: OptionsWords
+}
+
+interface OptionsWords {
+  title: string
+  about: string
+  /** The name of the field for one entry. */
+  one: (n: number, language: string) => string
+  /** The name of the field that adds an entry. */
+  another: string
+}
+
+const OPTIONS: OptionsWords = {
+  title: t('Options'),
+  about: t('Switched off options are no longer offered. Answers that use them stay.'),
+  one: (n, language) => t('Option {n} ({language})', { n, language }),
+  another: t('New option'),
 }
 
 export function moved<Item>(items: readonly Item[], from: number, to: number): Item[] {
@@ -18,7 +36,7 @@ export function moved<Item>(items: readonly Item[], from: number, to: number): I
 }
 
 /** The options of a question: write, sort, switch off. */
-export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps) {
+export function OptionsEditor({ options, onChange, writing, words = OPTIONS }: OptionsEditorProps) {
   const [name, setName] = useState('')
   const { language, defaultLanguage } = writing
   const change = (key: string, changes: Partial<Option>) => {
@@ -43,7 +61,7 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
     content: (
       <div className="option-row">
         <TextInput
-          aria-label={t('Option {n} ({language})', { n: index + 1, language })}
+          aria-label={words.one(index + 1, language)}
           value={label[language] ?? ''}
           placeholder={label[defaultLanguage] ?? ''}
           onChange={(event) => {
@@ -70,10 +88,7 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
     ),
   }))
   return (
-    <Field
-      label={t('Options')}
-      help={t('Switched off options are no longer offered. Answers that use them stay.')}
-    >
+    <Field label={words.title} help={words.about}>
       <SortableList
         items={items}
         onMove={(from, to) => {
@@ -88,8 +103,8 @@ export function OptionsEditor({ options, onChange, writing }: OptionsEditorProps
         }}
       >
         <TextInput
-          aria-label={t('New option')}
-          placeholder={t('New option')}
+          aria-label={words.another}
+          placeholder={words.another}
           value={name}
           onChange={(event) => {
             setName(event.target.value)

@@ -42,16 +42,18 @@ interface AskedProps {
 }
 
 function Asked({ question, required, writing }: AskedProps) {
-  const [value, setValue] = useState(() => typeOf(question).begin(question))
-  return (
+  const { begin, parts } = typeOf(question)
+  const [value, setValue] = useState(() => begin(question))
+  return Array.from({ length: parts?.count(question) ?? 1 }, (_, part) => (
     <QuestionField
-      {...{ question, required, value }}
+      key={part}
+      {...{ question, required, value, part }}
       requiredLabel={t('required')}
       onChange={setValue}
       say={(text) => textIn(text, writing.language, writing.defaultLanguage)}
       words={WORDS}
     />
-  )
+  ))
 }
 
 /** Questions exactly as participants see them. What is entered here goes nowhere. */

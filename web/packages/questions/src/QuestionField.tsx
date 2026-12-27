@@ -13,10 +13,15 @@ export interface QuestionFieldProps extends ViewProps<Question, unknown> {
 /** One question as participants see it, whatever its type. */
 export function QuestionField({ required, requiredLabel, error, ...view }: QuestionFieldProps) {
   const { question, say, words } = view
-  const { View, reminder } = typeOf(question)
+  const { View, parts, reminder } = typeOf(question)
   const help = [say(question.help), reminder?.(words)].filter(Boolean).join(' ')
   return (
-    <Field size="large" label={say(question.label)} {...{ required, requiredLabel, error, help }}>
+    // Where there are parts, what stands out is the part and not what they have in common.
+    <Field
+      size={parts ? 'normal' : 'large'}
+      label={say(question.label)}
+      {...{ required, requiredLabel, error, help }}
+    >
       <View {...view} />
     </Field>
   )

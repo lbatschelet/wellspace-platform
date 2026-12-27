@@ -1,6 +1,7 @@
 import type { Question, QuestionOf, Text } from '@wellspace/api'
 import type { ComponentType } from 'react'
 
+import { BlockEditor } from '../block/editor'
 import { ChoiceEditor } from '../choice/editor'
 import { InfluenceEditor } from '../influence/editor'
 import { PhotoEditor } from '../photo/editor'
@@ -56,6 +57,12 @@ export const QUESTION_TYPES: Record<Question['type'], TypeInfo> = {
     options: [],
     unsure: null,
   }),
+  block: info(
+    t('Question block'),
+    t('Several statements on the same scale, one after the other'),
+    BlockEditor,
+    { type: 'block', options: [], unsure: null, statements: [], random: false },
+  ),
   choice: info(t('Multiple choice'), t('One or several answers from a list'), ChoiceEditor, {
     type: 'choice',
     multiple: false,

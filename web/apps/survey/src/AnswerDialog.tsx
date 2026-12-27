@@ -19,16 +19,20 @@ export interface AnswerDialogProps {
   onSend: (answers: GivenAnswer[], files: Attached[]) => void
 }
 
+/** One screen: a question, or a part of it. */
 interface Entry {
   question: Question
   required: boolean
+  part: number
 }
 
 function entriesOf({ survey, visit, known }: AnswerDialogProps): Entry[] {
   return visit.shown.flatMap(({ question: key, required }) => {
     if (known.some((answer) => answer.question === key)) return []
     const question = survey.questions.find((entry) => entry.key === key)
-    return question ? [{ question, required }] : []
+    if (!question) return []
+    const parts = typeOf(question).parts?.count(question) ?? 1
+    return Array.from({ length: parts }, (_, part) => ({ question, required, part }))
   })
 }
 
@@ -36,10 +40,18 @@ const idOf = (key: string) => `question-${key}`
 
 type Drafts = Record<string, unknown>
 
-function check({ question, required }: Entry, drafts: Drafts): Finished | Unfinished | 'required' {
-  const type = typeOf(question)
-  const finished = type.finish(drafts[question.key], question)
-  return typeof finished !== 'string' && required && finished.state !== 'answered' ? 'required' : finished
+/** Drawn once: some questions put their parts in a random order. */
+function begin(entries: Entry[]): Drafts {
+  return Object.fromEntries(entries.map(({ question }) => [question.key, typeOf(question).begin(question)]))
+}
+
+function check({ question, required, part }: Entry, drafts: Drafts): Finished | Unfinished | 'required' {
+  const { finish, parts } = typeOf(question)
+  const draft = drafts[question.key]
+  const finished = finish(draft, question)
+  if (typeof finished === 'string' || !required) return finished
+  const given = parts ? parts.given(draft, question, part) : finished.state === 'answered'
+  return given ? finished : 'required'
 }
 
 function errorOf(result: ReturnType<typeof check>, words: Words): string | undefined {
@@ -62,9 +74,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
   const { known, say, words, textOnly, onCancel, onSend } = props
   const entries = entriesOf(props)
   const [step, setStep] = useState(0)
-  const [begun] = useState<Drafts>(() =>
-    Object.fromEntries(entries.map(({ question }) => [question.key, typeOf(question).begin(question)])),
-  )
+  const [begun] = useState(() => begin(entries))
   const [drafts, setDrafts] = useState(begun)
   const [checked, setChecked] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -73,7 +83,7 @@ export function AnswerDialog(props: AnswerDialogProps) {
   const last = step >= entries.length - 1
 
   const goOn = () => {
-    const answers: GivenAnswer[] = []
+    const answers = new Map<string, GivenAnswer>()
     for (const entry of last ? entries : visible) {
       const { key } = entry.question
       const answer = check(entry, drafts)
@@ -82,10 +92,10 @@ export function AnswerDialog(props: AnswerDialogProps) {
         document.getElementById(idOf(key))?.scrollIntoView({ block: 'center' })
         return
       }
-      answers.push({ question: key, ...answer })
+      answers.set(key, { question: key, ...answer })
     }
     setChecked(false)
-    if (last) onSend([...answers, ...known], filesOf(entries, drafts))
+    if (last) onSend([...answers.values(), ...known], filesOf(entries, drafts))
     else setStep(step + 1)
   }
   const cancel = () => {
@@ -122,10 +132,11 @@ export function AnswerDialog(props: AnswerDialogProps) {
       >
         {entries.length > 0 && <Progress label={progress} value={step + 1} max={entries.length} />}
         {visible.map((entry) => (
-          <div key={entry.question.key} id={idOf(entry.question.key)}>
+          <div key={step} id={idOf(entry.question.key)}>
             {step === firstAboutYou && <AboutYou words={words} />}
             <QuestionField
               question={entry.question}
+              part={entry.part}
               required={entry.required}
               requiredLabel={words.required}
               error={checked ? errorOf(check(entry, drafts), words) : undefined}

@@ -30,7 +30,7 @@ const addOption = async (name: string) => {
   await userEvent.type(field('New option'), `${name}{Enter}`)
 }
 
-it.each(['slider', 'steps', 'choice', 'influence', 'text', 'photo', 'voice'] as const)(
+it.each(['slider', 'steps', 'block', 'choice', 'influence', 'text', 'photo', 'voice'] as const)(
   '[W4] a new %s has nothing answered',
   (type) => {
     const question = QUESTION_TYPES[type].create('new', { de: 'Neu' })
@@ -99,6 +99,28 @@ it('[W4] edits a labelled scale', async () => {
   await userEvent.click(unsure)
   expect(question()).toMatchObject({ unsure: null })
   expect(screen.queryByRole('textbox', { name: 'Label of “Don’t know” (de)' })).not.toBeInTheDocument()
+})
+
+it('[W4] edits a question block', async () => {
+  const question = edit('block')
+  const addStatement = (name: string) => userEvent.type(field('New statement'), `${name}{Enter}`)
+  await addStatement('Es ist ruhig')
+  await addStatement('Es ist laut')
+  await userEvent.type(field('Statement 2 (de)'), ' hier')
+  await addOption('nein')
+  await addOption('ja')
+  await userEvent.click(screen.getByRole('switch', { name: 'Offer “Don’t know” below the scale' }))
+  expect(question()).toMatchObject({
+    statements: [
+      { key: 'es-ist-ruhig', label: { de: 'Es ist ruhig' }, retired: false },
+      { key: 'es-ist-laut', label: { de: 'Es ist laut hier' }, retired: false },
+    ],
+    options: [{ key: 'nein' }, { key: 'ja' }],
+    unsure: {},
+    random: false,
+  })
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the statements in a random order' }))
+  expect(question()).toMatchObject({ random: true })
 })
 
 it('[W4] renames, switches off and removes options', async () => {
