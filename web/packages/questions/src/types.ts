@@ -95,7 +95,7 @@ export interface QuestionType<Q extends Question, Draft> {
   /** A stored answer in words. `names` says what stands for what words cannot show. */
   describe: (question: Q, value: unknown, say: Say, names: AnswerNames) => string
   /** Only types whose answers point at spots have this. In the order in which `describe` numbers them. */
-  spots?: (value: unknown) => readonly Position[]
+  spots?: (value: unknown) => readonly Position[] | null
   /** Only types with a scale have this. Markers can take their colour from it. */
   scale?: (question: Q) => AnswerScale
   /** Help that every question of this type gets, below its own. */

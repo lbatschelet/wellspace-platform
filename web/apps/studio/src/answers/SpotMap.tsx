@@ -17,9 +17,9 @@ interface SpotMapProps {
 
 /** What the person pointed at when asked where something is. */
 function pointedAt({ answers }: Submission, { document }: StudioSurvey): Corner[] {
-  return answers.flatMap(({ question: key, state, value }) => {
+  return answers.flatMap(({ question: key, value }) => {
     const question = document.questions.find((entry) => entry.key === key)
-    if (!question || state !== 'answered') return []
+    if (!question) return []
     return spotsOf(question, value).map(({ e, n }): Corner => [e, n])
   })
 }

@@ -71,7 +71,7 @@ export const spots: QuestionType<Spots, Draft[]> = {
       value: given.map(({ reason, ...spot }) => ({ ...spot, reason: reason.trim() || null })),
     }
   },
-  spots: (value) => value as Spot[],
+  spots: (value) => value as Spot[] | null,
   describe: (_, value, _say, names) =>
     (value as Spot[])
       .map(({ reason }, index) => [nameOf(names, index), reason].filter(Boolean).join(': '))
