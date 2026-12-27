@@ -570,6 +570,7 @@ web/packages/questions:
     QuestionField: {text: One question as participants see it}
     typeOf: {text: "What a type brings along: its empty answer, and the answer as it is sent"}
     Finished: {text: An answer as it is sent}
+    PointAt: {text: "How the app lets somebody point at a spot in the 3D place, for questions that ask where"}
     Unfinished: {text: What keeps an answer from being sent}
     Attachment: {text: "A file that belongs to an answer, and the answer instead if the file cannot be sent"}
     describe: {text: A stored answer in words}
