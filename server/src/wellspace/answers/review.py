@@ -4,17 +4,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, time
-from typing import TYPE_CHECKING, Literal, cast, get_args
-from zoneinfo import ZoneInfo
+from typing import TYPE_CHECKING, Literal, cast
 
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from django.db.models import Count, Prefetch
 from django.utils import timezone
 
 from wellspace.answers import models
 from wellspace.answers.models import ACTIVE_NOTES, SetAside, position_of
+from wellspace.answers.overview import SWISS_TIME
 from wellspace.answers.search import containing
 from wellspace.answers.services import Shown
+from wellspace.answers.shelves import Shelf, given_to, on, sizes
 from wellspace.common.errors import NotFoundError, refuse
 from wellspace.projects import contract as projects
 from wellspace.surveys import contract as surveys
@@ -31,10 +32,6 @@ if TYPE_CHECKING:
 
 State = Literal["answered", "skipped", "untouched"]
 Approval = Literal["waiting", "approved", "rejected"]
-Shelf = Literal["all", "waiting", "approved", "rejected", "set_aside"]
-
-
-SWISS_TIME = ZoneInfo("Europe/Zurich")
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,20 +76,9 @@ class Counts:
     waiting: int = 0
 
 
-def _of(survey: Survey) -> QuerySet[models.Submission]:
-    return models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None)
-
-
-def _on(shelf: Shelf) -> Q:
-    aside = Q(Exists(ACTIVE_NOTES.filter(submission=OuterRef("pk"))))
-    if shelf == "all":
-        return Q()
-    return aside if shelf == "set_aside" else Q(approval=shelf) & ~aside
-
-
 def _matching(survey: Survey, wanted: Wanted) -> QuerySet[models.Submission]:
     """On any shelf."""
-    found = containing(_of(survey), survey.document, wanted.search)
+    found = containing(given_to([survey.id]), survey.document, wanted.search)
     if wanted.station is not None:
         found = found.filter(visit__station=wanted.station)
     if wanted.first_day:
@@ -126,7 +112,7 @@ def _submission(row: models.Submission) -> Submission:
 
 
 def submissions(who: Access, survey_id: UUID, shelf: Shelf = "all") -> list[Submission]:
-    return _read(_of(surveys.get(who, survey_id)).filter(_on(shelf)).order_by("created_at", "pk"))
+    return _read(given_to([surveys.get(who, survey_id).id]).filter(on(shelf)).order_by("created_at", "pk"))
 
 
 def page(
@@ -135,28 +121,23 @@ def page(
     """Also says how many of what was asked for are on each shelf."""
     found = _matching(surveys.get(who, survey_id), wanted)
     order = ("created_at", "pk") if wanted.oldest_first else ("-created_at", "pk")
-    shelves: tuple[Shelf, ...] = get_args(Shelf)
-    counts = found.aggregate(**{f"on_{shelf}": Count("pk", filter=_on(shelf)) for shelf in shelves})
-    return (
-        _read(found.filter(_on(wanted.shelf)).order_by(*order)[cut]),
-        {shelf: counts[f"on_{shelf}"] for shelf in shelves},
-    )
+    return _read(found.filter(on(wanted.shelf)).order_by(*order)[cut]), sizes(found)
 
 
 def counts(who: Access) -> dict[UUID, Counts]:
     """For every survey of the project, also for those without answers."""
     ids = [survey.id for survey in surveys.of_project(who)]
     rows = (
-        models.Submission.objects.filter(survey_id__in=ids, withdrawn_at=None)
+        given_to(ids)
         .values_list("survey_id")
-        .annotate(total=Count("pk"), waiting=Count("pk", filter=Q(approval="waiting")))
+        .annotate(total=Count("pk"), waiting=Count("pk", filter=on("waiting")))
     )
     return dict.fromkeys(ids, Counts()) | {survey: Counts(*numbers) for survey, *numbers in rows}
 
 
 def _selected(who: Access, survey: Survey, ids: list[UUID]) -> QuerySet[models.Submission]:
     who.require_owner()
-    found = models.Submission.objects.filter(survey_id=survey.id, withdrawn_at=None, pk__in=ids)
+    found = given_to([survey.id]).filter(pk__in=ids)
     if found.count() != len(set(ids)):
         raise NotFoundError
     return found

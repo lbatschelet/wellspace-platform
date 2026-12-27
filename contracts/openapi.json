@@ -393,6 +393,36 @@
         "title": "ChoiceQuestion",
         "type": "object"
       },
+      "DayNumbersOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "begun": {
+            "title": "Begun",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "begun",
+          "sent",
+          "answers",
+          "day"
+        ],
+        "title": "DayNumbersOut",
+        "type": "object"
+      },
       "DeletedProjectOut": {
         "additionalProperties": false,
         "properties": {
@@ -1142,6 +1172,35 @@
           }
         },
         "title": "OthersAnswers",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayNumbersOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "shelves": {
+            "$ref": "#/components/schemas/ShelvesOut"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationNumbersOut"
+            },
+            "title": "Stations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shelves",
+          "days",
+          "stations"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "Page": {
@@ -2300,6 +2359,35 @@
           "key"
         ],
         "title": "Station",
+        "type": "object"
+      },
+      "StationNumbersOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "begun": {
+            "title": "Begun",
+            "type": "integer"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          }
+        },
+        "required": [
+          "begun",
+          "sent",
+          "answers",
+          "station"
+        ],
+        "title": "StationNumbersOut",
         "type": "object"
       },
       "StationOut": {
@@ -5526,6 +5614,49 @@
           }
         },
         "summary": "Open Or Close",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/studio/projects/{project}/surveys/{survey}/overview": {
+      "get": {
+        "operationId": "wellspace_web_surveys_api_see_overview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survey",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Survey",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "See Overview",
         "tags": [
           "surveys"
         ]

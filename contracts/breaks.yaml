@@ -1731,13 +1731,9 @@ N3:
   to: '    saved = Submission.objects.filter(pk=submission_id).first()'
 N4:
 - what: Still on the lists of the studio
-  file: server/src/wellspace/answers/review.py
-  change: filter(survey_id=survey.id, withdrawn_at=None)
-  to: filter(survey_id=survey.id)
-- what: Still counted
-  file: server/src/wellspace/answers/review.py
-  change: filter(survey_id__in=ids, withdrawn_at=None)
-  to: filter(survey_id__in=ids)
+  file: server/src/wellspace/answers/shelves.py
+  change: filter(survey_id__in=surveys, withdrawn_at=None)
+  to: filter(survey_id__in=surveys)
 N5:
 - what: Shown before approval
   file: server/src/wellspace/answers/services.py
@@ -1798,9 +1794,22 @@ N13:
   change: wanted.last_day, time.max
   to: wanted.last_day, time.min
 - what: What is set aside also counts as approved
-  file: server/src/wellspace/answers/review.py
+  file: server/src/wellspace/answers/shelves.py
   change: ' & ~aside'
   to: ''
+N14:
+- what: A day ends when it ends in Greenwich
+  file: server/src/wellspace/answers/overview.py
+  change: ZoneInfo("Europe/Zurich")
+  to: ZoneInfo("UTC")
+- what: An answer sent after midnight counts for the day before
+  file: server/src/wellspace/answers/overview.py
+  change: _swiss_day("created_at")
+  to: _swiss_day("visit__started_at")
+- what: A visit whose answers were all taken back counts as sent
+  file: server/src/wellspace/answers/overview.py
+  change: ', submissions__withdrawn_at=None)'
+  to: ')'
 N11:
 - what: Everything goes
   file: server/src/wellspace/surveys/published.py
