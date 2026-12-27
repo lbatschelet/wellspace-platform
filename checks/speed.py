@@ -64,6 +64,10 @@ def filled(visit: dict) -> dict:
             "steps": {"pleasant": "very", "lively": "slightly", "annoying": None},
             "order": ["lively", "annoying", "pleasant"],
         },
+        "help": {
+            "ranking": ["trees", "water", "benches"],
+            "order": ["water", "sails", "benches", "meadow", "trees"],
+        },
         "view": {"photo": None, "words": "Der Brunnen"},
         "say": {"voice": None, "words": "Den Brunnen"},
         "wish": "Mehr Bäume",
