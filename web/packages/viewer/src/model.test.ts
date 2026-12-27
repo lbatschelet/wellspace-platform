@@ -6,6 +6,7 @@ import place from '../testdata/house/place.json'
 import { Look } from './look'
 import { Model } from './model'
 import { Rig } from './rig'
+import type { Shade } from './shade'
 import type { Place } from './types'
 
 const initTexture = vi.fn()
@@ -15,7 +16,7 @@ let plugin: { processTileModel: (piece: Object3D) => Promise<void> }
 
 beforeEach(() => {
   const register = vi.spyOn(TilesRenderer.prototype, 'registerPlugin')
-  const look = new Look(place as unknown as Place)
+  const look = new Look(place as unknown as Place, {} as Shade['uniforms'])
   const told = { onChange: vi.fn(), onBytes: vi.fn() }
   model = new Model('/tileset.json', { initTexture } as unknown as WebGLRenderer, new Rig(), look, told)
   tiles = register.mock.contexts[0] as TilesRenderer

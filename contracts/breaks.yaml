@@ -692,6 +692,19 @@ D8:
   file: server/src/wellspace/web/pages.py
   change: '        if not public:'
   to: '        if False:'
+D9:
+- what: Shadows are drawn although hills may hide the sun
+  file: web/packages/viewer/src/daylight.ts
+  change: 'const LOW = 10'
+  to: 'const LOW = 0'
+- what: Shadows stay where they were when the page was opened
+  file: web/packages/viewer/src/daylight.ts
+  change: 'this.clock = window.setInterval(this.update, EVERY_MS)'
+  to: 'this.clock = 0'
+- what: Nothing throws a shadow
+  file: web/packages/viewer/src/scene.ts
+  change: 'daylight.cast(await this.model.recognisable)'
+  to: 'await this.model.recognisable'
 E1:
 - what: A sheet without a licence is taken
   file: worker/src/wellspace_worker/area/sheets.py

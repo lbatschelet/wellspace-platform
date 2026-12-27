@@ -54,6 +54,7 @@ D: # Finished place
   D6: {text: Answers keep their Swiss coordinates when the place gets a new version}
   D7: {text: The credit for the data is always included and shown}
   D8: {text: Places that are not published are visible to members only}
+  D9: {text: "The 3D view shows the shadows of houses and trees for this moment, as if the sky was clear, and none while the sun is lower than 10 degrees. Sun and shade are where the download says"}
 E: # Map source and worker
   E1: {text: "A source sheet is complete, including the permission to use the data"}
   E2: {text: Data is fetched only from the official address on the sheet}
