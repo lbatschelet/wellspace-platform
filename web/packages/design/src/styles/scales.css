@@ -19,15 +19,15 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius-pill);
-  background: var(--track, var(--fill));
+  background: var(--fill);
   overflow: hidden;
   pointer-events: none;
 }
 .ws-rated .ws-slider-track {
   background: color-mix(in srgb, currentcolor 18%, transparent);
 }
-/* From the middle outwards. */
-.ws-slider-track::before {
+/* Where the middle means neither good nor bad, a line shows it, and the scale fills from there. */
+.ws-rated .ws-slider-track::before {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -35,7 +35,7 @@
   right: calc(100% - max(50%, var(--fill-end)));
   background: color-mix(in srgb, currentcolor 28%, transparent);
 }
-.ws-slider-track::after {
+.ws-rated .ws-slider-track::after {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -43,12 +43,6 @@
   width: 2px;
   background: currentcolor;
   opacity: 0.4;
-}
-.ws-slider[data-scale='true'] .ws-slider-track::before {
-  content: none;
-}
-.ws-slider[data-scale='true'] .ws-slider-track::after {
-  background: #111111;
 }
 .ws-slider input {
   position: relative;
@@ -93,16 +87,10 @@
 .ws-slider[data-held='false'] .ws-slider-handle {
   transition: left var(--calm);
 }
-.ws-slider[data-held='false'] .ws-slider-track::before {
+.ws-rated .ws-slider[data-held='false'] .ws-slider-track::before {
   transition:
     left var(--calm),
     right var(--calm);
-}
-/* On a colour scale the handle is a white ring around the colour the answer will have. */
-.ws-slider[data-scale='true'] .ws-slider-handle {
-  border: 11px solid #ffffff;
-  background: var(--thumb-colour);
-  box-shadow: 0 0 0 2px #111111;
 }
 /* Not answered yet, where the middle counts: an empty handle with two arrows that ask to be moved. */
 .ws-slider[data-touched='false'] .ws-slider-handle {

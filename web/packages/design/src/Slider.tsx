@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, useId, useRef, useState } from 'react'
 
 import { Icon } from './Icon'
-import { position, scaleColour, scaleGradient, type ScaleName } from './scales'
+import { position } from './scales'
 
 export interface SliderProps {
   label: string
@@ -15,20 +15,8 @@ export interface SliderProps {
   high: string
   /** What to do. Stands above the scale until there is an answer. */
   hint?: string
-  /** Shows the colours the answer will have on the map. */
-  scale?: ScaleName | undefined
   /** Shows a handle in the middle from the start. Only where the middle is what counts without a touch. */
   resting?: boolean
-}
-
-function colours(at: number, scale: ScaleName | undefined): CSSProperties {
-  const place = { '--at': at }
-  if (!scale) return place as CSSProperties
-  return {
-    ...place,
-    '--track': scaleGradient(scale),
-    '--thumb-colour': scaleColour(scale, at),
-  } as CSSProperties
 }
 
 /** Where a finger is between the two ends, from 0 to 1. The middle of the handle goes there. */
@@ -85,11 +73,11 @@ const standsAt = ({ value, min, max }: SliderProps) => value ?? (min + max) / 2
 const inWords = ({ value, low, high }: SliderProps) => (value === null ? '–' : `${value} (${low} – ${high})`)
 
 /**
- * Shows no handle before the first tap, because people tend to leave their answer near one. Fills from the
- * middle outwards. Tapping the middle counts as an answer, as does Enter or Space; not touching it does not.
+ * Suggests no answer: no handle before the first tap, no mark on the scale, and one colour from end to end.
+ * Handles, marks and colours all draw answers to them. Tapping the middle counts as an answer, as does Enter or Space; not touching it does not.
  */
 export function Slider(props: SliderProps) {
-  const { label, min, max, step, value, onChange, low, high, hint, scale, resting = false } = props
+  const { label, min, max, step, value, onChange, low, high, hint, resting = false } = props
   const hintId = useId()
   const finger = useFinger(props)
   const shown = standsAt(props)
@@ -102,8 +90,7 @@ export function Slider(props: SliderProps) {
       className="ws-slider"
       data-touched={touched}
       data-held={finger.at !== null}
-      data-scale={Boolean(scale)}
-      style={colours(finger.at ?? position(shown, min, max), scale)}
+      style={{ '--at': finger.at ?? position(shown, min, max) } as CSSProperties}
     >
       {hint && <Hint id={hintId}>{hint}</Hint>}
       <div className="ws-slider-rail">

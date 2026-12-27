@@ -210,6 +210,15 @@ test('[A16] a slider shows no handle until one taps it, and follows the finger',
     return at ? at.x + at.width / 2 : 0
   }
   await expect(handle).toHaveCount(0)
+  // Neither colours nor a mark suggest an answer.
+  const drawn = await page
+    .locator('.ws-slider-track')
+    .evaluate((track) => [
+      getComputedStyle(track).backgroundImage,
+      getComputedStyle(track, '::before').content,
+      getComputedStyle(track, '::after').content,
+    ])
+  expect(drawn).toEqual(['none', 'none', 'none'])
   await expect(page.getByText('Tippe auf die Skala')).toBeVisible()
   await expect(slider).toHaveAttribute('aria-valuetext', '–')
   const box = await slider.boundingBox()

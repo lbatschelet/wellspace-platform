@@ -4,7 +4,6 @@ import { type Finished, QuestionField, typeOf, type Unfinished } from '@wellspac
 import { useState } from 'react'
 
 import type { Attached } from './files'
-import { markerScale } from './markers'
 import type { Words } from './words'
 
 export interface AnswerDialogProps {
@@ -60,7 +59,7 @@ function filesOf(entries: Entry[], drafts: Drafts): Attached[] {
 
 /** The questions about one spot, one after the other. */
 export function AnswerDialog(props: AnswerDialogProps) {
-  const { survey, known, say, words, textOnly, onCancel, onSend } = props
+  const { known, say, words, textOnly, onCancel, onSend } = props
   const entries = entriesOf(props)
   const [step, setStep] = useState(0)
   const [drafts, setDrafts] = useState<Drafts>({})
@@ -133,7 +132,6 @@ export function AnswerDialog(props: AnswerDialogProps) {
                 setDrafts((now) => ({ ...now, [entry.question.key]: value }))
               }}
               {...{ say, words, textOnly }}
-              scale={entry.question.key === markerScale(survey)?.question.key ? survey.palette : undefined}
             />
           </div>
         ))}
