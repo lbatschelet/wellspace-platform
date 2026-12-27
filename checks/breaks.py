@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import cache
 from pathlib import Path
 from queue import SimpleQueue
@@ -59,9 +59,14 @@ class Break:
         return self.file.split("/", maxsplit=1)[0]
 
 
-def read(text: str | None = None) -> list[Break]:
-    listed = yaml.safe_load(text or (REPOSITORY / LIST).read_text())
-    return [Break(promise, **entry) for promise, entries in listed.items() for entry in entries]
+def entries(text: str) -> list[dict[str, str]]:
+    return [
+        {"promise": promise, **entry} for promise, listed in yaml.safe_load(text).items() for entry in listed
+    ]
+
+
+def read() -> list[Break]:
+    return [Break(**entry) for entry in entries((REPOSITORY / LIST).read_text())]
 
 
 def git(*words: str) -> str:
@@ -71,8 +76,8 @@ def git(*words: str) -> str:
 def reached_since(base: str, breaks: list[Break]) -> list[Break]:
     start = git("merge-base", base, "HEAD").strip()
     changed = set(git("diff", "--name-only", "--no-renames", start, "HEAD").splitlines())
-    before = read(git("show", f"{start}:{LIST}"))
-    return [broken for broken in breaks if broken not in before or reaches(changed, broken, start)]
+    before = entries(git("show", f"{start}:{LIST}"))
+    return [broken for broken in breaks if asdict(broken) not in before or reaches(changed, broken, start)]
 
 
 def reaches(changed: set[str], broken: Break, start: str) -> bool:

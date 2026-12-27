@@ -75,6 +75,16 @@ def test_a_pull_request_makes_the_breaks_it_can_reach(
     assert [b for b in (SERVER, WORKER, WEB) if breaks.reaches(changed, b, "main")] == expected
 
 
+def test_a_break_is_new_if_main_does_not_list_it_the_same_way(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Also if main describes its breaks with something that has gone since."""
+    listed = [{key: value for key, value in vars(each).items() if key != "promise"} for each in (SERVER, WEB)]
+    listed[1]["gone"] = True
+    said = {"merge-base": "start", "diff": "docs/running.md", "show": json.dumps({"A7": listed})}
+    monkeypatch.setattr(breaks, "git", lambda word, *_: said[word])
+    monkeypatch.setattr(breaks, "importing", lambda _: set())
+    assert breaks.reached_since("main", [SERVER, WORKER, WEB]) == [WORKER, WEB]
+
+
 def test_tests_that_read_files_themselves_always_count(
     repository: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
