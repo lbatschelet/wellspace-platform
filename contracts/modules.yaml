@@ -583,6 +583,7 @@ web/packages/questions:
     Unfinished: {text: What keeps an answer from being sent}
     Attachment: {text: "A file that belongs to an answer, and the answer instead if the file cannot be sent"}
     describe: {text: A stored answer in words}
+    spotsOf: {text: "The spots that a stored answer points at, in the order in which `describe` numbers them"}
     scaleOf: {text: "The scale of a question: what its ends are called, and where an answer stands from 0 to 1. Null if it has none"}
     editors.QUESTION_TYPES: {text: "For the studio: every type with its name, its editor and a new, empty question"}
     editors.LocalText: {text: "For the studio: a text field that says which translation is missing"}
