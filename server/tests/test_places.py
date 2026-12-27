@@ -165,6 +165,19 @@ def test_the_same_task_is_worked_on_once_until_it_fails(world: World, place: UUI
 
 
 @pytest.mark.promise("L3")
+def test_the_same_area_can_be_fetched_again_later(world: World, place: UUID) -> None:
+    """Maps get better, and so does the import."""
+    first = places.start_import(world.access, place, PLAIN)
+    assert first.state == places.State.READY
+    with erasing():
+        PlaceVersion.objects.update(created_at=timezone.now() - timedelta(minutes=29))
+    assert places.start_import(world.access, place, PLAIN).id == first.id
+    with erasing():
+        PlaceVersion.objects.update(created_at=timezone.now() - timedelta(minutes=31))
+    assert places.start_import(world.access, place, PLAIN).number == 2
+
+
+@pytest.mark.promise("L3")
 @pytest.mark.django_db(transaction=True)
 def test_the_same_task_sent_twice_at_the_same_moment_starts_once() -> None:
     world = World()

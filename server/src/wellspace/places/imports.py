@@ -29,12 +29,13 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 PATIENCE = timedelta(minutes=30)
+"""An import ends after that. The same task sent later asks for the map as it is by then."""
 
 
 def start_import(
     who: Access, place_id: UUID, task: Task, upload: UploadedFile[bytes] | None = None
 ) -> Version:
-    """Starts an import, or returns the one that was started before with exactly the same task."""
+    """Starts an import, or returns the one that was started a moment ago with exactly the same task."""
     who.require_owner()
     check_boundary(task.boundary)
     document: dict[str, Any] = task.model_dump(mode="json")
@@ -53,7 +54,10 @@ def start_import(
 def _same_or_new(who: Access, place: Place, task: dict[str, Any]) -> tuple[PlaceVersion, bool]:
     fingerprint = hashlib.sha256(json.dumps(task, sort_keys=True).encode()).hexdigest()
     same = PlaceVersion.objects.filter(
-        place=place, fingerprint=fingerprint, state__in=[State.WORKING, State.READY]
+        place=place,
+        fingerprint=fingerprint,
+        state__in=[State.WORKING, State.READY],
+        created_at__gt=timezone.now() - PATIENCE,
     ).first()
     if same:
         return same, False

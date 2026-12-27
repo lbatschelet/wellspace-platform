@@ -1,8 +1,10 @@
-"""Small laser scans, written the way swisstopo does: as COPC, a LAZ file that can be read in pieces."""
+"""Small laser scans, written the way swisstopo does: as COPC, a LAZ file that can be read in pieces, or as
+LAS in a ZIP file."""
 
 import io
 import json
 import struct
+import zipfile
 from collections.abc import Callable
 
 import httpx
@@ -73,6 +75,20 @@ def _begin(header: laspy.LasHeader, directory: int, size: int) -> bytes:
     return file.getvalue()
 
 
+def packed(points: Floats) -> bytes:
+    """The older form of a tile: everything in one ZIP file."""
+    header = laspy.LasHeader(point_format=1, version="1.2")
+    header.scales, header.offsets = np.array([0.01] * 3), np.array([2_600_000.0, 1_200_000.0, 0.0])
+    scan = laspy.LasData(header)
+    scan.x, scan.y, scan.z = points[:, :3].T
+    scan.classification = points[:, 3].astype(np.uint8)
+    inner, file = io.BytesIO(), io.BytesIO()
+    scan.write(inner)
+    with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("tile.las", inner.getvalue())
+    return file.getvalue()
+
+
 def item(year: int, tile: str, *endings: str) -> dict[str, object]:
     """An entry of the catalogue. The addresses are the ones swisstopo uses."""
     name = f"swisssurface3d_{year}_{tile}"
@@ -91,6 +107,8 @@ def served(files: dict[str, bytes]) -> Callable[[httpx.Request], httpx.Response]
         name = request.url.path.rsplit("/", 1)[-1]
         if name not in files:
             return httpx.Response(404)
+        if request.method == "HEAD":
+            return httpx.Response(200, headers={"Content-Length": str(len(files[name]))})
         if "Range" not in request.headers:
             return httpx.Response(200, content=files[name])
         first, last = map(int, request.headers["Range"].removeprefix("bytes=").split("-"))

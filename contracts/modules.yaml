@@ -271,7 +271,7 @@ places:
   promises:
     L1: {text: "Members see the places of their project, and only owners change them"}
     L2: {text: "What cannot become a place is refused before any work starts, with what to do about it"}
-    L3: {text: "The same task is worked on once, even if it is sent twice at the same moment. One that failed can be tried again"}
+    L3: {text: "The same task is worked on once, even if it is sent twice at the same moment. One that failed can be tried again at once, one that is ready after half an hour, to get the newest map"}
     L4: {text: "Every import ends, after half an hour at the latest, and a result that breaks the contract is never shown"}
     L5: {text: "Surveys get the newest version that is ready, and only from their own project"}
     L6: {text: "Only files of finished versions can be read, whatever name is asked for"}
