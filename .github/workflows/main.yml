@@ -23,7 +23,7 @@ jobs:
     needs: [look]
     if: needs.look.outputs.checked != 'true'
     uses: ./.github/workflows/check.yml
-  # Servers that update themselves follow the branch `tested`. Only a checked version of `main` moves it.
+  # Releases are made from the branch `tested`. Only a checked version of `main` moves it.
   tested:
     needs: [look, check]
     if: always() && (needs.look.outputs.checked == 'true' || needs.check.result == 'success')
