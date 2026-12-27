@@ -122,6 +122,7 @@ jobs:
         run: make pull-request BASE="origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
       - run: make breaks ONLY="$ONLY"
         env:
           ONLY: ${{ github.event_name == 'pull_request' && format('--since origin/{0}', github.base_ref) || '' }}

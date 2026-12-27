@@ -70,6 +70,8 @@ tries again.
 
 Database changes run by themselves and stay, because going back there would lose the answers given since. So
 the version before may fail too, if the new one changed the database. Then a backup is the way back.
+Whether the version before works with the changed database is checked for the newest release and the newest full one.
+So a server that is behind more than one full release is best brought up one full release at a time.
 
 ### Publishing a version
 
