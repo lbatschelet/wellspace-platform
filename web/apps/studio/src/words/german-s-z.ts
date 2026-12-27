@@ -37,6 +37,8 @@ export const S_TO_Z = {
     'Schon veröffentlichte Umfragen ändern sich erst, wenn du sie neu veröffentlichst.',
   Surveys: 'Umfragen',
   'Survey version {n}, answered in {language}': 'Version {n} der Umfrage, beantwortet auf {language}',
+  'Surveys that use this place keep it. New ones cannot choose it.':
+    'Umfragen mit diesem Ort behalten ihn. Neue können ihn nicht wählen.',
   'Switch off': 'Sperren',
   'Switch on': 'Entsperren',
   'Take a photo': 'Foto machen',
@@ -109,6 +111,7 @@ export const S_TO_Z = {
   Use: 'Übernehmen',
   'Use a second one if some stations should ask other questions.':
     'Nimm einen zweiten, wenn einzelne Stationen andere Fragen stellen sollen.',
+  'Use it again': 'Wieder verwenden',
   'Use these colours': 'Diese Farben verwenden',
   'Use these heights': 'Diese Höhen verwenden',
   'Use this spot and view': 'Stelle und Ansicht übernehmen',

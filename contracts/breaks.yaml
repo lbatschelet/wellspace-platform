@@ -2111,6 +2111,15 @@ V15:
   file: web/apps/studio/src/projects/SurveysPage.tsx
   change: return copied(document)
   to: return newSurvey('')
+V16:
+- what: A survey loses its place when the place is retired
+  file: web/apps/studio/src/editor/usePlaces.ts
+  change: (!retired || id === used)
+  to: '!retired'
+- what: Retiring changes nothing
+  file: web/apps/studio/src/places/PlaceChanges.tsx
+  change: 'change.run({ retired: !retired })'
+  to: 'change.run({ retired })'
 V2:
 - what: Reviewers can write in the survey
   file: web/apps/studio/src/editor/SurveyPage.tsx

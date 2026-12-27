@@ -145,7 +145,7 @@ interface PositionButtonProps {
 
 function PositionButton({ survey, station, onChange }: PositionButtonProps) {
   const [locating, setLocating] = useState(false)
-  const place = usePlaces().find((entry) => entry.id === survey.place)
+  const place = usePlaces(survey.place).find((entry) => entry.id === survey.place)
   const close = () => {
     setLocating(false)
   }
