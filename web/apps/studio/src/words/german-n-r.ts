@@ -52,6 +52,8 @@ export const N_TO_R = {
   'Only questions with a scale can give a colour.': 'Nur Fragen mit einer Skala können eine Farbe geben.',
   'Only secure web addresses work, such as https://www.example.ch.':
     'Es gehen nur sichere Webadressen, zum Beispiel https://www.example.ch.',
+  'Only the people who run this Wellspace read this.':
+    'Das lesen nur die Leute, die dieses Wellspace betreiben.',
   Open: 'Offen',
   'Open it again': 'Wieder öffnen',
   'Open survey': 'Umfrage öffnen',
@@ -128,6 +130,7 @@ export const N_TO_R = {
   'Remove {name}': '{name} entfernen',
   Rename: 'Umbenennen',
   'Rename {name}': '{name} umbenennen',
+  'Report a problem or an idea': 'Problem oder Idee melden',
   Required: 'Pflicht',
   Retire: 'Stilllegen',
   Retired: 'Stillgelegt',

@@ -6,6 +6,7 @@ export const S_TO_Z = {
   'See answers': 'Antworten ansehen',
   'Seeing what others said can influence an answer. That is why this is off at first.':
     'Wer sieht, was andere gesagt haben, antwortet vielleicht anders. Darum ist das zu Beginn ausgeschaltet.',
+  Send: 'Senden',
   'Send this link yourself. It works once, until {time}, and is not shown again.':
     'Verschicke diesen Link selbst. Er gilt einmal, bis {time}, und wird nicht noch einmal gezeigt.',
   'Set aside': 'Ausgenommen',
@@ -22,6 +23,8 @@ export const S_TO_Z = {
   'Sign in with a passkey': 'Mit Passkey anmelden',
   'Sign out': 'Abmelden',
   'Size when printed': 'Grösse beim Drucken',
+  'Something does not work': 'Etwas klappt nicht',
+  'Something else': 'Etwas anderes',
   'Something went wrong.': 'Etwas ist schiefgegangen.',
   'Spot {n}': 'Stelle {n}',
   'Spot {n}, {field}': 'Stelle {n}, {field}',
@@ -44,6 +47,8 @@ export const S_TO_Z = {
   'Take a photo': 'Foto machen',
   'Take out {name}': '{name} herausnehmen',
   Texts: 'Texte',
+  'Thank you! Your report has arrived.': 'Danke! Deine Meldung ist angekommen.',
+  'That did not work. Please try again.': 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
   'The buttons, hints and messages of the survey app. What you leave empty stays as it is in all projects.':
     'Die Knöpfe, Hinweise und Meldungen der Umfrage. Was du leer lässt, bleibt wie in allen Projekten.',
   'The buttons, hints and messages of the survey app. What you leave empty stays as Wellspace brings it along.':
@@ -123,7 +128,11 @@ export const S_TO_Z = {
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
+  'We add this to find the problem': 'Das schicken wir mit, um das Problem zu finden',
   'Web address': 'Webadresse',
+  'What did you do, and what happened then?': 'Was hast du gemacht, und was ist dann passiert?',
+  'What is it about?': 'Worum geht es?',
+  'What would you like to tell us?': 'Was möchtest du uns sagen?',
   'What you changed since publishing works only once you publish it.':
     'Was du seit dem Veröffentlichen geändert hast, funktioniert erst, wenn du es veröffentlichst.',
   'Without a station': 'Ohne Station',
@@ -160,6 +169,8 @@ export const S_TO_Z = {
   'Your changes will be lost.': 'Deine Änderungen gehen verloren.',
   'Your device asks for your face, your finger or its code. There is no password.':
     'Dein Gerät fragt nach deinem Gesicht, deinem Finger oder seinem Code. Ein Passwort gibt es nicht.',
+  'Your email address, if we may ask back (optional)':
+    'Deine E-Mail-Adresse, falls wir nachfragen dürfen (freiwillig)',
   'Your later changes are not visible to them yet.': 'Deine späteren Änderungen sehen sie noch nicht.',
   'Your name': 'Dein Name',
   'Your projects': 'Deine Projekte',

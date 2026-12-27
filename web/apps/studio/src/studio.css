@@ -38,6 +38,12 @@
 .page a:not([class], nav a) {
   color: var(--accent);
 }
+.foot {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-5);
+  color: var(--text-soft);
+}
 .entrance {
   display: grid;
   gap: var(--space-4);

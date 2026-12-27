@@ -5,6 +5,7 @@ import { AccountsPage } from './account/AccountsPage'
 import { PasskeysPage } from './account/PasskeysPage'
 import { AccessPage, LoginPage } from './Entrance'
 import { InvitationPage } from './InvitationPage'
+import { ReportPage } from './reports/ReportPage'
 import { ProjectFrame, StudioFrame } from './Frame'
 import { CodesPage } from './stations/CodesPage'
 import { PlacesPage } from './places/PlacesPage'
@@ -23,6 +24,7 @@ export function createRouter() {
     { path: '/studio/login', element: <LoginPage /> },
     { path: '/studio/invitation', element: <InvitationPage /> },
     { path: '/studio/access', element: <AccessPage /> },
+    { path: '/studio/report', element: <ReportPage /> },
     {
       path: '/studio',
       element: <StudioFrame />,

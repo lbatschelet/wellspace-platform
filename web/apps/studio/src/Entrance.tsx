@@ -8,10 +8,18 @@ import { api, read } from './data'
 import { replaceAll, signIn } from './passkeys'
 import { LanguageChoice } from './ui/LanguageChoice'
 import { ErrorNotice } from './ui/parts'
+import { ReportLink } from './ui/ReportLink'
 import { useAction } from './ui/useAction'
 import { t } from './words'
 
-export function Entrance({ title, children }: { title: string; children: ReactNode }) {
+export interface EntranceProps {
+  title: string
+  /** Below everything else. */
+  foot?: ReactNode
+  children: ReactNode
+}
+
+export function Entrance({ title, foot = <ReportLink />, children }: EntranceProps) {
   return (
     <main className="entrance">
       <h1 className="brand">Wellspace</h1>
@@ -19,6 +27,7 @@ export function Entrance({ title, children }: { title: string; children: ReactNo
         <div className="stack">{children}</div>
       </Card>
       <LanguageChoice />
+      <p className="hint">{foot}</p>
     </main>
   )
 }

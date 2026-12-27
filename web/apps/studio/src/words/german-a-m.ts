@@ -29,6 +29,7 @@ export const A_TO_M = {
   'All its surveys go offline now. After 30 days its answers are erased for good.':
     'Alle Umfragen gehen jetzt offline. Nach 30 Tagen werden die Antworten endgültig gelöscht.',
   'All stations': 'Alle Stationen',
+  'An idea': 'Eine Idee',
   Answered: 'Beantwortet',
   Answers: 'Antworten',
   'Answers of other people': 'Antworten anderer Personen',
@@ -192,6 +193,8 @@ export const A_TO_M = {
     'Passkey verloren? Wer dieses Wellspace betreibt, kann dir einen neuen Link zu deinem Konto geben.',
   Main: 'Hauptfragebogen',
   'Make default': 'Als Standard setzen',
+  'Many reports came from here just now. Please try again in an hour.':
+    'Von hier kamen gerade viele Meldungen. Bitte versuche es in einer Stunde noch einmal.',
   'Map for drawing the area': 'Karte zum Zeichnen des Gebiets',
   'Map of the place with the spot of this answer': 'Karte des Ortes mit der Stelle dieser Antwort',
   'Missing before you can publish: {missing}': 'Das fehlt noch vor dem Veröffentlichen: {missing}',
