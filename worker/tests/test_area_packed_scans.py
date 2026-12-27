@@ -56,10 +56,10 @@ def test_points_of_the_window_are_read_from_packed_tiles() -> None:
 
 def test_a_large_tile_passes_through_in_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Neither the file nor its points are ever in memory as a whole."""
-    monkeypatch.setattr(scans, "AT_A_TIME", 5000)
+    monkeypatch.setattr(scans, "AT_A_TIME", 20_000)
     monkeypatch.setattr(scans, "POINTS_AT_A_TIME", 700)
     points = np.random.default_rng(3).uniform(
-        (2600980, 1200100, 500, GROUND), (2601000, 1200200, 600, GROUND), (3000, 4)
+        (2600980, 1200100, 500, GROUND), (2601000, 1200200, 600, GROUND), (9000, 4)
     )
     points = points.round(2)
     file = packed(points)
@@ -75,8 +75,9 @@ def test_a_large_tile_passes_through_in_parts(monkeypatch: pytest.MonkeyPatch) -
     scan = read(remember, Window(2600980, 1200100, 2601000, 1200200))
     assert scan is not None
     assert scan.positions == pytest.approx(points[:, :3])
-    assert max(asked) <= 2 * 5000
-    assert sum(asked) < len(file) + 3 * 5000
+    assert 20_000 in asked
+    assert max(asked) <= 2 * 20_000 < len(file)
+    assert sum(asked) < len(file) + 3 * 20_000
 
 
 @pytest.mark.promise("E8")
@@ -110,7 +111,7 @@ def test_a_server_that_does_not_say_how_large_a_tile_is_is_noticed() -> None:
     def silent(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200) if request.method == "HEAD" else served(FILES)(request)
 
-    with pytest.raises(Failed, match="no longer has a file we need"):
+    with pytest.raises(Failed, match=r"data\.geo\.admin\.ch no longer has a file we need"):
         read(silent)
 
 
