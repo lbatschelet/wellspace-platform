@@ -35,7 +35,6 @@ PLACE = {
     "tileset": "tileset.json",
     "credits": [{"text": "© swisstopo", "data_date": "2025-06-01"}],
     "start_view": {"target": INSIDE, "distance": 100, "bearing": 0},
-    "floors": [],
     "size": {"first_view_bytes": 10, "total_bytes": 20},
 }
 

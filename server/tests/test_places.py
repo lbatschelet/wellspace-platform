@@ -44,7 +44,6 @@ PLACE = {
     "tileset": None,
     "credits": [{"text": "© swisstopo"}],
     "start_view": {"target": INSIDE, "distance": 100, "bearing": 0},
-    "floors": [],
     "size": {"first_view_bytes": 10, "total_bytes": 20},
 }
 
@@ -262,7 +261,10 @@ def test_surveys_get_the_newest_version_that_is_ready(
 @pytest.mark.promise("L6")
 def test_only_files_of_finished_versions_are_found(world: World, place: UUID, own_folder: Path) -> None:
     version = places.start_import(world.access, place, PLAIN).id
-    assert json.loads(places.locate(version, "place.json").read_text())["credits"] == [{"text": "Test"}]
+    described = json.loads(places.locate(version, "place.json").read_text())
+    assert described["credits"] == [{"text": "Test"}]
+    # Floors belong to the survey.
+    assert "floors" not in described
     (own_folder / "data" / "secret").write_text("secret")
     (files.finished(version) / ".hidden").write_text("secret")
     (files.finished(version) / "a").mkdir()

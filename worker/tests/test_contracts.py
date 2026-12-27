@@ -16,7 +16,6 @@ PLACE: dict[str, Any] = {
     "tileset": "tileset.json",
     "credits": [{"text": "© swisstopo", "url": "https://www.swisstopo.admin.ch", "data_date": "2025-06-01"}],
     "start_view": {"target": ORIGIN, "distance": 200, "bearing": 0},
-    "floors": [],
     "size": {"first_view_bytes": 1000, "total_bytes": 2000},
 }
 AREA = {
