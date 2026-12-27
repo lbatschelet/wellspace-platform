@@ -20,14 +20,12 @@ from wellspace.wording import contract as wording
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from wellspace.accounts.contract import Person
     from wellspace.answers.contract import Submission
     from wellspace.files.contract import Stored
     from wellspace.projects.contract import Access, Change, Invitation, Member
     from wellspace.surveys.contract import Survey
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
-Password = Annotated[str, StringConstraints(min_length=1, max_length=500)]
 Email = Annotated[str, StringConstraints(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 Role = Literal["owner", "reviewer"]
 
@@ -61,46 +59,6 @@ class ProblemsOut(Strict):
     """Everything that is wrong, not just the first thing."""
 
     problems: list[ProblemOut]
-
-
-class PersonOut(Strict):
-    id: UUID
-    name: str
-    email: str
-    is_administrator: bool
-    can_create_projects: bool
-
-    @classmethod
-    def of(cls, person: Person) -> Self:
-        return cls(**asdict(person))
-
-
-class SessionOut(Strict):
-    person: PersonOut | None
-
-
-class LoginIn(Strict):
-    email: Email
-    password: Password
-
-
-class PasswordIn(Strict):
-    old: Password
-    new: Password
-
-
-class AcceptIn(Strict):
-    name: Annotated[str, StringConstraints(max_length=120, strip_whitespace=True)] = ""
-    password: Password
-
-
-class InvitedOut(Strict):
-    """What someone sees who follows an invitation link."""
-
-    email: str
-    project: str | None
-    invited_by: str | None
-    has_account: bool
 
 
 class ProjectIn(Strict):

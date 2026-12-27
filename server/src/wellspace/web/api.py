@@ -15,11 +15,12 @@ from wellspace.common.errors import (
 )
 from wellspace.common.limits import TooManyError
 from wellspace.surveys.contract import ClosedError
-from wellspace.web import schemas, studio_api, survey_api, surveys_api, words_api
+from wellspace.web import accounts_api, schemas, studio_api, survey_api, surveys_api, words_api
 
 api = NinjaAPI(title="Wellspace", version="1", docs_url=None, openapi_url=None)
 api.add_router("/survey", survey_api.router)
-api.add_router("/studio", studio_api.entrance)
+api.add_router("/studio", accounts_api.entrance)
+api.add_router("/studio", accounts_api.router)
 api.add_router("/studio", studio_api.router)
 api.add_router("/studio", surveys_api.router)
 api.add_router("/studio", words_api.router)

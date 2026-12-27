@@ -3,13 +3,18 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
+from typing import Any
+from urllib.parse import urlsplit
+from uuid import uuid4
 
 import pytest
+from authenticator import Device
+from django.conf import settings
 from django.db import connection
 from django.test import Client
 from django.utils import timezone
 
-from tests.world import PASSWORD, World, codes, send
+from tests.world import World, codes, send
 from wellspace.accounts import contract as accounts
 from wellspace.projects.models import Invitation, Membership
 
@@ -58,80 +63,148 @@ def test_a_reviewer_may_leave(world: World) -> None:
 
 @pytest.mark.promise("B11")
 def test_joining_a_project_is_recorded(world: World, visitor: Client) -> None:
-    url = f"/api/studio/invitations/{invite(world, 'rita@example.org')}"
-    send(visitor, "POST", url, {"name": "Rita", "password": PASSWORD})
+    join(visitor, invite(world, "rita@example.org"), "Rita")
     [latest, *_] = world.client(world.owner).get(world.url("/changes")).json()["items"]
     assert (latest["person"], latest["action"]) == ("Rita", "member.joined")
 
 
 def invite(world: World, email: str, role: str = "reviewer") -> str:
     reply = send(world.client(world.owner), "POST", world.url("/invitations"), {"email": email, "role": role})
-    secret: str = reply.json()["link"].rsplit("/", 1)[1]
-    return secret
+    return secret_of(reply)
+
+
+def secret_of(reply: Any) -> str:
+    """Behind the `#`, which no browser sends to a server. So it appears in no log."""
+    link: str = reply.json()["link"]
+    return urlsplit(link).fragment
+
+
+def ask(client: Client, path: str, body: Any = None) -> Any:
+    return send(client, "POST", f"/api/studio{path}", body)
+
+
+def join(client: Client, secret: str, name: str, device: Device | None = None) -> Any:
+    known = {"secret": secret, "name": name}
+    question = ask(client, "/invitation/question", known).json()
+    answer = (device or Device(settings.PUBLIC_URL)).make(question)
+    return ask(client, "/invitation/newcomer", {**known, "answer": answer})
+
+
+def enter(client: Client, device: Device) -> Any:
+    return ask(client, "/login", {"answer": device.use(ask(client, "/login/question").json())})
 
 
 @pytest.mark.promise("B12")
 def test_an_invitation_works_once(world: World, visitor: Client) -> None:
     secret = invite(world, "Rita@Example.org")
-    url = f"/api/studio/invitations/{secret}"
-    assert visitor.get(url).json() == {
+    assert ask(visitor, "/invitation", {"secret": secret}).json() == {
         "email": "rita@example.org",
         "project": "Zürich",
         "invited_by": "Olga",
         "has_account": False,
     }
     assert secret not in str(list(Invitation.objects.values()))
-    weak = send(visitor, "POST", url, {"name": "Rita", "password": "short"})
-    assert codes(weak) == {"weak_password"}
-    reply = send(visitor, "POST", url, {"name": "Rita", "password": PASSWORD})
-    assert reply.json()["person"]["can_create_projects"] is False
+    assert join(visitor, secret, " Rita ").json()["person"]["can_create_projects"] is False
     assert visitor.get(world.url()).json()["role"] == "reviewer"
-    assert send(Client(), "POST", url, {"name": "Eve", "password": PASSWORD}).status_code == 404
+    assert visitor.get("/api/studio/session").json()["person"]["name"] == "Rita"
+    assert ask(Client(), "/invitation/question", {"secret": secret, "name": "Eve"}).status_code == 404
 
 
 @pytest.mark.promise("B12")
 def test_an_invitation_expires(world: World, visitor: Client) -> None:
     secret = invite(world, "rita@example.org")
     Invitation.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
-    assert visitor.get(f"/api/studio/invitations/{secret}").status_code == 404
+    assert ask(visitor, "/invitation", {"secret": secret}).status_code == 404
 
 
 @pytest.mark.promise("B12")
-def test_an_invitation_for_an_existing_account_needs_its_password(world: World, visitor: Client) -> None:
-    world.person("Rita")
-    url = f"/api/studio/invitations/{invite(world, 'rita@example.org')}"
-    assert codes(send(visitor, "POST", url, {"password": "something else"})) == {"wrong_password"}
-    assert send(visitor, "POST", url, {"password": PASSWORD}).status_code == 200
+def test_an_invitation_for_an_existing_account_needs_its_owner(world: World, visitor: Client) -> None:
+    secret = {"secret": invite(world, "rita@example.org")}
+    rita = world.person("Rita")
+    assert ask(visitor, "/invitation", secret).json()["has_account"] is True
+    assert ask(visitor, "/invitation/member", secret).status_code == 401
+    assert codes(ask(world.client(world.person("Eve")), "/invitation/member", secret)) == {"other_account"}
+    client = world.client(rita)
+    assert ask(client, "/invitation/member", secret).json()["person"]["name"] == "Rita"
+    assert client.get(world.url()).status_code == 200
 
 
 def test_only_administrators_invite_to_the_platform(world: World, visitor: Client) -> None:
-    client, url = world.client(world.owner), "/api/studio/invitations"
-    assert send(client, "POST", url, {"email": "new@example.org"}).status_code == 403
+    client = world.client(world.owner)
+    assert ask(client, "/invitations", {"email": "new@example.org"}).status_code == 403
     accounts.make_administrator(world.owner)
-    link = send(client, "POST", url, {"email": "new@example.org"}).json()["link"]
-    accept = f"{url}/{link.rsplit('/', 1)[1]}"
-    person = send(visitor, "POST", accept, {"name": "Nina", "password": PASSWORD}).json()["person"]
-    assert person["can_create_projects"]
-    assert send(visitor, "POST", "/api/studio/projects", {"name": "Neu"}).status_code == 201
+    secret = secret_of(ask(client, "/invitations", {"email": "new@example.org"}))
+    assert join(visitor, secret, "Nina").json()["person"]["can_create_projects"]
+    assert ask(visitor, "/projects", {"name": "Neu"}).status_code == 201
 
 
-def test_login_logout_and_a_new_password(world: World, visitor: Client) -> None:
-    def login(password: str) -> int:
-        body = {"email": "OLGA@example.org", "password": password}
-        return int(send(visitor, "POST", "/api/studio/login", body).status_code)
-
-    assert visitor.get("/api/studio/session").json() == {"person": None}
-    assert login("wrong") == 422
-    assert login(PASSWORD) == 200
-    assert visitor.get("/api/studio/session").json()["person"]["name"] == "Olga"
-    new = "another long password"
-    assert codes(send(visitor, "POST", "/api/studio/password", {"old": "x", "new": new})) == {
-        "wrong_password"
-    }
-    elsewhere = world.client(world.owner)
-    assert send(visitor, "POST", "/api/studio/password", {"old": PASSWORD, "new": new}).status_code == 204
-    assert visitor.get("/api/studio/projects").status_code == 200
-    assert elsewhere.get("/api/studio/projects").status_code == 401
-    send(visitor, "POST", "/api/studio/logout")
+@pytest.mark.promise("B13")
+def test_a_passkey_opens_the_studio_until_somebody_signs_out(world: World, visitor: Client) -> None:
+    device = Device(settings.PUBLIC_URL)
+    join(visitor, invite(world, "rita@example.org"), "Rita", device)
+    ask(visitor, "/logout")
     assert visitor.get("/api/studio/projects").status_code == 401
-    assert (login(PASSWORD), login(new)) == (422, 200)
+    assert codes(enter(visitor, Device(settings.PUBLIC_URL))) == {"wrong_passkey"}
+    assert visitor.get("/api/studio/session").json() == {"person": None}
+    assert enter(visitor, device).json()["person"]["name"] == "Rita"
+    assert visitor.get("/api/studio/projects").status_code == 200
+
+
+@pytest.mark.promise("B13")
+def test_people_look_after_their_own_passkeys(world: World, visitor: Client) -> None:
+    first, second = Device(settings.PUBLIC_URL), Device(settings.PUBLIC_URL)
+    join(visitor, invite(world, "rita@example.org"), "Rita", first)
+    question = ask(visitor, "/passkeys/question").json()
+    assert ask(visitor, "/passkeys", {"answer": second.make(question)}).status_code == 204
+    old, new = visitor.get("/api/studio/passkeys").json()
+    assert (old["used_at"], new["used_at"]) == (None, None)
+    stranger = world.client(world.owner)
+    assert send(stranger, "DELETE", f"/api/studio/passkeys/{old['id']}").status_code == 404
+    assert send(visitor, "DELETE", f"/api/studio/passkeys/{old['id']}").status_code == 204
+    assert codes(send(visitor, "DELETE", f"/api/studio/passkeys/{new['id']}")) == {"last_passkey"}
+    assert codes(enter(visitor, first)) == {"wrong_passkey"}
+    assert enter(visitor, second).status_code == 200
+    [left] = visitor.get("/api/studio/passkeys").json()
+    assert left["used_at"]
+
+
+@pytest.mark.promise("B14")
+def test_an_administrator_lets_somebody_in_again(world: World, visitor: Client) -> None:
+    rita, link = world.person("Rita"), f"/accounts/{world.owner.id}/link"
+    signed_in = world.client(rita)
+    assert ask(world.client(world.owner), link).status_code == 403
+    accounts.make_administrator(world.owner)
+    client = world.client(world.owner)
+    assert ask(client, f"/accounts/{uuid4()}/link").status_code == 404
+    secret = {"secret": secret_of(ask(client, f"/accounts/{rita.id}/link"))}
+    assert ask(visitor, "/access", secret).json()["name"] == "Rita"
+    device = Device(settings.PUBLIC_URL)
+    answer = device.make(ask(visitor, "/access/question", secret).json())
+    assert signed_in.get("/api/studio/projects").status_code == 200
+    assert ask(visitor, "/access/passkey", {**secret, "answer": answer}).json()["person"]["name"] == "Rita"
+    assert visitor.get("/api/studio/projects").status_code == 200
+    assert signed_in.get("/api/studio/projects").status_code == 401
+    assert ask(Client(), "/access", secret).status_code == 404
+
+
+@pytest.mark.promise("B14")
+def test_an_administrator_switches_accounts_off_and_on(world: World) -> None:
+    rita, client = world.person("Rita"), world.client(world.owner)
+    signed_in, off = world.client(rita), {"is_active": False}
+    url = f"/api/studio/accounts/{rita.id}"
+    assert client.get("/api/studio/accounts").status_code == 403
+    assert send(client, "PUT", url, off).status_code == 403
+    accounts.make_administrator(world.owner)
+    assert send(client, "PUT", url, off).status_code == 204
+    assert signed_in.get("/api/studio/projects").status_code == 401
+    listed = {p["name"]: p["is_active"] for p in client.get("/api/studio/accounts").json()}
+    assert listed == {"Olga": True, "Rita": False}
+    assert send(client, "PUT", url, {"is_active": True}).status_code == 204
+    assert world.client(rita).get("/api/studio/projects").status_code == 200
+    own = f"/api/studio/accounts/{world.owner.id}"
+    assert codes(send(client, "PUT", own, off)) == {"own_account"}
+
+
+@pytest.mark.parametrize("path", ["/login/question", "/login", "/invitation", "/access/passkey"])
+def test_the_entrance_too_is_only_for_our_own_pages(world: World, path: str) -> None:
+    assert ask(Client(enforce_csrf_checks=True), path, {}).status_code == 403

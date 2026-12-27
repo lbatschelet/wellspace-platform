@@ -32,7 +32,8 @@ from wellspace.web.api import api
 
 PROJECT_PATH = "/api/studio/projects/{project}"
 # Requests a reviewer may make although they are not GET: leaving the project, checked separately.
-OPEN_PATHS = {"/api/studio/session", "/api/studio/login", "/api/studio/logout"}
+ENTRANCE = ("/session", "/login", "/logout", "/invitation", "/access")
+FOR_MEMBERS = "/api/studio/invitation/member"
 
 
 def operations() -> Iterator[tuple[str, str]]:
@@ -43,7 +44,12 @@ def operations() -> Iterator[tuple[str, str]]:
                 yield method.upper(), path
 
 
-PROTECTED = [(m, p) for m, p in operations() if p not in OPEN_PATHS and "/invitations/{secret}" not in p]
+def at_the_entrance(path: str) -> bool:
+    parts = path.removeprefix("/api/studio").split("/")
+    return f"/{parts[1]}" in ENTRANCE and path != FOR_MEMBERS
+
+
+PROTECTED = [(m, p) for m, p in operations() if not at_the_entrance(p)]
 IN_PROJECT = [(m, p) for m, p in PROTECTED if p.startswith(PROJECT_PATH)]
 
 
