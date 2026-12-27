@@ -45,7 +45,7 @@ it.each([
   [280, 25],
   [370, 100],
   [395, 100],
-])('takes a tap at %s where the finger was, as %s', (clientX, taken) => {
+])('[A16] takes a tap at %s where the finger was, as %s', (clientX, taken) => {
   const onChange = vi.fn()
   const input = onScreen(onChange)
   const capture = vi.spyOn(input, 'setPointerCapture')

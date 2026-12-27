@@ -1,13 +1,15 @@
 """Every deliberate break runs only the tests that belong to its promise."""
 
+import json
+import subprocess
 from pathlib import Path
 
 import breaks
 import pytest
 
 SERVER = breaks.Break("A7", "x", "server/src/a.py", "a", "b")
+WORKER = breaks.Break("A7", "x", "worker/src/a.py", "a", "b")
 WEB = breaks.Break("A7", "x", "web/apps/survey/src/a.ts", "a", "b")
-BROWSER = breaks.Break("A7", "x", "web/apps/survey/src/a.ts", "a", "b", in_a_browser=True)
 
 FILES = {
     "server/tests/test_a.py": '@pytest.mark.promise("A7")',
@@ -22,40 +24,80 @@ FILES = {
 }
 
 
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    for name, text in FILES.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    monkeypatch.setattr(breaks, "REPOSITORY", tmp_path)
+    return tmp_path
+
+
 @pytest.mark.parametrize(
     ("broken", "files"),
     [
         (SERVER, ["tests/deep/test_b.py", "tests/test_a.py"]),
         (WEB, ["apps/survey/src/deep/a.test.tsx"]),
-        (BROWSER, ["tests/journeys/d.spec.ts"]),
     ],
 )
-def test_only_files_that_name_the_promise_run(tmp_path: Path, broken: breaks.Break, files: list[str]) -> None:
-    for name, text in FILES.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text)
-    assert breaks.tests_of(broken, tmp_path) == files
-
-
-@pytest.mark.parametrize(
-    ("changed", "before", "expected"),
-    [
-        (set(), [SERVER, WEB, BROWSER], []),
-        ({"server/src/a.py"}, [SERVER, WEB, BROWSER], [SERVER]),
-        ({"server/tests/deep/test_b.py", "server/tests/test_c.py"}, [SERVER, WEB, BROWSER], [SERVER]),
-        ({"web/apps/survey/src/a.ts"}, [SERVER, WEB, BROWSER], [WEB, BROWSER]),
-        ({"web/tests/journeys/d.spec.ts"}, [SERVER, WEB, BROWSER], [BROWSER]),
-        ({"docs/running.md"}, [SERVER, BROWSER], [WEB]),
-    ],
-    ids=["nothing", "its code", "its tests", "code of two", "a journey", "a new break"],
-)
-def test_a_pull_request_makes_the_breaks_it_touches(
-    tmp_path: Path, changed: set[str], before: list[breaks.Break], expected: list[breaks.Break]
+def test_only_files_that_name_the_promise_run(
+    repository: Path, broken: breaks.Break, files: list[str]
 ) -> None:
-    for name, text in FILES.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text)
-    assert breaks.touched([SERVER, WEB, BROWSER], changed, before, tmp_path) == expected
+    assert breaks.tests_of(broken, repository) == files
+
+
+@pytest.mark.usefixtures("repository")
+@pytest.mark.parametrize(
+    ("changed", "importing", "expected"),
+    [
+        (set(), set(), []),
+        ({"server/src/other.py"}, set(), [SERVER]),
+        ({"server/tests/test_c.py"}, set(), [SERVER]),
+        ({"worker/uv.lock"}, set(), [WORKER]),
+        ({"web/packages/api/src/far.ts"}, {"apps/survey/src/deep/a.test.tsx"}, [WEB]),
+        ({"web/packages/api/src/far.ts"}, {"packages/design/src/b.test.ts"}, []),
+        ({"server/src/wellspace/wording/start.json"}, {"apps/survey/src/deep/a.test.tsx"}, [SERVER, WEB]),
+        ({"web/pnpm-lock.yaml"}, set(), [WEB]),
+        ({"web/tests/setup.ts"}, set(), [WEB]),
+        ({"docs/running.md", "contracts/breaks.yaml", "checks/faults.py"}, set(), []),
+        ({"contracts/place.schema.json"}, set(), [SERVER, WORKER, WEB]),
+        ({"checks/breaks.py"}, set(), [SERVER, WORKER, WEB]),
+        ({"something/new"}, set(), [SERVER, WORKER, WEB]),
+    ],
+)
+def test_a_pull_request_makes_the_breaks_it_can_reach(
+    monkeypatch: pytest.MonkeyPatch,
+    changed: set[str],
+    importing: set[str],
+    expected: list[breaks.Break],
+) -> None:
+    monkeypatch.setattr(breaks, "importing", lambda _: importing)
+    assert [b for b in (SERVER, WORKER, WEB) if breaks.reaches(changed, b, "main")] == expected
+
+
+def test_a_break_is_new_if_main_does_not_list_it_the_same_way(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Also if main describes its breaks with something that has gone since."""
+    listed = [{key: value for key, value in vars(each).items() if key != "promise"} for each in (SERVER, WEB)]
+    listed[1]["gone"] = True
+    said = {"merge-base": "start", "diff": "docs/running.md", "show": json.dumps({"A7": listed})}
+    monkeypatch.setattr(breaks, "git", lambda word, *_: said[word])
+    monkeypatch.setattr(breaks, "importing", lambda _: set())
+    assert breaks.reached_since("main", [SERVER, WORKER, WEB]) == [WORKER, WEB]
+
+
+def test_tests_that_read_files_themselves_always_count(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """vitest knows who imports what, but not which files a test opens."""
+    reading = "packages/design/src/b.test.ts"
+    (repository / "web" / reading).write_text("import { readFileSync } from 'node:fs'")
+    said = [{"file": str(repository / "web/apps/survey/src/deep/a.test.tsx")}]
+    monkeypatch.setattr(
+        breaks.subprocess,
+        "run",
+        lambda command, **_: subprocess.CompletedProcess(command, 0, json.dumps(said)),
+    )
+    assert breaks.importing.__wrapped__("main") == {"apps/survey/src/deep/a.test.tsx", reading}
 
 
 VITEST = " Test Files  1 failed (1)\n      Tests  {}\n"
@@ -68,9 +110,8 @@ VITEST = " Test Files  1 failed (1)\n      Tests  {}\n"
         ("server", 2, "no such option", False),
         ("web", 1, VITEST.format("1 failed | 3 passed (4)"), True),
         ("web", 1, VITEST.format("no tests"), False),
-        ("web", 1, "  1 failed\n    [phone] > participant.spec.ts\n", True),
-        ("web", 1, "Error: http://localhost:4200/health is already used", False),
-        ("web", 0, "  2 passed", False),
+        ("web", 1, "Error: no such option", False),
+        ("web", 0, VITEST.format("2 passed (2)"), False),
     ],
 )
 def test_only_a_failed_test_has_noticed_a_break(part: str, code: int, output: str, noticed: bool) -> None:
