@@ -1320,7 +1320,13 @@ L3:
   to: ''
 - what: What failed once stays failed
   file: server/src/wellspace/places/imports.py
-  change: ', state__in=[State.WORKING, State.READY]'
+  change: |2
+            state__in=[State.WORKING, State.READY],
+  to: ''
+- what: A place never gets a newer map
+  file: server/src/wellspace/places/imports.py
+  change: |2
+            created_at__gt=timezone.now() - PATIENCE,
   to: ''
 L4:
 - what: Waits for a whole day
