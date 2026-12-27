@@ -9,7 +9,6 @@ import {
   Field,
   Progress,
   RatedChoice,
-  type ScaleName,
   Slider,
   TextArea,
   TextInput,
@@ -32,7 +31,7 @@ interface QuestionProps {
   change: (part: Partial<Answers>) => void
 }
 
-function Mood({ text, answers, change, error, scale }: QuestionProps & { error: boolean; scale: ScaleName }) {
+function Mood({ text, answers, change, error }: QuestionProps & { error: boolean }) {
   return (
     <Field
       size="large"
@@ -52,7 +51,6 @@ function Mood({ text, answers, change, error, scale }: QuestionProps & { error: 
         }}
         low={text.low}
         high={text.high}
-        scale={scale}
       />
     </Field>
   )
@@ -138,13 +136,12 @@ function Note({ text, answers, change }: QuestionProps) {
 
 export interface QuestionsDialogProps {
   text: Texts
-  scale: ScaleName
   onClose: () => void
   onSave: (mood: number) => void
 }
 
 /** The four question types, one per screen. */
-export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialogProps) {
+export function QuestionsDialog({ text, onClose, onSave }: QuestionsDialogProps) {
   const [answers, setAnswers] = useState(EMPTY)
   const [step, setStep] = useState(0)
   const [error, setError] = useState(false)
@@ -155,7 +152,7 @@ export function QuestionsDialog({ text, scale, onClose, onSave }: QuestionsDialo
   }
   const props = { text, answers, change }
   const steps = [
-    <Mood key="mood" {...props} error={error} scale={scale} />,
+    <Mood key="mood" {...props} error={error} />,
     <Purpose key="purpose" {...props} />,
     <Influences key="influences" {...props} />,
     <Note key="note" {...props} />,

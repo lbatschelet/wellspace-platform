@@ -56,7 +56,6 @@ function Buttons() {
 function Sliders({ scale }: { scale: ScaleName }) {
   const [plain, setPlain] = useState<number | null>(72)
   const [fresh, setFresh] = useState<number | null>(null)
-  const [coloured, setColoured] = useState<number | null>(20)
   const [rated, setRated] = useState<number | null>(80)
   const [ticked, setTicked] = useState(true)
   return (
@@ -66,9 +65,6 @@ function Sliders({ scale }: { scale: ScaleName }) {
       </Field>
       <Field label="Answered">
         <Slider label="Answered" {...SHADE} value={plain} onChange={setPlain} />
-      </Field>
-      <Field label="In the colours of the map">
-        <Slider label="In the colours" {...SHADE} value={coloured} onChange={setColoured} scale={scale} />
       </Field>
       <Field label="Tick, then rate">
         <RatedChoice

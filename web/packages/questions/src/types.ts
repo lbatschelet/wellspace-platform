@@ -1,5 +1,4 @@
 import type { GivenAnswer, Question, Text } from '@wellspace/api'
-import type { ScaleName } from '@wellspace/design'
 import type { ComponentType } from 'react'
 
 /** Words the question types need from the app, in the participant's language. */
@@ -34,8 +33,6 @@ export interface ViewProps<Q extends Question, Draft> {
   words: QuestionWords
   /** On a shared device: no photos and no recordings, only words. */
   textOnly?: boolean | undefined
-  /** Set for the question whose answer colours the markers. */
-  scale?: ScaleName | undefined
 }
 
 /** Picks the reader's language. */

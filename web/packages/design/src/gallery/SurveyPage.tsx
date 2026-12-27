@@ -185,7 +185,6 @@ export function SurveyPage({ scale }: { scale: ScaleName }) {
 
       {step === 'answer' && (
         <QuestionsDialog
-          scale={scale}
           text={text}
           onClose={() => {
             setStep('look')

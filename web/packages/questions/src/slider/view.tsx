@@ -5,7 +5,7 @@ import type { QuestionType, ViewProps } from '../types'
 
 type Draft = number | null
 
-function View({ question, value, onChange, say, words, scale }: ViewProps<QuestionOf<'slider'>, Draft>) {
+function View({ question, value, onChange, say, words }: ViewProps<QuestionOf<'slider'>, Draft>) {
   const { min, max, step, low, high, label } = question
   return (
     <Slider
@@ -13,7 +13,7 @@ function View({ question, value, onChange, say, words, scale }: ViewProps<Questi
       low={say(low)}
       high={say(high)}
       hint={words.sliderHint}
-      {...{ min, max, step, value, onChange, scale }}
+      {...{ min, max, step, value, onChange }}
     />
   )
 }

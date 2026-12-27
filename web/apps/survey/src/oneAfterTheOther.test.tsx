@@ -93,3 +93,8 @@ it('[U3] wants to know what "something else" is, also where the answer is volunt
   expect(screen.getByText(words.otherText)).toBeInTheDocument()
   expect(sent(app)).toEqual([])
 })
+
+it('shows no colours of the map while one answers, because they would suggest an answer', async () => {
+  await answering({ survey: { marker_question: 'mood', palette: 'warmCool' } })
+  expect(screen.getByRole('slider').closest('.ws-slider')?.getAttribute('style')).toBe('--at: 0.5;')
+})
