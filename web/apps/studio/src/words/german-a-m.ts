@@ -25,6 +25,7 @@ export const A_TO_M = {
   All: 'Alle',
   'All its surveys go offline now. After 30 days its answers are erased for good.':
     'Alle Umfragen gehen jetzt offline. Nach 30 Tagen werden die Antworten endgültig gelöscht.',
+  'All stations': 'Alle Stationen',
   Answered: 'Beantwortet',
   Answers: 'Antworten',
   'Answers of other people': 'Antworten anderer Personen',
@@ -121,6 +122,7 @@ export const A_TO_M = {
   'GLB files normally have Y pointing up.': 'In GLB-Dateien zeigt normalerweise Y nach oben.',
   'Give the first one a title to begin.': 'Gib der ersten einen Titel, um anzufangen.',
   'Go to an address or a place': 'Adresse oder Ort suchen',
+  From: 'Von',
   Height: 'Höhe',
   'Hint, optional': 'Hinweis, freiwillig',
   'How do you feel here?': 'Wie fühlst du dich hier?',

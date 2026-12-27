@@ -4,8 +4,9 @@ import { screen, waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
 import { around, inFront, nth } from '../../../tests/in-front'
+import { later } from '../../../tests/later'
 import type { Reply } from '../../../tests/server'
-import { AS_REVIEWER, NOON, openStudio, PROJECT, refusal, SURVEY } from '../../../tests/studio-world'
+import { answers, AS_REVIEWER, NOON, openStudio, PROJECT, refusal, SURVEY } from '../../../tests/studio-world'
 import { newSurvey, withQuestion } from './editor/document'
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -36,7 +37,7 @@ it('shows what people have answered, and where they have not', async () => {
       ],
     },
   ]
-  openStudio(PAGE, { ...survey, 'GET /submissions': () => ({ items, total: 2 }) })
+  openStudio(PAGE, { ...survey, 'GET /submissions': () => answers(items) })
   const first = await row('Bäume')
   expect(screen.getByRole('link', { name: 'Hitze' })).toHaveAttribute(
     'href',
@@ -55,7 +56,7 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
   const done = () => null
   const { user, changes } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': () => ({ items: many(3), total: 3 }),
+    'GET /submissions': () => answers(many(3)),
     ...{ 'POST /approval': done, 'POST /set-aside': done, 'POST /take-back': done },
   })
   const box = async (index: number) => nth(await screen.findAllByRole('checkbox'), index)
@@ -100,7 +101,7 @@ it('[V8] approves, rejects, sets aside and puts back only what is chosen', async
 it('[V3] says why something could not be approved, and keeps the choice', async () => {
   const { user } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': () => ({ items: many(1), total: 1 }),
+    'GET /submissions': () => answers(many(1)),
     'POST /approval': refusal('Not now.'),
   })
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
@@ -113,14 +114,16 @@ it('[V8] what is chosen in one list is not carried over to another', async () =>
   const { user } = openStudio(PAGE, {
     ...survey,
     'GET /submissions': ({ query }) =>
-      query.shelf === 'rejected' || query.search ? { items: [], total: 0 } : { items: many(50), total: 60 },
+      query.shelf === 'rejected' || query.search
+        ? answers([], 0, { rejected: 0 })
+        : answers(many(50), 60, { rejected: 0 }),
   })
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
   expect(screen.getByText('1 chosen')).toBeVisible()
   await user.click(button('Older'))
   expect(await screen.findByText('0 chosen')).toBeVisible()
   await user.click(nth(await screen.findAllByRole('checkbox'), 1))
-  await user.click(screen.getByRole('radio', { name: 'Rejected' }))
+  await user.click(screen.getByRole('radio', { name: 'Rejected (0)' }))
   expect(await screen.findByText('No answers here')).toBeVisible()
   expect(screen.getByText('0 chosen')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Download “Rejected”' })).toHaveAttribute(
@@ -129,20 +132,34 @@ it('[V8] what is chosen in one list is not carried over to another', async () =>
   )
 })
 
+it('[V8] nothing can be chosen in a list that is about to be replaced', async () => {
+  const next = later()
+  const { user } = openStudio(PAGE, {
+    ...survey,
+    'GET /submissions': ({ query }) => (query.shelf === 'rejected' ? next.promise : answers(many(1))),
+  })
+  const list = (await screen.findByRole('table')).closest('.answer-list')
+  expect(list).not.toHaveAttribute('inert')
+  await user.click(screen.getByRole('radio', { name: 'Rejected (1)' }))
+  expect(screen.getByRole('radio', { name: 'Rejected (1)' })).toBeChecked()
+  expect(list).toHaveAttribute('inert')
+  next.resolve(answers(many(1, { approval: 'rejected' })))
+  await waitFor(() => {
+    expect(list).not.toHaveAttribute('inert')
+  })
+})
+
 it('[V8] goes one page back when the last one is sorted out', async () => {
   let waiting = 51
   const { user, asked } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': ({ query }) => ({
-      items: many(Math.min(50, waiting - Number(query.offset))),
-      total: waiting,
-    }),
+    'GET /submissions': ({ query }) => answers(many(Math.min(50, waiting - Number(query.offset))), waiting),
     'POST /approval': () => {
       waiting = 50
       return null
     },
   })
-  await user.click(await screen.findByRole('radio', { name: 'Waiting' }))
+  await user.click(await screen.findByRole('radio', { name: 'Waiting (51)' }))
   await user.click(await screen.findByRole('button', { name: 'Older' }))
   await screen.findByText('51–51 of 51')
   await user.click(nth(screen.getAllByRole('checkbox'), 0))
@@ -156,8 +173,7 @@ it('[V8] goes one page back when the last one is sorted out', async () => {
 it('[V8] searches once somebody has stopped typing', async () => {
   const { user, asked, view } = openStudio(PAGE, {
     ...survey,
-    'GET /submissions': ({ query }) =>
-      query.search ? { items: [], total: 0 } : { items: many(1), total: 1 },
+    'GET /submissions': ({ query }) => (query.search ? answers([]) : answers(many(1))),
   })
   await user.type(await screen.findByLabelText('Search in the answers'), ' Baum ')
   expect(await screen.findByText('Nothing found')).toBeVisible()
@@ -171,7 +187,7 @@ it('[V2] reviewers read the answers, and change and download nothing', async () 
   openStudio(PAGE, {
     ...survey,
     ...AS_REVIEWER,
-    'GET /submissions': () => ({ items: many(1), total: 1 }),
+    'GET /submissions': () => answers(many(1)),
   })
   expect(await screen.findByText('Bäume')).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
@@ -187,11 +203,8 @@ const REMOVED = { removed_at: NOON, removed_by: 'Ada', reason: 'Gesicht' }
 
 function photoAnswer(file: Partial<StoredFile>) {
   const value = { photo: 'f1', words: 'Ein Baum', lost: false }
-  const answers: Submission['answers'] = [
-    ...SUBMISSION.answers,
-    { question: 'view', state: 'answered', value },
-  ]
-  return { items: [{ ...SUBMISSION, answers, files: [{ ...PHOTO, ...file }] }], total: 1 }
+  const given: Submission['answers'] = [...SUBMISSION.answers, { question: 'view', state: 'answered', value }]
+  return answers([{ ...SUBMISSION, answers: given, files: [{ ...PHOTO, ...file }] }])
 }
 
 const withPhoto = (file: Partial<StoredFile>): Record<string, Reply> => ({

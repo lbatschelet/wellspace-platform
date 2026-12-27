@@ -14,7 +14,7 @@ export const N_TO_Z = {
   'New version': 'Neue Version',
   Newer: 'Neuere',
   Night: 'Nacht',
-  'No answer contains all these words.': 'Keine Antwort enthält alle diese Wörter.',
+  'No answer fits the search and the filters.': 'Keine Antwort passt zur Suche und zu den Filtern.',
   'No answers here': 'Hier gibt es keine Antworten',
   'No passkey was confirmed. Please try again.':
     'Es wurde kein Passkey bestätigt. Bitte versuche es noch einmal.',
@@ -133,6 +133,7 @@ export const N_TO_Z = {
   'Something went wrong.': 'Etwas ist schiefgegangen.',
   'Spot {n}, {field}': 'Stelle {n}, {field}',
   State: 'Zustand',
+  Station: 'Station',
   Stations: 'Stationen',
   'Stay here': 'Hier bleiben',
   'Stop recording': 'Aufnahme beenden',
@@ -194,11 +195,13 @@ export const N_TO_Z = {
   'This page does not exist': 'Diese Seite gibt es nicht',
   'This picture cannot be read. Please try another one.':
     'Dieses Bild kann nicht gelesen werden. Versuche es mit einem anderen.',
+  'The download ignores the search and the filters.': 'Suche und Filter gelten nicht für das Herunterladen.',
   Time: 'Zeit',
   Title: 'Titel',
   'To your projects': 'Zu deinen Projekten',
   Uncomfortable: 'Unangenehm',
   'Upload the model': 'Modell hochladen',
+  Until: 'Bis',
   Use: 'Übernehmen',
   'Use a second one if some stations should ask other questions.':
     'Nimm einen zweiten, wenn einzelne Stationen andere Fragen stellen sollen.',
@@ -210,6 +213,7 @@ export const N_TO_Z = {
   'Voice memo': 'Sprachmemo',
   Waiting: 'Wartet',
   'Warm to cool': 'Warm bis kühl',
+  'Without a station': 'Ohne Station',
   'Welcome to Wellspace': 'Willkommen bei Wellspace',
   'Welcome, {name}': 'Willkommen, {name}',
   What: 'Was',

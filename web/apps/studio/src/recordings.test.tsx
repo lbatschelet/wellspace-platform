@@ -5,7 +5,7 @@ import { beforeEach, expect, it } from 'vitest'
 
 import { inFront } from '../../../tests/in-front'
 import type { Reply } from '../../../tests/server'
-import { AS_REVIEWER, NOON, openStudio, refusal, SURVEY } from '../../../tests/studio-world'
+import { answers, AS_REVIEWER, NOON, openStudio, refusal, SURVEY } from '../../../tests/studio-world'
 import { newSurvey, withQuestion } from './editor/document'
 
 const FILE: StoredFile = {
@@ -30,7 +30,7 @@ function answer(file: Partial<StoredFile> = {}) {
     answers: [{ question: 'say', state: 'answered', value: { voice: 'f1', words: 'Warm', lost: false } }],
     files: [{ ...FILE, ...file }],
   }
-  return { items: [submission], total: 1 }
+  return answers([submission])
 }
 
 const open = (replies: Record<string, Reply> = {}) =>

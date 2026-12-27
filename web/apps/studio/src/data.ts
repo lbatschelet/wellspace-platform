@@ -82,13 +82,13 @@ export const read = {
           api.GET('/api/studio/projects/{project}/surveys/{survey}/problems', inSurvey(project, survey)),
         ),
     }),
-  submissions: (project: string, survey: string, shelf: Shelf, search: string, offset: number) =>
+  submissions: (project: string, survey: string, wanted: Wanted, offset: number) =>
     queryOptions({
-      queryKey: ['project', project, 'survey', survey, 'submissions', shelf, search, offset],
+      queryKey: ['project', project, 'survey', survey, 'submissions', wanted, offset],
       queryFn: () =>
         unwrap(
           api.GET('/api/studio/projects/{project}/surveys/{survey}/submissions', {
-            params: { path: { project, survey }, query: { shelf, search, offset, limit: PAGE } },
+            params: { path: { project, survey }, query: { ...wanted, offset, limit: PAGE } },
           }),
         ),
     }),
@@ -96,3 +96,15 @@ export const read = {
 
 export const PAGE = 50
 export type Shelf = 'all' | 'waiting' | 'approved' | 'rejected' | 'set_aside'
+
+/** Which answers a list shows. */
+export interface Wanted {
+  shelf: Shelf
+  search: string
+  /** Empty for those that began at no station, null for all. */
+  station: string | null
+  /** As in 2027-07-01, in Switzerland. The last day counts as a whole. */
+  first_day: string | null
+  last_day: string | null
+  oldest_first: boolean
+}

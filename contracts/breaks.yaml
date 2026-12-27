@@ -2129,10 +2129,12 @@ V7:
 V8:
 - what: Carries the choice over
   file: web/apps/studio/src/answers/AnswersPage.tsx
-  change: |2
-        setChosen(new Set())
-  to: |2
-        setChosen(new Set(chosen))
+  change: '      setChosen(new Set())'
+  to: '      setChosen(new Set(chosen))'
+- what: Lets somebody choose in the list from before
+  file: web/apps/studio/src/answers/AnswersPage.tsx
+  change: 'old: shown !== asked'
+  to: 'old: false'
 - what: Stays on an empty page
   file: web/apps/studio/src/answers/AnswersPage.tsx
   change: 'emptied ? Math.max(0, offset - PAGE) : offset'

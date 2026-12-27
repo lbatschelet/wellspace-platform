@@ -245,3 +245,20 @@ button.line-main {
 .plan-draft {
   stroke: var(--accent);
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.filters > :first-child {
+  flex: 1 1 280px;
+}
+.filters .ws-input {
+  min-height: var(--touch-small);
+  padding-block: 0;
+}
+.answer-list[inert] {
+  opacity: 0.6;
+}

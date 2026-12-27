@@ -1,5 +1,5 @@
 import type { Submission, SurveyDocument } from '@wellspace/api'
-import { Badge, Table } from '@wellspace/design'
+import { Badge, SortHead, Table } from '@wellspace/design'
 
 import { formatTime } from '../ui/parts'
 import { t } from '../words'
@@ -16,9 +16,12 @@ interface AnswerTableProps {
   survey: SurveyDocument
   chosen: ReadonlySet<string>
   onChoose: (chosen: ReadonlySet<string>) => void
+  oldestFirst: boolean
+  onSort: () => void
 }
 
-export function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProps) {
+export function AnswerTable(props: AnswerTableProps) {
+  const { items, survey, chosen, onChoose, oldestFirst, onSort } = props
   const all = items.every((item) => chosen.has(item.id))
   return (
     <Table label={t('Answers')}>
@@ -34,7 +37,9 @@ export function AnswerTable({ items, survey, chosen, onChoose }: AnswerTableProp
               }}
             />
           </th>
-          <th>{t('Time')}</th>
+          <SortHead sorted={oldestFirst ? 'ascending' : 'descending'} onSort={onSort}>
+            {t('Time')}
+          </SortHead>
           <th>{t('Answers')}</th>
           <th>{t('State')}</th>
         </tr>
