@@ -38,3 +38,8 @@ def test_statements_and_what_is_ranked_come_in_a_random_order() -> None:
 def test_three_places_are_given_away() -> None:
     questions = demo_survey.document(uuid4()).model_dump()["questions"]
     assert [question["places"] for question in questions if question["key"] == "help"] == [3]
+
+
+def test_up_to_three_spots_are_pointed_at() -> None:
+    questions = demo_survey.document(uuid4()).model_dump()["questions"]
+    assert [question["most"] for question in questions if question["type"] == "spots"] == [3]

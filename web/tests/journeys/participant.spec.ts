@@ -151,7 +151,7 @@ test('[A2] the questions stay the same after a reload and in another language', 
   await page.getByRole('button', { name: 'Yes, continue' }).click()
   // No consent is asked for again: it is still the same visit.
   await expect(page.getByRole('group', { name: 'How comfortable do you feel here?' })).toBeVisible()
-  expect(first).toHaveLength(11)
+  expect(first).toHaveLength(12)
   expect(await questions(page, 'Next')).toEqual(first)
 })
 

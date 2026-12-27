@@ -59,6 +59,15 @@ def _help() -> dict[str, object]:
     }
 
 
+def _hottest() -> dict[str, object]:
+    return {
+        "key": "hottest",
+        "type": "spots",
+        "label": _both("Wo ist es am heissesten?", "Where is it hottest?"),
+        "most": 3,
+    }
+
+
 def _questions() -> list[dict[str, object]]:
     return [
         {
@@ -113,6 +122,7 @@ def _questions() -> list[dict[str, object]]:
         },
         _sounds(),
         _help(),
+        _hottest(),
         {
             "key": "view",
             "type": "photo",
@@ -168,6 +178,7 @@ def document(place: UUID) -> SurveyDocument:
                         {"kind": "fixed", "question": "activity"},
                         {"kind": "fixed", "question": "sounds"},
                         {"kind": "fixed", "question": "help"},
+                        {"kind": "fixed", "question": "hottest"},
                         {"kind": "fixed", "question": "view"},
                         {"kind": "fixed", "question": "say"},
                         {"kind": "pool", "questions": ["wish", "return"], "draw": 1},
