@@ -8,7 +8,7 @@ export function describe(question: Question, value: unknown, say: Say, names: An
   return typeOf(question).describe(question, value, say, names)
 }
 
-/** The spots that a stored answer points at, in the order in which `describe` numbers them. */
+/** The spots that a stored answer points at, in the order in which `describe` numbers them. None if it was skipped. */
 export function spotsOf(question: Question, value: unknown): readonly Position[] {
   return typeOf(question).spots?.(value) ?? []
 }
