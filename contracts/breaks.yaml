@@ -1,6 +1,6 @@
 # Deliberate breaks: ways to break each promise in promises.yaml.
 # checks/breaks.py makes each change in a copy of the code and expects a test that names the promise to fail.
-# `change` stands in `file` exactly once and becomes `to`. `in_a_browser`: only a journey can notice.
+# `change` stands in `file` exactly once and becomes `to`.
 A1:
 - what: Versions can be changed in the database
   file: server/src/wellspace/surveys/migrations/0001_initial.py
@@ -28,7 +28,6 @@ A2:
   file: web/apps/survey/src/main.tsx
   change: 'session: kiosk ? forgetful() : lasting(prefix, window.sessionStorage)'
   to: 'session: forgetful()'
-  in_a_browser: true
 A3:
 - what: The fallback is gone
   file: web/packages/api/src/text.ts
@@ -205,7 +204,6 @@ A15:
   file: web/apps/survey/src/main.tsx
   change: 'device: kiosk ? forgetful() : lasting(prefix, window.localStorage)'
   to: 'device: forgetful()'
-  in_a_browser: true
 - what: No second attempt
   file: web/apps/survey/src/outbox.ts
   change: |2
@@ -231,18 +229,15 @@ A16:
   file: web/packages/design/src/Slider.tsx
   change: else onChange(tapped(event, min, max))
   to: else touch(event.currentTarget)
-  in_a_browser: true
 A17:
 - what: The shared tablet writes answers down
   file: web/apps/survey/src/main.tsx
   change: 'device: kiosk ? forgetful() : '
   to: 'device: '
-  in_a_browser: true
 - what: The shared tablet never starts over
   file: web/apps/survey/src/main.tsx
   change: 'onReady={kiosk ? startKiosk() : undefined}'
   to: onReady={undefined}
-  in_a_browser: true
 A18:
 - what: Asks about the person first
   file: server/src/wellspace/answers/services.py
