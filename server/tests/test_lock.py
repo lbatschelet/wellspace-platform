@@ -37,10 +37,12 @@ LOCKED: list[Any] = [
     ProjectText,
     File,
 ]
-# People belong to several projects, an invitation is found by its secret alone, and the standard texts are
-# for everybody.
+# People belong to several projects, invitations and links are found by their secret alone, and the standard
+# texts are for everybody.
 OPEN = {
     "accounts_user",
+    "accounts_passkey",
+    "accounts_accesslink",
     "common_attempts",
     "django_content_type",
     "auth_permission",
