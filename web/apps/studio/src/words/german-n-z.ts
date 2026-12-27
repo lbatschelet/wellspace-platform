@@ -160,6 +160,8 @@ export const N_TO_Z = {
     'Die erste ist am wenigsten mit der Farbe deines Projekts zu verwechseln.',
   'The microphone is blocked. Allow it in the browser, or write instead.':
     'Das Mikrofon ist gesperrt. Erlaube es im Browser, oder schreibe stattdessen.',
+  'The model is larger than {most} MB. Export it with fewer details.':
+    'Das Modell ist grösser als {most} MB. Exportiere es mit weniger Details.',
   'The owners have not created one yet.': 'Die Projektleitung hat noch keine angelegt.',
   'The photo could not be read.': 'Das Foto liess sich nicht lesen.',
   'The photo is being prepared.': 'Das Foto wird vorbereitet.',
