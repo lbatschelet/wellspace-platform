@@ -2,7 +2,9 @@ import json
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from unittest.mock import Mock
 
+import later_tables
 import pull_request
 import pytest
 
@@ -210,6 +212,8 @@ def test_the_version_before_has_to_work_with_new_migrations(
     def run(_part: str, words: list[str], folder: Path) -> bool:
         ran.append(((folder / NAMES["code"]).read_text(), "--create-db" in words))
         assert "--reuse-db" in words
+        # Old tests may empty the database, although it has tables that they do not know.
+        assert ("later_tables" in words) == (folder != pull_request.ROOT)
         return migrates if folder == pull_request.ROOT else works
 
     monkeypatch.setattr(pull_request, "all_pass", run)
@@ -219,6 +223,12 @@ def test_the_version_before_has_to_work_with_new_migrations(
     problems = pull_request.Change("main").can_go_back()
     assert ran == [("x = 2\n", True), ("x = 1\n", False)][: 1 + migrates]
     assert [text.startswith(problem or "never") for text in problems] == [True] * bool(problem)
+
+
+def test_old_tests_can_empty_tables_that_later_ones_point_to() -> None:
+    database = Mock()
+    later_tables.flush.sql_flush("plain", database, reset_sequences=False, allow_cascade=False)
+    assert database.ops.sql_flush.call_args.kwargs == {"reset_sequences": False, "allow_cascade": True}
 
 
 def test_each_commit_is_looked_at_alone(repository: Write) -> None:
