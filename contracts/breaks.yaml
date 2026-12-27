@@ -788,8 +788,8 @@ E7:
 E8:
 - what: Trees that were felled are drawn
   file: worker/src/wellspace_worker/area/crowns.py
-  change: 'found += [[*foot, *size]] if size else []'
-  to: 'found += [[*foot, *(size or (5.0, 10.0))]]'
+  change: 'found += [[*foot, *measures]] if measures else []'
+  to: 'found += [[*foot, *(measures or (5.0, 10.0))]]'
 - what: Every leaf belongs to a listed tree, however far away
   file: worker/src/wellspace_worker/area/crowns.py
   change: 'REACH = 0.5'
@@ -802,6 +802,18 @@ E8:
   file: worker/src/wellspace_worker/area/crowns.py
   change: 'np.quantile(heights, TOP)'
   to: '10.0'
+- what: Branches of a wide crown are added as trees
+  file: worker/src/wellspace_worker/area/lone.py
+  change: 'VALLEY = 0.6'
+  to: 'VALLEY = 1.0'
+- what: Added trees may touch houses and listed trees
+  file: worker/src/wellspace_worker/area/lone.py
+  change: '    free[top[*cells[beside].T]] = False'
+  to: '    del beside'
+- what: Small trees that stand alone are missing
+  file: worker/src/wellspace_worker/area/lone.py
+  change: 'for number in np.flatnonzero(clear):'
+  to: 'for number in ():'
 - what: An older scan is taken
   file: worker/src/wellspace_worker/area/scans.py
   change: 'newest[tile] = max(newest.get(tile, file), file)'

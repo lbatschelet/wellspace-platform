@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import numpy as np
 
-from wellspace_worker.area import crowns, photo, scans, sheets, skyline, terrain, tiles3d
+from wellspace_worker.area import crowns, lone, photo, scans, sheets, skyline, terrain, tiles3d
 from wellspace_worker.area.fetch import Fetcher
 from wellspace_worker.area.sheets import Layer, Sheet
 from wellspace_worker.area.tree import trees
@@ -139,7 +139,10 @@ def _read_scan(fetcher: Fetcher, layer: Layer, collected: Collected) -> None:
     scan = scans.read_scan(fetcher, layer.address, layer.options["metres_per_point"], around)
     if scan is None:
         return
-    collected.trees = crowns.measured(collected.trees, scan)
+    if leaves := crowns.leaves(scan):
+        listed, taken = crowns.measured(collected.trees, leaves)
+        trees = np.concatenate([listed, lone.lone_trees(leaves, taken)])
+        collected.trees = trees[collected.window.holds(trees)]
     collected.shade_map = skyline.shade_map(scan, around)
     collected.contributions.append(Contribution(layer, scan.date))
 
