@@ -79,9 +79,6 @@ USE_TZ = True
 DATA = env.folder("WELLSPACE_DATA", REPOSITORY / "data")
 CONTRACTS = env.folder("WELLSPACE_CONTRACTS", REPOSITORY / "contracts")
 WEB = env.folder("WELLSPACE_WEB", REPOSITORY / "web" / "apps")
-EXAMPLES = env.folder("WELLSPACE_EXAMPLES", REPOSITORY / "examples")
-# The account that publishes the examples. Empty on every platform with real studies.
-EXAMPLES_BY = env.optional("WELLSPACE_EXAMPLES_BY")
 STATIC_URL = "/static/"
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024

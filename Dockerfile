@@ -45,8 +45,7 @@ FROM base AS server
 COPY --from=server-packages /app/server /app/server
 COPY --from=web /build/web/apps/survey/dist /app/web/apps/survey/dist
 COPY --from=web /build/web/apps/studio/dist /app/web/apps/studio/dist
-ENV PATH=/app/server/.venv/bin:$PATH WELLSPACE_WEB=/app/web/apps WELLSPACE_EXAMPLES=/app/examples
-COPY examples/ /app/examples/
+ENV PATH=/app/server/.venv/bin:$PATH WELLSPACE_WEB=/app/web/apps
 WORKDIR /app/server
 USER wellspace
 EXPOSE 8000
