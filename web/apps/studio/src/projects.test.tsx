@@ -149,7 +149,7 @@ it('tells why and how often something was done', async () => {
       total: 3,
       items: [
         { ...change, action: 'answers.set_aside', details: { answers: ['a1', 'a2'], reason: 'Test' } },
-        { ...change, action: 'survey.published', details: { version: 4 } },
+        { ...change, action: 'survey.published', details: { version: 4, reason: 7 } },
         { ...change, action: 'survey.closed', details: {} },
       ],
     }),
@@ -157,7 +157,9 @@ it('tells why and how often something was done', async () => {
   expect(await screen.findByText('2 answers · Test')).toBeVisible()
   expect(screen.getByText('Version 4')).toBeVisible()
   const closed = around(screen.getByRole('cell', { name: 'Survey closed' }), 'tr')
-  expect(closed.getByRole('cell', { name: 'hitze' })).toHaveTextContent(/^hitze$/)
+  const cell = closed.getByRole('cell', { name: 'hitze' })
+  expect(cell).toHaveTextContent(/^hitze$/)
+  expect(cell.children).toHaveLength(0)
 })
 
 it('creates a survey with an address of its own', async () => {

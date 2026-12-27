@@ -50,6 +50,7 @@ it('[V3] says why somebody cannot be removed', async () => {
   await user.click((await rowOf('Ada')).getByRole('button', { name: 'Leave' }))
   await user.click(inFront('Leave'))
   expect(await screen.findByText('A project needs an owner.')).toBeVisible()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 it('[V4] a project one has left is gone from the list', async () => {
