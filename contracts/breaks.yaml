@@ -1780,6 +1780,15 @@ N10:
   file: server/src/wellspace/answers/review.py
   change: .select_related("visit")
   to: ''
+N13:
+- what: The last day ends when it begins
+  file: server/src/wellspace/answers/review.py
+  change: wanted.last_day, time.max
+  to: wanted.last_day, time.min
+- what: What is set aside also counts as approved
+  file: server/src/wellspace/answers/review.py
+  change: ' & ~aside'
+  to: ''
 N11:
 - what: Everything goes
   file: server/src/wellspace/surveys/published.py

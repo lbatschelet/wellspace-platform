@@ -480,7 +480,7 @@ answers:
     N10: {text: "Lists take the same number of questions to the database, however long they are"}
     N11: {text: Erasing removes all answers of one project and none of any other}
     N12: {text: "A submission that a backup brought back is taken back again, and no other is touched"}
-    N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it", open: built next}
+    N13: {text: "A list keeps to the station and the days that were asked for, and says for every shelf how many of these are on it"}
 export:
   offers:
     File: {text: A file for the browser}

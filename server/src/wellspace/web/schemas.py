@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, JsonValue, StringConstraints, WithJsonSchema
 
-from wellspace.answers.contract import Approval, Shelf
+from wellspace.answers.contract import Approval, Shelf, Wanted
 from wellspace.common.errors import Problem
 from wellspace.common.geometry import Position
 from wellspace.common.schema import Key, Strict
@@ -269,7 +269,10 @@ class SurveyOut(Strict):
             open=survey.open,
             revision=survey.revision,
             document=survey.document,
-            published=[PublishedOut(number=p.number, at=p.at, changed=p.changed) for p in survey.published],
+            published=[
+                PublishedOut(number=p.number, at=p.at, changed=p.changed, place=place_url(p.place))
+                for p in survey.published
+            ],
         )
 
 
@@ -278,6 +281,8 @@ class PublishedOut(Strict):
     at: datetime
     # Whether the draft differs from this version.
     changed: bool
+    # The address of the place it shows.
+    place: str
 
 
 class AnswerOut(Strict):
@@ -335,8 +340,20 @@ class SubmissionOut(Strict):
         )
 
 
+class ShelvesOut(Strict):
+    """How many of what was asked for are on each shelf."""
+
+    all: int
+    waiting: int
+    approved: int
+    rejected: int
+    set_aside: int
+
+
 class SubmissionsOut(Strict):
+    # On the shelf that was asked for.
     total: int
+    shelves: ShelvesOut
     items: list[SubmissionOut]
 
 
@@ -364,9 +381,19 @@ class Page(Strict):
         return slice(self.offset, self.offset + self.limit)
 
 
+Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 1, 1))]
+
+
 class SubmissionsPage(Page):
     shelf: Shelf = "all"
     search: Annotated[str, Field(max_length=200)] = ""
+    station: Annotated[str, Field(max_length=64)] | None = None
+    first_day: Day | None = None
+    last_day: Day | None = None
+    oldest_first: bool = False
+
+    def wanted(self) -> Wanted:
+        return Wanted(**self.model_dump(exclude={"limit", "offset"}))
 
 
 def problems_out(problems: list[Problem]) -> ProblemsOut:
