@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { ComponentPropsWithRef, InputHTMLAttributes, SelectHTMLAttributes } from 'react'
 
 import { Icon } from './Icon'
 
@@ -19,7 +19,7 @@ export function SearchInput(props: InputHTMLAttributes<HTMLInputElement> & Label
   )
 }
 
-export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement> & Labelled) {
+export function TextArea(props: ComponentPropsWithRef<'textarea'> & Labelled) {
   return <textarea rows={3} {...props} className="ws-input" />
 }
 

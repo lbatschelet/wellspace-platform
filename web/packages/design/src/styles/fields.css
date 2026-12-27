@@ -336,3 +336,7 @@ textarea.ws-input {
 .ws-elapsed {
   font-variant-numeric: tabular-nums;
 }
+.ws-prose {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

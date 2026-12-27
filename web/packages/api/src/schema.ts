@@ -492,6 +492,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/studio/projects/{project}/pictures': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Add Picture */
+    post: operations['wellspace_web_studio_api_add_picture']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/studio/projects/{project}/pictures/{picture}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Picture */
+    get: operations['wellspace_web_studio_api_get_picture']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/studio/projects/{project}/places': {
     parameters: {
       query?: never
@@ -1310,6 +1344,33 @@ export interface components {
       link: string
     }
     JsonValue: unknown
+    /**
+     * Logo
+     * @description Of whoever is behind the survey, such as a university or a city.
+     */
+    Logo: {
+      /**
+       * Name
+       * @default {}
+       */
+      name: {
+        [key: string]: string
+      }
+      /**
+       * Picture
+       * Format: uuid
+       */
+      picture: string
+    }
+    /** LogoOut */
+    LogoOut: {
+      /** Name */
+      name: {
+        [key: string]: string
+      }
+      /** Url */
+      url: string
+    }
     /** MemberOut */
     MemberOut: {
       /** Email */
@@ -1538,6 +1599,21 @@ export interface components {
        * @enum {string}
        */
       type: 'photo'
+    }
+    /** PictureOut */
+    PictureOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'arrived' | 'ready' | 'unreadable'
+      /** Url */
+      url: string
     }
     /** PlaceChangeIn */
     PlaceChangeIn: {
@@ -2207,6 +2283,11 @@ export interface components {
        *     ]
        */
       languages: string[]
+      /**
+       * Logos
+       * @default []
+       */
+      logos: components['schemas']['Logo'][]
       /** Marker Question */
       marker_question?: string | null
       /**
@@ -2274,6 +2355,8 @@ export interface components {
       }
       /** Languages */
       languages: string[]
+      /** Logos */
+      logos: components['schemas']['LogoOut'][]
       /** Marker Question */
       marker_question: string | null
       /** Others Need Approval */
@@ -3502,6 +3585,61 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  wellspace_web_studio_api_add_picture: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * File
+           * Format: binary
+           */
+          file: string
+        }
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PictureOut']
+        }
+      }
+    }
+  }
+  wellspace_web_studio_api_get_picture: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        picture: string
+        project: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PictureOut']
+        }
       }
     }
   }

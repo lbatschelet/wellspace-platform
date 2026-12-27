@@ -1,9 +1,10 @@
-"""Where files of participants lie.
+"""Where files of participants and pictures of projects lie.
 
 exchange/incoming/<id>.<kind>     as they came, never in a backup
-exchange/cleaned/<id>.jpg         what the helper made of it, or .m4a for a recording
+exchange/cleaned/<id>.jpg         what the helper made of it, or .m4a for a recording,
+                                  or .webp for a picture of a project
 exchange/cleaned/<id>.unreadable  instead, if there was no way to
-files/<id>.jpg                    what is kept, or .m4a
+files/<id>.jpg                    what is kept, or .m4a, or .webp
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
 
     from django.core.files.uploadedfile import UploadedFile
 
-COPIES = {"photo": ".jpg", "voice": ".m4a"}
+COPIES = {"photo": ".jpg", "voice": ".m4a", "picture": ".webp"}
 """How the clean copy of each kind ends."""
 
 

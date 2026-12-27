@@ -15,7 +15,7 @@ from tests.world import INSIDE, Visit, World
 from wellspace.answers.models import Answer, SetAside, Submission
 from wellspace.answers.models import Visit as VisitRow
 from wellspace.common.lock import SERVER, OneProjectPerRequest
-from wellspace.files.models import File
+from wellspace.files.models import File, Picture
 from wellspace.places.models import Place, PlaceVersion
 from wellspace.projects import contract as projects
 from wellspace.projects.models import Change
@@ -36,6 +36,7 @@ LOCKED: list[Any] = [
     Change,
     ProjectText,
     File,
+    Picture,
 ]
 # People belong to several projects, invitations and links are found by their secret alone, and the standard
 # texts are for everybody.
@@ -86,6 +87,7 @@ def two(world: World, visitor: Client) -> World:
         File.objects.create(
             id=uuid4(), project_id=world.project.id, visit=visit.data["id"], question="look", bytes=1
         )
+        Picture.objects.create(project_id=world.project.id, bytes=1)
         client = world.client(world.owner)
         survey = Survey.objects.get(key=key)
         body = {"submissions": [str(visit.last)], "reason": "Test"}

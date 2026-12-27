@@ -28,6 +28,7 @@ export function newSurvey(title: string): SurveyDocument {
     languages: ['de'],
     default_language: 'de',
     info: {},
+    logos: [],
     consent: {},
     place: null,
     questions: [],
