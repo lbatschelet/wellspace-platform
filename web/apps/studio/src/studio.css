@@ -377,7 +377,20 @@ button.line-main {
   stroke: #fff;
   stroke-width: 2.5;
 }
+/* What somebody pointed at, numbered as in the answer. */
+.answer-pointed circle {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.answer-pointed text {
+  fill: #111;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
 /* The map is only there to recognise the place. */
-.answer-map g {
+.answer-map g:first-child {
   opacity: 0.6;
 }

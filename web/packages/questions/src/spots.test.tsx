@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 
 import { WORDS } from '../../../tests/question-words'
-import { describe, type PointAt, QuestionField, typeOf } from '.'
+import { describe, type PointAt, QuestionField, spotsOf, typeOf } from '.'
 
 const question: QuestionOf<'spots'> = {
   ...{ key: 'hot', type: 'spots', label: { de: 'Wo ist es heiss?' }, help: {} },
@@ -94,4 +94,7 @@ it('[W2] describes spots by their reasons', () => {
     { ...THERE, reason: null },
   ]
   expect(describe(question, value, say, WORDS)).toBe('Stelle 1: Asphalt, Stelle 2')
+  expect(spotsOf(question, value)).toEqual(value)
+  const text: QuestionOf<'text'> = { ...question, type: 'text', rows: 3 }
+  expect(spotsOf(text, 'Asphalt')).toEqual([])
 })

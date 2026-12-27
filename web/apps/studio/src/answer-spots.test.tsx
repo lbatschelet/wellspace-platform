@@ -1,7 +1,9 @@
 import type { Submission } from '@wellspace/api'
+import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
+import { withQuestion } from './editor/document'
 import { AT_NOON, DOCUMENT, PAGE, SUBMISSION, survey } from '../../../tests/answers-world'
 import { nth } from '../../../tests/in-front'
 import type { Reply } from '../../../tests/server'
@@ -199,4 +201,32 @@ it.each([
     },
     { timeout: 4000 },
   )
+})
+
+it('[V10] numbers the spots that somebody pointed at, as in the answer', async () => {
+  const hot = QUESTION_TYPES.spots.create('hot', { de: 'Wo ist es heiss?' })
+  const cool = QUESTION_TYPES.spots.create('cool', { de: 'Wo ist es kühl?' })
+  const document = withQuestion(withQuestion(DOCUMENT, hot), cool)
+  const value = [
+    { ...AT, e: 2_681_250, n: 1_249_230, reason: 'Asphalt' },
+    { ...AT, reason: null },
+  ]
+  const asked = [
+    { question: 'hot', state: 'answered', value },
+    { question: 'cool', state: 'skipped', value: null },
+    { question: 'gone', state: 'answered', value: 'x' },
+  ] as Submission['answers']
+  const { user } = open([{ answers: asked }], {
+    'GET /surveys/s1': () => ({ ...SURVEY, document, published: [PUBLISHED] }),
+  })
+  expect(await screen.findByText(/Spot 1: Asphalt, Spot 2/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: SHOW }))
+  await screen.findByRole('img', { name: MAP })
+  const numbers = [...window.document.querySelectorAll('.answer-pointed text')]
+  expect(numbers.map((text) => [text.textContent, text.getAttribute('x'), text.getAttribute('y')])).toEqual([
+    ['1', '160', '110'],
+    ['2', '240', '70'],
+  ])
+  const first = window.document.querySelector('.answer-pointed circle')
+  expect([first?.getAttribute('cx'), first?.getAttribute('cy')]).toEqual(['160', '110'])
 })
