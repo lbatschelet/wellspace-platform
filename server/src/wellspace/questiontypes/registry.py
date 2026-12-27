@@ -8,6 +8,7 @@ from wellspace.questiontypes.block import BlockQuestion
 from wellspace.questiontypes.choice import ChoiceQuestion
 from wellspace.questiontypes.influence import InfluenceQuestion
 from wellspace.questiontypes.photo import PhotoQuestion
+from wellspace.questiontypes.pictures import PicturesQuestion
 from wellspace.questiontypes.ranking import RankingQuestion
 from wellspace.questiontypes.slider import SliderQuestion
 from wellspace.questiontypes.spots import SpotsQuestion
@@ -20,6 +21,7 @@ Question = Annotated[
     | StepsQuestion
     | BlockQuestion
     | ChoiceQuestion
+    | PicturesQuestion
     | InfluenceQuestion
     | RankingQuestion
     | SpotsQuestion

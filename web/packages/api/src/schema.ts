@@ -1600,6 +1600,31 @@ export interface components {
        */
       type: 'photo'
     }
+    /**
+     * PictureOption
+     * @description Its label says what the picture shows, for people who cannot see it.
+     */
+    PictureOption: {
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Picture
+       * Format: uuid
+       */
+      picture: string
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+    }
     /** PictureOut */
     PictureOut: {
       /**
@@ -1614,6 +1639,58 @@ export interface components {
       state: 'arrived' | 'ready' | 'unreadable'
       /** Url */
       url: string
+    }
+    /**
+     * PicturesQuestion
+     * @description Choose one of a few pictures.
+     */
+    PicturesQuestion: {
+      /**
+       * About Person
+       * @default false
+       */
+      about_person: boolean
+      /**
+       * Captions
+       * @default false
+       */
+      captions: boolean
+      /**
+       * Help
+       * @default {}
+       */
+      help: {
+        [key: string]: string
+      }
+      /** Key */
+      key: string
+      /**
+       * Label
+       * @default {}
+       */
+      label: {
+        [key: string]: string
+      }
+      /**
+       * Options
+       * @default []
+       */
+      options: components['schemas']['PictureOption'][]
+      /**
+       * Random
+       * @default false
+       */
+      random: boolean
+      /**
+       * Retired
+       * @default false
+       */
+      retired: boolean
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'pictures'
     }
     /** PlaceChangeIn */
     PlaceChangeIn: {
@@ -2321,6 +2398,7 @@ export interface components {
         | components['schemas']['StepsQuestion']
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
+        | components['schemas']['PicturesQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
         | components['schemas']['SpotsQuestion']
@@ -2378,6 +2456,7 @@ export interface components {
         | components['schemas']['StepsQuestion']
         | components['schemas']['BlockQuestion']
         | components['schemas']['ChoiceQuestion']
+        | components['schemas']['PicturesQuestion']
         | components['schemas']['InfluenceQuestion']
         | components['schemas']['RankingQuestion']
         | components['schemas']['SpotsQuestion']

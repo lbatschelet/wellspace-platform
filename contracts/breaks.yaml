@@ -1006,6 +1006,10 @@ Q2:
   file: server/src/wellspace/questiontypes/block.py
   change: for statement in self.statements if not statement.retired}
   to: for statement in self.statements}
+- what: A picture is chosen that was not offered
+  file: server/src/wellspace/questiontypes/pictures.py
+  change: 'self.known([answer.option])'
+  to: 'pass'
 Q3:
 - what: The column for the own words is missing
   file: server/src/wellspace/questiontypes/choice.py
@@ -2227,6 +2231,14 @@ S13:
   file: server/src/wellspace/surveys/checks.py
   change: '        if logo.picture not in ready:'
   to: '        if False:'
+- what: Nobody asks for the pictures of a question
+  file: server/src/wellspace/questiontypes/pictures.py
+  change: 'return [option.picture for option in self.options]'
+  to: 'return []'
+- what: Nobody looks whether the picture of a question is ready
+  file: server/src/wellspace/surveys/checks.py
+  change: 'if not set(question.pictures()) <= set(ready):'
+  to: 'if False:'
 U9:
 - what: Nobody hears whose logo it is
   file: web/apps/survey/src/dialogs.tsx

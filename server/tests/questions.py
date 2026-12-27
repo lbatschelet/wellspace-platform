@@ -41,5 +41,11 @@ RANKING = make(type="ranking", options=OPTIONS, places=2)
 MIXED_RANKING = make(type="ranking", options=OPTIONS, places=1, random=True)
 SPOTS = make(type="spots", most=2, max_length=20)
 BARE_SPOTS = make(type="spots", most=1, reasons=False)
+SHOWN = [
+    {"key": key, "label": label, "picture": f"{NUMBER[:-1]}{number}", "retired": key == "smell"}
+    for number, (key, label) in enumerate(LABELS.items())
+]
+PICTURES = make(type="pictures", options=SHOWN)
+MIXED_PICTURES = make(type="pictures", options=SHOWN, captions=True, random=True)
 CHOSEN = [STEPS, UNSURE, BLOCK, MIXED, ONE, MANY, INFLUENCE, RANKING, MIXED_RANKING]
-ALL = [SLIDER, *CHOSEN, SPOTS, BARE_SPOTS, TEXT, PHOTO, VOICE]
+ALL = [SLIDER, *CHOSEN, PICTURES, MIXED_PICTURES, SPOTS, BARE_SPOTS, TEXT, PHOTO, VOICE]

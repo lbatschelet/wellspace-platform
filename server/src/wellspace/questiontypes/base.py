@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Annotated, ClassVar
 from uuid import UUID
@@ -70,6 +70,10 @@ class BaseQuestion(Strict, ABC):
         """Where a word may be found in the answers to this question. Numbers are not searched."""
         yield from ()
 
+    def pictures(self) -> list[UUID]:
+        """The numbers of the pictures that the question shows."""
+        return []
+
     def files(self, _value: JsonValue) -> list[UUID]:
         """The numbers of the files that a stored answer names."""
         return []
@@ -118,7 +122,7 @@ class NamedEndsQuestion(BaseQuestion):
 class OptionQuestion(BaseQuestion):
     """Shared by types that offer a list of options."""
 
-    options: Annotated[list[Option], Field(max_length=100)] = []
+    options: Annotated[Sequence[Option], Field(max_length=100)] = []
 
     @property
     def offered(self) -> list[Option]:

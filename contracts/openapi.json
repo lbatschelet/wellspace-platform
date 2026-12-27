@@ -1366,6 +1366,44 @@
         "title": "PhotoQuestion",
         "type": "object"
       },
+      "PictureOption": {
+        "additionalProperties": false,
+        "description": "Its label says what the picture shows, for people who cannot see it.",
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "picture": {
+            "format": "uuid",
+            "title": "Picture",
+            "type": "string"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "picture"
+        ],
+        "title": "PictureOption",
+        "type": "object"
+      },
       "PictureOut": {
         "additionalProperties": false,
         "properties": {
@@ -1394,6 +1432,79 @@
           "url"
         ],
         "title": "PictureOut",
+        "type": "object"
+      },
+      "PicturesQuestion": {
+        "additionalProperties": false,
+        "description": "Choose one of a few pictures.",
+        "properties": {
+          "about_person": {
+            "default": false,
+            "title": "About Person",
+            "type": "boolean"
+          },
+          "captions": {
+            "default": false,
+            "title": "Captions",
+            "type": "boolean"
+          },
+          "help": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Help",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": {},
+            "patternProperties": {
+              "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PictureOption"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "random": {
+            "default": false,
+            "title": "Random",
+            "type": "boolean"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "pictures",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "PicturesQuestion",
         "type": "object"
       },
       "PlaceChangeIn": {
@@ -2906,6 +3017,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
+                  "pictures": "#/components/schemas/PicturesQuestion",
                   "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "spots": "#/components/schemas/SpotsQuestion",
@@ -2927,6 +3039,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PicturesQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/InfluenceQuestion"
@@ -3064,6 +3179,7 @@
                   "choice": "#/components/schemas/ChoiceQuestion",
                   "influence": "#/components/schemas/InfluenceQuestion",
                   "photo": "#/components/schemas/PhotoQuestion",
+                  "pictures": "#/components/schemas/PicturesQuestion",
                   "ranking": "#/components/schemas/RankingQuestion",
                   "slider": "#/components/schemas/SliderQuestion",
                   "spots": "#/components/schemas/SpotsQuestion",
@@ -3085,6 +3201,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/ChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PicturesQuestion"
                 },
                 {
                   "$ref": "#/components/schemas/InfluenceQuestion"
