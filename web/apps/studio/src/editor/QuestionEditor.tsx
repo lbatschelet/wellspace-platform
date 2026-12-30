@@ -90,7 +90,7 @@ export function QuestionEditor(props: QuestionEditorProps) {
             }}
           />
         </Locked>
-        <Preview questions={[{ question, required }]} writing={writing} />
+        <Preview {...{ question, required, writing }} />
       </div>
     </Card>
   )

@@ -17,12 +17,9 @@ export const A_TO_M = {
   'Add a logo': 'Logo hinzufügen',
   'Add a passkey': 'Passkey hinzufügen',
   'Add a question': 'Frage hinzufügen',
-  'Add a question …': 'Frage hinzufügen …',
-  'Add a random draw': 'Zufällige Auswahl hinzufügen',
   'Add a second passkey on another device, in case you lose this one.':
     'Füge auf einem anderen Gerät einen zweiten Passkey hinzu, falls du diesen verlierst.',
   'Add floor': 'Stockwerk hinzufügen',
-  'Add question': 'Frage hinzufügen',
   'Add station': 'Station hinzufügen',
   'Add the first one. You choose how it is answered.':
     'Füge die erste hinzu. Du wählst, wie sie beantwortet wird.',
@@ -67,7 +64,6 @@ export const A_TO_M = {
   'Choose a picture': 'Bild wählen',
   'Choose a place under “Place and display” first.': 'Wähle zuerst unter «Ort und Darstellung» einen Ort.',
   'Choose a place …': 'Ort wählen …',
-  'Choose a type below to write the first one.': 'Wähle unten eine Art, um die erste zu schreiben.',
   'Choose all on this page': 'Alle auf dieser Seite auswählen',
   'Choose spots far apart, such as corners of a building. You can read Swiss coordinates on map.geo.admin.ch with a right click.':
     'Nimm Stellen, die weit auseinanderliegen, etwa Gebäudeecken. Schweizer Koordinaten zeigt map.geo.admin.ch mit einem Rechtsklick.',
@@ -108,7 +104,6 @@ export const A_TO_M = {
   'Cut open': 'Aufschneiden',
   'Cut open at, metres above sea level': 'Aufgeschnitten auf, Meter über Meer',
   Day: 'Tag',
-  Default: 'Standard',
   'Default language': 'Standardsprache',
   'Default questionnaire': 'Standard-Fragebogen',
   Delete: 'Löschen',

@@ -169,18 +169,6 @@ button.line-main {
 .option-picture {
   flex-basis: 100%;
 }
-.slot {
-  display: grid;
-  flex: 1;
-  gap: var(--space-3);
-  padding-block: var(--space-1);
-}
-.with-preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  align-items: start;
-  gap: var(--space-5);
-}
 .problems {
   margin: var(--space-2) 0 0;
   padding-inline-start: var(--space-4);
