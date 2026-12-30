@@ -1,5 +1,5 @@
 import { QUESTION_TYPES } from '@wellspace/questions/editors'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
 import { asking, openPart } from '../../../../tests/editor-world'
@@ -26,5 +26,8 @@ it('[V5] writes on in the default language once the other one is taken out', asy
   await user.selectOptions(screen.getByLabelText('Language you are writing in'), 'fr')
   await user.click(screen.getByRole('switch', { name: 'French' }))
   expect(screen.getByLabelText('Title (de)')).toHaveValue('Hitze')
+  expect(screen.queryByLabelText('Title (fr)')).toBeNull()
+  const languages = within(screen.getByLabelText('Language you are writing in')).getAllByRole('option')
+  expect(languages.map(({ textContent }) => textContent)).toEqual(['German'])
   expect((await saved()).languages).toEqual(['de'])
 })

@@ -202,6 +202,13 @@ it('draws questions at random from those that were ticked', async () => {
   ])
 })
 
+it('moves the line itself, so that it is still held while it is dragged on', async () => {
+  await part()
+  const line = row('Stimmung').closest('li')
+  fireEvent.keyDown(button('Move Stimmung, 1 of 3'), { key: 'ArrowDown' })
+  expect(button('Move Stimmung, 2 of 3').closest('li')).toBe(line)
+})
+
 it('keeps a draw open while a question moves past it', async () => {
   const { user } = await part(DRAWN)
   await user.click(row('Random draw'))
