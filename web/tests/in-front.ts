@@ -8,7 +8,7 @@ export function inFront(name: string): HTMLElement {
 }
 
 /** Only what is in the same row, card or other part of the page as this element. */
-export function around(element: HTMLElement, part: 'section' | 'tr' | 'li') {
+export function around(element: HTMLElement, part: 'section' | 'tr' | 'li' | '.build-row') {
   const whole = element.closest<HTMLElement>(part)
   if (!whole) throw new Error(`There is no ${part} around this`)
   return within(whole)

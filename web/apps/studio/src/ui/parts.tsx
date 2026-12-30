@@ -112,6 +112,16 @@ export function formatTime(time: string): string {
   return new Date(time).toLocaleString(`${studioLanguage()}-CH`, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/** What reviewers can see, and only owners can change. */
+export function Locked({ children }: { children: ReactNode }) {
+  const { isOwner } = useProject()
+  return (
+    <fieldset className="editor" disabled={!isOwner}>
+      {children}
+    </fieldset>
+  )
+}
+
 /** The project of the current page, and whether this person may change it. */
 export function useProject() {
   const { project = '' } = useParams()

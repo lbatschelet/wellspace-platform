@@ -8,7 +8,8 @@ import { useProject } from '../ui/parts'
 import { t } from '../words'
 
 export interface PreviewProps {
-  questions: { question: Question; required: boolean }[]
+  question: Question
+  required: boolean
   writing: Writing
 }
 
@@ -46,13 +47,7 @@ const WORDS = {
 /** There is no map here. What follows is shown as if somebody had pointed at a spot. */
 const pretend = () => Promise.resolve({ e: 2_600_000, n: 1_200_000, h: 0 })
 
-interface AskedProps {
-  question: Question
-  required: boolean
-  writing: Writing
-}
-
-function Asked({ question, required, writing }: AskedProps) {
+function Asked({ question, required, writing }: PreviewProps) {
   const { begin, parts } = typeOf(question)
   const [value, setValue] = useState(() => begin(question))
   return Array.from({ length: parts?.count(question) ?? 1 }, (_, part) => (
@@ -68,15 +63,12 @@ function Asked({ question, required, writing }: AskedProps) {
   ))
 }
 
-/** Questions exactly as participants see them. What is entered here goes nowhere. */
-export function Preview({ questions, writing }: PreviewProps) {
+/** A question exactly as participants see it. What is entered here goes nowhere. */
+export function Preview(props: PreviewProps) {
   const { look } = useProject()
-  if (questions.length === 0) return null
   return (
     <Sheet label={t('Preview')} scheme={{ field: look.field, onField: look.on_field }}>
-      {questions.map((entry) => (
-        <Asked key={entry.question.key} writing={writing} {...entry} />
-      ))}
+      <Asked {...props} />
     </Sheet>
   )
 }

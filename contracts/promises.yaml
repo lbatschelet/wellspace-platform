@@ -113,3 +113,4 @@ V: # Studio
   V16: {text: "A place can be looked at, renamed and retired, and a survey that uses it keeps it"}
   V17: {text: "Problems and ideas can be reported from every page, also before signing in and where something went wrong"}
   V18: {text: "An administrator turns a report into a public issue in their own words. What the person wrote, how to reach them and where they were stay here"}
+  V19: {text: "Questions are written, ordered and required in one place, beside what participants see of them"}

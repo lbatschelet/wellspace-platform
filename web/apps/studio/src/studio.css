@@ -169,18 +169,6 @@ button.line-main {
 .option-picture {
   flex-basis: 100%;
 }
-.slot {
-  display: grid;
-  flex: 1;
-  gap: var(--space-3);
-  padding-block: var(--space-1);
-}
-.with-preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  align-items: start;
-  gap: var(--space-5);
-}
 .problems {
   margin: var(--space-2) 0 0;
   padding-inline-start: var(--space-4);
@@ -661,4 +649,125 @@ details > summary {
 /* The map is only there to recognise the place. */
 .answer-map g:first-child {
   opacity: 0.6;
+}
+
+/* The order of the questions stays in view beside the question that is written. */
+.page:has(.build) {
+  max-width: 1560px;
+}
+.editor-bar {
+  /* Below the bar with the save button, which stays at the top. */
+  scroll-margin-top: 80px;
+}
+.build {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+.build .ws-card {
+  padding: var(--space-4);
+}
+.build-list .ws-sortable li {
+  align-items: start;
+  min-height: 44px;
+  border-radius: var(--radius-s);
+}
+.build-list .ws-sortable-handle {
+  height: 40px;
+}
+.build-list {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 96px);
+  border-radius: var(--radius);
+  overflow-y: auto;
+}
+.build-row {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  padding: 6px var(--space-1);
+  border-radius: var(--radius-s);
+}
+.build-row:has([aria-pressed='true']) {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.build-row .line-main {
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.build-row small {
+  display: block;
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.build-draw .line-main {
+  font-weight: 400;
+}
+.build-loose {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.build-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: var(--space-5);
+}
+.build-back {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .build,
+  .build-edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One after the other: the order, or what was opened from it. */
+  .build[data-open='true'] > .build-list,
+  .build[data-open='false'] > .build-open {
+    display: none;
+  }
+  .build-list {
+    position: static;
+    max-height: none;
+  }
+  .build-back {
+    display: block;
+  }
+}
+@media (max-width: 480px) {
+  .editor-bar {
+    scroll-margin-top: 128px;
+  }
+}
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2);
+}
+.types button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.types :is(b, small) {
+  display: block;
+}
+.types small {
+  color: var(--text-soft);
 }

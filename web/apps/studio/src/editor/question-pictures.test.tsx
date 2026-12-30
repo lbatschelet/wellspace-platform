@@ -1,7 +1,7 @@
 import { File } from 'node:buffer'
 
 import { QUESTION_TYPES } from '@wellspace/questions/editors'
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 
 import { sendForms } from '../../../../tests/server'
@@ -25,17 +25,14 @@ it('[W4] adds pictures to a question, describes them, and shows them as particip
     'GET /pictures/.*': ({ path }) => picture(path.split('/').at(-1)),
   })
   await user.click(await screen.findByRole('radio', { name: 'Questions' }))
-  await user.click(screen.getByRole('button', { name: 'Wo?' }))
-  const dialog = within(screen.getByRole('dialog'))
   for (const [index, name] of ['Allee', 'Platz'].entries()) {
-    await user.upload(dialog.getByLabelText('Add a picture'), FILE as never)
-    const own = await dialog.findByRole('img', { name: `Picture ${index + 1}` })
+    await user.upload(screen.getByLabelText('Add a picture'), FILE as never)
+    const own = await screen.findByRole('img', { name: `Picture ${index + 1}` })
     expect(own).toHaveAttribute('src', `/pictures/${NUMBERS[index]}`)
-    await user.type(dialog.getByRole('textbox', { name: `What picture ${index + 1} shows (de)` }), name)
+    await user.type(screen.getByRole('textbox', { name: `What picture ${index + 1} shows (de)` }), name)
   }
-  await user.click(dialog.getByRole('radio', { name: 'Platz' }))
-  expect(dialog.getByRole('img', { name: 'Platz' })).toHaveAttribute('src', `/pictures/${NUMBERS[1]}`)
-  await user.click(screen.getByRole('button', { name: 'Done' }))
+  await user.click(screen.getByRole('radio', { name: 'Platz' }))
+  expect(screen.getByRole('img', { name: 'Platz' })).toHaveAttribute('src', `/pictures/${NUMBERS[1]}`)
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByText('Everything is saved.')
   expect(current.document.questions).toMatchObject([

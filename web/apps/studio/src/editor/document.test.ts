@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
   copied,
+  fixedSlot,
   LANGUAGES,
   newQuestionnaire,
   newStation,
@@ -34,6 +35,14 @@ test('a new question is asked at once, and the first slider colours the markers'
   const short = newQuestionnaire(survey, 'Kurz')
   const both = { ...newSurvey('Hitze'), questionnaires: [...newSurvey('Hitze').questionnaires, short] }
   expect(withQuestion(both, wish).questionnaires[1]).toEqual(short)
+  expect(withQuestion(both, wish, 'kurz').questionnaires.map(({ slots }) => slots.length)).toEqual([0, 1])
+})
+
+test('a survey without a questionnaire gets one with its first question', () => {
+  const empty = { ...newSurvey('Hitze'), questionnaires: [], default_questionnaire: null }
+  expect(withQuestion(empty, wish).questionnaires).toEqual([
+    { key: 'main', name: 'Main', slots: [fixedSlot('wish')], retired: false },
+  ])
 })
 
 test('[V5] a deleted question disappears everywhere, and nothing else does', () => {

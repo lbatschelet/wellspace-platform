@@ -47,7 +47,6 @@ export const S_TO_Z = {
   'Switch off': 'Sperren',
   'Switch on': 'Entsperren',
   'Take a photo': 'Foto machen',
-  'Take out {name}': '{name} herausnehmen',
   Texts: 'Texte',
   'Thank you! Your report has arrived.': 'Danke! Deine Meldung ist angekommen.',
   'That did not work. Please try again.': 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
@@ -90,6 +89,7 @@ export const S_TO_Z = {
   'The server cannot be reached. Check your connection.':
     'Der Server ist nicht erreichbar. Prüfe deine Verbindung.',
   'The survey is ready, but not published yet.': 'Die Umfrage ist bereit, aber noch nicht veröffentlicht.',
+  'Then choose how it is answered:': 'Wähle dann, wie sie beantwortet wird:',
   'There is already a passkey for this account here.': 'Hier gibt es schon einen Passkey für dieses Konto.',
   'There is no finished place yet.': 'Es gibt noch keinen fertigen Ort.',
   'There is room for {most} logos.': 'Es haben {most} Logos Platz.',

@@ -296,6 +296,14 @@
   change: if (typeof result !== 'string') return undefined
   to: if (false) return undefined
   because: A finished answer is no name of a problem, so there are no words for it either. The line is there for the compiler.
+- file: web/apps/studio/src/editor/SurveyPage.tsx
+  change: bar.current?.scrollIntoView()
+  to: bar.current.scrollIntoView()
+  because: The bar is there whenever something can be pressed. Only the compiler cannot know.
+- file: web/apps/studio/src/editor/SurveyPage.tsx
+  change: "bar.current?.scrollIntoView({ block: 'nearest' })"
+  to: "bar.current.scrollIntoView({ block: 'nearest' })"
+  because: The bar is there whenever something can be pressed. Only the compiler cannot know.
 - file: web/apps/studio/src/editor/Preview.tsx
   change: 'const pretend = () => Promise.resolve({ e: 2_600_000, n: 1_200_000, h: 0 })'
   to: 'const pretend = () => Promise.resolve({})'
