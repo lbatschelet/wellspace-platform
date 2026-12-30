@@ -64,16 +64,36 @@ export function slotQuestions(slot: Slot): string[] {
   return slot.kind === 'fixed' ? [slot.question] : slot.questions
 }
 
-/** Adds a question to the library and, so that it is seen at once, to the default questionnaire. */
-export function withQuestion(survey: SurveyDocument, question: Question): SurveyDocument {
+/** The questionnaire that was chosen, or else the default one. Without a default it is the first. */
+export function questionnaireOf(survey: SurveyDocument, chosen: string | null): Questionnaire {
+  const find = (key: string | null | undefined) => survey.questionnaires.find((entry) => entry.key === key)
+  return (
+    find(chosen) ??
+    find(survey.default_questionnaire) ??
+    survey.questionnaires[0] ??
+    newQuestionnaire(survey, t('Main'))
+  )
+}
+
+/** Puts a questionnaire in the place of the one with the same key, or behind the others. */
+export function withQuestionnaire(survey: SurveyDocument, entry: Questionnaire): SurveyDocument {
+  const { questionnaires } = survey
+  const known = keysOf(questionnaires).includes(entry.key)
+  return { ...survey, questionnaires: known ? replaced(questionnaires, entry) : [...questionnaires, entry] }
+}
+
+export const fixedSlot = (question: string): Slot => ({ kind: 'fixed', question, required: false })
+
+/** Adds a question to the survey, and has it asked at the end of a questionnaire. */
+export function withQuestion(
+  survey: SurveyDocument,
+  question: Question,
+  chosen: string | null = null,
+): SurveyDocument {
+  const asking = questionnaireOf(survey, chosen)
   return {
-    ...survey,
+    ...withQuestionnaire(survey, { ...asking, slots: [...asking.slots, fixedSlot(question.key)] }),
     questions: [...survey.questions, question],
-    questionnaires: survey.questionnaires.map((entry) =>
-      entry.key === survey.default_questionnaire
-        ? { ...entry, slots: [...entry.slots, { kind: 'fixed', question: question.key, required: false }] }
-        : entry,
-    ),
     // Markers need a colour from somewhere: the first question with a scale is a good start.
     marker_question: survey.marker_question ?? (scaleOf(question) ? question.key : null),
   }
@@ -143,7 +163,8 @@ function unseenByOthers(survey: SurveyDocument, key: string) {
   }
 }
 
-function withoutSlots(slots: readonly Slot[], key: string): Slot[] {
+/** Asks a question no longer, neither by itself nor in a random draw. */
+export function withoutSlots(slots: readonly Slot[], key: string): Slot[] {
   return slots.flatMap((slot) => {
     if (slot.kind === 'pool') return { ...slot, questions: slot.questions.filter((other) => other !== key) }
     return slot.question === key ? [] : slot

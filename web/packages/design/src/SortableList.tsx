@@ -12,6 +12,8 @@ interface SortableItem {
 export interface SortableListProps {
   items: readonly SortableItem[]
   onMove: (from: number, to: number) => void
+  /** Shows the order, and keeps it. */
+  disabled?: boolean
 }
 
 /** The row whose middle is closest to a height on the screen. */
@@ -24,7 +26,7 @@ function rowAt(list: HTMLElement, y: number): number {
 }
 
 /** Puts things in order: drag the handle, or focus it and press the arrow keys. */
-export function SortableList({ items, onMove }: SortableListProps) {
+export function SortableList({ items, onMove, disabled = false }: SortableListProps) {
   const [list, setList] = useState<HTMLUListElement | null>(null)
   const [dragged, setDragged] = useState<string | null>(null)
 
@@ -69,6 +71,7 @@ export function SortableList({ items, onMove }: SortableListProps) {
           <button
             type="button"
             className="ws-sortable-handle"
+            disabled={disabled}
             aria-label={item.moveLabel}
             onPointerDown={() => {
               setDragged(item.id)

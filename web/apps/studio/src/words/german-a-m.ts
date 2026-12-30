@@ -24,12 +24,15 @@ export const A_TO_M = {
   'Add floor': 'Stockwerk hinzufügen',
   'Add question': 'Frage hinzufügen',
   'Add station': 'Station hinzufügen',
+  'Add the first one. You choose how it is answered.':
+    'Füge die erste hinzu. Du wählst, wie sie beantwortet wird.',
   All: 'Alle',
   'All days as a table': 'Alle Tage als Tabelle',
   'All its surveys go offline now. After 30 days its answers are erased for good.':
     'Alle Umfragen gehen jetzt offline. Nach 30 Tagen werden die Antworten endgültig gelöscht.',
   'All stations': 'Alle Stationen',
   'An idea': 'Eine Idee',
+  'Another questionnaire for some stations': 'Weiterer Fragebogen für einzelne Stationen',
   Answered: 'Beantwortet',
   Answers: 'Antworten',
   'Answers of other people': 'Antworten anderer Personen',
@@ -41,10 +44,13 @@ export const A_TO_M = {
   'Approve the answer of {time}': 'Antwort vom {time} freigeben',
   Approved: 'Freigegeben',
   'As people see it': 'So sehen es die Leute',
+  'Ask here': 'Hier stellen',
   'Ask the person who invited you for a new link.':
     'Bitte die Person, die dich eingeladen hat, um einen neuen Link.',
   'Ask whoever runs this Wellspace for a new one.':
     'Bitte die Person, die dieses Wellspace betreibt, um einen neuen.',
+  'Asked wherever no other one was chosen': 'Gilt überall, wo kein anderer gewählt ist',
+  'Back to the order': 'Zurück zum Ablauf',
   'Be careful with open texts.': 'Vorsicht bei offenen Texten.',
   'Before you can publish:': 'Das fehlt noch, bevor du veröffentlichen kannst:',
   'Beginning of the name to slant, or empty': 'Anfang des Namens, der schräg steht, oder leer',
@@ -118,6 +124,7 @@ export const A_TO_M = {
   'Deleted projects are erased for good after 30 days.':
     'Gelöschte Projekte werden nach 30 Tagen endgültig entfernt.',
   'Discard my changes and load the other version': 'Meine Änderungen verwerfen und die andere Fassung laden',
+  'Do not ask here': 'Hier nicht stellen',
   Done: 'Fertig',
   'Done ({count})': 'Erledigt ({count})',
   Download: 'Herunterladen',
@@ -132,6 +139,8 @@ export const A_TO_M = {
   East: 'Ost',
   'Edit survey': 'Umfrage bearbeiten',
   Email: 'E-Mail',
+  'Every question is already asked by itself. Take one out of the order to draw it here.':
+    'Jede Frage wird schon einzeln gestellt. Nimm eine aus dem Ablauf, um sie hier zu ziehen.',
   'Everybody can read an issue. Say in your own words what is wrong, without names or quotes.':
     'Ein Issue können alle lesen. Beschreibe das Problem in eigenen Worten, ohne Namen und Zitate.',
   'Everything is saved.': 'Alles ist gespeichert.',
@@ -162,6 +171,7 @@ export const A_TO_M = {
   'If you write something here, people have to agree to it before they can answer.':
     'Wenn hier etwas steht, müssen die Leute zustimmen, bevor sie antworten können.',
   'In use': 'In Betrieb',
+  Incomplete: 'Unvollständig',
   Information: 'Informationen',
   'Invitation link': 'Einladungslink',
   'Invite someone to Wellspace': 'Jemanden zu Wellspace einladen',
