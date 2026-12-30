@@ -47,9 +47,10 @@ async function drawPlace(page: Page) {
 }
 
 async function addQuestion(page: Page, type: string, label: string) {
-  await page.getByRole('button', { name: type, exact: true }).click()
-  await page.getByRole('dialog').getByLabel('Question').fill(label)
-  await page.getByRole('button', { name: 'Add question' }).click()
+  await page.getByRole('button', { name: 'Add a question' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Question' }).fill(label)
+  await accessible(page)
+  await page.getByRole('dialog').getByRole('button', { name: type }).click()
 }
 
 async function writeSurvey(page: Page) {
@@ -77,16 +78,12 @@ async function writeSurvey(page: Page) {
   await accessible(page)
   await page.getByText('Questions', { exact: true }).click()
   await addQuestion(page, 'Slider', 'Wie wohl fühlst du dich?')
-  await page
-    .getByRole('dialog')
-    .getByLabel(/left end/i)
-    .fill('unwohl')
-  await page
-    .getByRole('dialog')
-    .getByLabel(/right end/i)
-    .fill('wohl')
+  await page.getByLabel(/left end/i).fill('unwohl')
+  await page.getByLabel(/right end/i).fill('wohl')
+  await page.getByText('Required: people have to answer').click()
+  await expect(page.getByRole('button', { name: 'Wie wohl fühlst du dich? Slider · Required' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Preview' }).getByRole('slider')).toBeVisible()
   await accessible(page)
-  await page.getByRole('button', { name: 'Done' }).click()
 
   await page.getByText('Place and display').click()
   await page.getByLabel('Where people leave their answers').selectOption('Limmatplatz West')
@@ -108,7 +105,7 @@ async function copyAndTranslate(page: Page) {
   await expect(page.getByText('Nobody can see this survey yet.')).toBeVisible()
   await page.getByText('French', { exact: true }).click()
   await page.getByRole('button', { name: 'Save' }).click()
-  await page.getByRole('button', { name: 'Wie wohl fühlst du dich?' }).click()
+  await page.getByRole('button', { name: 'Wie wohl fühlst du dich?', exact: true }).click()
   await expect(page.getByLabel('Question (de)')).toHaveValue('Wie wohl fühlst du dich?')
   await page.getByLabel('Question (fr)').fill('Comment te sens-tu ici ?')
   await accessible(page)

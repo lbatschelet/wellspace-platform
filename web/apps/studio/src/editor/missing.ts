@@ -3,13 +3,15 @@ import type { Problem, SurveyDocument, Text } from '@wellspace/api'
 import { nameOf } from './document'
 import { t } from '../words'
 
-export type SectionName = 'texts' | 'questions' | 'questionnaires' | 'stations' | 'settings'
+export type SectionName = 'texts' | 'questions' | 'stations' | 'settings'
 
 /** Where in the editor something is missing. */
 export interface Spot {
   section: SectionName
   /** The question to open. */
   question: string | null
+  /** The questionnaire to choose. */
+  questionnaire: string | null
   /** The language in which a text is missing. */
   language: string | null
 }
@@ -29,8 +31,8 @@ const PARTS: Partial<Record<string, { section: SectionName; name: string }>> = {
   logos: { section: 'texts', name: t('Logos') },
   default_language: { section: 'texts', name: t('Default language') },
   questions: { section: 'questions', name: t('Questions') },
-  questionnaires: { section: 'questionnaires', name: t('Questionnaires') },
-  default_questionnaire: { section: 'questionnaires', name: t('Questionnaires') },
+  questionnaires: { section: 'questions', name: t('Questionnaires') },
+  default_questionnaire: { section: 'questions', name: t('Questionnaires') },
   stations: { section: 'stations', name: t('Stations') },
   floors: { section: 'settings', name: t('Floors') },
   place: { section: 'settings', name: t('Place') },
@@ -62,7 +64,8 @@ function spotOf({ code, where }: Problem): Spot | null {
   if (!section) return null
   return {
     section,
-    question: section === 'questions' ? key : null,
+    question: part === 'questions' ? key : null,
+    questionnaire: part === 'questionnaires' ? key : null,
     language: code === 'text_missing' ? where.slice(where.lastIndexOf('.') + 1) : null,
   }
 }

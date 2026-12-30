@@ -1,5 +1,5 @@
 import type { StudioSurvey } from '@wellspace/api'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { QUESTION_TYPES } from '@wellspace/questions/editors'
 import { expect, it } from 'vitest'
 
@@ -184,9 +184,8 @@ it('[V14] leads to where something is missing', async () => {
 
   await user.click(button('Stimmung'))
   expect(screen.getByRole('radio', { name: 'Questions' })).toBeChecked()
-  expect(within(screen.getByRole('dialog')).getByLabelText('Question (fr)')).toBeVisible()
-  await user.click(button('Done'))
-  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(button('Stimmung Slider')).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByLabelText('Question (fr)')).toBeVisible()
 
   // What is no text leaves the language as it is.
   await user.click(button('Place'))

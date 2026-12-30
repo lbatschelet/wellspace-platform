@@ -11,9 +11,14 @@ const ROOF = { key: 'roof', name: { de: 'Dach' }, lowest: 10, highest: 13 }
 const SURVEY = { ...WITH_QUESTION, stations: [newStation(WITH_QUESTION, 'Brunnen')], floors: [ROOF] }
 
 const problem = (where: string, code = 'text_missing'): Problem => ({ code, message: code, where })
-/** Name, section, question and language of every gap. */
+/** Name, section, question or questionnaire, and language of every gap. */
 const gaps = (...problems: Problem[]) =>
-  gapsIn(SURVEY, problems).map(({ name, spot }) => [name, spot?.section, spot?.question, spot?.language])
+  gapsIn(SURVEY, problems).map(({ name, spot }) => [
+    name,
+    spot?.section,
+    spot?.question ?? spot?.questionnaire,
+    spot?.language,
+  ])
 
 it('[V14] gives the place in the editor for everything the server can miss', () => {
   expect(
@@ -39,8 +44,8 @@ it('[V14] gives the place in the editor for everything the server can miss', () 
     ['Logos', 'texts', null, 'fr'],
     ['Default language', 'texts', null, null],
     ['Schatten', 'questions', 'shade', 'fr'],
-    ['Main', 'questionnaires', null, null],
-    ['Questionnaires', 'questionnaires', null, null],
+    ['Main', 'questions', 'main', null],
+    ['Questionnaires', 'questions', null, null],
     ['Brunnen', 'stations', null, 'fr'],
     ['Dach', 'settings', null, 'fr'],
     ['Place', 'settings', null, null],
@@ -71,6 +76,15 @@ it('leads to no part of the editor for the app’s own texts', () => {
   ])
 })
 
+it('tells the key of a questionnaire from the key of a question', () => {
+  expect(gapsIn(SURVEY, [problem('questionnaires.main', 'no_questions')])[0]?.spot).toEqual({
+    ...{ section: 'questions', question: null, questionnaire: 'main', language: null },
+  })
+  expect(gapsIn(SURVEY, [problem('questions.shade.label.fr')])[0]?.spot).toMatchObject({
+    ...{ question: 'shade', questionnaire: null },
+  })
+})
+
 it('takes no language for the key of a questionnaire', () => {
   const french = { ...newQuestionnaire(SURVEY, 'French'), key: 'fr' }
   const survey = { ...SURVEY, questionnaires: [...SURVEY.questionnaires, french] }
@@ -80,6 +94,6 @@ it('takes no language for the key of a questionnaire', () => {
 it('falls back to the part for what is no longer there', () => {
   expect(gaps(problem('stations.gone.name.fr'), problem('questionnaires.gone', 'no_questions'))).toEqual([
     ['Stations', 'stations', null, 'fr'],
-    ['Questionnaires', 'questionnaires', null, null],
+    ['Questionnaires', 'questions', 'gone', null],
   ])
 })

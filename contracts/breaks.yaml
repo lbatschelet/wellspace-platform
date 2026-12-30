@@ -2114,7 +2114,7 @@ V14:
   to: if (!missing) setChosen(missing)
 - what: Leads to the questions but opens none
   file: web/apps/studio/src/editor/missing.ts
-  change: "question: section === 'questions' ? key : null,"
+  change: "question: part === 'questions' ? key : null,"
   to: "question: null,"
 V15:
 - what: The copy is not asked anywhere
@@ -2155,7 +2155,7 @@ V18:
   to: '`Browser: ${browser} ${page}`'
 V2:
 - what: Reviewers can write in the survey
-  file: web/apps/studio/src/editor/SurveyPage.tsx
+  file: web/apps/studio/src/ui/parts.tsx
   change: disabled={!isOwner}
   to: disabled={false}
 - what: Reviewers can remove people
@@ -2380,6 +2380,19 @@ U12:
   file: web/packages/report/src/ReportForm.tsx
   change: const known = [page, browser,
   to: const known = [browser,
+V19:
+- what: A new question lands in another questionnaire than the one that is shown
+  file: web/apps/studio/src/editor/QuestionsSection.tsx
+  change: withQuestion(survey, question, questionnaire.key)
+  to: withQuestion(survey, question)
+- what: The order does not say which questions are required
+  file: web/apps/studio/src/editor/QuestionRow.tsx
+  change: required && t('Required')
+  to: "false && t('Required')"
+- what: The preview hides that an answer is required
+  file: web/apps/studio/src/editor/QuestionEditor.tsx
+  change: '<Preview {...{ question, required, writing }} />'
+  to: '<Preview {...{ question, required: false, writing }} />'
 V13:
 - what: The place stays closed while a floor is measured
   file: web/apps/studio/src/editor/FloorDialog.tsx
